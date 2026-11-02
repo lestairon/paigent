@@ -4,7 +4,7 @@ Generated from `lab::telemetry::TABLES`; do not edit by hand. Regenerate with `U
 
 Each export directory holds one Parquet file per table, named `<table>.parquet`, and a `manifest.json` carrying the schema version, the run's seed, models and prompt template versions, the tick range, the export time (`exported_at_unix`, seconds since the Unix epoch) and the row count of each table.
 
-Versioning rule: adding a column keeps the schema version. Renaming, retyping or removing a column bumps it (and the table name suffix). Nullable columns are marked `nullable`; null means unknown or not applicable, never zero. A sum of `llm_call_v1.cost_micros` over rows with nulls is a floor, not a total.
+Versioning rule: adding a column keeps the schema version. Renaming, retyping or removing a column bumps it (and the table name suffix). Nullable columns are marked `nullable`; null means unknown or not applicable, never zero. A sum of `llm_call_v1.cost_micros` is a floor, not a total, when a completed call reported no cost (a null on a row whose `outcome` is not `failed`); a failed call is a known zero.
 
 ## llm_call_v1
 
@@ -26,11 +26,13 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `spark_charged` | uint64 | Spark actually deducted from the agent for this call; 0 for owner-channel and dream calls. |
 | `prompt_tokens` | uint64 | Prompt tokens reported by the provider; 0 when the call failed. |
 | `completion_tokens` | uint64 | Completion tokens reported by the provider; 0 when the call failed. |
-| `cost_micros` | uint64, nullable | Cost in millionths of a USD. Null: the provider reported no cost, or the call failed before completing; any sum of this column is a floor, not a total. |
+| `cost_micros` | uint64, nullable | Cost in millionths of a USD. Null: the provider reported no cost for a completed call, so a sum over such rows is a floor, not a total; or the call failed (`outcome` = failed), which is a known zero and does not make a sum a floor. |
 | `latency_ms` | uint64 | Wall-clock latency of the call in milliseconds; 0 when the call failed. |
 | `attempt` | uint32 | Attempt number, counted from 0 by the harness. World turn: 0 is the first call and 1 the retry after an invalid reply. Owner chat, narration and dream calls: always 0. |
 | `outcome` | utf8 | How the call ended, as the outcome's type tag (submitted, invalid, fell_back_idle, blocked, failed, ...). |
 | `outcome_json` | utf8 | The full outcome as JSON, including any payload such as the validation error or the transient flag. |
+| `error` | utf8 | Why a failed call failed, as a short class and never a body: `http <code>`, `transport`, `decode`, or `refused: not certified` (the certification gate refused the model). Empty when the call did not fail. |
+| `client_key` | utf8 | The client key of the intent the call's turn submitted, which joins the call to the `intents` and `outcomes` of `tick_v1.input_json` / `outcomes_json`. Empty when the turn submitted no intent. |
 
 ## tick_v1
 
@@ -85,10 +87,11 @@ The human review queue, whole: every held item with its decision, so the queue i
 | `status` | utf8 | pending, cleared or upheld. |
 | `note` | utf8 | The reviewer's note when upheld; empty otherwise. |
 | `decided_tick` | uint64, nullable | Tick of the decision. Null: not decided yet. |
+| `delivered` | boolean | True when the agent's own words had reached the world or its owner (a posted line, a reply sent to the owner, narration returned to the owner). False when the content was withheld, was the owner's own text, or was only stored. Upholding a delivered item flags the agent for moderation. |
 
 ## shock_impact_v1
 
-How each shock moved each day-close metric, against the mean of the days before it, and when the metric came back into its band.
+How each shock moved each metric, measured on hourly samples (the economy and condition distribution at the last tick of every game hour): against the mean of the samples in the three days before it, and when the metric came back into its band.
 
 | column | type | meaning |
 | --- | --- | --- |
@@ -97,8 +100,9 @@ How each shock moved each day-close metric, against the mean of the days before 
 | `source` | utf8 | Who started the event: deck, staff or scheduled. |
 | `started` | uint64 | Tick the event started. |
 | `ends` | uint64 | Tick the event ends. |
-| `metric` | utf8 | The day-close series measured: spark_p50, balance_p50 or low_condition_agents. |
-| `baseline` | int64, nullable | Mean of the metric over the closes of the three game days before the start day, each taken before the shock started. Null: too few closes before the shock, so nothing is derived. |
-| `extreme` | int64, nullable | The close furthest from the baseline among the closes taken at or after the shock started, up to its end day. Null: no baseline, or no close in that span. |
-| `recovered_day` | uint64, nullable | Day of the first close taken at or after the shock's end tick that is inside the recovery band. Null: not recovered yet, or no baseline. |
+| `metric` | utf8 | The series measured: spark_p50, balance_p50 or low_condition_agents. |
+| `baseline` | int64, nullable | Mean of the metric over the hourly samples in the three game days (3 x 14400 ticks) before `started`, all taken before the shock started, with at least one sample in each of the three days. Null: too few samples before the shock, so nothing is derived. |
+| `extreme` | int64, nullable | The sample furthest from the baseline among those taken while the shock ran (`started` <= tick < `ends`); when none was taken in that span, the first sample taken at or after `ends`. Null: no baseline, or no sample in that span. |
+| `recovered_day` | uint64, nullable | Game day of `recovered_tick`. Null: not recovered yet, or no baseline. |
+| `recovered_tick` | uint64, nullable | Tick of the first sample taken at or after `ends` that is inside the recovery band (baseline +/- 10 percent, at least 1). Null: not recovered yet, or no baseline. |
 
