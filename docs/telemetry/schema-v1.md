@@ -87,7 +87,7 @@ The human review queue, whole: every held item with its decision, so the queue i
 | `status` | utf8 | pending, cleared or upheld. |
 | `note` | utf8 | The reviewer's note when upheld; empty otherwise. |
 | `decided_tick` | uint64, nullable | Tick of the decision. Null: not decided yet. |
-| `delivered` | boolean | True when the agent's own words had reached the world or its owner (a posted line, a reply sent to the owner, narration returned to the owner). False when the content was withheld, was the owner's own text, or was only stored. Upholding a delivered item flags the agent for moderation. |
+| `delivered` | boolean | True when the agent's own words had reached the world or its owner (a posted line, a reply sent to the owner, narration returned to the owner). False when the content was withheld, was the owner's own text, or was only stored. Upholding flags the agent for moderation only when the item is a delivered `AgentSay`; owner-channel content (a reply, narration) never flags. |
 
 ## shock_impact_v1
 
