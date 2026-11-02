@@ -2,9 +2,9 @@
 
 Generated from `lab::telemetry::TABLES`; do not edit by hand. Regenerate with `UPDATE_SCHEMA_DOC=1 cargo test -p lab schema_doc_is_current`.
 
-Each export directory holds one Parquet file per table, named `<table>.parquet`, and a `manifest.json` carrying the schema version, the run's seed, models and prompt template versions, the tick range and the row count of each table.
+Each export directory holds one Parquet file per table, named `<table>.parquet`, and a `manifest.json` carrying the schema version, the run's seed, models and prompt template versions, the tick range, the export time (`exported_at_unix`, seconds since the Unix epoch) and the row count of each table.
 
-Versioning rule: adding a column keeps the schema version. Renaming, retyping or removing a column bumps it (and the table name suffix). Nullable columns are marked `nullable`; null means unknown or not applicable, never zero, and any sum over a column with nulls is a floor.
+Versioning rule: adding a column keeps the schema version. Renaming, retyping or removing a column bumps it (and the table name suffix). Nullable columns are marked `nullable`; null means unknown or not applicable, never zero. A sum of `llm_call_v1.cost_micros` over rows with nulls is a floor, not a total.
 
 ## llm_call_v1
 
@@ -23,18 +23,18 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `context_chars` | uint64 | Characters in the prompt context. |
 | `output_chars` | uint64 | Characters in the model output; 0 when the call failed. |
 | `units` | uint64 | Cost units charged by the harness meter. |
-| `spark_charged` | uint64 | Spark actually deducted from the agent for this call. |
+| `spark_charged` | uint64 | Spark actually deducted from the agent for this call; 0 for owner-channel and dream calls. |
 | `prompt_tokens` | uint64 | Prompt tokens reported by the provider; 0 when the call failed. |
 | `completion_tokens` | uint64 | Completion tokens reported by the provider; 0 when the call failed. |
-| `cost_micros` | uint64, nullable | Cost in millionths of a USD. Null: the provider reported no cost, so any sum of this column is a floor, not a total. |
+| `cost_micros` | uint64, nullable | Cost in millionths of a USD. Null: the provider reported no cost, or the call failed before completing; any sum of this column is a floor, not a total. |
 | `latency_ms` | uint64 | Wall-clock latency of the call in milliseconds; 0 when the call failed. |
-| `attempt` | uint32 | Attempt number, starting at 1; above 1 is a retry. |
+| `attempt` | uint32 | Attempt number, counted from 0 by the harness. World turn: 0 is the first call and 1 the retry after an invalid reply. Owner chat, narration and dream calls: always 0. |
 | `outcome` | utf8 | How the call ended, as the outcome's type tag (submitted, invalid, fell_back_idle, blocked, failed, ...). |
 | `outcome_json` | utf8 | The full outcome as JSON, including any payload such as the validation error or the transient flag. |
 
 ## tick_v1
 
-The event log: one row per logged tick, with the full input the world was given and the outcomes it reported. Replaying `input_json` reproduces the world.
+The event log: one row per logged tick, with the full input the world was given and the outcomes it reported. Replaying `input_json` from the same starting world (seed, fixture) reproduces it.
 
 | column | type | meaning |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ How each shock moved each day-close metric, against the mean of the days before 
 | `started` | uint64 | Tick the event started. |
 | `ends` | uint64 | Tick the event ends. |
 | `metric` | utf8 | The day-close series measured: spark_p50, balance_p50 or low_condition_agents. |
-| `baseline` | int64, nullable | Mean of the metric over the days before the shock. Null: too few closes before the shock, so nothing is derived. |
-| `extreme` | int64, nullable | The close furthest from the baseline between the start and end days. Null: no baseline, or no close in that span. |
-| `recovered_day` | uint64, nullable | First day at or after the end day whose close is inside the recovery band. Null: not recovered yet, or no baseline. |
+| `baseline` | int64, nullable | Mean of the metric over the closes of the three game days before the start day, each taken before the shock started. Null: too few closes before the shock, so nothing is derived. |
+| `extreme` | int64, nullable | The close furthest from the baseline among the closes taken at or after the shock started, up to its end day. Null: no baseline, or no close in that span. |
+| `recovered_day` | uint64, nullable | Day of the first close taken at or after the shock's end tick that is inside the recovery band. Null: not recovered yet, or no baseline. |
 
