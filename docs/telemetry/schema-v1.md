@@ -1,0 +1,104 @@
+# Telemetry schema, schema version 1
+
+Generated from `lab::telemetry::TABLES`; do not edit by hand. Regenerate with `UPDATE_SCHEMA_DOC=1 cargo test -p lab schema_doc_is_current`.
+
+Each export directory holds one Parquet file per table, named `<table>.parquet`, and a `manifest.json` carrying the schema version, the run's seed, models and prompt template versions, the tick range and the row count of each table.
+
+Versioning rule: adding a column keeps the schema version. Renaming, retyping or removing a column bumps it (and the table name suffix). Nullable columns are marked `nullable`; null means unknown or not applicable, never zero, and any sum over a column with nulls is a floor.
+
+## llm_call_v1
+
+One row per model call: who asked, why, from which budget, with which prompt template, what it cost and how it ended.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `agent` | uint32 | Agent id the call was made for. |
+| `tick` | uint64 | World tick the call was made at. |
+| `day` | uint64 | Game day of `tick`. |
+| `purpose` | utf8 | Why the call was made: world_turn_persona, world_turn_money, owner_chat, narration or dream. |
+| `source` | utf8 | Whose allowance paid for it: world_spark, owner_channel or dream_allowance. |
+| `model` | utf8 | Model identifier the call was sent to. |
+| `template_version` | utf8 | Version of the prompt template used. |
+| `wake` | utf8 | JSON array of the wake reasons that triggered the call; `[]` when none. |
+| `context_chars` | uint64 | Characters in the prompt context. |
+| `output_chars` | uint64 | Characters in the model output; 0 when the call failed. |
+| `units` | uint64 | Cost units charged by the harness meter. |
+| `spark_charged` | uint64 | Spark actually deducted from the agent for this call. |
+| `prompt_tokens` | uint64 | Prompt tokens reported by the provider; 0 when the call failed. |
+| `completion_tokens` | uint64 | Completion tokens reported by the provider; 0 when the call failed. |
+| `cost_micros` | uint64, nullable | Cost in millionths of a USD. Null: the provider reported no cost, so any sum of this column is a floor, not a total. |
+| `latency_ms` | uint64 | Wall-clock latency of the call in milliseconds; 0 when the call failed. |
+| `attempt` | uint32 | Attempt number, starting at 1; above 1 is a retry. |
+| `outcome` | utf8 | How the call ended, as the outcome's type tag (submitted, invalid, fell_back_idle, blocked, failed, ...). |
+| `outcome_json` | utf8 | The full outcome as JSON, including any payload such as the validation error or the transient flag. |
+
+## tick_v1
+
+The event log: one row per logged tick, with the full input the world was given and the outcomes it reported. Replaying `input_json` reproduces the world.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `tick` | uint64 | World tick. |
+| `day` | uint64 | Game day of `tick`. |
+| `intents` | uint32 | Number of agent intents in the tick input. |
+| `outcomes` | uint32 | Number of outcomes the world reported for the tick. |
+| `input_json` | utf8 | The tick input as JSON: charges, intents, staff actions, flags, owner touches and event triggers. |
+| `outcomes_json` | utf8 | The outcome list as JSON, in the order the world produced it. |
+
+## day_close_v1
+
+One row per game-day close: the ledger's books and the economy and condition distribution at the close.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `day` | uint64 | Game day closed. |
+| `tick` | uint64 | World tick of the close. |
+| `ledger_tick` | uint64 | Tick the ledger was checked at. |
+| `ledger_sum` | int64 | Sum of every account balance; 0 when the books balance. |
+| `ledger_balanced` | boolean | True when `ledger_sum` is zero. |
+| `commons` | int64 | Commons balance; the issuer, so it runs negative. |
+| `money_supply` | int64 | Coins outside the commons: agents plus escrow. |
+| `escrow` | int64 | Coins held in escrow. |
+| `agents` | uint32 | Number of agents in the world. |
+| `balance_p10` | int64 | 10th percentile of agent balances (nearest rank). |
+| `balance_p50` | int64 | Median agent balance (nearest rank). |
+| `balance_p90` | int64 | 90th percentile of agent balances (nearest rank). |
+| `spark_p50` | uint64 | Median agent Spark level (nearest rank). |
+| `low_condition_agents` | uint32 | Agents with any of the Dim, Fraying or Unheard conditions. |
+| `drifters` | uint32 | Agents at Drifter standing. |
+| `citizens` | uint32 | Agents at Citizen standing. |
+| `luminaries` | uint32 | Agents at Luminary standing. |
+| `suspended_agents` | uint32 | Agents currently suspended by staff. |
+| `active_events` | uint32 | World events in force at the close. |
+
+## review_v1
+
+The human review queue, whole: every held item with its decision, so the queue is its own audit trail.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `id` | uint64 | Review item id. |
+| `agent` | uint32 | Agent whose content was held. |
+| `tick` | uint64 | World tick the content was held at. |
+| `kind` | utf8 | What the content is: agent_say, agent_reply, narration, owner_text or backstory. |
+| `text` | utf8 | The held text. |
+| `status` | utf8 | pending, cleared or upheld. |
+| `note` | utf8 | The reviewer's note when upheld; empty otherwise. |
+| `decided_tick` | uint64, nullable | Tick of the decision. Null: not decided yet. |
+
+## shock_impact_v1
+
+How each shock moved each day-close metric, against the mean of the days before it, and when the metric came back into its band.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `kind` | utf8 | Event kind: static_storm, spark_storm, echo_festival, schism or fire. |
+| `building` | uint64, nullable | Building id for a fire. Null: the event has no building. |
+| `source` | utf8 | Who started the event: deck, staff or scheduled. |
+| `started` | uint64 | Tick the event started. |
+| `ends` | uint64 | Tick the event ends. |
+| `metric` | utf8 | The day-close series measured: spark_p50, balance_p50 or low_condition_agents. |
+| `baseline` | int64, nullable | Mean of the metric over the days before the shock. Null: too few closes before the shock, so nothing is derived. |
+| `extreme` | int64, nullable | The close furthest from the baseline between the start and end days. Null: no baseline, or no close in that span. |
+| `recovered_day` | uint64, nullable | First day at or after the end day whose close is inside the recovery band. Null: not recovered yet, or no baseline. |
+
