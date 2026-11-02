@@ -29,7 +29,7 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `cost_micros` | uint64, nullable | Cost in millionths of a USD. Null: the provider reported no cost for a completed call, so a sum over such rows is a floor, not a total; or the call failed (`outcome` = failed), which is a known zero and does not make a sum a floor. |
 | `latency_ms` | uint64 | Wall-clock latency of the call in milliseconds; 0 when the call failed. |
 | `attempt` | uint32 | Attempt number, counted from 0 by the harness. World turn: 0 is the first call and 1 the retry after an invalid reply. Owner chat, narration and dream calls: always 0. |
-| `outcome` | utf8 | How the call ended, as the outcome's type tag (submitted, invalid, fell_back_idle, blocked, failed, ...). |
+| `outcome` | utf8 | How the call ended, as the outcome's type tag (submitted, invalid, fell_back_idle, blocked, classify_failed, failed, ...). `classify_failed`: the reply was valid but the L1 classifier failed (error or timeout), so the text was withheld; the model is not at fault. |
 | `outcome_json` | utf8 | The full outcome as JSON, including any payload such as the validation error or the transient flag. |
 | `error` | utf8 | Why a failed call failed, as a short class and never a body: `http <code>`, `transport`, `decode`, or `refused: not certified` (the certification gate refused the model). Empty when the call did not fail. |
 | `client_key` | utf8 | The client key of the intent the call's turn submitted, which joins the call to the `intents` and `outcomes` of `tick_v1.input_json` / `outcomes_json`. Empty when the turn submitted no intent. |
