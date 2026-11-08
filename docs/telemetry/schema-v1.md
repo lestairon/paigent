@@ -2,7 +2,7 @@
 
 Generated from `lab::telemetry::TABLES`; do not edit by hand. Regenerate with `UPDATE_SCHEMA_DOC=1 cargo test -p lab schema_doc_is_current`.
 
-Each export directory holds one Parquet file per table, named `<table>.parquet`, and a `manifest.json` carrying the schema version, the run's seed, models and prompt template versions, the tick range, the export time (`exported_at_unix`, seconds since the Unix epoch) and the row count of each table.
+An export directory holds one Parquet file per table, named `<table>.parquet`, and a `manifest.json` carrying the schema version, the build that made it (`build_id`), the run's seed, models and prompt template versions, the tick range, the export time (`exported_at_unix`, seconds since the Unix epoch) and the row count of each table. The lab writes two kinds of directory: a `day-<n>/` partition when game day `n` closes, holding every table over that day's ticks (day `n` is ticks `n` x 14400 up to the next day's first tick; day 0 starts at tick 1), and, at a stop or on the `export` command, the whole run held in one directory. Within a partition the tick-keyed tables (`llm_call_v1`, `tick_v1`, `ledger_delta_v1`) hold the rows whose `tick` falls in the day, `day_close_v1` the close of the day, `review_v1` the items held in the day and `shock_impact_v1` the shocks that started in it.
 
 Versioning rule: adding a column keeps the schema version. Renaming, retyping or removing a column bumps it (and the table name suffix). Nullable columns are marked `nullable`; null means unknown or not applicable, never zero. A sum of `llm_call_v1.cost_micros` is a floor, not a total, when a completed call reported no cost (a null on a row whose `outcome` is not `failed`); a failed call is a known zero.
 
@@ -33,6 +33,9 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `outcome_json` | utf8 | The full outcome as JSON, including any payload such as the validation error or the transient flag. |
 | `error` | utf8 | Why a failed call failed, as a short class and never a body: `http <code>`, `transport`, `decode`, or `refused: not certified` (the certification gate refused the model). Empty when the call did not fail. |
 | `client_key` | utf8 | The client key of the intent the call's turn submitted, which joins the call to the `intents` and `outcomes` of `tick_v1.input_json` / `outcomes_json`. Empty when the turn submitted no intent. |
+| `tier` | utf8 | What kind of work the call was, from `purpose`: live (world_turn_persona and world_turn_money), narrated (owner_chat and narration) or dream (dream). |
+| `cached_prompt_tokens` | uint64 | Prompt tokens the provider served from its cache, a part of `prompt_tokens`; 0 when none were reported or the call failed. |
+| `reasoning_tokens` | uint64 | Tokens the model spent reasoning, a part of `completion_tokens`; 0 when none were reported or the call failed. |
 
 ## tick_v1
 
@@ -46,6 +49,19 @@ The event log: one row per logged tick, with the full input the world was given 
 | `outcomes` | uint32 | Number of outcomes the world reported for the tick. |
 | `input_json` | utf8 | The tick input as JSON: charges, intents, staff actions, flags, owner touches and event triggers. |
 | `outcomes_json` | utf8 | The outcome list as JSON, in the order the world produced it. |
+| `state_hash` | utf8 | The world's state hash after this tick, as the store (or the sim) computed it. Replaying `input_json` from the starting world must reproduce it. |
+
+## ledger_delta_v1
+
+What each tick did to the coin ledger: one row per account whose balance changed at a tick, so the rows of one tick sum to zero. A tick that moved no coin has no row. A lab attached to a run already under way holds the deltas of the ticks it saw, not of those before it.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `tick` | uint64 | World tick whose step changed the balance. |
+| `day` | uint64 | Game day of `tick`. |
+| `account` | utf8 | The account: `commons`, `agent:<id>` or `escrow:<contract id>`. |
+| `delta` | int64 | Balance after the tick minus balance before it; never 0. |
+| `balance` | int64 | Balance after the tick. |
 
 ## day_close_v1
 
