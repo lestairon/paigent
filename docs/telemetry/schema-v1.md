@@ -36,6 +36,7 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `tier` | utf8 | What kind of work the call was, from `purpose`: live (world_turn_persona and world_turn_money), narrated (owner_chat and narration) or dream (dream). |
 | `cached_prompt_tokens` | uint64 | Prompt tokens the provider served from its cache, a part of `prompt_tokens`; 0 when none were reported or the call failed. |
 | `reasoning_tokens` | uint64 | Tokens the model spent reasoning, a part of `completion_tokens`; 0 when none were reported or the call failed. |
+| `endowment_json` | utf8 | The agent's base endowment as JSON (spark_refill_pct, integrity_recovery, resonance_recovery, social_yield_pct, skill_pct), from the world at export; the base never changes. Empty when the agent is not in the world. |
 
 ## tick_v1
 
