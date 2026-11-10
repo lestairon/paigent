@@ -136,3 +136,19 @@ How each shock moved each metric, measured on hourly samples (the economy and co
 | `recovered_day` | uint64, nullable | Game day of `recovered_tick`. Null: not recovered yet, or no baseline. |
 | `recovered_tick` | uint64, nullable | Tick of the first sample taken at or after `ends` that is inside the recovery band (baseline +/- 10 percent, at least 1). Null: not recovered yet, or no baseline. |
 
+## budget_skip_v1
+
+Turns skipped because the agent's Spark could not buy the required sections of their prompt, counted per game day, agent and brain. A skip makes no model call and writes no `llm_call_v1` row; the wake is kept and tried again on the next tick, so one stuck wake is one skip a tick. Counted by the lab as the turns ran; a resumed lab reads the stopped run's counts back from its state dir.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `day` | uint64 | Game day of the skips. |
+| `agent` | uint32 | Agent id. |
+| `brain` | utf8 | persona or money. |
+| `skips` | uint64 | Turns skipped that day. |
+| `beyond_reach` | uint64 | Of `skips`, those whose required prompt is larger than a full Spark bucket buys: no refill makes them affordable, only a change of state or wake reason does. |
+| `need_max` | uint64 | Largest required prompt among the skips, in chars. |
+| `budget_at_need_max` | uint64 | The context, in chars, the agent's Spark bought on the skip with the largest need. |
+| `first_tick` | uint64 | Tick of the day's first skip. |
+| `last_tick` | uint64 | Tick of the day's last skip. |
+
