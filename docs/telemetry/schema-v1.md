@@ -37,6 +37,7 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `cached_prompt_tokens` | uint64 | Prompt tokens the provider served from its cache, a part of `prompt_tokens`; 0 when none were reported or the call failed. |
 | `reasoning_tokens` | uint64 | Tokens the model spent reasoning, a part of `completion_tokens`; 0 when none were reported or the call failed. |
 | `endowment_json` | utf8 | The agent's base endowment as JSON (spark_refill_pct, integrity_recovery, resonance_recovery, social_yield_pct, skill_pct), from the world at export; the base never changes. Empty when the agent is not in the world. |
+| `rejected_excerpt` | utf8 | The first 120 characters of a world-turn reply that was refused as unparseable or too long (`outcome` = invalid with that error kind in `outcome_json`). Model text: it is HTML-escaped wherever shown and is never fed to any prompt. Never kept for a moderated reply (`outcome` = blocked). Empty otherwise, and in an export from before the column existed. |
 
 ## tick_v1
 
