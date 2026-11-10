@@ -34,8 +34,11 @@ the record or the money, not for its own sake.
   report and review plus a `progress.md` ledger under `.superpowers/sdd/<plan>/`
   → whole-branch review → paid run → result note in `bench/results/` → planning
   brief for the next plan.
-- The ledgers are untracked: `.superpowers/` is listed in `.git/info/exclude`
-  and `.superpowers/sdd/.gitignore` contains `*`.
+- The ledgers are tracked only in part. `.superpowers/` is listed in
+  `.git/info/exclude`, so nothing is added by default; six ledger directories
+  (92 files, 22 of them diff packages, 2.0 MB) were added by hand. The ledgers
+  for v0-C store/server/console, most of D1 economy, v0-D and the D1 retry
+  fixes exist only as untracked files in individual worktrees.
 - Decisions live in four places: "decided" tags in the design artifact, "Owner
   decisions" sections in plans, "Ruling:" lines in ledgers, and
   `docs/decisions/0001-state-store.md`.
@@ -229,9 +232,10 @@ and "query the graph for code". No architecture.
 
 ### 7.7 Tracking the ledgers
 
-`.superpowers/sdd/<plan>/` becomes tracked: `progress.md`, briefs, reports and
-reviews. The `review-*.diff` packages stay ignored; they are reproducible from
-git and are the bulk of the size. **(my call)**
+Every `.superpowers/sdd/<plan>/` is tracked by default, not by remembering to
+force-add it: `progress.md`, briefs, reports and reviews. The `review-*.diff`
+packages are ignored, and the 22 already tracked are untracked again; they are
+reproducible from git and are the bulk of the size. **(my call)**
 
 ### 7.8 The goal
 
