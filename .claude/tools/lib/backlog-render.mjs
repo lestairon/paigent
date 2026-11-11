@@ -1,0 +1,39 @@
+// Parsed backlog items → the generated index and the session-start digest. No IO.
+
+const MAX_SUMMARY_LINES = 8
+const SHOWN_FINDINGS = 2
+
+const valid = (items) => items.filter((it) => it.errors.length === 0)
+const ordered = (items, kind) =>
+  valid(items)
+    .filter((it) => it.meta.kind === kind)
+    .sort((a, b) => a.meta.order - b.meta.order)
+
+export function renderIndex(items) {
+  const rows = [...ordered(items, 'step'), ...ordered(items, 'criterion')].map(
+    ({ meta }) => `| ${meta.id} | ${meta.kind} | ${meta.status} | ${meta.title} | ${meta.plan ?? ''} |`,
+  )
+  return ['| id | kind | status | title | plan |', '|---|---|---|---|---|', ...rows].join('\n')
+}
+
+export function renderSummary(items, findings, run) {
+  const steps = ordered(items, 'step')
+  const criteria = ordered(items, 'criterion')
+  const count = (list, status) => list.filter((it) => it.meta.status === status).length
+  const unclosed = steps.filter((it) => it.meta.status !== 'closed')
+  const open = criteria.filter((it) => it.meta.status === 'open')
+
+  const lines = [
+    `backlog: ${steps.length} steps (${count(steps, 'closed')} closed) · ${criteria.length} criteria (${count(criteria, 'met')} met, ${count(criteria, 'failed')} failed)`,
+  ]
+  const [current, next] = unclosed
+  lines.push(current ? `current: ${current.meta.id} ${current.meta.title} [${current.meta.status}]` : 'current: none, every step is closed')
+  if (next) lines.push(`next: ${next.meta.id} ${next.meta.title}`)
+  if (open.length > 0) lines.push(`open criteria: ${open.map((it) => it.meta.id).join(', ')}`)
+  if (run) lines.push(`run in progress: ${run.name} on ${run.db}, cap $${run.max_usd}, since ${run.started}`)
+  if (findings.length > 0) {
+    lines.push(`errors: ${findings.length} — run node .claude/tools/backlog-check.mjs --check`)
+    for (const f of findings.slice(0, SHOWN_FINDINGS)) lines.push(`  ✗ ${f.id}: ${f.rule} — ${f.message}`)
+  }
+  return lines.slice(0, MAX_SUMMARY_LINES)
+}
