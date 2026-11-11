@@ -1,0 +1,91 @@
+// Text of one backlog item file → parsed item. No IO, never throws.
+// Format: docs/superpowers/plans/2026-11-10-pipeline-state.md, Task 1.
+
+const REQUIRED = ['id', 'title', 'kind', 'status', 'order']
+const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g
+const DATED = /^-\s+(\d{4}-\d{2}-\d{2})\s+—\s+(.*)$/
+
+const unquote = (s) => (s.length >= 2 && s.startsWith('"') && s.endsWith('"') ? s.slice(1, -1) : s)
+
+function parseValue(raw) {
+  const v = raw.trim()
+  if (v.startsWith('[') && v.endsWith(']')) {
+    const inner = v.slice(1, -1).trim()
+    return inner === '' ? [] : inner.split(',').map((x) => unquote(x.trim()))
+  }
+  return unquote(v)
+}
+
+function parseFrontmatter(lines, errors) {
+  const meta = {}
+  if (lines[0] !== '---') {
+    errors.push('no frontmatter: the file must start with ---')
+    return { meta, bodyStart: 0 }
+  }
+  const end = lines.indexOf('---', 1)
+  if (end === -1) {
+    errors.push('unterminated frontmatter: no closing ---')
+    return { meta, bodyStart: lines.length }
+  }
+  for (let i = 1; i < end; i++) {
+    const line = lines[i]
+    if (line.trim() === '') continue
+    const m = /^([a-z_]+):\s*(.*)$/.exec(line)
+    if (!m) {
+      errors.push(`frontmatter line ${i + 1} is not "key: value"`)
+      continue
+    }
+    meta[m[1]] = parseValue(m[2])
+  }
+  for (const key of REQUIRED) {
+    if (meta[key] === undefined || meta[key] === '') errors.push(`missing required key: ${key}`)
+  }
+  if (meta.order !== undefined) {
+    if (/^-?\d+$/.test(String(meta.order))) meta.order = Number(meta.order)
+    else errors.push(`order must be an integer, got "${meta.order}"`)
+  }
+  return { meta, bodyStart: end + 1 }
+}
+
+function sectionLines(lines, start, heading) {
+  const out = []
+  let inside = false
+  for (let i = start; i < lines.length; i++) {
+    const line = lines[i]
+    if (line.startsWith('## ')) {
+      inside = line.trim() === `## ${heading}`
+      continue
+    }
+    if (inside && line.startsWith('- ')) out.push(line)
+  }
+  return out
+}
+
+export function parseItem(text, file) {
+  const errors = []
+  const lines = String(text).split(/\r?\n/)
+  const { meta, bodyStart } = parseFrontmatter(lines, errors)
+
+  const evidence = []
+  for (const line of sectionLines(lines, bodyStart, 'Evidence')) {
+    const m = DATED.exec(line)
+    if (!m) {
+      errors.push(`evidence line needs a leading date (- YYYY-MM-DD — …): ${line}`)
+      continue
+    }
+    evidence.push({ date: m[1], text: m[2], links: [...m[2].matchAll(LINK)].map((x) => x[1]) })
+  }
+
+  const decisions = []
+  for (const line of sectionLines(lines, bodyStart, 'Decisions')) {
+    const m = DATED.exec(line)
+    const who = m ? /^(owner|ruling)\s+—\s+(.*)$/.exec(m[2]) : null
+    if (!m || !who) {
+      errors.push(`decision line must read "- YYYY-MM-DD — owner|ruling — …": ${line}`)
+      continue
+    }
+    decisions.push({ date: m[1], who: who[1], text: who[2] })
+  }
+
+  return { file, meta, evidence, decisions, errors }
+}
