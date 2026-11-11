@@ -283,6 +283,10 @@ reproducible from git and are the bulk of the size. **(my call)**
 - That agents, hooks and settings load from the directory a session is opened
   in, so a session opened at the root and working in a worktree gets the root's
   configuration.
+  **Verified 2026-11-11 for the first half:** a one-shot session opened at the
+  repo root after the merge had the two digest lines in its context. A session
+  opened inside a worktree loads that worktree's copy of `.claude/`, which is
+  the branch's version, not `main`'s.
 - That a permission rule can force an approval prompt for the paid form of
   `scripts/run-real.sh` while leaving `dry-run` and `certify` free.
 - That the graph's background refresh picks up a merge to `main` without a
