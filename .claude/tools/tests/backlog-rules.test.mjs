@@ -111,3 +111,36 @@ test('parse: one finding per parse error, id falls back to the file name', () =>
   assert.equal(f[0].id, 'broken.md')
   assert.match(f[0].message, /unterminated/)
 })
+
+test('bad-commit: a closed step must name a hex commit id, not a branch or expression', () => {
+  for (const commit of ['main', 'HEAD', 'abc1234~1']) {
+    const f = checkItems([item({ id: 'S1', status: 'closed', commit })], { exists: () => true, onMain: () => true })
+    assert.deepEqual(rules(f), ['bad-commit'], commit)
+  }
+})
+
+test('closed-not-on-main: a commit that is not an object in the repo says so', () => {
+  const f = checkItems([item({ id: 'S1', status: 'closed', commit: 'deadbee' })], { exists: () => true, onMain: () => 'missing' })
+  assert.deepEqual(rules(f), ['closed-not-on-main'])
+  assert.match(f[0].message, /deadbee is not a commit in this repository/)
+})
+
+test('main-unresolved: with requireGit, closed steps that cannot be checked are one finding', () => {
+  const closed = [item({ id: 'S1', status: 'closed', commit: 'abc1234' }), item({ id: 'S2', status: 'closed', commit: 'abc1235', order: 2 })]
+  const f = checkItems(closed, { exists: () => true, onMain: () => null, requireGit: true })
+  assert.deepEqual(rules(f), ['main-unresolved'])
+  assert.deepEqual(checkItems(closed, { exists: () => true, onMain: () => null }), [])
+})
+
+test('judged-without-note: a directory, or a path that escapes bench/results, is not a run note', () => {
+  const crit = (link) => item({ id: 'K1', kind: 'criterion', status: 'met' }, { evidence: [{ date: '2026-11-10', text: 'x', links: [link] }] })
+  const f = { exists: () => true, isFile: (p) => p !== 'bench/results' && p !== 'bench/results/' , onMain: () => null }
+  assert.deepEqual(rules(checkItems([crit('bench/results/')], f)), ['judged-without-note'])
+  assert.deepEqual(rules(checkItems([crit('bench/results/../../docs/p.md')], f)), ['judged-without-note'])
+  assert.deepEqual(checkItems([crit('./bench/results/n.md#section')], f), [])
+})
+
+test('missing-path: an anchor or a leading ./ does not make an existing file look missing', () => {
+  const it = item({ id: 'S1' }, { evidence: [{ date: '2026-11-10', text: 'x', links: ['./docs/a.md#part'] }] })
+  assert.deepEqual(checkItems([it], { exists: (p) => p === 'docs/a.md', onMain: () => null }), [])
+})

@@ -42,9 +42,19 @@ test('summary: findings are counted, two are shown, and the whole stays within 8
   assert.match(lines[7], /S1.*m1/)
 })
 
-test('summary: unparseable items are not counted as steps', () => {
+test('summary: with an unreadable item file the digest does not claim a current step or totals', () => {
   const broken = { file: 'b.md', meta: {}, evidence: [], decisions: [], errors: ['x'] }
-  assert.equal(renderSummary([...ITEMS, broken], [], null)[0], 'backlog: 3 steps (1 closed) · 2 criteria (1 met, 0 failed)')
+  const closed = [item({ id: 'S1', status: 'closed', order: 1 })]
+  const lines = renderSummary([...closed, broken], [{ id: 'b.md', rule: 'parse', message: 'b.md: x' }], null)
+  assert.equal(lines[0], 'backlog: 1 item file unreadable — the counts and current step are unknown')
+  assert.ok(!lines.some((l) => /every step is closed|^current: none/.test(l)), lines.join('\n'))
+  assert.match(lines[1], /^errors: 1/)
+})
+
+test('summary: marker fields cannot add lines to the digest', () => {
+  const lines = renderSummary(ITEMS, [], { name: 'a\nb\nc', db: 'd\r\ne', max_usd: 1, started: 't', pid: 9 })
+  assert.equal(lines.length, 5)
+  assert.equal(lines[4], 'run in progress: a b c on d e, cap $1, since t')
 })
 
 test('index: ordered by order whatever the input order, with the plan column', () => {

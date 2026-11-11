@@ -40,7 +40,8 @@ test('--summary exits 0 and reports errors when an item is unparseable', () => {
   const r = run(root, '--summary')
   assert.equal(r.code, 0)
   assert.match(r.out, /^errors: \d+ — run/m)
-  assert.match(r.out, /current: S1/)
+  assert.match(r.out, /1 item file unreadable/)
+  assert.doesNotMatch(r.out, /^current:/m)
 })
 
 test('--check exits 1 and names the file for an unparseable item', () => {
@@ -131,4 +132,53 @@ test('an unknown flag exits 2 with usage on stderr', () => {
   const r = run(tmp(), '--bogus')
   assert.equal(r.code, 2)
   assert.match(r.err, /usage/)
+})
+
+test('--summary ignores a run marker whose pid is 0, negative or not an integer', () => {
+  const root = tmp()
+  item(root, 'S1', step('S1', 1, 'planned'))
+  for (const pid of [0, -1, 1, 1.5, '12', null]) {
+    put(root, '.claude/.cache/run.json', JSON.stringify({ name: 'r', db: 'd', max_usd: 2, started: 't', pid }))
+    assert.doesNotMatch(run(root, '--summary').out, /run in progress/, `pid ${JSON.stringify(pid)}`)
+  }
+})
+
+test('--check reports main-unresolved when closed steps exist and there is no main branch', () => {
+  const root = tmp()
+  item(root, 'S1', step('S1', 1, 'closed', 'commit: deadbee\n'))
+  run(root)
+  const r = run(root, '--check')
+  assert.equal(r.code, 1)
+  assert.match(r.out, /main-unresolved/)
+})
+
+test('--check says so when a closed step names a commit that is not in the repository', () => {
+  const root = tmp()
+  git(root, 'init', '-q', '-b', 'main')
+  put(root, 'a.txt', 'a')
+  git(root, 'add', '.')
+  git(root, 'commit', '-q', '-m', 'one')
+  item(root, 'S1', step('S1', 1, 'closed', 'commit: deadbee\n'))
+  run(root)
+  assert.match(run(root, '--check').out, /S1: closed-not-on-main — commit deadbee is not a commit in this repository/)
+})
+
+test('a met criterion linking the bench/results directory itself is judged-without-note', () => {
+  const root = tmp()
+  put(root, 'bench/results/n.md', 'note')
+  item(root, 'K1', '---\nid: K1\ntitle: "k"\nkind: criterion\nstatus: met\norder: 1\n---\n## Evidence\n- 2026-11-10 — passed ([notes](bench/results/))\n')
+  run(root)
+  assert.match(run(root, '--check').out, /K1: judged-without-note/)
+})
+
+test('a backlog.md with a begin marker and no end marker is reported and left untouched', () => {
+  const root = tmp()
+  item(root, 'S1', step('S1', 1, 'planned'))
+  const text = '# Backlog\n\n<!-- backlog:index:begin -->\nhand text that must survive\n'
+  put(root, '.claude/backlog.md', text)
+  const w = run(root)
+  assert.equal(w.code, 1)
+  assert.match(w.out, /index-markers/)
+  assert.equal(run(root).code, 1)
+  assert.equal(readFileSync(join(root, '.claude/backlog.md'), 'utf8'), text)
 })

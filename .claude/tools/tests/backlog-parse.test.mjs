@@ -80,3 +80,17 @@ test('an empty inline list parses to an empty array', () => {
   assert.deepEqual(it.errors, [])
   assert.deepEqual(it.meta.tests, [])
 })
+
+const HEAD = '---\nid: S1\ntitle: "t"\nkind: step\nstatus: planned\norder: 1\n'
+
+test('a duplicated key is an error, not last-one-wins', () => {
+  assert.match(parseItem(`${HEAD}status: closed\n---\n`, 'x.md').errors[0], /duplicate key: status/)
+})
+
+test('tests must be an inline list', () => {
+  assert.match(parseItem(`${HEAD}tests: K2\n---\n`, 'x.md').errors[0], /tests must be an inline list/)
+})
+
+test('a scalar key may not be a list', () => {
+  assert.match(parseItem(`${HEAD}commit: [a, b]\n---\n`, 'x.md').errors[0], /commit must be a single value/)
+})

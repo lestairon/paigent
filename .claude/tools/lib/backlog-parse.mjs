@@ -35,7 +35,18 @@ function parseFrontmatter(lines, errors) {
       errors.push(`frontmatter line ${i + 1} is not "key: value"`)
       continue
     }
+    if (Object.hasOwn(meta, m[1])) {
+      errors.push(`duplicate key: ${m[1]} (line ${i + 1})`)
+      continue
+    }
     meta[m[1]] = parseValue(m[2])
+  }
+  for (const [key, value] of Object.entries(meta)) {
+    if (key === 'tests') {
+      if (!Array.isArray(value)) errors.push('tests must be an inline list, e.g. [K1, K2]')
+    } else if (Array.isArray(value)) {
+      errors.push(`${key} must be a single value, not a list`)
+    }
   }
   for (const key of REQUIRED) {
     if (meta[key] === undefined || meta[key] === '') errors.push(`missing required key: ${key}`)
