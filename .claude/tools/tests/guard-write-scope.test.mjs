@@ -47,6 +47,16 @@ const rows = [
   // absolute paths outside the project
   ['Edit', '/etc/passwd', PLANNER, 'deny'],
   ['Edit', '/work/project-other/docs/superpowers/plans/x.md', PLANNER, 'deny'],
+  // a task worktree one level under .worktrees/ counts, only for the allowed dirs
+  ['Edit', '.worktrees/foo/docs/superpowers/plans/x.md', PLANNER, null],
+  ['Write', `${PROJECT}/.worktrees/foo/.superpowers/sdd/p/task-1-brief.md`, PLANNER, null],
+  ['Edit', '.worktrees/foo/crates/x.rs', PLANNER, 'deny'],
+  ['Edit', '.worktrees-old/foo/docs/superpowers/plans/x.md', PLANNER, 'deny'],
+  ['Edit', '.worktrees/a/b/docs/superpowers/plans/x.md', PLANNER, 'deny'],
+  ['Edit', '.worktrees/docs/superpowers/plans/x.md', PLANNER, 'deny'],
+  ['Edit', '.worktrees/foo/docs/superpowers/plans/../../../crates/x.rs', PLANNER, 'deny'],
+  ['Edit', '.worktrees/foo/.superpowers/sdd/p/x.md', ['.superpowers/sdd'], null],
+  ['Edit', '.worktrees/foo/docs/superpowers/plans/x.md', ['.superpowers/sdd'], 'deny'],
   // the reviewer's narrower scope
   ['Edit', '.superpowers/sdd/p/task-1-review.md', ['.superpowers/sdd'], null],
   ['Edit', 'docs/superpowers/plans/x.md', ['.superpowers/sdd'], 'deny'],

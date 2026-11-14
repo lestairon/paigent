@@ -13,8 +13,9 @@
 # Usage: guard-write-scope.sh <allowed-dir> [<allowed-dir> ...]
 # Each directory is repo-relative. A write is allowed when its path, resolved
 # against the project directory ($CLAUDE_PROJECT_DIR, else two levels above
-# this script), is inside one of them. `..` segments are resolved first, so
-# they cannot climb out. Anything else gets a deny decision the model can read.
+# this script), is inside one of them, or inside the same directory of a task
+# worktree one level under <project>/.worktrees/. `..` segments are resolved
+# first, so they cannot climb out. Anything else gets a deny decision the model can read.
 #
 # Behaviour copied from anmar's guard-write-scope.sh. Differences: the path is
 # normalised (anmar matched the raw prefix), and the whole check is one node
@@ -44,10 +45,16 @@ node -e '
     }
     if (file === "") return
     const abs = resolve(root, file)
-    const inside = (dir) => {
-      const rel = relative(resolve(root, dir), abs)
+    const within = (base) => {
+      const rel = relative(base, abs)
       return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel))
     }
+    // A task worktree sits one level under <root>/.worktrees/; its allowed
+    // directories count as well. Two levels down, or .worktrees-old, do not.
+    const wtRel = relative(resolve(root, ".worktrees"), abs)
+    const wtName = within(resolve(root, ".worktrees")) ? wtRel.split(sep)[0] : ""
+    const inside = (dir) =>
+      within(resolve(root, dir)) || (wtName !== "" && within(resolve(root, ".worktrees", wtName, dir)))
     if (allowed.some(inside)) return
     const shown = relative(resolve(root), abs)
     const where = shown.startsWith("..") ? abs : shown
