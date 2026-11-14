@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# PreToolUse(Write|Edit) hook: restricts an agent's writes to a set of
+# directories. Used from an agent's frontmatter, so the restriction lives with
+# the agent it constrains:
+#
+#   hooks:
+#     PreToolUse:
+#       - matcher: "Write|Edit"
+#         hooks:
+#           - type: command
+#             command: bash "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.sh" .superpowers/sdd
+#
+# Usage: guard-write-scope.sh <allowed-dir> [<allowed-dir> ...]
+# Each directory is repo-relative. A write is allowed when its path, resolved
+# against the project directory ($CLAUDE_PROJECT_DIR, else two levels above
+# this script), is inside one of them. `..` segments are resolved first, so
+# they cannot climb out. Anything else gets a deny decision the model can read.
+#
+# Behaviour copied from anmar's guard-write-scope.sh. Differences: the path is
+# normalised (anmar matched the raw prefix), and the whole check is one node
+# call. This hook's purpose is to return a decision, so it may deny; in every
+# other case (no directories given, no file path, unparseable input, no node)
+# it allows and exits 0: no set -e, stderr discarded, never fails a session.
+# Symlinks are not resolved.
+
+HERE="${BASH_SOURCE[0]%/*}"
+ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$HERE/../.." 2>/dev/null && pwd)}"
+
+[[ $# -eq 0 ]] && exit 0
+command -v node >/dev/null 2>&1 || exit 0
+
+node -e '
+  const { resolve, relative, isAbsolute, sep } = require("node:path")
+  const [root, ...allowed] = process.argv.slice(1)
+  let raw = ""
+  process.stdin.on("data", (d) => (raw += d))
+  process.stdin.on("end", () => {
+    let file = ""
+    try {
+      const v = JSON.parse(raw)?.tool_input?.file_path
+      file = typeof v === "string" ? v : ""
+    } catch {
+      return
+    }
+    if (file === "") return
+    const abs = resolve(root, file)
+    const inside = (dir) => {
+      const rel = relative(resolve(root, dir), abs)
+      return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel))
+    }
+    if (allowed.some(inside)) return
+    const shown = relative(resolve(root), abs)
+    const where = shown.startsWith("..") ? abs : shown
+    const reason =
+      "This agent may only write inside: " + allowed.join(" ") + ". It attempted to write " + where + ".\n\n" +
+      "If the change genuinely belongs in that file, report it in your output and let the orchestrator route it to an agent that owns the path. Do not work around this by writing elsewhere."
+    process.stdout.write(JSON.stringify({
+      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason },
+    }))
+  })
+' "$ROOT" "$@" 2>/dev/null
+
+exit 0
