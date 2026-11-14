@@ -8,6 +8,7 @@
 // hook-not-found.
 
 // Agent types Claude Code provides itself; no .claude/agents file is needed.
+const MODEL_NAMES = new Set(['fable', 'opus', 'sonnet', 'haiku'])
 const BUILT_IN_AGENTS = new Set(['Explore', 'Plan', 'general-purpose', 'claude', 'claude-code-guide', 'statusline-setup'])
 
 const SETTINGS = '.claude/settings.json'
@@ -18,9 +19,27 @@ const scansPaths = (p) => p === 'CLAUDE.md' || p === '.claude/links.md' || isSki
 
 const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, '$2')
 
+// Splits on commas that are not inside braces, so `crates/{a,b}/**` stays whole.
+function splitTopLevel(s) {
+  const parts = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '{') depth++
+    else if (s[i] === '}') depth = Math.max(0, depth - 1)
+    else if (s[i] === ',' && depth === 0) {
+      parts.push(s.slice(start, i))
+      start = i + 1
+    }
+  }
+  parts.push(s.slice(start))
+  return parts.map(unquote).filter((x) => x !== '')
+}
+
 // → { fields: Map<key, value>, lists: Map<key, string[]>, body } or null when
 // the text has no frontmatter. Handles `key: value`, `key:` followed by
-// `- item` lines, and `key: [a, b]`; that is all the pipeline's files use.
+// `- item` lines (indented or not), and `key: [a, b]`; that is all the
+// pipeline's files use. A scalar value is also its own one-item list.
 function parseFrontmatter(text) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text)
   if (!m) return null
@@ -28,31 +47,36 @@ function parseFrontmatter(text) {
   const lists = new Map()
   let current = null
   for (const line of m[1].split(/\r?\n/)) {
-    const item = /^\s+-\s+(.*)$/.exec(line)
-    if (item && current !== null) {
+    const item = /^\s*-\s+(.*)$/.exec(line)
+    if (item && current !== null && fields.get(current) === '') {
       lists.get(current).push(unquote(item[1]))
       continue
     }
     const kv = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line)
     if (!kv) continue
     const [, key, value] = kv
-    fields.set(key, value.trim())
+    const v = value.trim()
+    fields.set(key, v)
     current = key
-    lists.set(key, [])
-    const inline = /^\[(.*)\]$/.exec(value.trim())
-    if (inline) lists.get(key).push(...inline[1].split(',').map(unquote).filter((s) => s !== ''))
+    const inline = /^\[(.*)\]$/.exec(v)
+    if (inline) lists.set(key, splitTopLevel(inline[1]))
+    else lists.set(key, v === '' || /^[>|][+-]?$/.test(v) ? [] : [unquote(v)])
   }
   return { fields, lists, body: text.slice(m[0].length) }
 }
 
 // A backticked string is a repo path when it has a `/`, no space, `<`, `*` or
 // `$`, and its first segment is an existing top-level entry. A trailing
-// `:line`, a trailing `/` and a leading `./` are not part of the path.
+// `:line` suffixes, a `#anchor`, a trailing `/` and a leading `./` are not part of
+// the path; `../` paths and `path::symbol` are not repo paths.
 function candidatePaths(text) {
   const out = []
   for (const m of text.matchAll(/`([^`\n]+)`/g)) {
-    let s = m[1].replace(/^\.\//, '').replace(/(?::\d+(?:-\d+)?|#L\d+(?:-L?\d+)?)$/, '')
-    if (!s.includes('/') || /[\s<*$]/.test(s)) continue
+    const s = m[1]
+      .replace(/^\.\//, '')
+      .replace(/#.*$/, '')
+      .replace(/(?::\d+(?:-\d+)?)+$/, '')
+    if (!s.includes('/') || /[\s<*$]/.test(s) || s.includes('::') || s.startsWith('../')) continue
     out.push(s.replace(/\/+$/, ''))
   }
   return out
@@ -77,7 +101,7 @@ function unknownAgents(file, exists) {
   for (const m of file.text.matchAll(/\bspawn\s+`([\w-]+)`/gi)) names.push(m[1])
   const findings = []
   for (const name of new Set(names)) {
-    if (BUILT_IN_AGENTS.has(name) || exists(`.claude/agents/${name}.md`)) continue
+    if (BUILT_IN_AGENTS.has(name) || MODEL_NAMES.has(name.toLowerCase()) || exists(`.claude/agents/${name}.md`)) continue
     findings.push({ file: file.path, rule: 'unknown-agent', message: `names agent \`${name}\` but .claude/agents/${name}.md does not exist` })
   }
   return findings
@@ -142,7 +166,7 @@ function hookFindings(file, exists, isExecutable) {
   const findings = []
   const seen = new Set()
   for (const command of hookCommands(json.hooks ?? {})) {
-    for (const m of command.matchAll(/(?:\$\{?CLAUDE_PROJECT_DIR\}?\/|(?<![\w./-]))(\.claude\/[^\s"'|;&)]+)/g)) {
+    for (const m of command.matchAll(/(?:\$\{?CLAUDE_PROJECT_DIR\}?["']?\/|(?<![\w./-]))(\.claude\/[^\s"'|;&)]+)/g)) {
       const path = m[1]
       if (seen.has(`${command}\0${path}`)) continue
       seen.add(`${command}\0${path}`)

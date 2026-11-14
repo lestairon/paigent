@@ -5,7 +5,8 @@
 #
 # --summary prints at most 8 lines, runs no git, writes nothing and exits 0.
 # After the digest, preflight.mjs --quiet adds at most 3 lines, and only when
-# the configuration has a stale reference; it writes nothing.
+# the configuration has a stale reference; it writes nothing. The timeouts
+# (5s + 3s) sum to less than the hook's 10s limit in settings.json.
 # This script degrades quietly: no set -e, only shell builtins before the
 # guard, stderr discarded, and an unconditional exit 0, so a branch without the
 # tool, or a machine without node, never fails session start.
@@ -16,13 +17,13 @@ PREFLIGHT="$HERE/../tools/preflight.mjs"
 
 if command -v node >/dev/null 2>&1 && [[ -f "$TOOL" ]]; then
   if command -v timeout >/dev/null 2>&1; then
-    timeout 8 node "$TOOL" --summary 2>/dev/null || true
+    timeout 5 node "$TOOL" --summary 2>/dev/null || true
   else
     node "$TOOL" --summary 2>/dev/null || true
   fi
   if [[ -f "$PREFLIGHT" ]]; then
     if command -v timeout >/dev/null 2>&1; then
-      timeout 8 node "$PREFLIGHT" --quiet 2>/dev/null | head -n 3 || true
+      timeout 3 node "$PREFLIGHT" --quiet 2>/dev/null | head -n 3 || true
     else
       node "$PREFLIGHT" --quiet 2>/dev/null | head -n 3 || true
     fi

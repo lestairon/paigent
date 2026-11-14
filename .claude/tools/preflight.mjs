@@ -72,10 +72,12 @@ const executable = (p) => {
 // --check never writes; the no-flag mode would rewrite the index.
 function backlogLines(root) {
   if (!existsSync(join(root, '.claude', 'backlog', 'items'))) return []
-  const r = spawnSync(process.execPath, [join(HERE, 'backlog-check.mjs'), '--check', '--root', root], { encoding: 'utf8' })
-  const lines = r.stdout.split('\n').filter((l) => l.startsWith('- ✗ '))
+  const r = spawnSync(process.execPath, [join(HERE, 'backlog-check.mjs'), '--check', '--root', root], { encoding: 'utf8', timeout: 2500 })
+  // a timeout or a failed spawn degrades quietly: no output, no finding
+  if (r.error || r.status === null) return []
+  const lines = (r.stdout ?? '').split('\n').filter((l) => l.startsWith('- ✗ '))
   if (lines.length === 0 && r.status !== 0) {
-    return [`- ✗ .claude/backlog: backlog-check — exited ${r.status ?? 'abnormally'} without a finding${r.stderr.trim() ? `: ${r.stderr.trim().split('\n')[0]}` : ''}`]
+    return [`- ✗ .claude/backlog: backlog-check — exited ${r.status ?? 'abnormally'} without a finding${(r.stderr ?? '').trim() ? `: ${r.stderr.trim().split('\n')[0]}` : ''}`]
   }
   return lines
 }

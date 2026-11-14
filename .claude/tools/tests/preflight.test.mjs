@@ -155,6 +155,41 @@ test('hook-not-found: a command with no .claude script, and invalid JSON, are ha
   assert.deepEqual(rules(check([{ path: '.claude/settings.json', text: '{ nope' }])), ['hook-not-found'])
 })
 
+test('hook-not-found: both quoting forms of $CLAUDE_PROJECT_DIR are checked', () => {
+  const inside = 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/gone.sh"'
+  const outside = 'bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/gone.sh'
+  const braces = 'bash "${CLAUDE_PROJECT_DIR}"/.claude/hooks/gone.sh'
+  for (const c of [inside, outside, braces]) assert.deepEqual(rules(check([settings(c)])), ['hook-not-found'], c)
+  const okOutside = 'bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/plain.sh'
+  assert.deepEqual(check([settings(okOutside)]), [])
+  // run directly, the closing-quote form still needs the executable bit
+  assert.deepEqual(rules(check([settings('"$CLAUDE_PROJECT_DIR"/.claude/hooks/plain.sh')])), ['hook-not-found'])
+  assert.deepEqual(check([settings('"$CLAUDE_PROJECT_DIR"/.claude/hooks/ok.sh')]), [])
+})
+
+test('rule-without-paths: an unindented list, a scalar glob and brace globs in inline lists are read', () => {
+  assert.deepEqual(check([rule('paths:\n- crates/**\n- docs/*.md\n')]), [])
+  assert.deepEqual(check([rule('paths: crates/**/*.rs\n')]), [])
+  assert.deepEqual(check([rule('paths: "crates/**"\n')]), [])
+  assert.deepEqual(check([rule('paths: [crates/{core,x}/**, docs/**]\n')]), [])
+  // the prefix of `crates/{core,x}/**` is `crates`, so a bad second glob is still caught
+  const f = check([rule('paths: [crates/**, gone/{a,b}/**]\n')])
+  assert.deepEqual(rules(f), ['rule-without-paths'])
+  assert.match(f[0].message, /gone/)
+  assert.deepEqual(rules(check([rule('paths: gone/**\n')])), ['rule-without-paths'])
+})
+
+test('missing-path: ../ paths, #anchors, :line:col suffixes and path::symbol are not findings', () => {
+  const text = '`../a/b` `docs/design/real.md#section` `docs/design/real.md:12:5` `docs/design/real.md::symbol` `docs/design/real.md#L3-L9`'
+  assert.deepEqual(check([{ path: 'CLAUDE.md', text }]), [])
+  // and an anchor or line suffix does not hide a missing file
+  assert.deepEqual(rules(check([{ path: 'CLAUDE.md', text: '`docs/gone.md#top` `docs/gone2.md:1:2`' }])), ['missing-path', 'missing-path'])
+})
+
+test('unknown-agent: model names are not agents', () => {
+  assert.deepEqual(check([skill('Never spawn `fable` or `opus`; spawn `Sonnet`, spawn `haiku`.\n')]), [])
+})
+
 // --- CLI ---------------------------------------------------------------
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'preflight.mjs')
