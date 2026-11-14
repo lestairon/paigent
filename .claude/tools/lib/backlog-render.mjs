@@ -25,7 +25,7 @@ export function renderSummary(items, findings, run) {
   const open = criteria.filter((it) => it.meta.status === 'open')
 
   const unreadable = items.length - valid(items).length
-  const runLine = run ? [`run in progress: ${oneLine(run.name)} on ${oneLine(run.db)}, cap $${oneLine(run.max_usd)}, since ${oneLine(run.started)}`] : []
+  const runLine = run ? [`run in progress: ${oneLine(run.name)} on ${oneLine(run.db)}, cap $${oneLine(run.max_usd)}, since ${oneLine(run.started)}${typeof run.worktree === 'string' && oneLine(run.worktree) !== '' ? `, worktree ${oneLine(run.worktree)}` : ''}`] : []
   const errorLines =
     findings.length > 0
       ? [

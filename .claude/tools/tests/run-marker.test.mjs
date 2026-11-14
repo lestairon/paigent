@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -44,6 +44,34 @@ test('write records the run; the digest shows it; clear removes it', () => {
   assert.equal(c.code, 0, c.err)
   assert.equal(existsSync(file(root)), false)
   assert.doesNotMatch(summary(root), /run in progress/)
+})
+
+test('write stores --worktree and --state-dir as given; the digest names the worktree', () => {
+  const root = withItem(tmp())
+  const w = marker('write', '--root', root, '--name', 'n', '--db', 'd', '--max-usd', '1', '--pid', String(process.pid), '--worktree', 'rel/wt', '--state-dir', '/s/state')
+  assert.equal(w.code, 0, w.err)
+  const run = JSON.parse(readFileSync(file(root), 'utf8'))
+  assert.equal(run.worktree, 'rel/wt')
+  assert.equal(run.state_dir, '/s/state')
+  assert.match(summary(root), /, worktree rel\/wt$/m)
+})
+
+test('write without --worktree records the cwd git toplevel and no state_dir', () => {
+  const root = tmp()
+  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout.trim()
+  const w = marker('write', '--root', root, '--name', 'n', '--db', 'd', '--max-usd', '1', '--pid', String(process.pid))
+  assert.equal(w.code, 0, w.err)
+  const run = JSON.parse(readFileSync(file(root), 'utf8'))
+  assert.equal(run.worktree, top)
+  assert.equal('state_dir' in run, false)
+})
+
+test('write outside a git checkout records the cwd', () => {
+  const root = tmp()
+  const cwd = tmp()
+  const r = spawnSync(process.execPath, [MARKER, 'write', '--root', root, '--name', 'n', '--db', 'd', '--max-usd', '1', '--pid', String(process.pid)], { encoding: 'utf8', cwd, env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(cwd) } })
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(JSON.parse(readFileSync(file(root), 'utf8')).worktree, realpathSync(cwd))
 })
 
 test('clear with no marker exits 0', () => {

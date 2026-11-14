@@ -1,7 +1,7 @@
 // Decides whether a shell command starts a paid run. Pure: no I/O.
 //
 // Within a segment the check is positional-free: a word ending in run-real.sh
-// followed by certify, run or resume, or a `lab` word with --openrouter and no
+// or run-worlds.sh followed by certify, run or resume, or a `lab` word with --openrouter and no
 // --dry-run, is paid wherever it sits. Known false positive, accepted:
 // `cat scripts/run-real.sh run`.
 //
@@ -14,6 +14,11 @@
 
 const SHELLS = new Set(['bash', 'sh', 'zsh'])
 const PAID_VERBS = new Set(['certify', 'run', 'resume'])
+// Launchers whose run, certify and resume forms spend money. run-worlds.sh
+// starts run-real.sh for every world in a set; its check form is free.
+const LAUNCHERS = ['run-real.sh', 'run-worlds.sh']
+// `cargo run --bin=lab` and `-p=lab` spell the program inside the flag.
+const isLab = (w) => endsWithPath(w.replace(/^(--bin|--package|-p)=/, ''), 'lab')
 const MAX_DEPTH = 5
 
 // → string[][] : segments, each a list of unquoted words.
@@ -112,13 +117,13 @@ function checkSegment(words, depth) {
         }
       }
     }
-    if (endsWithPath(w, 'run-real.sh') && words[i + 1] !== undefined) {
+    if (LAUNCHERS.some((l) => endsWithPath(w, l)) && words[i + 1] !== undefined) {
       // a redirect glued to the verb (`run>log`) is not part of the verb
       const verb = words[i + 1].replace(/[0-9]*[<>&].*$/, '')
       if (PAID_VERBS.has(verb)) return { paid: true, why: `${w} ${verb} starts a paid run` }
     }
   }
-  if (words.some((w) => endsWithPath(w, 'lab')) && words.includes('--openrouter') && !words.includes('--dry-run')) {
+  if (words.some(isLab) && words.includes('--openrouter') && !words.includes('--dry-run')) {
     return { paid: true, why: 'lab --openrouter starts a paid run and spends real money' }
   }
   return NOT_PAID

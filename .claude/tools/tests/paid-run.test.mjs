@@ -9,6 +9,19 @@ const HOOK = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'hooks', 
 
 const rows = [
   ['scripts/run-real.sh run', true],
+  // run-worlds.sh: run and certify are paid, check is free
+  ['AW_DB_SUFFIX=run KEY_LEFT=3.10 scripts/run-worlds.sh run 2026-11-vs-pilot', true],
+  ['scripts/run-worlds.sh certify 2026-11-vs-s1 2026-11-vs-s2', true],
+  ['bash -c "scripts/run-worlds.sh run d"', true],
+  ['cd /r && setsid nohup scripts/run-worlds.sh run d > l 2>&1 &', true],
+  ['timeout 7200 scripts/run-worlds.sh run>log d', true],
+  ['AW_DB_SUFFIX=run KEY_LEFT=3.10 scripts/run-worlds.sh check 2026-11-vs-pilot', false],
+  ['cat scripts/run-worlds.sh', false],
+  ['git commit -m "run-worlds.sh run documented"', false],
+  // flag=value spellings of the lab program
+  ['cargo run --bin=lab -- --openrouter', true],
+  ['cargo run -p=lab -- --openrouter --max-usd 1', true],
+  ['cargo run --package=lab -- --openrouter --dry-run', false],
   ['AW_RUN_DIR=2026-11-d1-shock AW_DB=agent-world-d1-2 bash ./scripts/run-real.sh resume', true],
   ['cd /repo && setsid nohup scripts/run-real.sh certify > log 2>&1 &', true],
   ['target/release/lab --openrouter --roster r.json --max-usd 2.00', true],

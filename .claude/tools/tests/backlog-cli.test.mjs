@@ -113,6 +113,8 @@ test('--summary shows a run whose process is alive and ignores one whose process
   const marker = (pid) => put(root, '.claude/.cache/run.json', JSON.stringify({ name: 'D1 shock', db: 'aw-d1-2', max_usd: 2, started: '2026-11-10T09:00Z', pid }))
   marker(process.pid)
   assert.match(run(root, '--summary').out, /^run in progress: D1 shock on aw-d1-2, cap \$2, since 2026-11-10T09:00Z$/m)
+  put(root, '.claude/.cache/run.json', JSON.stringify({ name: 'D1 shock', db: 'aw-d1-2', max_usd: 2, started: '2026-11-10T09:00Z', pid: process.pid, worktree: '/r/.worktrees/w' }))
+  assert.match(run(root, '--summary').out, /^run in progress: D1 shock on aw-d1-2, cap \$2, since 2026-11-10T09:00Z, worktree \/r\/\.worktrees\/w$/m)
   const dead = spawnSync(process.execPath, ['-e', '0'])
   marker(dead.pid)
   assert.doesNotMatch(run(root, '--summary').out, /run in progress/)

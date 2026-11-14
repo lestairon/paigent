@@ -33,6 +33,14 @@ test('summary: a run in progress gets its own line', () => {
   assert.equal(lines[4], 'run in progress: D1 shock on agent-world-d1-2, cap $2, since 2026-11-10T09:00Z')
 })
 
+test('summary: a run marker with a worktree names it on the same line', () => {
+  const lines = renderSummary(ITEMS, [], { name: 'D1 shock', db: 'aw', max_usd: 2, started: 't', pid: 1, worktree: '/r/.worktrees/x\ny' })
+  assert.equal(lines.length, 5)
+  assert.equal(lines[4], 'run in progress: D1 shock on aw, cap $2, since t, worktree /r/.worktrees/x y')
+  const empty = renderSummary(ITEMS, [], { name: 'n', db: 'd', max_usd: 2, started: 't', pid: 1, worktree: '  ' })
+  assert.equal(empty[4], 'run in progress: n on d, cap $2, since t')
+})
+
 test('summary: findings are counted, two are shown, and the whole stays within 8 lines', () => {
   const findings = Array.from({ length: 12 }, (_, i) => ({ id: `S${i}`, rule: 'missing-path', message: `m${i}` }))
   const lines = renderSummary(ITEMS, findings, { name: 'r', db: 'd', max_usd: 1, started: 't', pid: 1 })
