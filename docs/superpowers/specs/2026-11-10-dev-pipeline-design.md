@@ -287,8 +287,15 @@ reproducible from git and are the bulk of the size. **(my call)**
   repo root after the merge had the two digest lines in its context. A session
   opened inside a worktree loads that worktree's copy of `.claude/`, which is
   the branch's version, not `main`'s.
-- That a permission rule can force an approval prompt for the paid form of
-  `scripts/run-real.sh` while leaving `dry-run` and `certify` free.
+- The paid-run gate. **Verified 2026-11-14 by probing the library and the hook
+  with command strings:** the paid forms are `certify`, `run` and `resume` of
+  `scripts/run-real.sh` and of `scripts/run-worlds.sh`, and the lab binary with
+  `--openrouter` and no `--dry-run`; `dry-run`, `resume-check`, `fill-delta` and
+  `run-worlds.sh check` are free. The gate is a PreToolUse hook
+  (`.claude/hooks/paid-run-gate.sh`) returning an "ask" decision. Still to
+  confirm at the first real `/world-run`: that the prompt appears with the
+  auto-mode classifier on; if not, the `permissions.ask` fallback in the plan's
+  Task 1 Step 11.
 - That the graph's background refresh picks up a merge to `main` without a
   manual re-index.
 - That `spike/state-store` (13 commits not on `main` in that form) is fully

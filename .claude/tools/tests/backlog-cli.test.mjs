@@ -120,6 +120,32 @@ test('--summary shows a run whose process is alive and ignores one whose process
   assert.doesNotMatch(run(root, '--summary').out, /run in progress/)
 })
 
+test('--summary in a worktree root shows the main checkout\'s live run marker', () => {
+  const base = tmp()
+  const wt = join(base, 'wt')
+  item(wt, 'S1', step('S1', 1, 'planned'))
+  put(wt, '.git', `gitdir: ${join(base, 'main', '.git', 'worktrees', 'w')}\n`)
+  put(base, 'main/.git/worktrees/w/commondir', '../..\n')
+  put(base, 'main/.claude/.cache/run.json', JSON.stringify({ name: 'main run', db: 'aw-x', max_usd: 1, started: 't0', pid: process.pid, worktree: '/r/wt' }))
+  assert.match(run(wt, '--summary').out, /^run in progress: main run on aw-x, cap \$1, since t0, worktree \/r\/wt$/m)
+  put(wt, '.claude/.cache/run.json', JSON.stringify({ name: 'own run', db: 'aw-y', max_usd: 2, started: 't1', pid: process.pid }))
+  const out = run(wt, '--summary').out
+  assert.match(out, /^run in progress: own run on aw-y/m)
+  assert.doesNotMatch(out, /main run/)
+})
+
+test('--summary survives a broken .git file', () => {
+  for (const text of ['garbage\n', `gitdir: /nonexistent/x\n`, '']) {
+    const root = tmp()
+    item(root, 'S1', step('S1', 1, 'planned'))
+    put(root, '.git', text)
+    const r = run(root, '--summary')
+    assert.equal(r.code, 0)
+    assert.match(r.out, /current: S1/)
+    assert.doesNotMatch(r.out, /run in progress/)
+  }
+})
+
 test('--summary survives a corrupt run marker', () => {
   const root = tmp()
   item(root, 'S1', step('S1', 1, 'planned'))

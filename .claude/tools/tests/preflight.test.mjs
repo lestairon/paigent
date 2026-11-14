@@ -72,13 +72,12 @@ test('missing-path: skills, agents and rules are scanned too', () => {
   assert.deepEqual(rules(f), ['missing-path', 'missing-path', 'missing-path'])
 })
 
-test('missing-path: a template with <, a glob, a variable, a URL, a spaced string and a bare word are not paths', () => {
+test('missing-path: a template with <, a glob, a variable, a URL and a bare word are not paths', () => {
   const text = [
     '`docs/superpowers/plans/<date>-<slug>.md`',
     '`docs/*.md`',
     '`docs/$X/y.md`',
     '`https://example.com/docs/x`',
-    '`docs/two words.md`',
     '`nothing`',
     '`other/thing.md`', // first segment is not a top-level entry
     '`~/projects/x/y`',
@@ -250,6 +249,18 @@ test('CLI: --exit-zero prints the findings but exits 0; without it the same repo
   assert.equal(zero.code, 0)
   assert.match(zero.out, /^- ✗ CLAUDE\.md: missing-path — .*docs\/gone\.md/m)
   assert.equal(run(root, '--quiet').code, 1)
+})
+
+test('missing-path: a tool named in a ${CLAUDE_PROJECT_DIR} command is checked word by word', () => {
+  const f = check([skill('Run `node ${CLAUDE_PROJECT_DIR}/.claude/tools/nope.mjs --check`.\n')])
+  assert.deepEqual(rules(f), ['missing-path'])
+  assert.match(f[0].message, /`\.claude\/tools\/nope\.mjs`/)
+  assert.deepEqual(check([skill('Run `node ${CLAUDE_PROJECT_DIR}/.claude/agents/reviewer.md --check` and `bash $CLAUDE_PROJECT_DIR/.claude/hooks/ok.sh`.\n')]), [])
+})
+
+test('a command is checked word by word but templates, home paths and URLs are skipped', () => {
+  assert.deepEqual(check([skill('`git worktree add .worktrees/<id> -b step/<id>` `ls -d ~/x/y` `see https://e.com/a` `cat docs/design/real.md`\n')]), [])
+  assert.deepEqual(rules(check([skill('`cat docs/design/real.md docs/gone.md`\n')])), ['missing-path'])
 })
 
 test('CLI: a usage error exits 2', () => {

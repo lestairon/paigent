@@ -7,6 +7,7 @@ tools:
   - Glob
   - Grep
   - Bash
+  - Write
   - Edit
   - mcp__codebase-memory-mcp__search_graph
   - mcp__codebase-memory-mcp__trace_path

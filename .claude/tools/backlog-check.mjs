@@ -9,7 +9,7 @@
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseItem } from './lib/backlog-parse.mjs'
 import { checkItems } from './lib/backlog-rules.mjs'
@@ -50,9 +50,28 @@ function gitFacts(root) {
   }
 }
 
-function liveRun(root) {
+// The main checkout of a worktree root, read from files only (no git, so
+// --summary stays git-free): <root>/.git is a file `gitdir: X`, X/commondir
+// names the common git dir (relative to X), and its parent is the checkout.
+// → a path, or null when root is not a worktree or anything cannot be read.
+function mainCheckoutOf(root) {
   try {
-    const run = JSON.parse(readFileSync(join(root, '.claude', '.cache', 'run.json'), 'utf8'))
+    const dotGit = join(root, '.git')
+    if (!statSync(dotGit).isFile()) return null
+    const m = /^gitdir:\s*(.+?)\s*$/m.exec(readFileSync(dotGit, 'utf8'))
+    if (!m) return null
+    const gitdir = resolve(root, m[1])
+    const common = readFileSync(join(gitdir, 'commondir'), 'utf8').trim()
+    if (common === '') return null
+    return dirname(resolve(gitdir, common))
+  } catch {
+    return null
+  }
+}
+
+function readLiveRun(dir) {
+  try {
+    const run = JSON.parse(readFileSync(join(dir, '.claude', '.cache', 'run.json'), 'utf8'))
     // 0 and negative pids address process groups and pid 1 is always alive:
     // none of them can show that this run is.
     if (!Number.isInteger(run.pid) || run.pid <= 1) return null
@@ -61,6 +80,15 @@ function liveRun(root) {
   } catch {
     return null
   }
+}
+
+// The root's own marker first, then the main checkout's, where run-marker.mjs
+// writes it.
+function liveRun(root) {
+  const own = readLiveRun(root)
+  if (own) return own
+  const main = mainCheckoutOf(root)
+  return main ? readLiveRun(main) : null
 }
 
 // → { start, end } of the generated region, null when the file has no markers

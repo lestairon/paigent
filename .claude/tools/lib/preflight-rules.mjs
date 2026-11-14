@@ -65,19 +65,27 @@ function parseFrontmatter(text) {
   return { fields, lists, body: text.slice(m[0].length) }
 }
 
-// A backticked string is a repo path when it has a `/`, no space, `<`, `*` or
+// A backticked word is a repo path when it has a `/`, no `<`, `*` or
 // `$`, and its first segment is an existing top-level entry. A trailing
 // `:line` suffixes, a `#anchor`, a trailing `/` and a leading `./` are not part of
 // the path; `../` paths and `path::symbol` are not repo paths.
+//
+// A backticked command (it has spaces) is checked word by word, after a
+// leading `${CLAUDE_PROJECT_DIR}/` or `$CLAUDE_PROJECT_DIR/` is stripped from
+// each word, so `node ${CLAUDE_PROJECT_DIR}/.claude/tools/x.mjs --check`
+// checks `.claude/tools/x.mjs`.
 function candidatePaths(text) {
   const out = []
   for (const m of text.matchAll(/`([^`\n]+)`/g)) {
-    const s = m[1]
-      .replace(/^\.\//, '')
-      .replace(/#.*$/, '')
-      .replace(/(?::\d+(?:-\d+)?)+$/, '')
-    if (!s.includes('/') || /[\s<*$]/.test(s) || s.includes('::') || s.startsWith('../')) continue
-    out.push(s.replace(/\/+$/, ''))
+    for (const word of m[1].trim().split(/\s+/)) {
+      const s = word
+        .replace(/^\$\{CLAUDE_PROJECT_DIR\}\/|^\$CLAUDE_PROJECT_DIR\//, '')
+        .replace(/^\.\//, '')
+        .replace(/#.*$/, '')
+        .replace(/(?::\d+(?:-\d+)?)+$/, '')
+      if (!s.includes('/') || /[<*$]/.test(s) || s.includes('::') || s.startsWith('../')) continue
+      out.push(s.replace(/\/+$/, ''))
+    }
   }
   return out
 }

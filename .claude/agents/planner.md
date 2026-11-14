@@ -39,7 +39,7 @@ You are the planner. You write one plan and change nothing else; your writes are
 - header lines `**Goal:**`, `**Architecture:**`, `**Tech Stack:**`, `**Spec:**` and `**Backlog item:** <id>`, where the id names an existing item;
 - `## Owner decisions` (optional; every entry starts with a date or `OPEN`), `## Global Constraints` (including the full check to run before each commit), `## Review Focus`, then `### Context`;
 - tasks as `### Task N: <title>`, numbered from 1 without gaps, each with `**Files:**` (Create, Modify, Test), `**Interfaces:**` (Consumes, Produces) and `- [ ] **Step N: …**` steps whose last step is the commit, with the commit message.
-Run `node .claude/tools/validate-plan.mjs <plan>` and fix every finding before you report.
+The orchestrator runs `validate-plan.mjs` on your plan and sends the findings back once; match the plan format exactly.
 
 **Run safety.** If the session digest shows a run in progress, build only with `CARGO_TARGET_DIR` set to a directory outside that worktree.
 

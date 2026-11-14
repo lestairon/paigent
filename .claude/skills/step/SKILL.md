@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -26,6 +26,10 @@ once the worktree exists, so they act on the branch's files.
 
 ## 1. Premise (read-only, on the current checkout)
 
+0. If `git rev-parse --show-toplevel` is not the main checkout (the session is
+   inside a worktree), stop and tell the owner to open the session at the repo
+   root: from a worktree session the write guard denies the planner's writes
+   into the step's worktree.
 1. Resolve the argument to an item in `.claude/backlog/items/`. If none fits, the
    item is created in section 2, `status: planned`, with the next free `S` id.
 2. Stop and report if the item has no `spec` or the spec file is missing; if any
@@ -122,8 +126,8 @@ over them. On any conflict, `git merge --abort`, stop and report; do not
 resolve it. No push.
 Then set the item's frontmatter `status: closed` and `commit: <merge sha>` (hex,
 the merge's tip), add a dated evidence line, run `backlog-check.mjs --root <repo root>` (exit 0),
-and commit the item and `.claude/backlog.md` on `main`. Keep the branch (the
-item's `branch:` names it); remove the worktree only if it is clean, with
+and commit the item and `.claude/backlog.md` on `main`. Keep the branch: it is
+the record of the merged work, and the item's `branch:` names it. Remove the worktree only if it is clean, with
 `git worktree remove <path>`, never `--force`. If `index_status` still shows
 the old commit a minute after the merge, re-index.
 

@@ -11,6 +11,10 @@
 // message that mentions run-real.sh is not a segment. The one exception is
 // the string given to `bash -c`, `sh -c`, `zsh -c` or `eval`, which is itself
 // scanned as a command.
+//
+// A text scanner cannot see: variable indirection (`S=scripts/run-real.sh; $S
+// run`), `script -c`, `tmux new …`, `ssh host '…'`, or a script file that is
+// written and then run.
 
 const SHELLS = new Set(['bash', 'sh', 'zsh'])
 const PAID_VERBS = new Set(['certify', 'run', 'resume'])
