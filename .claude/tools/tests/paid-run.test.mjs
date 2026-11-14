@@ -126,6 +126,12 @@ test('hook fails closed on malformed stdin that mentions run-real.sh', () => {
   assert.equal(JSON.parse(r.out).hookSpecificOutput.permissionDecision, 'ask')
 })
 
+test('hook fails closed on malformed stdin that mentions run-worlds.sh', () => {
+  const r = hook('{not json scripts/run-worlds.sh run 2026-11-vs-s1')
+  assert.equal(r.code, 0)
+  assert.equal(JSON.parse(r.out).hookSpecificOutput.permissionDecision, 'ask')
+})
+
 test('hook fails closed on malformed stdin that mentions --openrouter', () => {
   const r = hook('{not json lab --openrouter')
   assert.equal(r.code, 0)

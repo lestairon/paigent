@@ -5,7 +5,7 @@
 # otherwise it prints nothing. It always exits 0.
 #
 # It fails closed: if node is missing, times out or cannot read the JSON, and
-# the raw input mentions run-real.sh or --openrouter, it asks anyway. Only
+# the raw input mentions run-real.sh, run-worlds.sh or --openrouter, it asks anyway. Only
 # shell builtins are used before node runs, so an empty PATH still works.
 
 # Absolute, so the hook works whether it is called by a relative or absolute
@@ -56,8 +56,8 @@ if command -v node >/dev/null 2>&1 && [[ -f "$LIB" ]]; then
   fi
 fi
 
-if [[ "$INPUT" == *run-real.sh* || "$INPUT" == *--openrouter* ]]; then
-  ask "the input mentions run-real.sh or --openrouter and could not be checked"
+if [[ "$INPUT" == *run-real.sh* || "$INPUT" == *run-worlds.sh* || "$INPUT" == *--openrouter* ]]; then
+  ask "the input mentions run-real.sh, run-worlds.sh or --openrouter and could not be checked"
 fi
 
 exit 0
