@@ -12,11 +12,24 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/paid-run-gate.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   },
   "permissions": {
     "allow": [
-      "Bash(node .claude/tools/backlog-check.mjs:*)"
+      "Bash(node .claude/tools/backlog-check.mjs:*)",
+      "Bash(node .claude/tools/run-marker.mjs:*)"
     ]
   }
 }
