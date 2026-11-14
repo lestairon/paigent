@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+// preflight: checks the dev-pipeline configuration (CLAUDE.md, links, skills,
+// agents, rules, hook scripts) against the repo, and runs backlog-check.mjs
+// --check, so a stale reference is found before a session relies on it.
+//   preflight.mjs [--quiet] [--root <dir>]
+//   --quiet   print nothing when clean
+//   --root D  act on D instead of this repo (tests)
+// Prints `- ✗ <file>: <rule> — <message>` per finding. Exit 1 on findings,
+// 0 otherwise, 2 on a usage error. Reads only; never writes. The rules live in
+// lib/preflight-rules.mjs.
+
+import { spawnSync } from 'node:child_process'
+import { accessSync, constants, existsSync, readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { checkConfig } from './lib/preflight-rules.mjs'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const USAGE = 'usage: preflight.mjs [--quiet] [--root <dir>]\n'
+
+function parseArgs(argv) {
+  const opts = { quiet: false, root: join(HERE, '..', '..') }
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    if (a === '--quiet') opts.quiet = true
+    else if (a === '--root' && argv[i + 1] !== undefined) opts.root = argv[++i]
+    else return null
+  }
+  return opts
+}
+
+function listDir(root, rel) {
+  try {
+    return readdirSync(join(root, rel)).sort()
+  } catch {
+    return []
+  }
+}
+
+// Repo-relative paths of every file the rules read, in a stable order.
+function filePaths(root) {
+  const paths = ['CLAUDE.md', '.claude/links.md']
+  for (const d of listDir(root, '.claude/skills')) paths.push(`.claude/skills/${d}/SKILL.md`)
+  for (const f of listDir(root, '.claude/agents')) if (f.endsWith('.md')) paths.push(`.claude/agents/${f}`)
+  for (const f of listDir(root, '.claude/rules')) if (f.endsWith('.md')) paths.push(`.claude/rules/${f}`)
+  paths.push('.claude/settings.json')
+  return paths
+}
+
+function loadFiles(root) {
+  const files = []
+  for (const path of filePaths(root)) {
+    try {
+      files.push({ path, text: readFileSync(join(root, path), 'utf8') })
+    } catch {
+      // absent (or a skill directory without SKILL.md): nothing to check
+    }
+  }
+  return files
+}
+
+const executable = (p) => {
+  try {
+    accessSync(p, constants.X_OK)
+    return true
+  } catch {
+    return false
+  }
+}
+
+// The ✗ lines of backlog-check --check, only where the repo has a backlog.
+// --check never writes; the no-flag mode would rewrite the index.
+function backlogLines(root) {
+  if (!existsSync(join(root, '.claude', 'backlog', 'items'))) return []
+  const r = spawnSync(process.execPath, [join(HERE, 'backlog-check.mjs'), '--check', '--root', root], { encoding: 'utf8' })
+  const lines = r.stdout.split('\n').filter((l) => l.startsWith('- ✗ '))
+  if (lines.length === 0 && r.status !== 0) {
+    return [`- ✗ .claude/backlog: backlog-check — exited ${r.status ?? 'abnormally'} without a finding${r.stderr.trim() ? `: ${r.stderr.trim().split('\n')[0]}` : ''}`]
+  }
+  return lines
+}
+
+function main() {
+  const opts = parseArgs(process.argv.slice(2))
+  if (!opts) {
+    process.stderr.write(USAGE)
+    return 2
+  }
+  const findings = checkConfig({
+    files: loadFiles(opts.root),
+    exists: (p) => existsSync(join(opts.root, p)),
+    isExecutable: (p) => executable(join(opts.root, p)),
+  })
+  const lines = [...findings.map((f) => `- ✗ ${f.file}: ${f.rule} — ${f.message}`), ...backlogLines(opts.root)]
+  if (lines.length > 0) process.stdout.write(`${lines.join('\n')}\n`)
+  else if (!opts.quiet) process.stdout.write('preflight: configuration matches the repo\n')
+  return lines.length === 0 ? 0 : 1
+}
+
+process.exitCode = main()

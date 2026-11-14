@@ -1,0 +1,173 @@
+// Pure checks of the dev-pipeline configuration against the repo.
+//
+// checkConfig({ files, exists, isExecutable? }) → [{ file, rule, message }]
+//   files         [{ path, text }]: repo-relative path with forward slashes
+//   exists(path)  true when the repo-relative path exists
+//   isExecutable  optional; used for hook scripts run directly (not via bash)
+// Rules: missing-path, unknown-agent, bad-frontmatter, rule-without-paths,
+// hook-not-found.
+
+// Agent types Claude Code provides itself; no .claude/agents file is needed.
+const BUILT_IN_AGENTS = new Set(['Explore', 'Plan', 'general-purpose', 'claude', 'claude-code-guide', 'statusline-setup'])
+
+const SETTINGS = '.claude/settings.json'
+const isSkill = (p) => /^\.claude\/skills\/[^/]+\/SKILL\.md$/.test(p)
+const isAgent = (p) => /^\.claude\/agents\/[^/]+\.md$/.test(p)
+const isRule = (p) => /^\.claude\/rules\/[^/]+\.md$/.test(p)
+const scansPaths = (p) => p === 'CLAUDE.md' || p === '.claude/links.md' || isSkill(p) || isAgent(p) || isRule(p)
+
+const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, '$2')
+
+// → { fields: Map<key, value>, lists: Map<key, string[]>, body } or null when
+// the text has no frontmatter. Handles `key: value`, `key:` followed by
+// `- item` lines, and `key: [a, b]`; that is all the pipeline's files use.
+function parseFrontmatter(text) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text)
+  if (!m) return null
+  const fields = new Map()
+  const lists = new Map()
+  let current = null
+  for (const line of m[1].split(/\r?\n/)) {
+    const item = /^\s+-\s+(.*)$/.exec(line)
+    if (item && current !== null) {
+      lists.get(current).push(unquote(item[1]))
+      continue
+    }
+    const kv = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line)
+    if (!kv) continue
+    const [, key, value] = kv
+    fields.set(key, value.trim())
+    current = key
+    lists.set(key, [])
+    const inline = /^\[(.*)\]$/.exec(value.trim())
+    if (inline) lists.get(key).push(...inline[1].split(',').map(unquote).filter((s) => s !== ''))
+  }
+  return { fields, lists, body: text.slice(m[0].length) }
+}
+
+// A backticked string is a repo path when it has a `/`, no space, `<`, `*` or
+// `$`, and its first segment is an existing top-level entry. A trailing
+// `:line`, a trailing `/` and a leading `./` are not part of the path.
+function candidatePaths(text) {
+  const out = []
+  for (const m of text.matchAll(/`([^`\n]+)`/g)) {
+    let s = m[1].replace(/^\.\//, '').replace(/(?::\d+(?:-\d+)?|#L\d+(?:-L?\d+)?)$/, '')
+    if (!s.includes('/') || /[\s<*$]/.test(s)) continue
+    out.push(s.replace(/\/+$/, ''))
+  }
+  return out
+}
+
+function missingPaths(file, exists) {
+  const findings = []
+  const seen = new Set()
+  for (const p of candidatePaths(file.text)) {
+    if (seen.has(p)) continue
+    seen.add(p)
+    const first = p.split('/')[0]
+    if (first === '' || !exists(first)) continue
+    if (!exists(p)) findings.push({ file: file.path, rule: 'missing-path', message: `\`${p}\` does not exist` })
+  }
+  return findings
+}
+
+function unknownAgents(file, exists) {
+  const names = []
+  for (const m of file.text.matchAll(/^[ \t]*agent:[ \t]*["']?([\w-]+)["']?[ \t]*$/gm)) names.push(m[1])
+  for (const m of file.text.matchAll(/\bspawn\s+`([\w-]+)`/gi)) names.push(m[1])
+  const findings = []
+  for (const name of new Set(names)) {
+    if (BUILT_IN_AGENTS.has(name) || exists(`.claude/agents/${name}.md`)) continue
+    findings.push({ file: file.path, rule: 'unknown-agent', message: `names agent \`${name}\` but .claude/agents/${name}.md does not exist` })
+  }
+  return findings
+}
+
+function frontmatterFindings(file) {
+  const fm = parseFrontmatter(file.text)
+  const kind = isSkill(file.path) ? 'skill' : 'agent'
+  const required = kind === 'skill' ? ['name', 'description'] : ['name', 'description', 'tools']
+  const bad = (message) => ({ file: file.path, rule: 'bad-frontmatter', message })
+  if (!fm) return [bad(`${kind} has no frontmatter; needs ${required.join(', ')}`)]
+  const missing = required.filter((k) => !fm.fields.has(k))
+  const findings = missing.length > 0 ? [bad(`${kind} frontmatter lacks ${missing.join(', ')}`)] : []
+  if (kind === 'agent' && !/^[ \t]*output-contract:/m.test(fm.body)) findings.push(bad('agent body has no `output-contract:` line'))
+  return findings
+}
+
+// The directory a glob needs to exist: its leading segments free of glob
+// characters. A glob with no glob characters at all names a file or a
+// directory, so its parent must exist (or itself, with a trailing slash).
+function literalPrefix(glob) {
+  const segs = glob.replace(/^\.\//, '').split('/')
+  const lit = []
+  for (const s of segs) {
+    if (/[*?[\]{}]/.test(s)) return lit.join('/')
+    lit.push(s)
+  }
+  if (lit[lit.length - 1] === '') lit.pop()
+  else lit.pop()
+  return lit.join('/')
+}
+
+function ruleFindings(file, exists) {
+  const bad = (message) => ({ file: file.path, rule: 'rule-without-paths', message })
+  const fm = parseFrontmatter(file.text)
+  const globs = fm?.lists.get('paths') ?? []
+  if (globs.length === 0) return [bad('rule has no `paths:` frontmatter list')]
+  const findings = []
+  for (const g of globs) {
+    const prefix = literalPrefix(g)
+    if (prefix !== '' && !exists(prefix)) findings.push(bad(`glob \`${g}\` points into \`${prefix}\`, which does not exist`))
+  }
+  return findings
+}
+
+function* hookCommands(node) {
+  if (Array.isArray(node)) for (const n of node) yield* hookCommands(n)
+  else if (node && typeof node === 'object') {
+    if (typeof node.command === 'string') yield node.command
+    for (const v of Object.values(node)) if (typeof v === 'object') yield* hookCommands(v)
+  }
+}
+
+function hookFindings(file, exists, isExecutable) {
+  const bad = (message) => ({ file: file.path, rule: 'hook-not-found', message })
+  let json
+  try {
+    json = JSON.parse(file.text)
+  } catch (e) {
+    return [bad(`settings.json is not valid JSON: ${e instanceof Error ? e.message : String(e)}`)]
+  }
+  const findings = []
+  const seen = new Set()
+  for (const command of hookCommands(json.hooks ?? {})) {
+    for (const m of command.matchAll(/(?:\$\{?CLAUDE_PROJECT_DIR\}?\/|(?<![\w./-]))(\.claude\/[^\s"'|;&)]+)/g)) {
+      const path = m[1]
+      if (seen.has(`${command}\0${path}`)) continue
+      seen.add(`${command}\0${path}`)
+      if (!exists(path)) {
+        findings.push(bad(`hook script \`${path}\` does not exist`))
+        continue
+      }
+      // `bash script` and `node script` need no executable bit; a script run
+      // directly does.
+      const before = command.slice(0, m.index).replace(/["']$/, '')
+      const interpreted = /(?:^|[\s;&|(])(?:bash|sh|zsh|node)\s+(?:-[\w-]+\s+)*$/.test(before)
+      if (!interpreted && isExecutable && !isExecutable(path)) findings.push(bad(`hook script \`${path}\` is run directly but is not executable`))
+    }
+  }
+  return findings
+}
+
+export function checkConfig({ files, exists, isExecutable }) {
+  const findings = []
+  for (const file of files) {
+    if (scansPaths(file.path)) findings.push(...missingPaths(file, exists))
+    if (isSkill(file.path)) findings.push(...unknownAgents(file, exists))
+    if (isSkill(file.path) || isAgent(file.path)) findings.push(...frontmatterFindings(file))
+    if (isRule(file.path)) findings.push(...ruleFindings(file, exists))
+    if (file.path === SETTINGS) findings.push(...hookFindings(file, exists, isExecutable))
+  }
+  return findings
+}

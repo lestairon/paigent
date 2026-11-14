@@ -29,7 +29,8 @@
   "permissions": {
     "allow": [
       "Bash(node .claude/tools/backlog-check.mjs:*)",
-      "Bash(node .claude/tools/run-marker.mjs:*)"
+      "Bash(node .claude/tools/run-marker.mjs:*)",
+      "Bash(node .claude/tools/preflight.mjs:*)"
     ]
   }
 }
