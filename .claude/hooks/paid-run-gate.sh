@@ -8,7 +8,10 @@
 # the raw input mentions run-real.sh or --openrouter, it asks anyway. Only
 # shell builtins are used before node runs, so an empty PATH still works.
 
-HERE="${BASH_SOURCE[0]%/*}"
+# Absolute, so the hook works whether it is called by a relative or absolute
+# path (cd and pwd are builtins).
+if [[ "${BASH_SOURCE[0]}" == */* ]]; then DIR="${BASH_SOURCE[0]%/*}"; else DIR=.; fi
+HERE=$(cd "$DIR" 2>/dev/null && pwd)
 LIB="$HERE/../tools/lib/paid-run.mjs"
 
 IFS= read -r -d '' INPUT
@@ -21,7 +24,9 @@ ask() {
 # and exits 3 when the input cannot be read as a hook payload.
 JS='
 import { readFileSync } from "node:fs"
-const { isPaidRun } = await import(process.argv[1])
+import { resolve } from "node:path"
+import { pathToFileURL } from "node:url"
+const { isPaidRun } = await import(pathToFileURL(resolve(process.argv[1])).href)
 let command
 try {
   command = JSON.parse(readFileSync(0, "utf8"))?.tool_input?.command

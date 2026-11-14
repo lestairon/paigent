@@ -40,6 +40,26 @@ const rows = [
   ['./lab --openrouter --dry-run', false],
   ['lab --roster r.json', false],
   ['scripts/run-real.sh', false],
+  // fix round 1: wrappers, glued redirects, keywords, cargo run
+  ['timeout 7200 scripts/run-real.sh run', true],
+  ['time scripts/run-real.sh run', true],
+  ['exec scripts/run-real.sh run', true],
+  ['nice -n 10 scripts/run-real.sh run', true],
+  ['stdbuf -oL scripts/run-real.sh run | tee log', true],
+  ['command scripts/run-real.sh run', true],
+  ['bash -x scripts/run-real.sh run', true],
+  ['bash -e ./scripts/run-real.sh certify', true],
+  ['env -u FOO scripts/run-real.sh run', true],
+  ['scripts/run-real.sh run>log 2>&1', true],
+  ['{ scripts/run-real.sh run; }', true],
+  ['if true; then scripts/run-real.sh run; fi', true],
+  ['! scripts/run-real.sh run', true],
+  ['cargo run --release --bin lab -- --openrouter --max-usd 1', true],
+  ['cargo run -p lab -- --openrouter --dry-run', false],
+  ['timeout 5 bash -c "scripts/run-real.sh run"', true],
+  ['bash -x -c "scripts/run-real.sh resume"', true],
+  ['git commit -m "run-real.sh run fixed"', false],
+  ['scripts/run-real.sh dry-run 2.00>log', false],
 ]
 
 for (const [command, paid] of rows) {
@@ -63,6 +83,22 @@ test('hook asks for a paid command', () => {
   assert.equal(j.hookSpecificOutput.hookEventName, 'PreToolUse')
   assert.equal(j.hookSpecificOutput.permissionDecision, 'ask')
   assert.match(j.hookSpecificOutput.permissionDecisionReason, /^Paid run: .*\. Owner approval is required for every paid run\.$/)
+})
+
+test('hook called by a relative path from the worktree root asks for a paid command and not for a commit message', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+  const rel = (stdin) => {
+    const r = spawnSync('bash', ['.claude/hooks/paid-run-gate.sh'], { input: stdin, encoding: 'utf8', cwd: root })
+    return { code: r.status, out: r.stdout }
+  }
+  const paid = rel(input('scripts/run-real.sh run'))
+  assert.equal(paid.code, 0)
+  const j = JSON.parse(paid.out)
+  assert.equal(j.hookSpecificOutput.permissionDecision, 'ask')
+  assert.match(j.hookSpecificOutput.permissionDecisionReason, /starts a paid run/)
+  const free = rel(input('git commit -m "run-real.sh run fixed"'))
+  assert.equal(free.code, 0)
+  assert.equal(free.out, '')
 })
 
 test('hook prints nothing for a free command', () => {

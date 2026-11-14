@@ -1,5 +1,10 @@
 // Decides whether a shell command starts a paid run. Pure: no I/O.
 //
+// Within a segment the check is positional-free: a word ending in run-real.sh
+// followed by certify, run or resume, or a `lab` word with --openrouter and no
+// --dry-run, is paid wherever it sits. Known false positive, accepted:
+// `cat scripts/run-real.sh run`.
+//
 // A command is split into segments on &&, ||, ;, |, a single &, newlines,
 // unquoted parentheses and backticks. A single & inside 2>&1, &> or >& is
 // not a separator. Text inside quotes stays inside its word, so a commit
@@ -7,7 +12,6 @@
 // the string given to `bash -c`, `sh -c`, `zsh -c` or `eval`, which is itself
 // scanned as a command.
 
-const WRAPPERS = new Set(['sudo', 'env', 'setsid', 'nohup'])
 const SHELLS = new Set(['bash', 'sh', 'zsh'])
 const PAID_VERBS = new Set(['certify', 'run', 'resume'])
 const MAX_DEPTH = 5
@@ -85,47 +89,39 @@ function split(command) {
   return segments
 }
 
-const isAssignment = (w) => /^[A-Za-z_][A-Za-z0-9_]*=/.test(w)
 const endsWithPath = (w, name) => w === name || w.endsWith(`/${name}`)
+const NOT_PAID = { paid: false, why: '' }
 
-// → { paid, why } for one segment's words, recursing into shell -c strings.
+// → { paid, why } for one segment's words. No list of wrapper programs: any
+// word of the segment may be the program, so `timeout 5 x`, `nice -n 10 x`,
+// `{ x; }`, `cargo run --bin lab` and `x>log` are all seen. Shell -c strings
+// and eval are scanned recursively.
 function checkSegment(words, depth) {
-  let i = 0
-  for (;;) {
-    while (i < words.length && isAssignment(words[i])) i++
+  for (let i = 0; i < words.length; i++) {
     const w = words[i]
-    if (w === undefined) return { paid: false, why: '' }
-    if (w === 'eval') {
-      return depth < MAX_DEPTH ? scan(words.slice(i + 1).join(' '), depth + 1) : { paid: false, why: '' }
+    if (w === 'eval' && depth < MAX_DEPTH) {
+      const r = scan(words.slice(i + 1).join(' '), depth + 1)
+      if (r.paid) return r
     }
-    if (SHELLS.has(w)) {
-      const flag = words[i + 1]
-      if (flag !== undefined && /^-[A-Za-z]*c[A-Za-z]*$/.test(flag) && words[i + 2] !== undefined) {
-        return depth < MAX_DEPTH ? scan(words[i + 2], depth + 1) : { paid: false, why: '' }
+    if (SHELLS.has(w) && depth < MAX_DEPTH) {
+      for (let k = i + 1; k < words.length && words[k].startsWith('-'); k++) {
+        if (/^-[A-Za-z]*c[A-Za-z]*$/.test(words[k]) && words[k + 1] !== undefined) {
+          const r = scan(words[k + 1], depth + 1)
+          if (r.paid) return r
+          break
+        }
       }
-      i++
-      continue
     }
-    if (WRAPPERS.has(w)) {
-      i++
-      // sudo -u USER / -g GROUP take a value; other flags stand alone.
-      while (i < words.length && words[i].startsWith('-')) {
-        i += w === 'sudo' && (words[i] === '-u' || words[i] === '-g') ? 2 : 1
-      }
-      continue
+    if (endsWithPath(w, 'run-real.sh') && words[i + 1] !== undefined) {
+      // a redirect glued to the verb (`run>log`) is not part of the verb
+      const verb = words[i + 1].replace(/[0-9]*[<>&].*$/, '')
+      if (PAID_VERBS.has(verb)) return { paid: true, why: `${w} ${verb} starts a paid run` }
     }
-    break
   }
-
-  const program = words[i]
-  const args = words.slice(i + 1)
-  if (endsWithPath(program, 'run-real.sh') && PAID_VERBS.has(args[0])) {
-    return { paid: true, why: `${program} ${args[0]} starts a paid run` }
+  if (words.some((w) => endsWithPath(w, 'lab')) && words.includes('--openrouter') && !words.includes('--dry-run')) {
+    return { paid: true, why: 'lab --openrouter starts a paid run and spends real money' }
   }
-  if (endsWithPath(program, 'lab') && args.includes('--openrouter') && !args.includes('--dry-run')) {
-    return { paid: true, why: `${program} --openrouter spends real money` }
-  }
-  return { paid: false, why: '' }
+  return NOT_PAID
 }
 
 function scan(command, depth) {
@@ -133,7 +129,7 @@ function scan(command, depth) {
     const r = checkSegment(words, depth)
     if (r.paid) return r
   }
-  return { paid: false, why: '' }
+  return NOT_PAID
 }
 
 export function isPaidRun(command) {
