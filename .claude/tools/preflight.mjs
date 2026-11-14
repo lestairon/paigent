@@ -2,11 +2,13 @@
 // preflight: checks the dev-pipeline configuration (CLAUDE.md, links, skills,
 // agents, rules, hook scripts) against the repo, and runs backlog-check.mjs
 // --check, so a stale reference is found before a session relies on it.
-//   preflight.mjs [--quiet] [--root <dir>]
-//   --quiet   print nothing when clean
-//   --root D  act on D instead of this repo (tests)
-// Prints `- ✗ <file>: <rule> — <message>` per finding. Exit 1 on findings,
-// 0 otherwise, 2 on a usage error. Reads only; never writes. The rules live in
+//   preflight.mjs [--quiet] [--exit-zero] [--root <dir>]
+//   --quiet      print nothing when clean
+//   --exit-zero  exit 0 even with findings (a skill's `!` injection line, so
+//                the findings reach the model instead of failing the load)
+//   --root D     act on D instead of this repo (tests)
+// Prints `- ✗ <file>: <rule> — <message>` per finding. Exit 1 on findings
+// (0 with --exit-zero), 0 otherwise, 2 on a usage error. Reads only; never writes. The rules live in
 // lib/preflight-rules.mjs.
 
 import { spawnSync } from 'node:child_process'
@@ -16,13 +18,14 @@ import { fileURLToPath } from 'node:url'
 import { checkConfig } from './lib/preflight-rules.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const USAGE = 'usage: preflight.mjs [--quiet] [--root <dir>]\n'
+const USAGE = 'usage: preflight.mjs [--quiet] [--exit-zero] [--root <dir>]\n'
 
 function parseArgs(argv) {
-  const opts = { quiet: false, root: join(HERE, '..', '..') }
+  const opts = { quiet: false, exitZero: false, root: join(HERE, '..', '..') }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--quiet') opts.quiet = true
+    else if (a === '--exit-zero') opts.exitZero = true
     else if (a === '--root' && argv[i + 1] !== undefined) opts.root = argv[++i]
     else return null
   }
@@ -96,7 +99,7 @@ function main() {
   const lines = [...findings.map((f) => `- ✗ ${f.file}: ${f.rule} — ${f.message}`), ...backlogLines(opts.root)]
   if (lines.length > 0) process.stdout.write(`${lines.join('\n')}\n`)
   else if (!opts.quiet) process.stdout.write('preflight: configuration matches the repo\n')
-  return lines.length === 0 ? 0 : 1
+  return lines.length === 0 || opts.exitZero ? 0 : 1
 }
 
 process.exitCode = main()

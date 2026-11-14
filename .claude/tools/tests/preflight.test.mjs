@@ -242,6 +242,16 @@ test('CLI: includes the ✗ lines of backlog-check --check and does not rewrite 
   assert.equal(existsSync(join(root, '.claude/backlog.md')), false)
 })
 
+test('CLI: --exit-zero prints the findings but exits 0; without it the same repo exits 1', () => {
+  const root = mkdtempSync(join(tmpdir(), 'preflight-'))
+  mkdirSync(join(root, 'docs'))
+  put(root, 'CLAUDE.md', 'See `docs/gone.md`.\n')
+  const zero = run(root, '--quiet', '--exit-zero')
+  assert.equal(zero.code, 0)
+  assert.match(zero.out, /^- ✗ CLAUDE\.md: missing-path — .*docs\/gone\.md/m)
+  assert.equal(run(root, '--quiet').code, 1)
+})
+
 test('CLI: a usage error exits 2', () => {
   assert.equal(run(tmpdir(), '--bogus').code, 2)
 })

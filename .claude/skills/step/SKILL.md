@@ -2,15 +2,17 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
+allowed-tools: Read, Edit, Write, Agent, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(git *)
 ---
 
 Run `/step` for: $ARGUMENTS
 
 ## 0. Configuration gate
 
-!`node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs --quiet`
+!`node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs --quiet --exit-zero`
 
-Empty output above means clean. Any error stops the command: report it and offer to fix the configuration.
+Empty output above means clean. Any `- ✗` error printed there stops the command:
+report it and offer to fix the configuration.
 The one exception is an error that provably cannot touch this step; name it, say
 why, and go on. "Probably unrelated" is not that. Then call
 `mcp__codebase-memory-mcp__index_status` for `home-lestairon-projects-agent-world`
@@ -83,9 +85,10 @@ inherits yours. The agent file's `model:` is only a default.
 | Model | When |
 |---|---|
 | `sonnet` | a mechanical or single-file task; a scoped re-review of a small fix diff |
-| `opus` | the planner; design judgment or multi-file integration; anything touching ledger, Spark-metering or state-hash code (so the saboteur); the whole-branch review; review of a risky diff; fix rounds 4 and beyond |
+| `opus` | the planner; design judgment or multi-file integration; anything touching ledger, Spark-metering or state-hash code (so the saboteur); the whole-branch review; review of a risky diff |
 
-Never `fable` unless the owner asks.
+A task that needs a third fix round moves up a tier for that round. Never
+`fable` unless the owner asks.
 
 ## 5. Whole-branch review
 
@@ -108,7 +111,9 @@ directory; its `.gitignore` keeps the `*.diff` packages out). Run
 ## 7. Merge
 
 In the checkout that has `main` (the repo root): `git merge --no-ff step/<id>-<slug>`.
-No push. Set the item `closed` with an evidence line naming the merge commit,
+If that checkout is not on `main`, or the merge would touch files with
+uncommitted changes there, stop and report; never stash, reset or check out
+over them. No push. Set the item `closed` with an evidence line naming the merge commit,
 run `node .claude/tools/backlog-check.mjs` again (exit 0), and commit on `main`.
 The codebase-memory graph refreshes on its own; if
 `index_status` still shows the old commit after a minute, re-index.
