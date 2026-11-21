@@ -30,7 +30,7 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `latency_ms` | uint64 | Wall-clock latency of the call in milliseconds; 0 when the call failed. |
 | `attempt` | uint32 | Attempt number, counted from 0 by the harness. World turn: 0 is the first call and 1 the retry after an invalid reply. Owner chat, narration and dream calls: always 0. |
 | `outcome` | utf8 | How the call ended, as the outcome's type tag (submitted, invalid, fell_back_idle, blocked, classify_failed, failed, ...). `classify_failed`: the reply was valid but the L1 classifier failed (error or timeout), so the text was withheld; the model is not at fault. |
-| `outcome_json` | utf8 | The full outcome as JSON, including any payload such as the validation error or the transient flag. |
+| `outcome_json` | utf8 | The full outcome as JSON, including any payload such as the validation error or the transient flag. A `delegated` outcome carries the persona's typed request: `{"type":"delegated","request":{...}}`, in the request's own serde form; an export from before this field has `{"type":"delegated"}` only. |
 | `error` | utf8 | Why a failed call failed, as a short class and never a body: `http <code>`, `transport`, `decode`, or `refused: not certified` (the certification gate refused the model). Empty when the call did not fail. |
 | `client_key` | utf8 | The client key of the intent the call's turn submitted, which joins the call to the `intents` and `outcomes` of `tick_v1.input_json` / `outcomes_json`. Empty when the turn submitted no intent. |
 | `tier` | utf8 | What kind of work the call was, from `purpose`: live (world_turn_persona and world_turn_money), narrated (owner_chat and narration) or dream (dream). |
@@ -38,6 +38,7 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `reasoning_tokens` | uint64 | Tokens the model spent reasoning, a part of `completion_tokens`; 0 when none were reported or the call failed. |
 | `endowment_json` | utf8 | The agent's base endowment as JSON (spark_refill_pct, integrity_recovery, resonance_recovery, social_yield_pct, skill_pct), from the world at export; the base never changes. Empty when the agent is not in the world. |
 | `rejected_excerpt` | utf8 | The first 120 characters of a world-turn reply that was refused as unparseable or too long (`outcome` = invalid with that error kind in `outcome_json`). Model text: it is HTML-escaped wherever shown and is never fed to any prompt. Never kept for a moderated reply (`outcome` = blocked). Empty otherwise, and in an export from before the column existed. |
+| `dropped_optional` | utf8 | The optional prompt categories a world turn's prompt left out to fit its budget, comma-joined in admission order (forge, smiths, heard, deals, recent, money, cards, beliefs, summaries, suggestions). A category the prompt never offered is not named: the forge and smiths lines are offered on the persona wake and the money wake, never on the owner chat. Empty when nothing was left out, for every call that is not a world turn, and in an export from before the column existed. |
 
 ## tick_v1
 
