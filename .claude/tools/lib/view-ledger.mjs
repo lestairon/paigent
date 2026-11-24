@@ -1,4 +1,6 @@
-import { basename } from 'node:path'
+import { posix } from 'node:path'
+
+const { basename } = posix
 
 // Pure readers for a step's ledger. No IO.
 // Completion: a line matching /^(?:[-*]\s+)?Task (\d+): complete\b/ marks that task done.
@@ -30,11 +32,14 @@ export function readLedger(text) {
     }
     if (!inTable || !line.startsWith('|')) continue
     const cells = line.split('|').slice(1, -1).map((c) => c.trim())
-    if (cells.length < 5) continue
     const t = /^T(\d+)$/.exec(cells[0])
     if (!t) continue
     const n = Number(t[1])
     if (cost.get(n) === null) continue
+    if (cells.length < 5) {
+      cost.set(n, null)
+      continue
+    }
     const tokenText = cells[3].replace(/,/g, '')
     const s = SECONDS.exec(cells[4])
     if (!/^\d+$/.test(tokenText) || !s) {

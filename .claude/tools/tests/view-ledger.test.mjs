@@ -67,6 +67,12 @@ test('cost table ends at the next heading; second table is read', () => {
   assert.deepEqual(r.cost.get(1), { tokens: 4, seconds: 6 })
 })
 
+test('short T row makes the task unknown; suffixed duration reads seconds', () => {
+  const head = '| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n'
+  assert.equal(readLedger(head + '| T1 | a | m | 1 | 2 s |\n| T1 | a | m |').cost.get(1), null)
+  assert.deepEqual(readLedger(head + '| T2 | a | m | 7 | 773 s (resumed once) |').cost.get(2), { tokens: 7, seconds: 773 })
+})
+
 test('empty text', () => {
   const r = readLedger('')
   assert.equal(r.done.size, 0)
