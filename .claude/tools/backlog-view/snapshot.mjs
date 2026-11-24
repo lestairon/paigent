@@ -1,7 +1,7 @@
 // The backlog view's snapshot: items (main, or a step's worktree while it is
-// in flight), named plans, ledgers and the tree, tagged with a version.
-// Reads item files, plans, ledger directories, git's worktree list and
-// schema.json; writes nothing. Rebuilt only when the fingerprint (porcelain
+// in flight), named plans, split proposals, ledgers and the tree, tagged with
+// a version. Reads item files, plans, split proposals (and their saved previous
+// copies), ledger directories, git's worktree list and schema.json; writes nothing. Rebuilt only when the fingerprint (porcelain
 // text plus mtime and size of every source) changes.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
@@ -11,6 +11,7 @@ import { planTasks } from '../lib/plan-rules.mjs'
 import { ledgerCandidates, readLedger } from '../lib/view-ledger.mjs'
 import { pickFlights } from '../lib/view-worktrees.mjs'
 import { buildTree } from '../lib/view-tree.mjs'
+import { changedParts, parseProposal, previousCopyPath } from '../lib/split-rules.mjs'
 import { normaliseRel, resolveServable } from '../lib/view-paths.mjs'
 import { listWorktrees, worktreeText } from './git.mjs'
 
@@ -125,9 +126,35 @@ function build(root, schema, porcelain) {
     const text = progress === null ? null : readServable(roots, key, `.superpowers/sdd/${progress}/progress.md`)
     ledgers.set(id, text === null ? null : readLedger(text))
   }
+
+  // Split proposals: read only through the allowlist; a refused or missing one
+  // is only stat-ed (through the joined path) for the fingerprint.
+  const proposals = new Map()
+  for (const { item, root: key } of entries) {
+    const { id, kind, split } = item.meta
+    if (kind !== 'step' || typeof split !== 'string' || split === '' || proposals.has(id)) continue
+    const r = resolveServable(roots, key, split)
+    const n = normaliseRel(split)
+    if (r.ok) sources.push(r.real)
+    else if (n !== null) sources.push(join(roots[key], n))
+    if (!r.ok) {
+      proposals.set(id, { path: split, version: null, parts: null, changed: new Set() })
+      continue
+    }
+    const text = readFileSync(r.real, 'utf8')
+    const parsed = parseProposal(text)
+    const prevRel = previousCopyPath(split, parsed.version)
+    let prevText = null
+    if (prevRel !== null) {
+      const pr = resolveServable(roots, key, prevRel)
+      sources.push(pr.ok ? pr.real : join(roots[key], prevRel))
+      prevText = pr.ok ? readFileSync(pr.real, 'utf8') : null
+    }
+    proposals.set(id, { path: split, version: parsed.version, parts: parsed.parts, changed: changedParts(text, prevText) })
+  }
   sources.push(SCHEMA_PATH)
 
-  const { roots: tree, nodes } = buildTree({ schema, items: entries, plans, ledgers })
+  const { roots: tree, nodes } = buildTree({ schema, items: entries, plans, ledgers, proposals })
   const text = fingerprint(porcelain, sources)
   return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs }, sources, text }
 }

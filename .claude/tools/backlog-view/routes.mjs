@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { backtickPaths } from '../lib/backlog-parse.mjs'
 import { planTasks } from '../lib/plan-rules.mjs'
+import { parseProposal } from '../lib/split-rules.mjs'
 import { bodyOf, renderFile, renderMarkdown } from '../lib/view-markdown.mjs'
 import { linkCandidates, normaliseRel, resolveServable } from '../lib/view-paths.mjs'
 import { statusDisplay } from '../lib/view-schema.mjs'
@@ -22,7 +23,7 @@ const STATIC = {
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
 }
-const LABELS = { spec: 'spec', plan: 'plan', evidence: 'evidence', backticks: 'mentioned', ledger: 'ledger' }
+const LABELS = { spec: 'spec', plan: 'plan', evidence: 'evidence', backticks: 'mentioned', ledger: 'ledger', proposal: 'split proposal' }
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i
 
 class HttpError extends Error {
@@ -120,6 +121,30 @@ function taskPane(snap, info) {
   }
 }
 
+// A proposed part (or one of its outline tasks): the part's section of the
+// split proposal.
+function partPane(snap, info) {
+  const text = readOrFail(snap.roots, info.root, info.proposal)
+  const part = parseProposal(text).parts.find((p) => p.n === info.n)
+  if (!part) throw new HttpError(404, 'part not in proposal')
+  const section = text.split(/\r?\n/).slice(part.line - 1, part.end - 1).join('\n')
+  const header = [['step', info.stepId], ['proposal', info.proposal], ['part', `P${info.n}`]]
+  if (info.k !== undefined) header.push(['task', String(info.k)])
+  return {
+    id: info.id,
+    kind: info.kind,
+    title: info.title,
+    status: statusOf(snap.tree, info.id),
+    root: info.root,
+    file: info.proposal,
+    header,
+    errors: [],
+    badges: badgesOf(snap.tree, info.id),
+    bodyHtml: renderMarkdown(section),
+    links: linksOf(snap, info.root, [['proposal', [info.proposal]]]),
+  }
+}
+
 function findNode(nodes, id) {
   for (const n of nodes) {
     if (n.id === id) return n
@@ -137,6 +162,7 @@ function nodeBody(state, schema, id) {
   if (!info) throw new HttpError(404, 'unknown node')
   if (info.item) return itemPane(snap, schema, info)
   if (info.plan !== undefined) return taskPane(snap, info)
+  if (info.proposal !== undefined) return partPane(snap, info)
   const node = findNode(snap.tree, id)
   return {
     id,
