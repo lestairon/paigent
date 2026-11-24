@@ -30,7 +30,12 @@
     "allow": [
       "Bash(node .claude/tools/backlog-check.mjs:*)",
       "Bash(node .claude/tools/run-marker.mjs:*)",
-      "Bash(node .claude/tools/preflight.mjs:*)"
+      "Bash(node .claude/tools/preflight.mjs:*)",
+      "Bash(node .claude/tools/validate-plan.mjs *)",
+      "mcp__fff__multi_grep",
+      "mcp__fff__grep",
+      "mcp__codebase-memory-mcp__index_status",
+      "mcp__fff__find_files"
     ]
   }
 }
