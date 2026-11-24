@@ -34,6 +34,10 @@ test('refusal reasons', () => {
     '.worktrees/S1/docs/a.md': 'not under an allowed directory',
     'src/x': 'not under an allowed directory',
     'README.md': 'not under an allowed directory',
+    'docs/.ENV': 'env file',
+    'bench/.Env.local': 'env file',
+    'docs/.Git/config': 'git metadata',
+    'crates/lab/TARGET/x.md': 'build output',
   }
   for (const [rel, reason] of Object.entries(cases)) assert.equal(refusal(rel), reason, rel)
 })

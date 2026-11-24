@@ -62,6 +62,16 @@ test('links: http, repo path, anchor', () => {
   assert.equal(renderMarkdown('![pic](docs/p.png)'), '<p><a href="#" data-path="docs/p.png">pic</a></p>')
 })
 
+test('a backtick line with a backtick in its info string is not a fence', () => {
+  assert.equal(renderMarkdown('```x``` inline\nnext'), '<p><code>x</code> inline\nnext</p>')
+  assert.equal(renderMarkdown('~~~x`\n<a>\n~~~'), '<pre><code>&lt;a&gt;</code></pre>')
+})
+
+test('a link label may be inline code', () => {
+  assert.equal(renderMarkdown('[`docs/x.md`](docs/x.md)'), '<p><a href="#" data-path="docs/x.md"><code>docs/x.md</code></a></p>')
+  assert.equal(renderMarkdown('[`<b>`](https://a.b/) `[c](d)`'), '<p><a href="https://a.b/" target="_blank" rel="noopener noreferrer"><code>&lt;b&gt;</code></a> <code>[c](d)</code></p>')
+})
+
 test('blockquote and hr', () => {
   assert.equal(renderMarkdown('> # q\n> text'), '<blockquote><h1>q</h1>\n<p>text</p></blockquote>')
   assert.equal(renderMarkdown('a\n\n---\n\n***\n___'), '<p>a</p>\n<hr>\n<hr>\n<hr>')
@@ -113,6 +123,19 @@ for (const src of HOSTILE) {
 
 test('an escaped entity in the source is escaped again', () => {
   assert.equal(renderMarkdown('&lt;'), '<p>&amp;lt;</p>')
+})
+
+test('unclosed backtick runs render in linear time', () => {
+  let src = ''
+  for (let n = 1; src.length < 200000; n++) src += '`'.repeat(n) + ' x '
+  const t0 = performance.now()
+  const html = renderMarkdown(src)
+  assert.ok(performance.now() - t0 < 500, 'took ' + (performance.now() - t0) + ' ms')
+  assert.ok(html.startsWith('<p>'))
+})
+
+test('source NUL bytes cannot forge a code placeholder', () => {
+  assert.equal(renderMarkdown('a\x00b `c`'), '<p>a\u{FFFD}b <code>c</code></p>')
 })
 
 test('deep nesting and long input do not throw', () => {

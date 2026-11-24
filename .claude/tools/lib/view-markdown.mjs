@@ -66,6 +66,14 @@ function indentOf(ws) {
   return n
 }
 
+// A backtick fence whose info string contains a backtick is not a fence
+// (CommonMark), so a line opening with inline code stays a paragraph.
+function fenceOpen(line) {
+  const m = FENCE.exec(line)
+  if (m && m[1][0] === '`' && line.slice(m[0].length).includes('`')) return null
+  return m
+}
+
 function isTableStart(lines, i) {
   return /^ {0,3}\|/.test(lines[i]) && i + 1 < lines.length && /^ {0,3}\|/.test(lines[i + 1]) &&
     TABLE_SEP.test(lines[i + 1])
@@ -73,7 +81,7 @@ function isTableStart(lines, i) {
 
 function startsBlock(lines, i, depth) {
   const line = lines[i]
-  return FENCE.test(line) || HEADING.test(line) || HR.test(line) || isTableStart(lines, i) ||
+  return fenceOpen(line) !== null || HEADING.test(line) || HR.test(line) || isTableStart(lines, i) ||
     (depth < MAX_QUOTE_DEPTH && QUOTE.test(line)) || LIST.test(line)
 }
 
@@ -90,7 +98,7 @@ function renderBlocks(lines, depth) {
     if (line.trim() === '') { flush(); i++; continue }
     if (!startsBlock(lines, i, depth)) { para.push(line.trim()); i++; continue }
     flush()
-    const fence = FENCE.exec(line)
+    const fence = fenceOpen(line)
     if (fence) {
       const ch = fence[1][0]
       const close = new RegExp('^ {0,3}' + (ch === '~' ? '~' : '`') + '{' + fence[1].length + ',}[ \\t]*$')
@@ -172,23 +180,59 @@ function renderList(items) {
   return html
 }
 
-// Code spans, then links and images, are cut out of the raw text; everything
-// between them is escaped and then given emphasis.
-const INLINE_TOKEN = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|(!?)\[([^\[\]]*)\]\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g
+// Inline rendering in linear time. Code spans are paired first (an opening
+// backtick run closes at the next run of the same length; an unpaired run is
+// literal text) and each is replaced by a NUL placeholder in a masked copy of
+// the source (source NULs become U+FFFD). Links and images are then found in
+// the masked text, so a code span may sit inside a link label but never
+// hides or splits a link. Each piece of text is escaped, given emphasis, and
+// only then are the placeholders swapped for their escaped <code> spans.
+const MASK = '\x00'
+const LINK = /(!?)\[([^\[\]]*)\]\(([^()\x00]*(?:\([^()\x00]*\)[^()\x00]*)*)\)/g
 
-function inline(raw) {
-  let html = ''
-  let last = 0
-  for (const m of raw.matchAll(INLINE_TOKEN)) {
-    html += emphasis(escapeHtml(raw.slice(last, m.index)))
-    html += m[1] !== undefined ? '<code>' + escapeHtml(m[2]) + '</code>' : link(m[4], m[5])
-    last = m.index + m[0].length
+function maskCode(raw) {
+  const runs = []
+  for (const m of raw.matchAll(/`+/g)) runs.push({ at: m.index, len: m[0].length })
+  const next = new Array(runs.length).fill(-1)
+  const seen = new Map()
+  for (let k = runs.length - 1; k >= 0; k--) {
+    next[k] = seen.get(runs[k].len) ?? -1
+    seen.set(runs[k].len, k)
   }
-  return html + emphasis(escapeHtml(raw.slice(last)))
+  const codes = []
+  let masked = ''
+  let last = 0
+  let k = 0
+  while (k < runs.length) {
+    const j = next[k]
+    if (j === -1) { k++; continue }
+    const open = runs[k]
+    const close = runs[j]
+    masked += raw.slice(last, open.at).replaceAll(MASK, '\u{FFFD}') + MASK
+    codes.push(raw.slice(open.at + open.len, close.at))
+    last = close.at + close.len
+    k = j + 1
+  }
+  masked += raw.slice(last).replaceAll(MASK, '\u{FFFD}')
+  return { masked, codes }
 }
 
-function link(text, href) {
-  const label = emphasis(escapeHtml(text))
+function inline(raw) {
+  const { masked, codes } = maskCode(raw)
+  let code = 0
+  const text = (s) => emphasis(escapeHtml(s)).replaceAll(MASK, () => '<code>' + escapeHtml(codes[code++]) + '</code>')
+  let html = ''
+  let last = 0
+  for (const m of masked.matchAll(LINK)) {
+    html += text(masked.slice(last, m.index))
+    html += link(text(m[2]), m[3])
+    last = m.index + m[0].length
+  }
+  return html + text(masked.slice(last))
+}
+
+// label is already rendered HTML (escaped text with emphasis and code).
+function link(label, href) {
   const target = href.trim()
   if (/^https?:\/\//i.test(target)) {
     return '<a href="' + escapeHtml(target) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>'

@@ -34,7 +34,7 @@ export function normaliseRel(rel) {
 
 export function refusal(rel) {
   if (typeof rel !== 'string') return 'bad path'
-  const segs = rel.split('/')
+  const segs = rel.toLowerCase().split('/')
   if (segs.some((s) => s.startsWith('.env'))) return 'env file'
   if (segs.includes('.git')) return 'git metadata'
   if (segs.includes('target')) return 'build output'
