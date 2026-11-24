@@ -11,6 +11,8 @@ let treeData = null
 let selectedId = null
 let currentFile = null
 let currentRoot = null
+let shownFile = null
+let requestSeq = 0
 let expanded = loadExpanded()
 let expandedSeeded = expanded !== null
 if (expanded === null) expanded = new Set()
@@ -63,11 +65,17 @@ async function poll() {
       version = data.version
       treeData = data.roots
       renderTree()
+      refreshPane()
     }
     statusEl.textContent = 'version ' + version + ' - last poll ' + new Date().toLocaleTimeString()
   } catch (e) {
     statusEl.textContent = 'server unreachable'
   }
+}
+
+function refreshPane() {
+  if (shownFile) openFile(shownFile.root, shownFile.path, shownFile.from)
+  else if (selectedId !== null) select(selectedId)
 }
 
 function seedExpansion(node) {
@@ -106,6 +114,9 @@ function renderRow(node, path) {
       Number(node.cost.tokens).toLocaleString('en-US') + ' tok ' + DOT + ' ' +
       Number(node.cost.seconds).toLocaleString('en-US') + ' s'))
   }
+  else {
+    row.appendChild(el('span', 'cost', 'cost unknown'))
+  }
   wrap.appendChild(row)
   if (open) {
     const box = el('div', 'children')
@@ -133,14 +144,19 @@ function markSelected() {
 }
 
 async function select(id) {
+  if (id !== selectedId) shownFile = null
   selectedId = id
+  const seq = ++requestSeq
   markSelected()
   try {
     const res = await fetch('/api/node?id=' + encodeURIComponent(id))
     const data = await res.json()
+    if (seq !== requestSeq) return
     if (!res.ok) throw new Error(data.error || 'http ' + res.status)
+    shownFile = null
     renderPane(data)
   } catch (e) {
+    if (seq !== requestSeq) return
     paneEl.replaceChildren(el('p', 'note', String(e.message || e)))
   }
 }
@@ -194,25 +210,30 @@ function wireLinks(container) {
 }
 
 async function openFile(root, path, from) {
+  const seq = ++requestSeq
   const view = el('div', 'file')
   view.appendChild(el('h3', null, path))
   try {
     const res = await fetch('/api/file?root=' + encodeURIComponent(root) + '&path=' + encodeURIComponent(path) +
       '&from=' + encodeURIComponent(from))
     const data = await res.json()
+    if (seq !== requestSeq) return
     if (!res.ok) {
       view.appendChild(el('p', 'note', data.error || 'error ' + res.status))
     } else {
       currentFile = path
       currentRoot = root
+      shownFile = { root, path, from }
       const body = el('div', 'body')
       setRendered(body, data.html || '')
       wireLinks(body)
       view.appendChild(body)
     }
   } catch (e) {
+    if (seq !== requestSeq) return
     view.appendChild(el('p', 'note', 'server unreachable'))
   }
+  if (seq !== requestSeq) return
   paneEl.replaceChildren(view)
 }
 

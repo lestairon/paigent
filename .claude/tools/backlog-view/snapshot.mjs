@@ -128,12 +128,8 @@ function build(root, schema, porcelain) {
   sources.push(SCHEMA_PATH)
 
   const { roots: tree, nodes } = buildTree({ schema, items: entries, plans, ledgers })
-  const items = new Map()
-  for (const { item, root: key } of entries) {
-    if (item.meta.id !== undefined && !items.has(item.meta.id)) items.set(item.meta.id, { item, root: key })
-  }
   const text = fingerprint(porcelain, sources)
-  return { snapshot: { version: versionOf(text), roots, tree, nodes, items, ledgerDirs }, sources, text }
+  return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs }, sources, text }
 }
 
 // → { current() }: the snapshot for the repo at root, rebuilt at most once per
