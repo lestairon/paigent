@@ -100,3 +100,28 @@ export function parseItem(text, file) {
 
   return { file, meta, evidence, decisions, errors }
 }
+
+const CODE_SPAN = /(?<!`)`([^`\n]+)`(?!`)/g
+const LINE_SUFFIX = /:\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*$/
+const SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:/
+
+// Repo-relative paths named in `code spans`. A span counts when, after
+// dropping a #anchor, a :line suffix (:23, :29-35, :1,4-6) and a leading ./,
+// it has a '/', no whitespace, no <>, no scheme, does not start with / or ~,
+// and has no empty, '.' or '..' segment except one trailing '/'. Unique, in
+// first-seen order. No IO: the caller decides whether a path is a file.
+export function backtickPaths(text) {
+  const out = []
+  for (const m of String(text).matchAll(CODE_SPAN)) {
+    const p = spanPath(m[1])
+    if (p !== null && !out.includes(p)) out.push(p)
+  }
+  return out
+}
+
+function spanPath(span) {
+  const p = span.replace(/#.*$/, '').replace(LINE_SUFFIX, '').replace(/^\.\//, '')
+  if (!p.includes('/') || /[\s<>]/.test(p) || SCHEME.test(p) || /^[/~]/.test(p)) return null
+  const segments = (p.endsWith('/') ? p.slice(0, -1) : p).split('/')
+  return segments.some((s) => s === '' || s === '.' || s === '..') ? null : p
+}
