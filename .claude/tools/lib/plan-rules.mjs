@@ -9,7 +9,7 @@ const FENCE = /^ {0,3}(`{3,}|~{3,})/
 
 // → [{ text, line }] for the lines outside fenced blocks. A fence closes on a
 // run of the same character at least as long as the one that opened it.
-function outsideFences(text) {
+export function outsideFences(text) {
   const out = []
   let open = null
   String(text)
