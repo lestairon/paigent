@@ -20,6 +20,8 @@ yourself; if the project is not indexed, stop.
 You orchestrate; you do not write code or re-read what an agent already read.
 Pass paths and one-line summaries between agents, never one agent's full output.
 Every spawn in sections 2 to 5 passes `model` explicitly, per the table in section 4.
+Batch your own work as the agents do: one script gathers the reads and tool runs
+the next decision needs, and comes back only when a result changes it.
 A trivial change (a typo, a comment, a run-note wording fix) skips this command.
 Tools run as `node ${CLAUDE_PROJECT_DIR}/.claude/tools/<tool> … --root <worktree>`
 once the worktree exists, so they act on the branch's files.
@@ -144,6 +146,13 @@ For each task, in order:
 3. `changes_requested`, or any `critical` or `important`: a fix round (implementer
    with the findings, then a scoped re-review). At most 3 fix rounds per task;
    past that, stop and report. `pinned_values_unplanned` not empty is a blocker.
+   Every fix round and re-review is a fresh spawn, given the plan path, the
+   task's brief path and the review's path for the findings, plus item 2's
+   inputs (task number, commit range, implementer's report, digest); never a
+   resume. A
+   subagent idle for more than 5 minutes has a cold cache, and resuming it
+   re-writes its whole context, while a fresh spawn writes only its brief and
+   what it re-reads; `/step` has no `SendMessage` in any case.
 4. One commit per task. Record each spawn in the ledger's `progress.md` cost
    table: `step | agent | model | tokens | duration`.
 
