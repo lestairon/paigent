@@ -51,7 +51,7 @@ function el(tag, cls, text) {
 }
 
 function badgeEl(b) {
-  return el('span', 'badge ' + (b.kind || b.level || ''), b.text || b.label || String(b))
+  return el('span', 'badge ' + b.type, b.text)
 }
 
 async function poll() {
@@ -61,7 +61,7 @@ async function poll() {
     const data = await res.json()
     if (!data.unchanged) {
       version = data.version
-      treeData = data.tree !== undefined ? data.tree : data.root
+      treeData = data.roots
       renderTree()
     }
     statusEl.textContent = 'version ' + version + ' - last poll ' + new Date().toLocaleTimeString()
@@ -77,7 +77,7 @@ function seedExpansion(node) {
 
 function renderTree() {
   if (!treeData) return
-  const top = Array.isArray(treeData) ? treeData : [treeData]
+  const top = treeData
   if (!expandedSeeded) {
     for (const n of top) seedExpansion(n)
     expandedSeeded = true
@@ -147,13 +147,12 @@ async function select(id) {
 
 function renderPane(pane) {
   paneEl.replaceChildren()
-  currentFile = null
-  if (pane.root) currentRoot = pane.root
+  currentFile = pane.file
+  currentRoot = pane.root
   const table = el('table')
   for (const pair of pane.header || []) {
     const tr = el('tr')
-    tr.append(el('th', null, pair[0] !== undefined ? pair[0] : pair.key),
-      el('td', null, pair[1] !== undefined ? pair[1] : pair.value))
+    tr.append(el('th', null, pair[0]), el('td', null, pair[1]))
     table.appendChild(tr)
   }
   paneEl.appendChild(table)
@@ -174,7 +173,7 @@ function renderPane(pane) {
       btn.disabled = true
       links.append(btn, el('span', 'note', 'not servable'))
     } else {
-      btn.addEventListener('click', () => openFile(l.root || currentRoot || 'repo', l.path, ''))
+      btn.addEventListener('click', () => openFile(l.root, l.path, ''))
       links.appendChild(btn)
     }
   }
@@ -186,7 +185,7 @@ function wireLinks(container) {
     if (a.dataset.path) {
       a.addEventListener('click', (ev) => {
         ev.preventDefault()
-        openFile(currentRoot || 'repo', a.dataset.path, currentFile || '')
+        openFile(currentRoot, a.dataset.path, currentFile || '')
       })
     } else if (a.getAttribute('href') === '#') {
       a.addEventListener('click', (ev) => ev.preventDefault())
