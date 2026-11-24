@@ -26,11 +26,28 @@
         "done":    { "label": "done",    "icon": "✓", "colour": "#3fb950" },
         "unknown": { "label": "unknown", "icon": "?", "colour": "#8b949e" }
       }
+    },
+    "part": {
+      "source": { "type": "split-parts", "field": "split" },
+      "statuses": {
+        "proposed": { "label": "proposed", "icon": "◇", "colour": "#8b949e" },
+        "dropped":  { "label": "dropped",  "icon": "✕", "colour": "#6e7681" }
+      }
+    },
+    "outline": {
+      "source": { "type": "split-parts", "field": "outline" },
+      "statuses": {
+        "proposed": { "label": "proposed task", "icon": "·", "colour": "#6e7681" },
+        "dropped":  { "label": "dropped",       "icon": "✕", "colour": "#6e7681" }
+      }
     }
   },
   "edges": [
     { "child": "step", "parent": "criterion", "field": "tests" },
-    { "child": "task", "parent": "step", "field": "plan" }
+    { "child": "task", "parent": "step", "field": "plan" },
+    { "child": "step", "parent": "step", "field": "parent" },
+    { "child": "part", "parent": "step", "field": "split" },
+    { "child": "outline", "parent": "part", "field": "outline" }
   ],
   "roots": "criterion",
   "unlinked": { "id": "unlinked", "title": "Not linked to a criterion" },

@@ -100,6 +100,8 @@ function renderRow(node, path) {
   const wrap = el('div', 'node')
   const row = el('div', 'row')
   row.dataset.id = node.id
+  if (node.kind === 'part' || node.kind === 'outline') row.classList.add('proposed')
+  if (node.status === 'dropped') row.classList.add('dropped')
   const kids = node.children || []
   const cycle = path.has(node.id)
   const open = kids.length > 0 && !cycle && expanded.has(node.id)

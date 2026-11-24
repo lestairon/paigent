@@ -5,20 +5,23 @@
 // on stdout; exit 2 on a usage error or an unreadable plan. --root names where
 // .claude/backlog/items/ is looked up (default: this repo; tests pass a temp dir).
 // The rules live in lib/plan-rules.mjs.
+// --split checks a split proposal against its spec instead (lib/split-rules.mjs).
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseItem } from './lib/backlog-parse.mjs'
 import { checkPlan } from './lib/plan-rules.mjs'
+import { checkSplit, parseProposal } from './lib/split-rules.mjs'
 
 const USAGE = 'usage: validate-plan.mjs <plan.md> [--root <dir>]\n'
 
 function parseArgs(argv) {
-  const opts = { file: null, root: join(dirname(fileURLToPath(import.meta.url)), '..', '..') }
+  const opts = { file: null, split: false, root: join(dirname(fileURLToPath(import.meta.url)), '..', '..') }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
-    if (a === '--root' && argv[i + 1] !== undefined) opts.root = argv[++i]
+    if (a === '--split' && !opts.split) opts.split = true
+    else if (a === '--root' && argv[i + 1] !== undefined) opts.root = argv[++i]
     else if (!a.startsWith('--') && opts.file === null) opts.file = a
     else return null
   }
@@ -51,7 +54,22 @@ function main() {
     process.stderr.write(`validate-plan: cannot read ${opts.file}: ${e instanceof Error ? e.message : String(e)}\n`)
     return 2
   }
-  const findings = checkPlan(text, { backlogItemExists: (id) => itemExists(opts.root, id) })
+  const backlogItemExists = (id) => itemExists(opts.root, id)
+  let findings
+  if (opts.split) {
+    const specPath = parseProposal(text).spec
+    let specText = null
+    if (specPath !== null && !isAbsolute(specPath) && !specPath.split('/').includes('..')) {
+      try {
+        specText = readFileSync(join(opts.root, specPath), 'utf8')
+      } catch {
+        specText = null
+      }
+    }
+    findings = checkSplit(text, { specText, backlogItemExists })
+  } else {
+    findings = checkPlan(text, { backlogItemExists })
+  }
   for (const f of findings) process.stdout.write(`- ✗ ${f.rule} — ${f.message}\n`)
   return findings.length === 0 ? 0 : 1
 }

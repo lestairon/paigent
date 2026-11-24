@@ -21,7 +21,13 @@ export function renderSummary(items, findings, run) {
   const steps = ordered(items, 'step')
   const criteria = ordered(items, 'criterion')
   const count = (list, status) => list.filter((it) => it.meta.status === status).length
-  const unclosed = steps.filter((it) => it.meta.status !== 'closed')
+  // An umbrella with a child still open is not where work happens: skip it.
+  const busyParents = new Set(
+    steps
+      .filter((it) => it.meta.status !== 'closed' && typeof it.meta.parent === 'string' && it.meta.parent !== '')
+      .map((it) => it.meta.parent),
+  )
+  const unclosed = steps.filter((it) => it.meta.status !== 'closed' && !busyParents.has(it.meta.id))
   const open = criteria.filter((it) => it.meta.status === 'open')
 
   const unreadable = items.length - valid(items).length
