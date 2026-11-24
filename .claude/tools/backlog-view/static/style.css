@@ -27,3 +27,11 @@ blockquote { margin: 8px 0; padding-left: 10px; border-left: 3px solid #3a414b; 
 button { background: #232830; color: #d6d9de; border: 1px solid #3a414b; padding: 3px 8px; margin: 2px 4px 2px 0; font: inherit; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 .errors li, .note { color: #e5534b; }
+.row.proposed { border: 1px dashed #3a414b; color: #8a8f98; }
+.row.proposed .rid { color: #8a8f98; }
+.row.dropped .title { text-decoration: line-through; }
+.badge.split { background: #a371f7; }
+.badge.depends { background: #8b949e; }
+.badge.estimate { background: #3a414b; color: #d6d9de; }
+.badge.changed { background: #e0a82e; }
+.badge.dropped { background: #6e7681; }
