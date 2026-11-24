@@ -34,9 +34,23 @@ once the worktree exists, so they act on the branch's files.
    item is created in section 2, `status: planned`, with the next free `S` id.
 2. Stop and report if the item has no `spec` or the spec file is missing; if any
    step with a lower `order` is not `closed` and this item gives no `parallel:`
-   reason; if a plan already claims it (an item `plan:` field, or a file in
-   `docs/superpowers/plans/` whose `**Backlog item:**` is this id); or if
-   `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight.
+   reason (the step named by this item's `parent:` does not count: it is the
+   umbrella this child belongs to); if a plan already claims it (an item `plan:`
+   field, or a file in `docs/superpowers/plans/` whose `**Backlog item:**` is this
+   id; a split proposal, a file ending in `-split.md`, is not a plan); or if
+   `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
+   unless item 3 applies.
+3. **A split under review.** If `git worktree list` shows a worktree on
+   `step/<id>-*` and that worktree's copy of the item has `split:` set and
+   `status: planned`, the step is a split proposal waiting for the owner (it may
+   have waited days). Do not stop: skip sections 2.1 to 2.3, work in that
+   worktree, read the proposal, the item's `## Decisions` and the owner's
+   message, and continue at 2.8 (a revision), 2.9 (plan it whole) or 2.10
+   (approval), as the message says; if it says none of these, present the
+   parts again (as in 2.7) and stop.
+4. **An umbrella.** If the item has `split:` set and its status is not
+   `planned`, it was split: stop and name its children (the steps whose
+   `parent:` is this id), their status, and the next one to run, in order.
 
 ## 2. Plan
 
@@ -45,14 +59,61 @@ once the worktree exists, so they act on the branch's files.
    commits) happens in that worktree, on that branch, and merges together.
    Every agent is told the worktree's absolute path and works only there.
 2. In the worktree, create the item if section 1 found none.
-3. Spawn `planner` with the item path, the owner's request and the digest.
+3. Spawn `planner` with the item path, the owner's request and the digest; for a
+   child step (its item has `parent:`), also the parent's `split:` proposal path
+   and the part (`P<n>`) the child came from.
 4. If `premise` is `stale: <why>`, the planner wrote a plan with no tasks (or
    none at all). Stop, report why and the worktree left behind, and set nothing.
+   If `premise` is `split: <proposal path>`, the planner wrote a split proposal
+   and no plan: skip 5 and 6 and go to 7.
 5. Run `validate-plan.mjs <plan> --root <worktree>`. Exit 1: send the findings
    back to the planner once; still failing, stop and report. Exit 2: stop.
 6. Set the item `in-progress` with `plan:` and `branch: step/<id>-<slug>`, run
    `backlog-check.mjs --root <worktree>` (write mode), and commit the plan, the
    item, `.claude/backlog.md` and the ledger, if created.
+7. **Split proposal.** Run `validate-plan.mjs --split <proposal> --root <worktree>`.
+   Exit 1: send the findings back to the planner once; still failing, stop and
+   report. Exit 2: stop. Set the item's `split: <proposal path>` (status stays
+   `planned`; no `plan:`), run `backlog-check.mjs --root <worktree>` (write mode),
+   and commit the proposal, the item and `.claude/backlog.md`. Then stop and
+   present to the owner: the version; per part its title, covers, depends on,
+   estimate and rule check; the worktree path; and that the backlog view shows
+   the parts under the step. The worktree stays. The owner answers with
+   comments (2.8), "plan it whole" (2.9) or an approval of a version (2.10).
+8. **Revision.** Spawn `planner` with the proposal path, the item path and the
+   owner's comments (always a fresh spawn, so no other tool is needed). It saves version N as `.superpowers/sdd/<base>/split-v<N>.md`
+   (`<base>`: the proposal's file name without `-split.md`) and rewrites the
+   proposal as version N+1. Read the saved copy to confirm it exists, validate
+   as in 2.7, commit the proposal and the copy together, and present the new
+   version, naming the parts that changed. Partial approval is a revision: the
+   parts the owner does not want become `**Becomes:** dropped — <reason>`.
+9. **Plan it whole.** Remove the item's `split:` field; add the header line
+   `**Status:** declined` to the proposal; add to the item's `## Decisions`
+   `- <date> — owner — plan it whole; split proposal v<N> declined: [<proposal path>](<proposal path>)`;
+   run `backlog-check.mjs --root <worktree>` (write mode) and commit. Then spawn
+   `planner` again with the item path, the owner's request, the digest and the
+   instruction to plan the step whole, and continue at 2.4; a second `split`
+   answer stops the step.
+10. **Approval** (an explicit owner yes that names a version; anything less is
+   a revision). In the worktree, on the branch:
+   - for each part not dropped, in dependency order, create
+     `.claude/backlog/items/<new id>-<slug>.md` with the next free `S` id (never
+     a dotted id): `kind: step`, `status: planned`, `parent: <id>`, the parent's
+     `spec` and `tests`, `order` the parent's order + 1, + 2, … in dependency
+     order (if a later step already holds one of those numbers, leave it and
+     say so in the report), an `## Evidence` line
+     `- <date> — split from <id>, part P<n> of [<proposal path>](<proposal path>) v<N>`,
+     an empty `## Decisions`, and a `## Scope` section naming the part's covers;
+   - fill each part's `**Becomes:**` with its new id (dropped parts keep
+     `dropped — <reason>`), without changing the version;
+   - add `- <date> — owner — split approved: v<N> of [<proposal path>](<proposal path>); children <ids>`
+     to the parent's `## Decisions` and set the parent `status: in-progress`;
+   - run `backlog-check.mjs --root <worktree>` (write mode, exit 0) and commit
+     the new items, the proposal, the parent and `.claude/backlog.md`;
+   - merge as section 7's first paragraph says (same stops), but do not close
+     the parent; remove the worktree if it is clean, as section 7 says.
+   Report the children in order and the first to run; each then goes through
+   `/step <child id>` as usual, in dependency order.
 
 ## 3. Owner decisions
 
@@ -125,11 +186,18 @@ uncommitted changes there, stop and report; never stash, reset or check out
 over them. On any conflict, `git merge --abort`, stop and report; do not
 resolve it. No push.
 Then set the item's frontmatter `status: closed` and `commit: <merge sha>` (hex,
-the merge's tip), add a dated evidence line, run `backlog-check.mjs --root <repo root>` (exit 0),
+the merge's tip), add a dated evidence line, and, when the item has `parent: <P>` and every other step
+whose `parent:` is `<P>` is already `closed`, also set `<P>`'s `status: closed` and
+`commit:` to the same merge sha and add to `<P>` the evidence line
+`- <date> — closed with its last child; children <ids>` (the last child closes its
+parent, in the same commit). Then run `backlog-check.mjs --root <repo root>` (exit 0),
 and commit the item and `.claude/backlog.md` on `main`. Keep the branch: it is
 the record of the merged work, and the item's `branch:` names it. Remove the worktree only if it is clean, with
 `git worktree remove <path>`, never `--force`. If `index_status` still shows
 the old commit a minute after the merge, re-index.
+
+`backlog-check` reports a parent left open after its last child closed
+(`umbrella-open`) and a parent closed while a child is open (`umbrella-closed-early`).
 
 ## 8. Report
 
