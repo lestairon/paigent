@@ -221,3 +221,13 @@ Kept apart from the S9 pilot, which has its own "can I track this?" mark.
 ## M5 result (owner, 2026-11-24)
 
 The owner can follow the layer, but finds it too text-heavy and compacted. They want it visual, rendered inside the backlog web UI. Next (still under study): a throwaway mock of the layer inside the view's look.
+
+## Mock and owner feedback (2026-11-24, after M5)
+
+A throwaway mock rendered this layer inside the backlog view's look (tree and pane, dark monospace). It had five views: a tree with collapsed groups and short rule names; a rule pane with labelled clauses (When / Must / Never / Unless) and the original sentence underneath; a flow diagram of the split lifecycle with rule ids pinned on its stages and an "always holds" band; a trace grid of tasks against groups, with each rule's tasks and mapped review findings; and an "As written" view. The mock file was lost when the session scratchpad was cleared; its content is described here.
+
+Owner (2026-11-24): "Looks amazing." No need to pick one view: they complement each other. Drop "As written", because each rule's pane already shows the original sentence.
+
+Format fields the mock needed, which the layer file did not carry (proposed, under study): a short name per rule; When/Must/Never keywords per rule; a source tag per clause; a lifecycle stage per rule (for the flow); a one-line summary per group; rule ids written out in the trace.
+
+Proposed placement (under study): rule ids and these fields live in the spec, which the owner approves; the plan traces tasks to rule ids and lists the planner's own readings; reviewers tag findings with rule ids; the backlog view renders the tree and pane, the flow and the trace. Not built.
