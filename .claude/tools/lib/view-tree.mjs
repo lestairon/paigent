@@ -1,8 +1,11 @@
 // The backlog view's tree: criteria at the root, steps under every criterion
-// they test (else under the "not linked" group), plan tasks under their step.
-// Pure: items, plans and ledgers come in already read. Driven by the schema
-// (backlog-view/schema.json, checked by view-schema.mjs) for kinds, fields,
-// edges, roots and displays; "items" and "plan-tasks" are the only sources.
+// they test (else under the "not linked" group), plan tasks under their step,
+// child steps under their parent step (not repeated at the criterion level),
+// and a split step's proposed parts, with their outline tasks, under it.
+// Pure: items, plans, ledgers and split proposals come in already read. Driven
+// by the schema (backlog-view/schema.json, checked by view-schema.mjs) for
+// kinds, fields, edges, roots and displays; "items", "plan-tasks" and
+// "split-parts" are the only sources.
 import { statusDisplay } from './view-schema.mjs'
 
 const DEFAULT_FIELDS = { id: 'id', title: 'title', status: 'status', order: 'order' }
@@ -27,7 +30,87 @@ function schemaShape(schema) {
     if (e.child === taskKind) taskParent = e.parent
     else if (e.parent === rootKind) parentField.set(e.child, e.field)
   }
-  return { itemKindOf, taskKind, taskParent, rootKind, parentField }
+  const sourceType = (name) => schema.kinds[name]?.source?.type
+  const nest = new Map() // child item kind → { parent: item kind, field } (step under step)
+  let partKind = null
+  let partParent = null
+  let partField = null
+  for (const e of schema.edges) {
+    const childType = sourceType(e.child)
+    const parentType = sourceType(e.parent)
+    if (childType === 'items' && parentType === 'items' && e.parent !== rootKind) {
+      nest.set(e.child, { parent: e.parent, field: e.field })
+    } else if (childType === 'split-parts' && parentType === 'items') {
+      ;[partKind, partParent, partField] = [e.child, e.parent, e.field]
+    }
+  }
+  let outlineKind = null
+  for (const e of schema.edges) {
+    if (partKind && e.parent === partKind && sourceType(e.child) === 'split-parts') outlineKind = e.child
+  }
+  return { itemKindOf, taskKind, taskParent, rootKind, parentField, nest, partKind, partParent, partField, outlineKind }
+}
+
+// The ids round the parent cycle through id ([id, …, id]), or null when the
+// walk from id's parent along the parent field never returns to id.
+function parentCycle(id, parentId, byId, field) {
+  const path = [id]
+  let cur = parentId
+  for (let i = 0; i < byId.size; i++) {
+    if (typeof cur !== 'string' || !byId.has(cur)) return null
+    path.push(cur)
+    if (cur === id) return path
+    cur = byId.get(cur).meta[field]
+  }
+  return null
+}
+
+function partNodes({ schema, shape, stepId, root, proposal, firstFile, nodes }) {
+  const { path, version, parts, changed } = proposal
+  const out = []
+  for (const part of parts) {
+    const { n, title, dependsOn, estimate, becomes, outline } = part
+    if (becomes?.kind === 'item' && firstFile.has(becomes.id)) continue
+    const id = `${stepId}/P${n}`
+    const status = becomes?.kind === 'dropped' ? 'dropped' : 'proposed'
+    const badges = []
+    if (Array.isArray(dependsOn)) {
+      const text = dependsOn.length > 0 ? `after ${dependsOn.map((d) => `P${d}`).join(', ')}` : 'no dependencies'
+      badges.push({ type: 'depends', text })
+    }
+    if (typeof estimate === 'number') badges.push({ type: 'estimate', text: `~${estimate} tasks` })
+    if (changed?.has(n)) badges.push({ type: 'changed', text: `changed since v${version - 1}` })
+    if (status === 'dropped') badges.push({ type: 'dropped', text: becomes.reason })
+    nodes.set(id, { id, kind: shape.partKind, root, stepId, n, title, proposal: path })
+    const children = (outline ?? []).map((line, i) => {
+      const k = i + 1
+      const oid = `${id}/${k}`
+      nodes.set(oid, { id: oid, kind: shape.outlineKind, root, stepId, n, k, title: line, proposal: path })
+      return {
+        id: oid,
+        kind: shape.outlineKind,
+        title: line,
+        status: 'proposed',
+        display: statusDisplay(schema, shape.outlineKind, 'proposed'),
+        badges: [],
+        cost: null,
+        statusFrom: 'proposal',
+        children: [],
+      }
+    })
+    out.push({
+      id,
+      kind: shape.partKind,
+      title,
+      status,
+      display: statusDisplay(schema, shape.partKind, status),
+      badges,
+      cost: null,
+      statusFrom: 'proposal',
+      children,
+    })
+  }
+  return out
 }
 
 function taskNodes({ schema, shape, stepId, stepStatus, root, plan, ledger, nodes }) {
@@ -55,11 +138,11 @@ function taskNodes({ schema, shape, stepId, stepStatus, root, plan, ledger, node
 }
 
 // → { roots: Node[], nodes: Map<id, Info> }
-export function buildTree({ schema, items, plans, ledgers }) {
+export function buildTree({ schema, items, plans, ledgers, proposals = new Map() }) {
   const shape = schemaShape(schema)
   const nodes = new Map()
   const firstFile = new Map() // base id → file of the item that kept it
-  const placed = [] // { node, kind, meta }
+  const placed = [] // { node, kind, meta, baseId }
   const orders = new Map() // node → its item's order, for sorting only
 
   for (const { item, root, flight } of items) {
@@ -108,14 +191,39 @@ export function buildTree({ schema, items, plans, ledgers }) {
         node.children = taskNodes({ schema, shape, stepId: id, stepStatus: status, root, plan, ledger, nodes })
       }
     }
-    placed.push({ node, kind, meta })
+    placed.push({ node, kind, meta, baseId })
+  }
+
+  // Child steps: nested under their parent, not placed under criteria.
+  const byId = new Map() // base id → placed entry (duplicate ids excluded)
+  for (const p of placed) if (p.node.id === p.baseId) byId.set(p.baseId, p)
+  const nested = new Map() // parent id → child nodes
+  const isNested = new Set()
+  for (const p of placed) {
+    const rule = p.kind ? shape.nest.get(p.kind) : undefined
+    if (!rule) continue
+    const pid = p.meta[rule.field]
+    if (typeof pid !== 'string' || pid === '') continue
+    const target = byId.get(pid)
+    if (!target || target.kind !== rule.parent) {
+      p.node.badges.push({ type: 'error', text: `unknown parent ${pid}` })
+      continue
+    }
+    const cycle = parentCycle(p.node.id, pid, byId, rule.field)
+    if (cycle) {
+      p.node.badges.push({ type: 'error', text: `parent cycle: ${cycle.join(' → ')}` })
+      continue
+    }
+    if (!nested.has(pid)) nested.set(pid, [])
+    nested.get(pid).push(p.node)
+    isNested.add(p.node)
   }
 
   const rootNodes = placed.filter((p) => p.kind === shape.rootKind).map((p) => p.node)
   const rootById = new Map(rootNodes.map((n) => [n.id, n]))
   const unlinked = []
   for (const { node, kind, meta } of placed) {
-    if (kind === shape.rootKind) continue
+    if (kind === shape.rootKind || isNested.has(node)) continue
     const field = kind ? shape.parentField.get(kind) : undefined
     const parents = field ? [...new Set(asList(meta[field]))].filter((p) => rootById.has(p)) : []
     if (parents.length === 0) unlinked.push(node)
@@ -125,6 +233,25 @@ export function buildTree({ schema, items, plans, ledgers }) {
   const sort = byOrderThenId(orders)
   const roots = [...rootNodes].sort(sort)
   for (const r of roots) r.children.sort(sort)
+  for (const [pid, kids] of nested) byId.get(pid).node.children.push(...kids.sort(sort))
+
+  // Split steps: their proposed parts, after tasks and child steps.
+  if (shape.partKind) {
+    for (const { node, kind, meta } of placed) {
+      if (kind !== shape.partParent) continue
+      const split = meta[shape.partField]
+      if (typeof split !== 'string' || split === '' || !proposals.has(node.id)) continue
+      const proposal = proposals.get(node.id)
+      if (proposal.parts === null) {
+        node.badges.push({ type: 'error', text: `split proposal not readable: ${proposal.path}` })
+        continue
+      }
+      const label = proposal.version === null ? 'split proposal' : `split proposal v${proposal.version}`
+      node.badges.push({ type: 'split', text: label })
+      const root = nodes.get(node.id).root
+      node.children.push(...partNodes({ schema, shape, stepId: node.id, root, proposal, firstFile, nodes }))
+    }
+  }
   if (unlinked.length > 0) {
     unlinked.sort(sort)
     const { id, title } = schema.unlinked
