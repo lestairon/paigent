@@ -774,3 +774,23 @@ A fresh builder read this spec before the owner. Its questions, and the answers:
 - **The autoMode trial (9.1) (my call).** An agent cannot switch auto mode on or watch its classifier, so the trial is an owner check, not a task: the step writes the candidate project-level setting and a two-line procedure, and stops for the owner to try it in their own session. 9.2 and 9.3 do not wait on it.
 - **Catch-up (8.7) (my call).** Catch-up merges `main` into the lane instead of rebasing, so recorded commit ranges, review packages and the kept branch stay valid. Then the lane's checks re-run.
 - **Order against S9 (owner).** See the question put to the owner on 2026-11-24; the answer is recorded under section 11 when given.
+
+Second builder check (2026-11-24, after the unit revision and the S18 trial):
+
+- **A pinned value that moves only because catch-up merged `main` (8.7)** (my
+  call): the lane's planner amends the plan's "Pinned values" as a plan
+  revision, with a `## History` line naming the merge that moved it; the
+  scoped reviewer is told the expected new value. If the value is an economy
+  value (golden hash, economy constants, persona or prompt caps), the step
+  stops for the owner before the lane merges. Economy integrity outranks speed.
+- **"Economy lane first" (8.7)** (my call): a tie-break when both lanes are
+  ready together, not a wait. A lane that finishes first catches up and merges;
+  the other then catches up against it as usual. No waiting state, no
+  cross-session signal.
+- **The 10.1 acceptance re-run fails** (my call): the child step still merges,
+  with the pane's summary row hidden and the reviewer gate kept; the preparer's
+  early read stays, since a failed check already marks its notes `stale`. The
+  failure is recorded on the item as evidence, and a fix goes to a later step.
+- **Order against S9, and who commits S9's one-off `parallel:`** (owner):
+  open. Until answered, the lane pilot is planned against "the first eligible
+  pair", not named parts.
