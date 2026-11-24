@@ -186,12 +186,17 @@ uncommitted changes there, stop and report; never stash, reset or check out
 over them. On any conflict, `git merge --abort`, stop and report; do not
 resolve it. No push.
 Then set the item's frontmatter `status: closed` and `commit: <merge sha>` (hex,
-the merge's tip), add a dated evidence line, and, when the item has `parent: <P>` and every other step
-whose `parent:` is `<P>` is already `closed`, also set `<P>`'s `status: closed` and
-`commit:` to the same merge sha and add to `<P>` the evidence line
-`- <date> — closed with its last child; children <ids>` (the last child closes its
-parent, in the same commit). Then run `backlog-check.mjs --root <repo root>` (exit 0),
-and commit the item and `.claude/backlog.md` on `main`. Keep the branch: it is
+the merge's tip), add a dated evidence line, and, when the item has
+`parent: <P>` and every other step whose `parent:` is `<P>` is already
+`closed`, also set `<P>`'s `status: closed` and `commit:` to the same merge
+sha and add to `<P>` the evidence line
+`- <date> — closed with its last child; children <ids>` (the last child closes
+its parent, in the same commit). Walk up: if `<P>` has its own `parent:` and
+every child of that one is now `closed`, close it the same way (status
+closed, commit the same merge sha, the same evidence line listing its
+children), and repeat to the top. Then run `backlog-check.mjs --root <repo
+root>` (exit 0), and commit the item, every parent item file you closed
+(name each one explicitly) and `.claude/backlog.md` on `main`. Keep the branch: it is
 the record of the merged work, and the item's `branch:` names it. Remove the worktree only if it is clean, with
 `git worktree remove <path>`, never `--force`. If `index_status` still shows
 the old commit a minute after the merge, re-index.

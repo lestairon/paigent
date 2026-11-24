@@ -37,7 +37,8 @@
     "outline": {
       "source": { "type": "split-parts", "field": "outline" },
       "statuses": {
-        "proposed": { "label": "proposed task", "icon": "·", "colour": "#6e7681" }
+        "proposed": { "label": "proposed task", "icon": "·", "colour": "#6e7681" },
+        "dropped":  { "label": "dropped",       "icon": "✕", "colour": "#6e7681" }
       }
     }
   },
