@@ -217,3 +217,7 @@ Kept apart from the S9 pilot, which has its own "can I track this?" mark.
 2. Test one specific claim: an explicit-quantifier pass finds spec gaps at planning time. For each rule, the pass names its set: every ancestor or one parent, every node under a part or the part only, members of a cycle or not.
 3. Run it blind on a different closed step's spec, one with a ledger of review findings. Fix the marks beforehand, with a timestamp: how many fixed-before-merge findings the pass exposes, and how many false alarms it raises.
 4. Keep the placement open until then. If the pass earns its cost, try spec-owned ids, with a plan-side readings list, on one step.
+
+## M5 result (owner, 2026-11-24)
+
+The owner can follow the layer, but finds it too text-heavy and compacted. They want it visual, rendered inside the backlog web UI. Next (still under study): a throwaway mock of the layer inside the view's look.
