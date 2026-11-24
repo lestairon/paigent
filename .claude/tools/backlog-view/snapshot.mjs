@@ -1,0 +1,148 @@
+// The backlog view's snapshot: items (main, or a step's worktree while it is
+// in flight), named plans, ledgers and the tree, tagged with a version.
+// Reads item files, plans, ledger directories, git's worktree list and
+// schema.json; writes nothing. Rebuilt only when the fingerprint (porcelain
+// text plus mtime and size of every source) changes.
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { loadItems } from '../lib/backlog-load.mjs'
+import { planTasks } from '../lib/plan-rules.mjs'
+import { ledgerCandidates, readLedger } from '../lib/view-ledger.mjs'
+import { pickFlights } from '../lib/view-worktrees.mjs'
+import { buildTree } from '../lib/view-tree.mjs'
+import { normaliseRel, resolveServable } from '../lib/view-paths.mjs'
+import { listWorktrees, worktreeText } from './git.mjs'
+
+const ITEMS_DIR = join('.claude', 'backlog', 'items')
+const SDD_DIR = join('.superpowers', 'sdd')
+const SCHEMA_PATH = join(import.meta.dirname, 'schema.json')
+
+const fileName = (file) => String(file).split('/').pop()
+
+function statLine(abs) {
+  try {
+    const st = statSync(abs)
+    return `${abs}\t${st.mtimeMs}\t${st.size}`
+  } catch {
+    return `${abs}\tabsent`
+  }
+}
+
+const fingerprint = (porcelain, sources) => [porcelain, ...sources.map(statLine)].join('\n')
+const versionOf = (text) => createHash('sha1').update(text).digest('hex').slice(0, 12)
+
+function itemFiles(dir) {
+  try {
+    return readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => join(dir, f))
+  } catch {
+    return []
+  }
+}
+
+// → the text of a servable file, or null.
+function readServable(roots, rootKey, rel) {
+  const r = resolveServable(roots, rootKey, rel)
+  return r.ok ? readFileSync(r.real, 'utf8') : null
+}
+
+// → [{ name, planPath, hasProgress }] for the ledger directories under a root.
+function ledgerDirsOf(roots, rootKey) {
+  let entries
+  try {
+    entries = readdirSync(join(roots[rootKey], SDD_DIR), { withFileTypes: true })
+  } catch {
+    return []
+  }
+  return entries
+    .filter((e) => e.isDirectory())
+    .map((e) => {
+      const text = readServable(roots, rootKey, `.superpowers/sdd/${e.name}/plan-path`)
+      let hasProgress = false
+      try {
+        hasProgress = statSync(join(roots[rootKey], SDD_DIR, e.name, 'progress.md')).isFile()
+      } catch {
+        hasProgress = false
+      }
+      return { name: e.name, planPath: text === null ? null : text.trim(), hasProgress }
+    })
+}
+
+function flightItemsOf(path, id) {
+  return loadItems(path).filter((it) => {
+    if (it.meta.kind === 'criterion') return false
+    if (it.meta.id !== undefined) return it.meta.id === id
+    const f = fileName(it.file)
+    return f === `${id}.md` || f.startsWith(`${id}-`)
+  })
+}
+
+function build(root, schema, porcelain) {
+  const mainPath = realpathSync(root)
+  const worktrees = listWorktrees(root, porcelain)
+  const mainItems = loadItems(root)
+  const flights = pickFlights(mainItems, worktrees, mainPath)
+
+  const roots = { main: root }
+  const entries = mainItems.filter((it) => !flights.has(it.meta.id)).map((item) => ({ item, root: 'main' }))
+  for (const [id, flight] of flights) {
+    roots[`wt:${id}`] = flight.path
+    const found = flightItemsOf(flight.path, id)
+    if (found.length === 0) {
+      const kept = mainItems.filter((it) => it.meta.id === id)
+      entries.push(...kept.map((item) => ({ item, root: 'main' })))
+      continue
+    }
+    entries.push(...found.map((item) => ({ item, root: `wt:${id}`, flight })))
+  }
+
+  const sources = []
+  for (const dir of new Set(Object.values(roots))) {
+    const items = join(dir, ITEMS_DIR)
+    sources.push(items, ...itemFiles(items), join(dir, SDD_DIR))
+  }
+
+  const plans = new Map()
+  const ledgers = new Map()
+  const ledgerDirs = new Map()
+  const dirsByRoot = new Map()
+  for (const { item, root: key } of entries) {
+    const { id, kind, plan } = item.meta
+    if (kind !== 'step' || typeof plan !== 'string' || plan === '' || plans.has(id)) continue
+    const r = resolveServable(roots, key, plan)
+    const n = normaliseRel(plan)
+    if (r.ok) sources.push(r.real)
+    else if (n !== null) sources.push(join(roots[key], n))
+    plans.set(id, { path: plan, tasks: r.ok ? planTasks(readFileSync(r.real, 'utf8')) : null })
+
+    if (!dirsByRoot.has(key)) dirsByRoot.set(key, ledgerDirsOf(roots, key))
+    const dirs = dirsByRoot.get(key)
+    const { candidates, progress } = ledgerCandidates(plan, dirs)
+    for (const c of candidates) {
+      sources.push(join(roots[key], SDD_DIR, c, 'progress.md'), join(roots[key], SDD_DIR, c, 'plan-path'))
+    }
+    ledgerDirs.set(id, candidates.filter((c) => dirs.find((d) => d.name === c)?.hasProgress))
+    const text = progress === null ? null : readServable(roots, key, `.superpowers/sdd/${progress}/progress.md`)
+    ledgers.set(id, text === null ? null : readLedger(text))
+  }
+  sources.push(SCHEMA_PATH)
+
+  const { roots: tree, nodes } = buildTree({ schema, items: entries, plans, ledgers })
+  const text = fingerprint(porcelain, sources)
+  return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs }, sources, text }
+}
+
+// → { current() }: the snapshot for the repo at root, rebuilt at most once per
+// call and only when a source changed.
+export function createState(root, schema) {
+  const abs = resolve(root)
+  let last = null
+  return {
+    current() {
+      const porcelain = worktreeText(abs)
+      if (last && fingerprint(porcelain, last.sources) === last.text) return last.snapshot
+      last = build(abs, schema, porcelain)
+      return last.snapshot
+    },
+  }
+}

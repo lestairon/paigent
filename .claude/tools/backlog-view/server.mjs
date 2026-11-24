@@ -1,0 +1,80 @@
+// The backlog view's CLI: serves the page and the read-only API on 127.0.0.1.
+//   node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump]
+// Reads schema.json and, through snapshot.mjs and routes.mjs, the repo's
+// backlog, plans and ledgers; writes nothing (no pid files, no logs).
+import { readFileSync } from 'node:fs'
+import http from 'node:http'
+import { join, resolve } from 'node:path'
+import { checkSchema } from '../lib/view-schema.mjs'
+import { createHandler } from './routes.mjs'
+import { createState } from './snapshot.mjs'
+
+const HERE = import.meta.dirname
+const SCHEMA = join(HERE, 'schema.json')
+const USAGE = 'usage: node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump]'
+
+function usage(why) {
+  process.stderr.write(`backlog-view: ${why}\n${USAGE}\n`)
+  process.exit(2)
+}
+
+function parseArgs(argv) {
+  const opts = { port: 8790, root: join(HERE, '..', '..', '..'), dump: false }
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    if (a === '--dump') opts.dump = true
+    else if (a === '--port') {
+      const v = argv[++i]
+      if (v === undefined || !/^\d+$/.test(v) || Number(v) > 65535) usage(`bad port: ${v ?? '(missing)'}`)
+      opts.port = Number(v)
+    } else if (a === '--root') {
+      const v = argv[++i]
+      if (v === undefined || v === '') usage('--root needs a path')
+      opts.root = v
+    } else usage(`unknown argument: ${a}`)
+  }
+  opts.root = resolve(opts.root)
+  return opts
+}
+
+function loadSchema() {
+  let schema
+  let errors
+  try {
+    schema = JSON.parse(readFileSync(SCHEMA, 'utf8'))
+    errors = checkSchema(schema)
+  } catch (err) {
+    errors = [String(err.message ?? err)]
+  }
+  if (errors.length > 0) {
+    process.stderr.write(`backlog-view: invalid schema ${SCHEMA}\n${errors.map((e) => `  ${e}\n`).join('')}`)
+    process.exit(2)
+  }
+  return schema
+}
+
+const opts = parseArgs(process.argv.slice(2))
+const schema = loadSchema()
+const state = createState(opts.root, schema)
+
+if (opts.dump) {
+  const { version, tree } = state.current()
+  process.stdout.write(JSON.stringify({ version, roots: tree }, null, 2) + '\n')
+  process.exit(0)
+}
+
+const server = http.createServer(createHandler({ state, schema, staticDir: join(HERE, 'static') }))
+server.listen(opts.port, '127.0.0.1', () => {
+  process.stdout.write(`backlog-view: http://127.0.0.1:${server.address().port}/\n`)
+})
+server.on('error', (err) => {
+  process.stderr.write(`backlog-view: cannot listen on 127.0.0.1:${opts.port}: ${err.code ?? err.message}\n`)
+  process.exit(1)
+})
+const stop = () => {
+  server.close()
+  server.closeAllConnections()
+  process.exit(0)
+}
+process.on('SIGINT', stop)
+process.on('SIGTERM', stop)

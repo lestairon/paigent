@@ -29,6 +29,24 @@ function outsideFences(text) {
 
 const isSectionBoundary = (t) => /^#{1,3}\s/.test(t)
 
+// → [{ n, title, line, end }] for the `### Task N:` headings outside fences.
+// line is the heading's 1-based line; end is the 1-based line of the next level
+// 1-3 heading outside fences, or the line count + 1, so task n's section is
+// lines line .. end - 1.
+export function planTasks(text) {
+  const tasks = []
+  let current = null
+  for (const { text: t, line } of outsideFences(text)) {
+    if (!isSectionBoundary(t)) continue
+    const m = /^### Task (\d+):\s*(.*?)\s*$/.exec(t)
+    if (current) current.end = line
+    current = m ? { n: Number(m[1]), title: m[2], line, end: 0 } : null
+    if (current) tasks.push(current)
+  }
+  if (current) current.end = String(text).split(/\r?\n/).length + 1
+  return tasks
+}
+
 // The id named by a `**Backlog item:**` line: first word after the label,
 // backticks stripped. '' when the line names none.
 function backlogId(rest) {

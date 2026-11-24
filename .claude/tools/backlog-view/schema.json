@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kinds": {
+    "criterion": {
+      "source": { "type": "items", "kind": "criterion" },
+      "fields": { "id": "id", "title": "title", "status": "status", "order": "order" },
+      "statuses": {
+        "open":   { "label": "open",   "icon": "○", "colour": "#d29922" },
+        "met":    { "label": "met",    "icon": "●", "colour": "#3fb950" },
+        "failed": { "label": "failed", "icon": "✕", "colour": "#f85149" }
+      }
+    },
+    "step": {
+      "source": { "type": "items", "kind": "step" },
+      "fields": { "id": "id", "title": "title", "status": "status", "order": "order" },
+      "statuses": {
+        "planned":     { "label": "planned",     "icon": "◌", "colour": "#8b949e" },
+        "in-progress": { "label": "in progress", "icon": "◐", "colour": "#58a6ff" },
+        "built":       { "label": "built",       "icon": "◑", "colour": "#a371f7" },
+        "closed":      { "label": "closed",      "icon": "●", "colour": "#3fb950" }
+      }
+    },
+    "task": {
+      "source": { "type": "plan-tasks", "field": "plan" },
+      "statuses": {
+        "done":    { "label": "done",    "icon": "✓", "colour": "#3fb950" },
+        "unknown": { "label": "unknown", "icon": "?", "colour": "#8b949e" }
+      }
+    }
+  },
+  "edges": [
+    { "child": "step", "parent": "criterion", "field": "tests" },
+    { "child": "task", "parent": "step", "field": "plan" }
+  ],
+  "roots": "criterion",
+  "unlinked": { "id": "unlinked", "title": "Not linked to a criterion" },
+  "links": {
+    "criterion": ["spec", "plan", "evidence", "backticks"],
+    "step": ["spec", "plan", "evidence", "backticks", "ledger"],
+    "task": ["plan", "ledger"]
+  }
+}

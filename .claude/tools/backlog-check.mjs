@@ -8,10 +8,10 @@
 // exit 2 on a usage error. Parsing, rules and rendering live in lib/.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseItem } from './lib/backlog-parse.mjs'
+import { loadItems } from './lib/backlog-load.mjs'
 import { checkItems } from './lib/backlog-rules.mjs'
 import { renderIndex, renderSummary } from './lib/backlog-render.mjs'
 
@@ -29,15 +29,6 @@ function parseArgs(argv) {
     else return null
   }
   return opts
-}
-
-function loadItems(root) {
-  const dir = join(root, '.claude', 'backlog', 'items')
-  if (!existsSync(dir)) return []
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.md'))
-    .sort()
-    .map((f) => parseItem(readFileSync(join(dir, f), 'utf8'), `.claude/backlog/items/${f}`))
 }
 
 function gitFacts(root) {
