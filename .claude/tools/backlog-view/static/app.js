@@ -114,7 +114,7 @@ function renderRow(node, path) {
       Number(node.cost.tokens).toLocaleString('en-US') + ' tok ' + DOT + ' ' +
       Number(node.cost.seconds).toLocaleString('en-US') + ' s'))
   }
-  else {
+  else if (node.kind === 'task') {
     row.appendChild(el('span', 'cost', 'cost unknown'))
   }
   wrap.appendChild(row)

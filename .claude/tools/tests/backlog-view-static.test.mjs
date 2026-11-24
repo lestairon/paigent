@@ -49,6 +49,7 @@ test('app.js parses', () => {
 test('app.js shows "cost unknown", refreshes the pane on a new version and drops stale responses', () => {
   const js = files['app.js']
   assert.ok(js.includes("'cost unknown'"))
+  assert.match(js, /else if \(node\.kind === 'task'\) \{\s*row\.appendChild\(el\('span', 'cost', 'cost unknown'\)\)/)
   assert.match(js, /refreshPane\(\)/)
   assert.ok(js.includes('seq !== requestSeq'))
   assert.ok(js.split('++requestSeq').length - 1 === 2)
