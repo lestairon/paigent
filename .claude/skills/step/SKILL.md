@@ -147,7 +147,9 @@ For each task, in order:
    with the findings, then a scoped re-review). At most 3 fix rounds per task;
    past that, stop and report. `pinned_values_unplanned` not empty is a blocker.
    Every fix round and re-review is a fresh spawn, given the plan path, the
-   task's brief path and the review's path for the findings; never a resume. A
+   task's brief path and the review's path for the findings, plus item 2's
+   inputs (task number, commit range, implementer's report, digest); never a
+   resume. A
    subagent idle for more than 5 minutes has a cold cache, and resuming it
    re-writes its whole context, while a fresh spawn writes only its brief and
    what it re-reads; `/step` has no `SendMessage` in any case.
