@@ -1,7 +1,7 @@
 // The backlog view's schema (backlog-view/schema.json): validation and status
 // display lookup. Pure; never throws on any JSON value.
 
-const SOURCE_TYPES = ['items', 'plan-tasks']
+const SOURCE_TYPES = ['items', 'plan-tasks', 'split-parts']
 const LINK_TYPES = ['spec', 'plan', 'evidence', 'backticks', 'ledger']
 const ITEM_FIELDS_REQUIRED = ['id', 'title', 'status']
 const STATUS_PARTS = ['label', 'icon', 'colour']
@@ -87,6 +87,9 @@ export function checkSchema(obj) {
     for (const name of Object.keys(kinds)) {
       if (typeOf(name) === 'plan-tasks' && !edgeChildren.has(name)) {
         errors.push(`kinds.${name} is a plan-tasks kind but no edge's child`)
+      }
+      if (typeOf(name) === 'split-parts' && !edgeChildren.has(name)) {
+        errors.push(`kinds.${name} is a split-parts kind but no edge's child`)
       }
     }
   }
