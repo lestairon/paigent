@@ -1,0 +1,90 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { ledgerCandidates, readLedger } from '../lib/view-ledger.mjs'
+
+const S16 = [
+  '## Pre-flight scan (2026-11-23, controller)',
+  '| Pair / task | Produces -> consumes | Finding |',
+  '|---|---|---|',
+  '| T1 -> T3 | profile bench/runs/2026-11-k3-shock-s2 -> smoke run | consistent (stop 6,060, storm 3,660+600) |',
+  '| T1 self | control profile conditional on OPEN (a) | Ruling: ... |',
+  '',
+  '## Cost table',
+  '| step | agent | model | tokens | duration |',
+  '|---|---|---|---|---|',
+  '| plan | planner | opus | 117,726 | 773 s (resumed once) |',
+  '- Task 1 dispatched: implementer opus (agent a3650b7b), BASE dd4e66f',
+  '| T1 | implementer | opus | 68,022 | 946 s |',
+  '| T1 | reviewer | opus | 45,384 | 101 s |',
+  '- Task 1: complete (commits dd4e66f..27fa97d, review clean; minors: ...)',
+  '| T2 | implementer | opus | 101,447 | 929 s |',
+  '| T2 | reviewer | opus | 63,632 | 884 s |',
+  '- Task 2: complete (commits 27fa97d..0fd7b32, review clean; ...)',
+  '| branch | reviewer | opus | 90,367 | 216 s |',
+  '| fix wave | implementer | sonnet | 29,224 | 22 s |',
+].join('\n')
+
+test('S16 excerpt', () => {
+  const r = readLedger(S16)
+  assert.deepEqual([...r.done].sort(), [1, 2])
+  assert.deepEqual(r.cost.get(1), { tokens: 113406, seconds: 1047 })
+  assert.deepEqual(r.cost.get(2), { tokens: 165079, seconds: 1813 })
+  assert.equal(r.cost.has(3), false)
+  assert.equal(r.cost.size, 2)
+})
+
+test('S15 inline cost is unknown', () => {
+  const r = readLedger('Task 1: complete (commits 985d1c1..fdc152c, review clean) | impl opus 98k 1917s | rev opus 69k 858s')
+  assert.ok(r.done.has(1))
+  assert.equal(r.cost.has(1), false)
+})
+
+test('S5 lines', () => {
+  const r = readLedger('Task 1+2: DONE_WITH_CONCERNS — b2d6b7a\nTask 1+2 review: Approved\nTask 1: complete\nTask 2: complete')
+  assert.deepEqual([...r.done].sort(), [1, 2])
+  assert.equal(readLedger('Task 1+2: DONE_WITH_CONCERNS').done.size, 0)
+})
+
+test('spike lines', () => {
+  const r = readLedger('| T1 ids ↔ T3 ledger ↔ T5 state_hash | Account | DEFECT |\nTask 5: complete (commits b8908bc..bacd609)\nTask 6a: complete (x) — 6b pending')
+  assert.deepEqual([...r.done], [5])
+  assert.equal(r.cost.size, 0)
+})
+
+test('unreadable cell makes the task unknown; star bullet', () => {
+  const head = '| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n'
+  const r = readLedger(head + '| T3 | implementer | opus | ? | 10 s |\n| T3 | reviewer | opus | 5 | 10 s |\n* Task 4: complete')
+  assert.equal(r.cost.get(3), null)
+  assert.ok(r.done.has(4))
+  const r2 = readLedger(head + '| T3 | reviewer | opus | 5 | 10 s |\n| T3 | implementer | opus | ? | 10 s |')
+  assert.equal(r2.cost.get(3), null)
+})
+
+test('cost table ends at the next heading; second table is read', () => {
+  const head = '| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n'
+  const r = readLedger(head + '| T1 | a | m | 1 | 2 s |\n## Notes\n| T9 | a | m | 1 | 2 s |\n' + head + '| T1 | a | m | 3 | 4 s |')
+  assert.equal(r.cost.has(9), false)
+  assert.deepEqual(r.cost.get(1), { tokens: 4, seconds: 6 })
+})
+
+test('empty text', () => {
+  const r = readLedger('')
+  assert.equal(r.done.size, 0)
+  assert.equal(r.cost.size, 0)
+})
+
+const P = 'docs/superpowers/plans/2026-11-02-v0-store-server-console.md'
+test('ledgerCandidates: basename dir first, then plan-path matches', () => {
+  const dirs = [
+    { name: 'v0-d', planPath: null, hasProgress: false },
+    { name: 'v0-c', planPath: P, hasProgress: true },
+    { name: '2026-11-02-v0-store-server-console', planPath: P, hasProgress: false },
+  ]
+  assert.deepEqual(ledgerCandidates(P, dirs), { candidates: ['2026-11-02-v0-store-server-console', 'v0-c'], progress: 'v0-c' })
+})
+
+test('ledgerCandidates: absolute plan-path; none', () => {
+  const dirs = [{ name: 'k3', planPath: '/home/x/.worktrees/S16/docs/superpowers/plans/2026-11-23-k3-shock-rerun.md', hasProgress: true }]
+  assert.deepEqual(ledgerCandidates('docs/superpowers/plans/2026-11-23-k3-shock-rerun.md', dirs), { candidates: ['k3'], progress: 'k3' })
+  assert.deepEqual(ledgerCandidates('docs/superpowers/plans/none.md', dirs), { candidates: [], progress: null })
+})
