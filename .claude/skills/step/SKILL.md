@@ -31,8 +31,8 @@ inside the `## History` block of the ledger's `progress.md` (add the heading if 
 missing), directly under its last line; keep every cost row inside the cost table and
 every `Task N:` line where it is today, because a cost row placed after a later heading
 is not read as cost and a stray line inside the History block is counted unreadable:
-`- <YYYY-MM-DD> [<HH:MM>] <unit> <event>: <why> (<source file>)`, the time when you know
-it, the unit a task (`T3`), `plan rev <n>` or `branch`. The events: plan revision, fix
+`- <YYYY-MM-DD> <HH:MM> <unit> <event>: <why> (<source file>)`, leaving out HH:MM when
+the time is unknown, the unit a task (`T3`), `plan rev <n>` or `branch`. The events: plan revision, fix
 round, escalation (a model tier up), re-specify or split, prep discarded, catch-up,
 owner stop; one line each, written when you act (no hook writes history). Commit each
 plan revision on its own, the plan file only, with a message saying why; the ledger
