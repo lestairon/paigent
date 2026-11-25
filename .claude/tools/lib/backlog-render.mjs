@@ -1,4 +1,5 @@
 // Parsed backlog items → the generated index and the session-start digest. No IO.
+import { byChainThenId, itemChains } from './backlog-order.mjs'
 
 const MAX_SUMMARY_LINES = 8
 const SHOWN_FINDINGS = 2
@@ -8,7 +9,7 @@ const oneLine = (v) => String(v).replace(/\s+/g, ' ').trim()
 const ordered = (items, kind) =>
   valid(items)
     .filter((it) => it.meta.kind === kind)
-    .sort((a, b) => a.meta.order - b.meta.order)
+    .sort(byChainThenId(itemChains(items), (it) => it.meta.id))
 
 export function renderIndex(items) {
   const rows = [...ordered(items, 'step'), ...ordered(items, 'criterion')].map(
