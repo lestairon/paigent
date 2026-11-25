@@ -19,6 +19,11 @@
 // - Timestamps (`ts`, `compacts`) are epoch ms; `version` is '' when no entry has one.
 // - A window `{ from, to }` (number, Date or ISO string; missing means unbounded; inclusive)
 //   keeps turns, virtual entries and scripts whose own timestamp lies in it.
+// - Re-writes (cost.mjs's rule): over turns with usage, in ts order, ctx = input + cacheRead +
+//   cacheWrite; for each pair (prev, t), lost = max(0, prev.ctx - t.cacheRead), counted when
+//   lost > 2000, with tokens min(lost, t.cacheWrite). Cause, first that applies: compaction (a
+//   compact_boundary in (prev.ts, t.ts]), model switch, gap>1h (> 3600 s), gap 5m-1h (> 300 s),
+//   prefix changed. A pair counts when its later turn lies in the window.
 
 const EXCLUDED = new Set(['REPL', 'Poll'])
 
@@ -105,6 +110,60 @@ export function parseTranscript(text) {
     return out
   } catch {
     return emptyParsed()
+  }
+}
+
+export const REWRITE_CAUSES = ['compaction', 'model switch', 'gap>1h', 'gap 5m-1h', 'prefix changed']
+
+function emptyRewrites() {
+  const out = {}
+  for (const c of REWRITE_CAUSES) out[c] = { events: 0, tokens: 0 }
+  return out
+}
+
+function num(x) {
+  const n = Number(x)
+  return Number.isFinite(n) ? n : 0
+}
+
+export function rewrites(parsed, window = {}) {
+  try {
+    const out = emptyRewrites()
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.turns)) return out
+    const from = bound(window?.from)
+    const to = bound(window?.to)
+    const compacts = Array.isArray(parsed.compacts) ? parsed.compacts : []
+    const list = parsed.turns
+      .filter((t) => t && t.usage && typeof t.usage === 'object' && typeof t.ts === 'number' && !Number.isNaN(t.ts))
+      .sort((a, b) => a.ts - b.ts)
+    let prev = null
+    for (const t of list) {
+      const u = t.usage
+      const read = num(u.cache_read_input_tokens)
+      const write = num(u.cache_creation_input_tokens)
+      const ctx = num(u.input_tokens) + read + write
+      if (prev && inWindow(t.ts, from, to)) {
+        const lost = Math.max(0, prev.ctx - read)
+        if (lost > 2000) {
+          const gap = (t.ts - prev.ts) / 1000
+          const cause = compacts.some((x) => x > prev.ts && x <= t.ts)
+            ? 'compaction'
+            : t.model !== prev.model
+              ? 'model switch'
+              : gap > 3600
+                ? 'gap>1h'
+                : gap > 300
+                  ? 'gap 5m-1h'
+                  : 'prefix changed'
+          out[cause].events++
+          out[cause].tokens += Math.min(lost, write)
+        }
+      }
+      prev = { ts: t.ts, ctx, model: t.model }
+    }
+    return out
+  } catch {
+    return emptyRewrites()
   }
 }
 
