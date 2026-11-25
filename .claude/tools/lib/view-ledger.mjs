@@ -27,7 +27,7 @@ export { blockSections, readSummary, readAttempts, readHistory, lastHistory, rea
 // History: a "## History" block of lines "- YYYY-MM-DD HH:MM <text>" (the time is optional:
 //   "- YYYY-MM-DD <text>" also reads); the last readable line is the step's latest event.
 // Superseded: a line "Task N: superseded by M, K" marks task N replaced by tasks M and K; it is
-//   done-like and never also counts as live.
+//   done-like and never also counts as live. When a task is superseded twice, the later line wins.
 
 const DONE = /^(?:[-*]\s+)?Task (\d+): complete\b/
 const HEADER = /^\|\s*step\s*\|\s*agent\s*\|\s*model\s*\|\s*tokens\s*\|\s*duration\s*\|\s*$/i
