@@ -33,7 +33,16 @@ export function reportLines(findings, itemCount) {
   return { lines, exitCode: errors.length === 0 ? 0 : 1 }
 }
 
-export function renderSummary(items, findings, run) {
+const cut = (s) => (s.length <= 100 ? s : `${s.slice(0, 99)}…`)
+// The step's last History line as a suffix; a failing or odd reader adds nothing.
+function lastOf(historyOf, id) {
+  let h
+  try { h = historyOf(id) } catch { return '' }
+  if (typeof h !== 'string' || oneLine(h) === '') return ''
+  return ` · last: ${cut(oneLine(h))}`
+}
+
+export function renderSummary(items, findings, run, historyOf = () => null) {
   const steps = ordered(items, 'step')
   const criteria = ordered(items, 'criterion')
   const count = (list, status) => list.filter((it) => it.meta.status === status).length
@@ -70,8 +79,8 @@ export function renderSummary(items, findings, run) {
     `backlog: ${steps.length} steps (${count(steps, 'closed')} closed) · ${criteria.length} criteria (${count(criteria, 'met')} met, ${count(criteria, 'failed')} failed)`,
   ]
   const [current, next] = unclosed
-  lines.push(current ? `current: ${current.meta.id} ${current.meta.title} [${current.meta.status}]` : 'current: none, every step is closed')
-  if (next) lines.push(`next: ${next.meta.id} ${next.meta.title}`)
+  lines.push(current ? `current: ${current.meta.id} ${current.meta.title} [${current.meta.status}]${lastOf(historyOf, current.meta.id)}` : 'current: none, every step is closed')
+  if (next) lines.push(`next: ${next.meta.id} ${next.meta.title}${lastOf(historyOf, next.meta.id)}`)
   if (open.length > 0) lines.push(`open criteria: ${open.map((it) => it.meta.id).join(', ')}`)
   return [...lines, ...runLine, ...errorLines].slice(0, MAX_SUMMARY_LINES)
 }

@@ -4,6 +4,9 @@
 # next. SessionStart stdout is added to the session's context.
 #
 # --summary prints at most 8 lines, runs no git, writes nothing and exits 0.
+# Its current and next lines may end with that step's last ## History line,
+# read by path from the step's worktree ledger, so the digest stays git-free
+# within the 5s timeout.
 # After the digest, preflight.mjs --quiet adds at most 3 lines, and only when
 # the configuration has a stale reference; it writes nothing. The timeouts
 # (5s + 3s) sum to less than the hook's 10s limit in settings.json.

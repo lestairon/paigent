@@ -26,6 +26,19 @@ A trivial change (a typo, a comment, a run-note wording fix) skips this command.
 Tools run as `node ${CLAUDE_PROJECT_DIR}/.claude/tools/<tool> … --root <worktree>`
 once the worktree exists, so they act on the branch's files.
 
+**History.** When you act on an event that changes the plan's course, add one line
+inside the `## History` block of the ledger's `progress.md` (add the heading if it is
+missing), directly under its last line; keep every cost row inside the cost table and
+every `Task N:` line where it is today, because a cost row placed after a later heading
+is not read as cost and a stray line inside the History block is counted unreadable:
+`- <YYYY-MM-DD> <HH:MM> <unit> <event>: <why> (<source file>)`, leaving out HH:MM when
+the time is unknown, the unit a task (`T3`), `plan rev <n>` or `branch`. The events: plan revision, fix
+round, escalation (a model tier up), re-specify or split, prep discarded, catch-up,
+owner stop; one line each, written when you act (no hook writes history). Commit each
+plan revision on its own, the plan file only, with a message saying why; the ledger
+itself is committed at close-out (section 6). The digest shows the last line for a step
+in flight.
+
 ## 1. Premise (read-only, on the current checkout)
 
 0. If `git rev-parse --show-toplevel` is not the main checkout (the session is
