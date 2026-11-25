@@ -1,6 +1,6 @@
 # Pipeline from the studies — design
 
-**Date:** 2026-11-24 (revised the same day around the unit) · **Status:** draft for owner approval · **Delivers through:** `/step`, as one new step the planner is expected to split (S18) · **Builds on:** S17 (backlog view), S18 (split during planning), S19 (batching and cache health) · **Evidence:** `docs/studies/2026-11-24-recursive-decomposition/` (`study.md`, `adapt.md`), `docs/studies/2026-11-24-logic-layer-plans/`, `docs/studies/2026-11-24-speculation-and-lanes/`, `docs/studies/2026-11-24-command-batching/study.md`, `docs/studies/2026-11-24-cache-health/study.md` · **Marks:** [owner] decided by the owner; (my call) the spec author's call; [study] a study finding the owner read but did not decide
+**Date:** 2026-11-24 (revised the same day around the unit) · **Status:** approved by the owner 2026-11-24 · **Delivers through:** `/step`, as one new step the planner is expected to split (S18) · **Builds on:** S17 (backlog view), S18 (split during planning), S19 (batching and cache health) · **Evidence:** `docs/studies/2026-11-24-recursive-decomposition/` (`study.md`, `adapt.md`), `docs/studies/2026-11-24-logic-layer-plans/`, `docs/studies/2026-11-24-speculation-and-lanes/`, `docs/studies/2026-11-24-command-batching/study.md`, `docs/studies/2026-11-24-cache-health/study.md` · **Marks:** [owner] decided by the owner; (my call) the spec author's call; [study] a study finding the owner read but did not decide
 
 ## 1. Intent
 
@@ -288,6 +288,76 @@ ledger reads as today, cost table included. Roll-up: lowest rung, counts,
 dropped and superseded excluded. Agent-text changes are checked by the first
 step that runs them (section 10).
 
+### 5.10 Order is a position (owner, 2026-11-24)
+
+Ids never clash: a new step takes the next free `S` number. Order values can.
+S18's rule gives children the parent's order + 1, + 2, …, so S9 (order 75)
+would put its eight children on 76–83, where any step created meanwhile may
+already sit (S19 was first given 76 and moved to 90 by hand). The owner's
+direction: generate the value on creation from where the unit sits, so it
+cannot clash. [owner]
+
+- A child's `order:` is its position among its siblings: 1, 2, 3, … in
+  dependency order, assigned at approval (`/step` 2.10). A top-level item
+  keeps its integer `order:` as today.
+- The queue key is derived, never stored: the chain of orders from the root,
+  written `75.1`, `75.2`, …, `75.3.1` for a re-split grandchild. Sorting
+  compares the chain number by number; equal chains fall back to id.
+- One function computes the key (in `.claude/tools/lib/`) and every reader
+  uses it: `backlog-render` (index and digest), `backlog-check`, the view's
+  tree and the `/step` "later-ordered item" check.
+- `backlog-check` errors on two siblings with the same `order:`, and on two
+  top-level items with the same `order:` (S18's carried minor 2). It warns,
+  not errors, on existing duplicates found when this lands, so `main` stays
+  green; the step fixes any it finds.
+- A child inherits its parent's place: `/step`'s refusal of a later-ordered
+  item compares keys, so 75.3 is earlier than 90.
+- This changes how children are numbered (`/step` 2.10), not the split rule
+  or the proposal format (section 11). It must merge before S9's split is
+  approved, or S9's children are numbered the old way; if they already were,
+  the step renumbers them to positions in the same commit and says so.
+
+### 5.11 Fix rounds are part of the unit (owner, 2026-11-24)
+
+A fix round or fix wave is the same unit finishing its work, not a unit of its
+own. [owner] A human reader wants the end result; the agent still needs the
+why.
+- The fix's implementer writes a summary (5.5) for each task it corrects, and
+  that replaces the task's summary in the human view; the step's `## Summary`
+  is written after the last fix. So S18's task 9 would read "closes the parent
+  and every ancestor whose children are all closed", with no fix-wave node.
+- History (5.8) keeps one collapsed line per fix: "corrected after branch
+  review: <what>", opening the fix brief, report and review.
+- Ledger files are unchanged (`fix-wave-N-*.md` stay). The view never shows a
+  fix wave as a node; a fix's commits count under the tasks it touched (by the
+  files it names, or the step when it cannot tell).
+- Attempts (5.6) still count fix rounds, so the measurement is not lost.
+
+### 5.12 Deferred records (owner, 2026-11-24)
+
+Deferred and carried findings are scattered today: about 70 lines across six
+ledgers, none visible on the page. The owner wants them kept in check and
+related ones seen together. [owner]
+- A deferred finding becomes a record under `## Deferred` on the item that
+  found it, id `<item>-D<n>` (e.g. `S18-D2`), never reused. One line plus
+  fields: what it is; `from:` the review or ledger file; `touches:` paths
+  and spec sections; `rule:` if one applies; `state:` open | taken by
+  <item> | dismissed (<reason>), dated.
+- `/step` close-out writes them from the branch review's minors and the
+  carried list in `progress.md`, in the close-out commit.
+- The planner of a step is handed the open records whose `touches:` share a
+  path prefix or spec section with its plan's files, and records for each
+  "taken" (with the task) or "left" (with a reason) in the plan. Taking one
+  sets its `state:` in the step's close-out commit.
+- `backlog-check` warns on an open record that three closed steps touching
+  its paths have left, and errors on a malformed record or a dangling
+  `taken by`.
+- Grouping is exact: shared path prefix, spec section or rule id. Grouping by
+  meaning is later, if exact grouping misses (section 12).
+- Back-fill (my call): one task converts the carried and deferred lines of the
+  existing ledgers into records on their items, marking each "from back-fill";
+  lines it cannot place are listed in the step's report, not guessed.
+
 ## 6. The unit's rules
 
 ### 6.1 Where rules live
@@ -478,6 +548,16 @@ a retired rule, a step without rules (the S17 agreement test passes). Unit
 pane data (ladder, roll-up, safe?, changed, history merge order) from pure
 functions with unit tests, on an old ledger and a new one. The git call is
 tested on a fixture repository. The page keeps S17's no-writes test.
+
+### 7.5 The deferred view, and fix rounds in the tree
+
+- A **Deferred** node at the top of the tree lists open records (5.12) grouped
+  by shared path prefix, then spec section, then rule; a record in several
+  groups shows in each, marked. Selecting one shows its fields, the item that
+  found it and the steps that left it. Each item's pane shows its own records.
+- Fix waves are not nodes (5.11); their commits and summaries fold into the
+  tasks they touched, and the step's History shows one line per fix.
+- Children sort by the derived key of 5.10, and the pane shows it (`75.3`).
 
 ## 8. Start the next unit before the current check ends
 
@@ -719,8 +799,15 @@ S9's item, worktree or proposal.
 - **Section 10 comes early**, so S9's children are measured. Section 9 is
   independent; its global parts wait for the owner.
 
-Suggested order (the planner decides): 10 and 5 (ledger blocks and agent
-text), and 8.4–8.8; then 9; then 8.1–8.3; then 6; then 7.
+Suggested order (the planner decides): **5.10 first and alone, before S9's
+split is approved** (it changes how S9's children are numbered); then 10, 5
+(including 5.11, 5.12) and 8.4–8.8; then 9; then 8.1–8.3; then 6; then 7.
+
+Order against S9 (my call, 2026-11-24; the owner approved the spec without
+choosing): this work runs alongside S9 with an S19-style `parallel:` reason,
+"pipeline tooling and text only; no file S9 touches", inherited by its
+children. S9's own one-off `parallel:` for its first lane pair is committed
+by the S9 session.
 
 ## 12. Study options not yet taken
 
@@ -746,6 +833,7 @@ Nothing useful is dropped. "Later" means a later step, not this spec.
 | Offline overview trial | recursive | Replaced by 10.1's in-build marks [owner] |
 | Failure checklist in reviewer briefs (rev 9) | recursive | Later, from `## Attempts` rows; measured |
 | Named bindings and part summaries for split children (rev 10) | recursive | After S9's pilot marks |
+| Grouping deferred records by meaning | owner, 5.12 | Later, if exact grouping misses |
 | Whole-step stepwise planning; LLM queries of sibling records; a skill library | recursive | Not taken (study §4) |
 
 ## 13. Left to the builder
@@ -773,7 +861,7 @@ A fresh builder read this spec before the owner. Its questions, and the answers:
 - **Planner rulings (6.4) (my call).** A ruling that departs from an `[owner]` rule stops the step for the owner, as `/step` section 3 already stops on a spec's "decided" line. Other rulings are written to the item's Decisions and reported at the end; they do not stop the step.
 - **The autoMode trial (9.1) (my call).** An agent cannot switch auto mode on or watch its classifier, so the trial is an owner check, not a task: the step writes the candidate project-level setting and a two-line procedure, and stops for the owner to try it in their own session. 9.2 and 9.3 do not wait on it.
 - **Catch-up (8.7) (my call).** Catch-up merges `main` into the lane instead of rebasing, so recorded commit ranges, review packages and the kept branch stay valid. Then the lane's checks re-run.
-- **Order against S9 (owner).** See the question put to the owner on 2026-11-24; the answer is recorded under section 11 when given.
+- **Order against S9.** Recorded under section 11 (my call; the owner approved the spec on 2026-11-24 without choosing).
 
 Second builder check (2026-11-24, after the unit revision and the S18 trial):
 
