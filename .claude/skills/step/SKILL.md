@@ -272,12 +272,16 @@ drawn from the reviewed task summaries (the last `## Summary` of each
 `task-<N>-review.md`) and the branch review. There is one step summary: a later
 fix edits that block in place.
 
-**Deferred records.** Each minor of the branch review that no fix wave fixed,
-and each bullet of the ledger's `## Carried minors (deferred)` block, becomes a
-record under `## Deferred` on this item (add the heading at the end of the item
-file if it is missing). Bullets identical after their `task-<n>:` or `branch:`
-prefix make one record. Ids continue from the item's highest `D<n>` and are
-never reused. The fields are:
+**Deferred records.** Close-out writes one record per finding under
+`## Deferred` on this item (add the heading at the end of the item file if it is
+missing). The findings are each minor of the branch review that no fix wave
+fixed and each bullet of the ledger's `## Carried minors (deferred)` block.
+Sameness is by finding, not only by identical text. A branch-review minor and a
+carried bullet that report the same finding make one record, its `from:` the
+ledger line (the first, when several bullets report it). Carried bullets
+identical after their `task-<n>:`, `branch:`, `branch-fix-<n>:` or `fix-<n>:`
+prefix also make one. Ids continue from the item's highest `D<n>` and are never
+reused. The fields are:
 
 - `from:` the review or ledger file, with `:<line>` after the closing backtick
   for a ledger line;
