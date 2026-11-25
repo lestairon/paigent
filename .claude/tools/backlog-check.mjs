@@ -8,16 +8,18 @@
 //              worktree ledger
 //   --root D   act on D instead of this repo (tests)
 // exit 2 on a usage error. Parsing, rules and rendering live in lib/.
+// deferred records (## Deferred) are checked by lib/deferred-rules.mjs
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadItems } from './lib/backlog-load.mjs'
+import { loadItems, loadRecords } from './lib/backlog-load.mjs'
 import { parseItem } from './lib/backlog-parse.mjs'
 import { lastHistory } from './lib/view-ledger.mjs'
 import { checkItems } from './lib/backlog-rules.mjs'
 import { orderFindings } from './lib/backlog-order.mjs'
+import { deferredFindings } from './lib/deferred-rules.mjs'
 import { renderIndex, renderSummary, reportLines } from './lib/backlog-render.mjs'
 
 const BEGIN = '<!-- backlog:index:begin -->'
@@ -183,7 +185,12 @@ function summary(root) {
     const items = loadItems(root)
     if (items.length === 0) return ['backlog: no items']
     const exists = (p) => existsSync(join(root, p))
-    return renderSummary(items, [...checkItems(items, { exists, onMain: () => null }), ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS })], liveRun(root), historyLookup(root))
+    const findings = [
+      ...checkItems(items, { exists, onMain: () => null }),
+      ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS }),
+      ...deferredFindings(loadRecords(root), items, { exists }),
+    ]
+    return renderSummary(items, findings, liveRun(root), historyLookup(root))
   } catch (e) {
     return [`backlog: unreadable — ${e instanceof Error ? e.message : String(e)}`]
   }
@@ -211,6 +218,7 @@ function main() {
       requireGit: true,
     }),
     ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS }),
+    ...deferredFindings(loadRecords(opts.root), items, { exists: (p) => existsSync(join(opts.root, p)) }),
     ...indexFinding(file, index),
   ]
   const { lines, exitCode } = reportLines(findings, items.length)

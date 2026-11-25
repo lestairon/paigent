@@ -269,14 +269,53 @@ After the last fix (task fix rounds and branch fix waves done), write the step's
 own `## Summary` in `progress.md`, in the block order of section 4: five lines in
 the form of `.claude/agents/implementer.md`'s **Summary**, under its writer rules,
 drawn from the reviewed task summaries (the last `## Summary` of each
-`task-<N>-review.md`) and the branch review. A later `## Summary` replaces it;
-never write a second one.
+`task-<N>-review.md`) and the branch review. There is one step summary: a later
+fix edits that block in place.
+
+**Deferred records.** Close-out writes records under `## Deferred` on this item
+(add the heading at the end of the item file if it is missing) for each minor of
+the branch review that no fix wave fixed and each bullet of the ledger's
+`## Carried minors (deferred)` block. Close-out writes one record where a
+branch-review minor and any carried bullets have identical text after their
+`MINOR:`, `branch:`, `branch-fix-<n>:`, `task-<n>:` or `fix-<n>:` prefix; its
+`from:` is the first such ledger line. Carried bullets with identical text after
+those prefixes make one record the same way when no review minor matches them.
+Every other minor and bullet gets its own record. Ids continue from the item's
+highest `D<n>` and are never reused. The fields are:
+
+- `from:` the review or ledger file, with `:<line>` after the closing backtick
+  for a ledger line;
+- `touches:` the backticked paths and this spec's `§` sections the finding
+  concerns, at least one (`unknown` is for back-fill records only);
+- `rule:` when one applies;
+- `state: <YYYY-MM-DD> — open`.
+
+For each `taken` line in the plan's `## Deferred records`, on the item that
+holds that record, set its state to
+`state: <YYYY-MM-DD> — taken by <id>` (`<id>` is this step's id). For each
+`left` line, add this field line under the record, with the plan line's reason:
+`left by: <YYYY-MM-DD> — <id> — <reason>`. A record is never deleted: one that
+will not be taken is closed with
+`state: <YYYY-MM-DD> — dismissed (<reason>)`. `backlog-check` checks every
+record (format, ids, `taken by` and `left by` naming real steps) and warns when
+three closed steps have left an open one.
+
+A new record looks like this, its field lines indented two spaces:
+
+~~~text
+## Deferred
+- <id>-D<n> — <what the finding says, one line>
+  - from: `.superpowers/sdd/<plan>/branch-review.md`
+  - touches: `.claude/tools/lib/deferred-rules.mjs`, §5.12
+  - state: <YYYY-MM-DD> — open
+~~~
 
 On the item: an `## Evidence` line naming the commit range and the ledger's
 `progress.md`, the section 3 rulings if not already there, status `built`.
 `git add` the ledger directory (its `.gitignore` keeps the `*.diff` packages
 out). Run `backlog-check.mjs --root <worktree>` (write mode); it must exit 0.
-Commit the item, `.claude/backlog.md` and the ledger.
+Commit the item, every item whose records changed, `.claude/backlog.md` and the
+ledger.
 
 ## 7. Merge
 
