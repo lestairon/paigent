@@ -47,9 +47,17 @@ Each part should land at 5–10 tasks; state, per part, which clauses apply. A c
 **Plan format.** The plan is `docs/superpowers/plans/<date>-<slug>.md`, in the shape the existing plans in that directory use:
 - the title `# <Name> Implementation Plan`, then the line "For agentic workers: REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans";
 - header lines `**Goal:**`, `**Architecture:**`, `**Tech Stack:**`, `**Spec:**` and `**Backlog item:** <id>`, where the id names an existing item;
-- `## Owner decisions` (optional; every entry starts with a date or `OPEN`), `## Global Constraints` (including the full check to run before each commit), `## Review Focus`, then `### Context`;
+- `## Owner decisions` (optional; every entry starts with a date or `OPEN`), `## Global Constraints` (including the full check to run before each commit), `## Review Focus`, `## Deferred records`, then `### Context`;
 - tasks as `### Task N: <title>`, numbered from 1 without gaps, each with `**Files:**` (Create, Modify, Test), `**Interfaces:**` (Consumes, Produces) and `- [ ] **Step N: …**` steps whose last step is the commit, with the commit message.
 The orchestrator runs `validate-plan.mjs` on your plan and sends the findings back once; match the plan format exactly.
+
+**Deferred records.** After drafting every task's `**Files:**`, read the open records: the `## Deferred` sections in `.claude/backlog/items/`, records whose `state:` line ends `— open`. A record meets the plan when one of its `touches:` paths equals a Files path, shares its directory (a top-level file meets only itself), or is a directory containing it (or the reverse), or one of its `§` sections equals, contains or is contained by a section on the plan's `**Spec:**` line for the same spec (a record's sections belong to its own item's `spec:`). Write `## Deferred records` after `## Review Focus` and before `### Context`, one line per meeting record, `- <id> — taken — Task <n>` (that task does the work) or `- <id> — left — <reason>`, or the single line `- none` when you list no record. A record that does not meet may still be taken. You never edit item files: close-out applies the lines. `validate-plan` checks the section.
+
+~~~text
+## Deferred records
+- S18-D1 — taken — Task 2
+- S18-D4 — left — <why this step does not take it>
+~~~
 
 **Split proposal format.** Write `docs/superpowers/plans/<date>-<slug>-split.md` and no plan. The orchestrator checks it with `validate-plan.mjs --split` and sends the findings back once.
 - the title `# <Name> Split Proposal`; header lines `**Backlog item:** <id>`, `**Spec:** <spec path>`, `**Version:** <n>` (1 on the first proposal);

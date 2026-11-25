@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parseDeferred } from '../lib/deferred-records.mjs'
+import { planDeferred } from '../lib/plan-deferred.mjs'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 
@@ -110,4 +111,50 @@ test('the close-out commit names every item whose records changed', () => {
   const commit = /Commit the item,[^]*?ledger\./.exec(flat(sec6))?.[0]
   assert.ok(commit, 'commit sentence')
   for (const w of ['`.claude/backlog.md`', 'ledger', 'every item whose records changed']) assert.ok(commit.includes(w), w)
+})
+
+const planner = read('../../agents/planner.md')
+const planFormat = flat(section(planner, '**Plan format.**', '**Deferred records.**'))
+const rawPlannerPara = section(planner, '**Deferred records.**', '**Split proposal format.**')
+const plannerPara = flat(rawPlannerPara)
+const plannerExample = /^~~~text\n(## Deferred records\n[\s\S]*?)\n~~~$/m.exec(rawPlannerPara)?.[1]
+
+test('planner.md has the Deferred records paragraph between Plan format and Split proposal format', () => {
+  assert.ok(planFormat, '**Plan format.** before **Deferred records.**')
+  assert.ok(rawPlannerPara, '**Deferred records.** paragraph before **Split proposal format.**')
+  assert.doesNotMatch(planFormat, /\*\*Split proposal format\.\*\*/)
+})
+
+test('the planner paragraph says where records are, when one meets, and what to write', () => {
+  for (const w of ['.claude/backlog/items/', '## Deferred', '— open', '**Files:**', 'directory', '§', 'taken', 'left', '- none', 'validate-plan']) {
+    assert.ok(plannerPara.includes(w), w)
+  }
+  assert.match(plannerPara, /never edit item files: close-out applies the lines/)
+})
+
+// recordMeets matches section ancestry in both directions; the text must too.
+test('the planner paragraph states section meeting in both directions', () => {
+  assert.ok(plannerPara.includes('equals, contains or is contained by'))
+})
+
+test('its fenced plan example parses with one taken and one left line', () => {
+  assert.ok(plannerExample, 'fenced ~~~text block starting ## Deferred records')
+  const d = planDeferred(fillDeferred(plannerExample))
+  assert.equal(d.present, true)
+  assert.deepEqual(d.problems, [])
+  assert.ok(d.lines.some((l) => l.verdict === 'taken' && Number.isInteger(l.task)))
+  assert.ok(d.lines.some((l) => l.verdict === 'left' && l.reason))
+})
+
+test('the Plan format bullet lists Deferred records between Review Focus and Context', () => {
+  const focus = planFormat.indexOf('`## Review Focus`')
+  const deferred = planFormat.indexOf('`## Deferred records`')
+  const context = planFormat.indexOf('`### Context`')
+  assert.ok(focus >= 0 && focus < deferred && deferred < context, `${focus} ${deferred} ${context}`)
+})
+
+test('planner.md keeps its one output-contract line', () => {
+  assert.deepEqual(planner.match(/^output-contract:.*$/gm), [
+    'output-contract: plan_path, task_count, owner_decisions, premise (holds | stale: <why> | split: <proposal path>)',
+  ])
 })
