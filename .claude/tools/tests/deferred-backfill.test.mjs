@@ -86,6 +86,31 @@ test('a line identical after "- " and the source prefix is a duplicate of the fi
   )
 })
 
+test('rule (a): numbered items count like "- " bullets, and the marker is no part of what', () => {
+  const text = [
+    '## Deferred minors (from task-2-review.md)',
+    '',
+    '1. `draw_stock` silently returns nothing',
+    '2. task-1: none',
+    '3. none',
+    '- task-2: red run not observed',
+    '10. branch:   red run not observed',
+    '  11. an indented item',
+    '12.no space',
+    '## Cost table',
+    '1. not a finding',
+  ].join('\n')
+  const { selected, unselected } = candidateLines(text)
+  assert.deepEqual(lineNumbers(selected), [3, 6])
+  assert.deepEqual(unselected.filter((u) => u.line === 7).map((u) => u.reason), ['duplicate of line 6'])
+  const input = { ...oneBacklog(), ledgers: [{ dir: '2026-01-01-one', text }], files: FILES, date: DATE }
+  const [write] = planBackfill(input).writes
+  assert.deepEqual(
+    write.lines.filter((l) => l.startsWith('- ')),
+    ['- S1-D3 — `draw_stock` silently returns nothing', '- S1-D4 — task-2: red run not observed'],
+  )
+})
+
 test('candidateLines takes CRLF and never throws', () => {
   assert.deepEqual(candidateLines('## Deferred\r\n- one\r\n').selected, [{ line: 2, text: '- one' }])
   for (const text of [undefined, null, '', '## Deferred']) assert.deepEqual(candidateLines(text).selected, [])

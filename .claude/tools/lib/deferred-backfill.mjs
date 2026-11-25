@@ -5,15 +5,15 @@
 // No IO, never throws on any string input.
 //
 // Candidate lines, per ledger:
-//   (a) every line starting "- " under a "## " heading that says carried or
-//       deferred, unless nothing but "none" (or nothing at all) follows the
-//       "- " and the source prefix (branch:, branch-fix-<n>:, task-<n>:,
-//       fix-<n>:);
+//   (a) every line starting with a list marker ("- " or "<digits>. ") under a
+//       "## " heading that says carried or deferred, unless nothing but "none"
+//       (or nothing at all) follows the marker and the source prefix (branch:,
+//       branch-fix-<n>:, task-<n>:, fix-<n>:);
 //   (b) any other line that is no heading and no "Ruling", says minor, says
 //       deferred or carried, and has a ":" at or after "minor".
-// A candidate identical to an earlier one after "- " and the source prefix is
-// a duplicate. Duplicates, and every other line saying deferred or carried,
-// are unselected, each with its reason.
+// A candidate identical to an earlier one after the marker and the source
+// prefix is a duplicate. Duplicates, and every other line saying deferred or
+// carried, are unselected, each with its reason.
 //
 // Touched paths: a path in a code span, or a bare file name or path outside
 // one, that names exactly one tracked file (or is a directory some tracked
@@ -28,6 +28,7 @@
 const CARRIED_HEADING = /carried|deferred/i
 const SAYS_DEFERRED = /\b(?:deferred|carried)\b/i
 const SAYS_MINOR = /\bminors?\b/i
+const LIST_MARKER = /^(?:- |\d+\. )/
 const SOURCE_PREFIX = /^(?:branch|branch-fix-\d+|task-\d+|fix-\d+)\s*:\s*/
 const RULE_REASON = 'not a deferred-finding line by the rule'
 
@@ -37,12 +38,12 @@ const SECTION = /§\d+(?:\.\d+)*/g
 
 const list = (value) => (Array.isArray(value) ? value : [])
 const collapse = (s) => s.replace(/\s+/g, ' ').trim()
-// A record's what: the line without its "- ", whitespace collapsed.
-const whatOf = (line) => collapse(line.replace(/^- /, ''))
+// A record's what: the line without its list marker, whitespace collapsed.
+const whatOf = (line) => collapse(line.replace(LIST_MARKER, ''))
 // What duplicates and "none" are judged on: the same, without the source prefix.
 const keyOf = (line) => whatOf(line).replace(SOURCE_PREFIX, '')
 
-const isCarriedBullet = (line) => line.startsWith('- ') && whatOf(line) !== '' && keyOf(line).toLowerCase() !== 'none'
+const isCarriedItem = (line) => LIST_MARKER.test(line) && whatOf(line) !== '' && keyOf(line).toLowerCase() !== 'none'
 
 function isMinorLine(line) {
   if (/^#{1,6}\s/.test(line) || /^Ruling\b/i.test(line.replace(/^- /, ''))) return false
@@ -61,7 +62,7 @@ export function candidateLines(text) {
     .forEach((raw, i) => {
       const line = i + 1
       if (/^##? /.test(raw)) carried = raw.startsWith('## ') && CARRIED_HEADING.test(raw)
-      if ((carried && isCarriedBullet(raw)) || isMinorLine(raw)) {
+      if ((carried && isCarriedItem(raw)) || isMinorLine(raw)) {
         const key = keyOf(raw)
         if (first.has(key)) unselected.push({ line, text: raw, reason: `duplicate of line ${first.get(key)}` })
         else {
