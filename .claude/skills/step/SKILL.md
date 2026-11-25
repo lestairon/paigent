@@ -164,6 +164,12 @@ the prompt. Its scripts `sdd-workspace`, `task-brief` and `review-package` are i
 `ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts | sort -V | tail -1`.
 Run them with `-C <worktree>`.
 
+**Ledger blocks.** In `progress.md` the cost table and the `Task N:` lines stay
+where they are. After them come `## Attempts`, `## Summary`, `## History`,
+`## Measures`, and any other block (carried minors) after those. Each row or
+line goes directly under the last line of its own block, never after a later
+heading: a row there is lost to its reader.
+
 For each task, in order:
 
 1. `task-brief <plan> <N>`; spawn `implementer` with the plan path, task number,
@@ -171,7 +177,7 @@ For each task, in order:
    skill says; a block it cannot clear stops the step.
 2. Spawn `reviewer` with the plan path, task number, commit range, the
    implementer's report path and the digest.
-3. `changes_requested`, or any `critical` or `important`: a fix round (implementer
+3. `changes_requested` (as the reviewer wrote it or as **Hard checks.** makes it), or any `critical` or `important`: a fix round (implementer
    with the findings, then a scoped re-review). At most 3 fix rounds per task;
    past that, stop and report. `pinned_values_unplanned` not empty is a blocker.
    Every fix round and re-review is a fresh spawn, given the plan path, the
@@ -183,6 +189,20 @@ For each task, in order:
    what it re-reads; `/step` has no `SendMessage` in any case.
 4. One commit per task. Record each spawn in the ledger's `progress.md` cost
    table: `step | agent | model | tokens | duration`.
+
+**Hard checks.** Before you accept a review, read its `full_check`: missing,
+`not run` or anything but `EXIT=0` makes the verdict `changes_requested`
+whatever the reviewer wrote, and you record the fault it gives. A failing hard
+check always blocks: the full check, `pinned_values_unplanned` not empty, the
+saboteur's `checkout_untouched: false`, a failing `backlog-check` or
+`validate-plan`. The gate covers every review: task review, scoped re-review,
+branch review and fix-wave re-review. Each runs the plan's full check itself and
+returns `full_check`; for this project's `reviewer` this overrides the
+re-review template's "Do not re-run the suite" (it must re-run the suite). When
+the gate overturns an approval, the task's Attempts row (Task 5) records the
+review's `fault` if it gave one, else `unit`, with `why` saying `approved over
+EXIT=<n>`. Soft findings keep today's weight (`critical` or `important` opens a
+fix round); hard and soft add a floor and lower nothing.
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.

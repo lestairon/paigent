@@ -111,3 +111,23 @@ test('readSummary of a re-reviewed file returns the last block', () => {
   const s = readSummary('# Review\n\n' + blk('first') + '\n## Re-review\n\n' + blk('later'))
   assert.equal(s.did, 'later')
 })
+
+const sec4 = section(skill, '## 4. Tasks', '## 5.').replace(/\s+/g, ' ')
+const blocksPara = section(sec4, '**Ledger blocks.**', 'For each task, in order:')
+const hardPara = section(sec4, '**Hard checks.**', '**Model, on every spawn.**')
+
+test('section 4 orders the ledger blocks and puts rows under their own block', () => {
+  assert.ok(blocksPara, '**Ledger blocks.** paragraph')
+  const at = ['## Attempts', '## Summary', '## History', '## Measures'].map((w) => blocksPara.indexOf(w))
+  for (const a of at) assert.ok(a >= 0)
+  assert.deepEqual([...at].sort((x, y) => x - y), at)
+  assert.ok(blocksPara.includes('directly under'))
+})
+
+test('section 4 Hard checks paragraph gates every verdict', () => {
+  assert.ok(hardPara, '**Hard checks.** paragraph')
+  for (const w of ['full_check', 'EXIT=0', 'not run', 'changes_requested', 'pinned_values_unplanned', 'checkout_untouched', 'always blocks', 'scoped re-review', 'branch review', 're-run the suite', 'approved over EXIT=<n>']) {
+    assert.ok(hardPara.includes(w), w)
+  }
+  assert.ok(sec4.includes('as the reviewer wrote it or as **Hard checks.** makes it'))
+})
