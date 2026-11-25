@@ -2,8 +2,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { readSummary } from '../lib/ledger-blocks.mjs'
+import { readSummary, readAttempts } from '../lib/ledger-blocks.mjs'
 
+import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 export const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 export const skill = read('../../skills/step/SKILL.md')
 export const impl = read('../../agents/implementer.md')
@@ -49,5 +50,36 @@ test('the Summary paragraph states the required, last-block and writer rules', (
   assert.ok(summaryPara, '**Summary.** paragraph')
   for (const w of ['BLOCKED', 'DONE_WITH_CONCERNS', 'ends', 'last', 'the plan asked for', 'never', 'text-only', 'makes an agent do']) {
     assert.ok(summaryPara.includes(w), w)
+  }
+})
+
+const checksPara = section(rev, '**Checks.**', '**Run safety.**').replace(/\s+/g, ' ')
+
+test('the reviewer contract carries full_check, fault and summary', () => {
+  const c = contract(rev)
+  for (const f of ['full_check (EXIT=<n> | not run)', 'fault (input | context | unit | —)', 'summary', 'verdict', 'critical', 'important', 'minor', 'pinned_values_unplanned']) {
+    assert.ok(c.includes(f), f)
+  }
+})
+
+test('the Checks paragraph names the hard checks and the rules', () => {
+  assert.ok(checksPara, '**Checks.** paragraph')
+  for (const w of ['check: hard', 'check: soft', 'EXIT=0', 'changes_requested', 'pinned_values_unplanned', 'checkout_untouched', 'backlog-check', 'validate-plan']) {
+    assert.ok(checksPara.includes(w), w)
+  }
+})
+
+test('the example finding line counts as one check tag', () => {
+  const m = /`(- [^`]*— check: (?:hard|soft))`/.exec(checksPara)
+  assert.ok(m, 'backticked example finding')
+  assert.equal(ledgerMeasures({ reviews: [fill(m[1]) + ' rule: none'] }).findings.checkHard + ledgerMeasures({ reviews: [fill(m[1]) + ' rule: none'] }).findings.checkSoft, 1)
+})
+
+test('each fault value in the Checks paragraph is read by readAttempts', () => {
+  for (const v of ['input', 'context', 'unit']) {
+    assert.ok(checksPara.includes('`' + v + '`'), v)
+    const r = readAttempts('| task | try | kind | fault | prep | why |\n|---|---|---|---|---|---|\n| T1 | 1 | fix | ' + v + ' |  | why |\n')
+    assert.equal(r.rows.length, 1, v)
+    assert.equal(r.unreadable, 0, v)
   }
 })

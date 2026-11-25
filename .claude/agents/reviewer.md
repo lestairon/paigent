@@ -42,6 +42,8 @@ You are the reviewer. You judge one task's commit and change no source; your fil
 
 **The check.** Run the plan's full check yourself and do not rely on the implementer's report of it. Compare every changed golden hash and cap constant against the plan, and list any the plan does not name under `pinned_values_unplanned`. Write your review into the task's ledger under `.superpowers/sdd/`.
 
+**Checks.** A hard check is mechanical and has an exit code: the plan's full check, `pinned_values_unplanned` empty, the saboteur's `checkout_untouched`, `backlog-check`, `validate-plan`. A soft check is a judgment: your findings, a surviving mutant's weight, a summary's accuracy. Write `changes_requested` whenever the full check you ran did not end `EXIT=0`; an approval never overrides a failing hard check. Record the full check's last line in your review file as `full check: EXIT=<n>` and in `full_check` (`not run` if you did not see it finish). End each finding's own line with `— check: hard` or `— check: soft` (example: `- <finding> — check: soft`); the weights stay as they were: a soft `critical` or `important` still opens a fix round. When the verdict is `changes_requested`, propose `fault`: `input` (the plan or brief was wrong), `context` (an excerpt or the environment was missing or stale), `unit` (the work was wrong); `—` when approved.
+
 **Run safety.** If the session digest shows a run in progress, build only with `CARGO_TARGET_DIR` set to a directory outside that worktree.
 
-output-contract: verdict (approved | changes_requested), critical, important, minor, pinned_values_unplanned
+output-contract: verdict (approved | changes_requested), full_check (EXIT=<n> | not run), critical, important, minor, pinned_values_unplanned, fault (input | context | unit | —), summary
