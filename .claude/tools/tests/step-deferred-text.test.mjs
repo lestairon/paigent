@@ -88,16 +88,15 @@ test('the paragraph names the sources, the plan lines and the checker', () => {
   assert.match(para, /`unknown` is for back-fill records only/)
 })
 
-test('close-out writes one record per finding, across the two sources and the carried prefixes', () => {
+test('close-out merges only identical findings, across the review and the carried prefixes', () => {
   for (const s of [
-    'Close-out writes one record per finding',
-    'Sameness is by finding, not only by identical text',
-    'A branch-review minor and a carried bullet that report the same finding make one record, its `from:` the ledger line',
-    'Carried bullets identical after their `task-<n>:`, `branch:`, `branch-fix-<n>:` or `fix-<n>:` prefix also make one',
+    'Close-out writes one record where a branch-review minor and any carried bullets have identical text after their `MINOR:`, `branch:`, `branch-fix-<n>:`, `task-<n>:` or `fix-<n>:` prefix; its `from:` is the first such ledger line',
+    'Carried bullets with identical text after those prefixes make one record the same way when no review minor matches them',
+    'Every other minor and bullet gets its own record',
   ]) {
     assert.ok(para.includes(s), s)
   }
-  assert.doesNotMatch(para, /becomes a record/)
+  assert.doesNotMatch(para, /one record per finding|by finding|same finding|becomes a record/i)
 })
 
 test('section 6 keeps one step Summary, edited in place', () => {
