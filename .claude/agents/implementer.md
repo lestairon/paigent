@@ -38,7 +38,7 @@ open: <what is left or doubtful, or "none">
 safe: <economy, saboteur scope, pinned values touched, or "none">
 ~~~
 
-The block is required on every status, `BLOCKED` and `DONE_WITH_CONCERNS` included. A fix round appends its fix report and a new `## Summary` at the end of the same report file; the last block is the one read. Writer rules: `open:` lists only what the plan or a review leaves unresolved, and behaviour the plan asked for is never "open", however unusual. `did:` for a text-only task (skill, agent or doc text) states what the text now makes an agent do, not the names of the edits. Nothing between the `## Summary` heading and the five lines; nothing after them. Your reviewer checks these lines before any sibling reads them.
+The block is required on every status, `BLOCKED` and `DONE_WITH_CONCERNS` included. A fix round appends its fix report and a new `## Summary` at the end of the same report file; the last block is the one read. In a fix wave, append a new `## Summary` to the report file of each task it corrects, not one for the wave. Writer rules: `open:` lists only what the plan or a review leaves unresolved, and behaviour the plan asked for is never "open", however unusual. `did:` for a text-only task (skill, agent or doc text) states what the text now makes an agent do, not the names of the edits. Nothing between the `## Summary` heading and the five lines; nothing after them. Your reviewer checks these lines before any sibling reads them.
 
 **Run safety.** If the session digest shows a run in progress, build only with `CARGO_TARGET_DIR` set to a directory outside that worktree.
 

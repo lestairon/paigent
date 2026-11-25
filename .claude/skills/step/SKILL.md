@@ -238,6 +238,8 @@ reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-spe
 `## Attempts` and `## History`. One fallback per task: a second failure at the
 cap stops the step. A block only the owner can clear still stops the step.
 
+**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader); the re-review appends the reviewed lines to that task's `task-<N>-review.md`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
+
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.
 

@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { readSummary, readAttempts, readSuperseded } from '../lib/ledger-blocks.mjs'
+import { readSummary, readAttempts, readSuperseded, readHistory } from '../lib/ledger-blocks.mjs'
 
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 export const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -188,4 +188,23 @@ test('planner.md carries the Plan revision paragraph and an unchanged contract',
   for (const w of ['**Superseded by:** Task <M>, Task <K> (plan rev <n>)', 'next unused', 'in place']) assert.ok(pr.includes(w), w)
   assert.ok(planner.includes('the choice (re-specify or split)'))
   assert.equal(contract(planner), 'output-contract: plan_path, task_count, owner_decisions, premise (holds | stale: <why> | split: <proposal path>)')
+})
+
+const fixPara = section(sec4, '**Fix waves.**', '**Model, on every spawn.**').replace(/\s+/g, ' ')
+
+test('section 4 Fix waves paragraph folds fixes into the tasks they correct', () => {
+  assert.ok(fixPara, '**Fix waves.** paragraph')
+  for (const w of ['corrected after branch review', 'not a unit', 'each task it corrects', 'task-<N>-report.md', 'task-<N>-review.md', '`fix` row', 'file names']) {
+    assert.ok(fixPara.includes(w), w)
+  }
+  const m = /`(- <YYYY-MM-DD> <HH:MM> branch fix wave [^`]*)`/.exec(fixPara)
+  assert.ok(m, 'backticked History line')
+  const h = readHistory('## History\n' + fill(m[1]))
+  assert.equal(h.lines.length, 1)
+  assert.equal(h.unreadable, 0)
+  assert.ok(h.lines[0].text.includes('corrected after branch review'))
+})
+
+test('implementer Summary paragraph covers fix waves', () => {
+  assert.ok(summaryPara.includes('fix wave') && summaryPara.includes('each task it corrects'))
 })
