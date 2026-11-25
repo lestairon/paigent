@@ -1,15 +1,31 @@
 import { posix } from 'node:path'
+import { readSummary } from './ledger-blocks.mjs'
 
 const { basename } = posix
 
-// Pure readers for a step's ledger. No IO.
+export { readSummary }
+
+// Pure readers for a step's ledger. No IO. Four formats are documented here; the first (completion
+// and cost) is the old format and reads exactly as it always did.
 // Completion: a line matching /^(?:[-*]\s+)?Task (\d+): complete\b/ marks that task done.
 //   Nothing else counts (DONE_WITH_CONCERNS, "Task 1+2", "Task 6a").
 // Cost: table rows after a "| step | agent | model | tokens | duration |" header, up to the next
 //   line starting with "#". Prose lines between rows and the separator row are skipped. A step cell
 //   exactly T<n> attributes the row to task n; other step cells are ignored. Tokens are a
 //   comma-grouped integer, seconds read as "<n> s" at the start of the duration cell. Rows sum per
-//   task; one unreadable row makes that task's entry null (unknown).
+//   task; one unreadable row makes that task's entry null (unknown). An Attempts header also ends
+//   a cost table, so an Attempts row can never count as cost.
+// Summary: a "## Summary" block, ended by the next line starting with "#". The last block in the
+//   file wins; the first line per key did, found, differs, open, safe (optional "- " or "* "
+//   bullet, then "key: value") gives its value; a missing key is null; no block gives null.
+// Attempts: after a header "| task | try | kind | fault | prep | why |" (case-insensitive), rows
+//   up to the next "#" line. Task cell T<n>; try a positive integer; kind one of first, fix,
+//   escalate, re-specify, split; fault input, context, unit or empty/-/em dash; prep used, stale,
+//   discarded or empty/-/em dash; why the rest of the row. Other rows are counted unreadable.
+// History: a "## History" block of lines "- YYYY-MM-DD HH:MM <text>" (the time is optional:
+//   "- YYYY-MM-DD <text>" also reads); the last readable line is the step's latest event.
+// Superseded: a line "Task N: superseded by M, K" marks task N replaced by tasks M and K; it is
+//   done-like and never also counts as live.
 
 const DONE = /^(?:[-*]\s+)?Task (\d+): complete\b/
 const HEADER = /^\|\s*step\s*\|\s*agent\s*\|\s*model\s*\|\s*tokens\s*\|\s*duration\s*\|\s*$/i
@@ -49,7 +65,7 @@ export function readLedger(text) {
     const prev = cost.get(n) ?? { tokens: 0, seconds: 0 }
     cost.set(n, { tokens: prev.tokens + Number(tokenText), seconds: prev.seconds + Number(s[1]) })
   }
-  return { done, cost }
+  return { done, cost, summary: readSummary(text) }
 }
 
 export function ledgerCandidates(planPath, dirs) {
