@@ -170,6 +170,21 @@ Unit-testable: the spawn-and-wait helper, return parsers, brief builder, ledger 
 4. Should the saboteur write its report to a file, so its return can shrink like the others?
 5. Is a session boundary after the branch review acceptable, with a resume digest?
 
+## Orchestrator check, 2026-11-25 (spot-check from the session, then reconciled with the advisor)
+
+Where this section differs from the text above, use this section.
+
+- Confirmed (measured): 15 returns, 55.4k chars (about 15.4k tokens). 15 orchestrator requests had Poll as their only action: 2.95M reads, 27k writes. One of them also did real output, so "14 wait turns, 2.81M" holds.
+- Advisor (measured, replaces the estimate in C): 5 calls, not 6; 0.864M uncached input and 63k output on claude-opus-5-5; 105k to 217k each. Requests that contain an advisor call read the context twice because the orchestrator continues after it. That second read is not advisor input.
+- Prices (from search snippets of the pricing page): Opus 5.5 $4 input, $20 output, $0.20 cache read per MTok; Sonnet 5.5 $2, $10, $0.10.
+- At those prices (estimate): the Sonnet orchestrator cost about $2.8 in the window; its advisor calls about $4.7; its wait turns about $0.36. **Wait turns lead in tokens; advisor calls lead in price.** How subscription limits weigh these is not known.
+- So "a Sonnet orchestrator costs half" covers the orchestrator's own requests only. Guard calls come out of that saving. Advisor use in the Opus-orchestrated part of S25 was not measured.
+- Ruling guard (estimate): an advisor call at 200k context is about $1.1; a fresh Opus ruling spawn given file paths about $0.2. Recommendation 7 ranks much higher than written. This does not argue for dropping the advisor.
+- Attribution, corrects D: the "214k" figure (16:40) and the "orchestrator cheaper" claim (17:52, after the merge) were the Sonnet orchestrator's. The 58k and 2.9M figures were the earlier study agent's: a separate error. The owner's "what are you doing" arrived at 16:39:06 inside the window, so the unclear note before it was Sonnet's too.
+- Open question 1 may rest on a wrong limit: the script tool's text says time inside awaited calls does not count toward a script's limit, and a shell command can be given up to 2 hours. Measure in the build.
+- Build risk: this session's docs agent reported by a hand-back message plus a separate notification; S25's agents and this study's agent reported inside the notification. A spawn-and-wait helper must handle both.
+- Still unattributed: about 135k of context growth. Make it a measurement field in the build.
+
 ## What contradicts the earlier study
 
 - Its 58k of kept agent results and 2.9M of reads were mislabelled: about 15k and 0.4M are returns; the rest is the orchestrator's own printing (now in C).

@@ -1,5 +1,7 @@
 # Context reuse across agents: stop re-reading what an earlier agent had
 
+**Superseded in part (2026-11-25):** proposal 1's saving (about 2.5M) and the 58k / 2.9M figures for kept agent results are wrong. See [returns-and-orchestrator.md](returns-and-orchestrator.md).
+
 Date: 2026-11-25. Status: under study. Nothing here is decided.
 
 ## The answer
