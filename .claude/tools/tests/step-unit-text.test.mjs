@@ -83,3 +83,31 @@ test('each fault value in the Checks paragraph is read by readAttempts', () => {
     assert.equal(r.unreadable, 0, v)
   }
 })
+
+const sumCheck = section(rev, '**Summary check.**', '**Run safety.**').replace(/\s+/g, ' ')
+
+test('the Summary check paragraph states the rules', () => {
+  assert.ok(sumCheck, '**Summary check.** paragraph')
+  for (const w of ['before any sibling reads', 'important', 'safe:', 'open:', 'never edit', 'appends']) assert.ok(sumCheck.includes(w), w)
+})
+
+test('the summary finding example counts once as soft', () => {
+  const m = /`(- summary [^`]*— check: soft)`/.exec(sumCheck)
+  assert.ok(m, 'backticked summary finding')
+  const f = ledgerMeasures({ reviews: [fill(m[1]) + ' rule: none'] }).findings
+  assert.equal(f.checkSoft, 1)
+  assert.equal(f.checkHard, 0)
+})
+
+test('the reviewer fenced Summary block reads with five keys', () => {
+  const m = /~~~text\n(## Summary\n[\s\S]*?)\n~~~/.exec(section(rev, '**Summary check.**', '**Run safety.**'))
+  assert.ok(m, 'fenced block')
+  const s = readSummary(fill(m[1]))
+  for (const k of ['did', 'found', 'differs', 'open', 'safe']) assert.notEqual(s[k], null, k)
+})
+
+test('readSummary of a re-reviewed file returns the last block', () => {
+  const blk = (d) => '## Summary\ndid: ' + d + '\nfound: a\ndiffers: none\nopen: none\nsafe: none\n'
+  const s = readSummary('# Review\n\n' + blk('first') + '\n## Re-review\n\n' + blk('later'))
+  assert.equal(s.did, 'later')
+})
