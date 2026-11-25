@@ -72,3 +72,17 @@ test('pinned fixtures have no attempts', () => {
   for (const f of ['old-split-during-planning.md', 'old-order-as-position.md']) assert.deepEqual(readLedger(fixture(f)).attempts, [])
   assert.deepEqual(readLedger(S16).attempts, [])
 })
+
+test('pinned fixtures have no history, superseded or summary', () => {
+  for (const r of [readLedger(fixture('old-split-during-planning.md')), readLedger(fixture('old-order-as-position.md')), readLedger(S16)]) {
+    assert.deepEqual(r.history, [])
+    assert.equal(r.superseded.size, 0)
+    assert.equal(r.summary, null)
+  }
+})
+test('a cost row after a ## History heading is not cost and is unreadable history', () => {
+  const r = readLedger(['| step | agent | model | tokens | duration |', '|---|---|---|---|---|', '## History', '| T1 | implementer | opus | 100 | 10 s |'].join('\n'))
+  assert.equal(r.cost.size, 0)
+  assert.deepEqual(r.history, [])
+  assert.equal(r.unreadable.history, 1)
+})

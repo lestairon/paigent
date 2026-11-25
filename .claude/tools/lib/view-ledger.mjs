@@ -1,9 +1,11 @@
 import { posix } from 'node:path'
-import { readSummary, readAttempts, ATTEMPTS_HEADER } from './ledger-blocks.mjs'
+import {
+  blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded, ATTEMPTS_HEADER,
+} from './ledger-blocks.mjs'
 
 const { basename } = posix
 
-export { readSummary }
+export { blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded }
 
 // Pure readers for a step's ledger. No IO. Four formats are documented here; the first (completion
 // and cost) is the old format and reads exactly as it always did.
@@ -66,7 +68,11 @@ export function readLedger(text) {
     cost.set(n, { tokens: prev.tokens + Number(tokenText), seconds: prev.seconds + Number(s[1]) })
   }
   const a = readAttempts(text)
-  return { done, cost, summary: readSummary(text), attempts: a.rows, unreadable: { attempts: a.unreadable } }
+  const h = readHistory(text)
+  return {
+    done, cost, summary: readSummary(text), attempts: a.rows, history: h.lines, superseded: readSuperseded(text),
+    unreadable: { attempts: a.unreadable, history: h.unreadable },
+  }
 }
 
 export function ledgerCandidates(planPath, dirs) {

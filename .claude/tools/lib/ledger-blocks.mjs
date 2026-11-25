@@ -79,3 +79,44 @@ export function readAttempts(text) {
   }
   return { rows, unreadable }
 }
+
+const HISTORY_LINE = /^[-*]\s+(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?\s+(\S.*?)\s*$/
+
+// Lines of every "## History" block, in file order. Blank lines are skipped; other lines that do
+// not read as "- YYYY-MM-DD[ HH:MM] <text>" are counted unreadable.
+export function readHistory(text) {
+  const lines = []
+  let unreadable = 0
+  for (const block of blockSections(text, 'History')) {
+    for (const line of block) {
+      if (line.trim() === '') continue
+      const m = HISTORY_LINE.exec(line)
+      if (!m) {
+        unreadable++
+        continue
+      }
+      lines.push({ date: m[1], time: m[2] ?? null, text: m[3] })
+    }
+  }
+  return { lines, unreadable }
+}
+
+// The last readable History line as "<date>[ <time>] <text>", or null.
+export function lastHistory(text) {
+  const { lines } = readHistory(text)
+  if (lines.length === 0) return null
+  const l = lines[lines.length - 1]
+  return [l.date, l.time, l.text].filter((p) => p !== null).join(' ')
+}
+
+const SUPERSEDED = /^(?:[-*]\s+)?Task (\d+): superseded by (\d+(?:\s*,\s*\d+)*)\b/
+
+// Lines anywhere "Task N: superseded by M, K" → Map N → [M, K].
+export function readSuperseded(text) {
+  const out = new Map()
+  for (const line of String(text).split(/\r?\n/)) {
+    const m = SUPERSEDED.exec(line)
+    if (m) out.set(Number(m[1]), m[2].split(',').map((x) => Number(x.trim())))
+  }
+  return out
+}

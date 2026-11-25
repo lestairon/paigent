@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blockSections, readSummary, readAttempts } from '../lib/ledger-blocks.mjs'
+import { blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded } from '../lib/ledger-blocks.mjs'
 import { readLedger } from '../lib/view-ledger.mjs'
 
 const FULL = ['## Summary', 'did: built it', 'found: a thing', 'differs: none', 'open: nothing', 'safe: yes'].join('\n')
@@ -67,4 +67,50 @@ test('attempts: stops at # line; no header no rows', () => {
   const r = readAttempts([AH, '| T1 | 1 | first | | | a |', '## Next', '| T1 | 2 | fix | | | b |'].join('\n'))
   assert.equal(r.rows.length, 1)
   assert.deepEqual(readAttempts('| T1 | 1 | first | | | a |'), { rows: [], unreadable: 0 })
+})
+
+const SPEC_HISTORY = [
+  '## History',
+  '- 2026-11-24 14:05 T3 fix 2: fault context — Context lacked the ledger excerpt (review task-3-review.md)',
+  '- 2026-11-24 14:40 plan rev 2: T4 re-specified after the cap — R7 reading changed',
+  "- 2026-11-24 15:10 T5 prep discarded: pinned hash moved in T4's fix",
+  '* 2026-11-25 catch-up after the stop',
+]
+test('history: spec lines with times and a date-only line', () => {
+  const r = readHistory(SPEC_HISTORY.join('\n'))
+  assert.equal(r.unreadable, 0)
+  assert.deepEqual(r.lines, [
+    { date: '2026-11-24', time: '14:05', text: 'T3 fix 2: fault context — Context lacked the ledger excerpt (review task-3-review.md)' },
+    { date: '2026-11-24', time: '14:40', text: 'plan rev 2: T4 re-specified after the cap — R7 reading changed' },
+    { date: '2026-11-24', time: '15:10', text: "T5 prep discarded: pinned hash moved in T4's fix" },
+    { date: '2026-11-25', time: null, text: 'catch-up after the stop' },
+  ])
+})
+test('history: undated and unbulleted lines are unreadable, blanks skipped', () => {
+  const r = readHistory(['## History', '', '- no date here', '2026-11-24 x', '- 2026-11-24 ok', '  '].join('\n'))
+  assert.equal(r.unreadable, 2)
+  assert.deepEqual(r.lines, [{ date: '2026-11-24', time: null, text: 'ok' }])
+})
+test('history: lines after the block end are ignored; two blocks concatenate in order', () => {
+  const r = readHistory(['- 2026-11-20 before', '## History', '- 2026-11-21 a', '## Next', '- 2026-11-22 out', '## History', '- 2026-11-23 b'].join('\n'))
+  assert.equal(r.unreadable, 0)
+  assert.deepEqual(r.lines.map((l) => l.text), ['a', 'b'])
+})
+test('lastHistory: last readable line, null without block or readable line', () => {
+  assert.equal(lastHistory(SPEC_HISTORY.join('\n')), '2026-11-25 catch-up after the stop')
+  assert.equal(lastHistory(SPEC_HISTORY.slice(0, 4).join('\n')), "2026-11-24 15:10 T5 prep discarded: pinned hash moved in T4's fix")
+  assert.equal(lastHistory('- 2026-11-24 x'), null)
+  assert.equal(lastHistory('## History\n- nothing dated\n'), null)
+  assert.equal(lastHistory(''), null)
+})
+test('superseded: lists, bullets, not complete, not compound ids', () => {
+  const r = readSuperseded(['Task 3: superseded by 6, 7', '- Task 4: superseded by 8', 'Task 5: complete', 'Task 1+2: superseded by 3'].join('\n'))
+  assert.deepEqual([...r], [[3, [6, 7]], [4, [8]]])
+  assert.equal(readSuperseded('Task 3: complete').size, 0)
+})
+test('readLedger carries history and superseded', () => {
+  const r = readLedger(['## History', '- 2026-11-24 a', 'junk', '', 'Task 2: superseded by 3'].join('\n'))
+  assert.deepEqual(r.history, [{ date: '2026-11-24', time: null, text: 'a' }])
+  assert.equal(r.unreadable.history, 2)
+  assert.deepEqual([...r.superseded], [[2, [3]]])
 })

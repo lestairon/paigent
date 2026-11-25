@@ -118,6 +118,7 @@ function taskNodes({ schema, shape, stepId, stepStatus, root, plan, ledger, node
     let status = 'unknown'
     let statusFrom = 'none'
     if (done.has(n)) [status, statusFrom] = ['done', 'ledger']
+    else if (ledger?.superseded?.has(n)) [status, statusFrom] = ['done', 'superseded']
     else if (stepStatus === 'closed') [status, statusFrom] = ['done', 'step closed']
     nodes.set(id, { id, kind: shape.taskKind, root, stepId, n, title, plan: plan.path })
     return {
