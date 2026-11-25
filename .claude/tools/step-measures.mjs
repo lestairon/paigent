@@ -130,7 +130,7 @@ function kv(o) {
 
 export function render(rollup, ledger, win, mode, transcripts = 0) {
   const lm = ledgerMeasures(ledger)
-  const types = Object.entries(rollup.byType).filter(([t]) => t !== 'planner')
+  const types = Object.entries(rollup.byType)
   const sum = (f) => types.reduce((n, [, s]) => n + f(s), 0)
   const rewriteEvents = sum((s) => REWRITE_CAUSES.reduce((n, c) => n + s.rewrites[c].events, 0))
   if (mode === 'json') {

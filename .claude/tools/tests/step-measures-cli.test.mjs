@@ -15,7 +15,7 @@ function run(...a) {
   return r
 }
 
-test('match selects only the named worktree; planner is not listed', () => {
+test('match selects only the named worktree; the S990 planner is not selected', () => {
   const r = run(...base, '--match', '.worktrees/S99-demo')
   assert.equal(r.status, 0)
   const lines = r.stdout.split('\n')
@@ -38,6 +38,15 @@ test('a prefix of the name matches neither S99-demo nor S990-other', () => {
   const r = run(...base, '--match', '.worktrees/S99')
   assert.equal(r.status, 1)
   assert.match(r.stdout, /not recorded: no transcripts matched/)
+})
+
+test('all lists every agent type, planner included, in text and evidence', () => {
+  const r = run(...base, '--all')
+  assert.equal(r.status, 0)
+  assert.match(r.stdout, /^- planner: 1 agents, /m)
+  assert.match(r.stdout, /^- implementer: /m)
+  assert.match(r.stdout, /^- reviewer: /m)
+  assert.match(run(...base, '--all', '--evidence').stdout, /^measures: 3 agents, /)
 })
 
 test('all selects the three files; all with match is a usage error', () => {
