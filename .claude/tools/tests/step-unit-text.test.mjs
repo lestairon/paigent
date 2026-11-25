@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { readSummary, readAttempts } from '../lib/ledger-blocks.mjs'
+import { readSummary, readAttempts, readSuperseded } from '../lib/ledger-blocks.mjs'
 
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 export const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -157,4 +157,35 @@ test('section 4 Attempts paragraph carries a header and a row the reader parses'
 test('section 4 items 1 and 3 pass reviewed summaries and attempts rows', () => {
   for (const w of ['Task K: complete', '## Summary', 'reviewed sibling summaries', 'first']) assert.ok(itemOne.includes(w), w)
   for (const w of ['## Attempts', 'first', 'task-<N>-review.md', 'append']) assert.ok(itemThree.includes(w), w)
+})
+
+const capPara = section(sec4, '**At the cap.**', '**Model, on every spawn.**')
+
+test('section 4 At the cap paragraph states the fallback', () => {
+  assert.ok(capPara, '**At the cap.** paragraph')
+  for (const w of ['re-specify', 'split', 'once', 'plan revision', 'not a split proposal', 'validate-plan.mjs', 'on its own', '## Decisions', '## Attempts', '## History', 'second failure', 'stops the step', 'owner']) {
+    assert.ok(capPara.includes(w), w)
+  }
+})
+
+test('the superseded line and Decisions example read back', () => {
+  const m = /`(Task <N>: superseded by [^`]*)`/.exec(capPara)
+  assert.ok(m, 'backticked superseded line')
+  assert.deepEqual(readSuperseded(fill(m[1])).get(3), [4, 5])
+  const d = /`(- <YYYY-MM-DD> — ruling — [^`]*)`/.exec(capPara)
+  assert.ok(d, 'backticked Decisions line')
+  assert.ok(d[1].includes('cost if wrong:'))
+})
+
+test('item 3 points to At the cap', () => {
+  assert.ok(itemThree.includes('past that, **At the cap.** applies'))
+  assert.ok(!itemThree.includes('stop and report'))
+})
+
+test('planner.md carries the Plan revision paragraph and an unchanged contract', () => {
+  const pr = section(planner, '**Plan revision.**', '**Run safety.**').replace(/\s+/g, ' ')
+  assert.ok(pr, '**Plan revision.** paragraph')
+  for (const w of ['**Superseded by:** Task <M>, Task <K> (plan rev <n>)', 'next unused', 'in place']) assert.ok(pr.includes(w), w)
+  assert.ok(planner.includes('the choice (re-specify or split)'))
+  assert.equal(contract(planner), 'output-contract: plan_path, task_count, owner_decisions, premise (holds | stale: <why> | split: <proposal path>)')
 })

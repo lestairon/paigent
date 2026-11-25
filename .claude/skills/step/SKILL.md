@@ -182,7 +182,7 @@ For each task, in order:
    implementer's report path and the digest.
 3. `changes_requested` (as the reviewer wrote it or as **Hard checks.** makes it), or any `critical` or `important`: a fix round (implementer
    with the findings, then a scoped re-review). At most 3 fix rounds per task;
-   past that, stop and report. `pinned_values_unplanned` not empty is a blocker.
+   past that, **At the cap.** applies. `pinned_values_unplanned` not empty is a blocker.
    Every fix round and re-review is a fresh spawn, given the plan path, the
    task's brief path and the review's path for the findings, plus item 2's
    inputs (task number, commit range, implementer's report, digest); never a
@@ -221,6 +221,22 @@ fix round), `escalate` (the round moved up a model tier), `re-specify` or
 approved); `prep` is left empty; `why` is one line ending with the review file,
 e.g. `| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |`. The cost
 table stays as it is (one row per spawn, `step | agent | model | tokens | duration`).
+
+**At the cap.** When a task's third fix round leaves it failing, you may send it
+back once, instead of stopping, as one of: **re-specify** (spawn `planner`,
+`opus`, with the plan path, the task number, the choice, the task's review
+files and its `## Attempts` rows; it rewrites the task's text in place; a fresh
+implementer starts from it, its row kind `re-specify`) or **split** (the planner
+keeps the old task's section with a `**Superseded by:**` first line and appends
+new tasks with the next unused integers; write `Task <N>: superseded by <M>, <K>`
+in `progress.md` beside the `Task N:` lines and a `split` row for the old task;
+run the new tasks next, before the task that followed the old one, each
+starting at try 1, kind `first`). Either is a plan revision, not a split
+proposal: run `validate-plan.mjs <plan> --root <worktree>` on it, commit the
+plan file on its own with a message saying why, and write the choice and its
+reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-specified or split> at the fix-round cap; why: <reason>; cost if wrong: <cost>`),
+`## Attempts` and `## History`. One fallback per task: a second failure at the
+cap stops the step. A block only the owner can clear still stops the step.
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.
