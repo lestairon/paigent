@@ -35,9 +35,12 @@ once the worktree exists, so they act on the branch's files.
 1. Resolve the argument to an item in `.claude/backlog/items/`. If none fits, the
    item is created in section 2, `status: planned`, with the next free `S` id.
 2. Stop and report if the item has no `spec` or the spec file is missing; if any
-   step with a lower `order` is not `closed` and this item gives no `parallel:`
-   reason (the step named by this item's `parent:` does not count: it is the
-   umbrella this child belongs to); if a plan already claims it (an item `plan:`
+   step listed above this item in the generated index (`.claude/backlog.md`, whose
+   rows `backlog-check.mjs` sorts by the queue key: the chain of orders from the
+   root, so a child inherits its parent's place and 75.3 is above 90) is not
+   `closed` and this item gives no `parallel:` reason (the item's ancestors,
+   found by following `parent:`, do not count: they are the umbrellas it belongs
+   to); if a plan already claims it (an item `plan:`
    field, or a file in `docs/superpowers/plans/` whose `**Backlog item:**` is this
    id; a split proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
@@ -101,9 +104,9 @@ once the worktree exists, so they act on the branch's files.
    - for each part not dropped, in dependency order, create
      `.claude/backlog/items/<new id>-<slug>.md` with the next free `S` id (never
      a dotted id): `kind: step`, `status: planned`, `parent: <id>`, the parent's
-     `spec` and `tests`, `order` the parent's order + 1, + 2, … in dependency
-     order (if a later step already holds one of those numbers, leave it and
-     say so in the report), an `## Evidence` line
+     `spec` and `tests`, `order` the part's position among the parent's
+     children, 1, 2, 3, … in dependency order (the queue key is derived from it,
+     e.g. `75.1`; never the parent's order + n), an `## Evidence` line
      `- <date> — split from <id>, part P<n> of [<proposal path>](<proposal path>) v<N>`,
      an empty `## Decisions`, and a `## Scope` section naming the part's covers;
    - fill each part's `**Becomes:**` with its new id (dropped parts keep
