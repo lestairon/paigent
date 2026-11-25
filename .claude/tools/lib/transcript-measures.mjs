@@ -210,3 +210,110 @@ export function turnMeasures(parsed, window = {}) {
     return emptyMeasures()
   }
 }
+
+// Zero-logged scripts (S23 Owner decisions, "0 logged" classes): a REPL script with no virtual
+// entry credited to it is classed by its code, first match wins: helper (edit/write/file
+// helpers), tool ($ shell or tools.*), none (everything else, e.g. slicing REPL variables).
+const HELPER_RE = /\b(?:edit|write|file)\s*\(/
+const TOOL_RE = /\$\s*\(|\$`|\btools\s*[.[]/
+
+function emptyZero() {
+  return { scripts: 0, zero: 0, helper: 0, tool: 0, none: 0 }
+}
+
+export function zeroLogged(parsed, window = {}) {
+  try {
+    const out = emptyZero()
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.scripts)) return out
+    const from = bound(window?.from)
+    const to = bound(window?.to)
+    for (const s of parsed.scripts) {
+      if (!s || !inWindow(s.ts, from, to)) continue
+      out.scripts++
+      if ((Number(s.inner) || 0) !== 0) continue
+      out.zero++
+      const code = typeof s.code === 'string' ? s.code : ''
+      if (HELPER_RE.test(code)) out.helper++
+      else if (TOOL_RE.test(code)) out.tool++
+      else out.none++
+    }
+    return out
+  } catch {
+    return emptyZero()
+  }
+}
+
+// One transcript file's numbers. firstUserText is kept for the CLI's match test only and must
+// never be printed; rollUp drops it. inWindow: at least one model turn lies in the window.
+export function measureFile(text, agentType, window = {}) {
+  const type = typeof agentType === 'string' && agentType !== '' ? agentType : 'other'
+  try {
+    const p = parseTranscript(text)
+    const turns = turnMeasures(p, window)
+    return {
+      agentType: type,
+      version: p.version || 'unknown',
+      firstUserText: p.firstUserText,
+      inWindow: turns.modelTurns > 0,
+      turns,
+      rewrites: rewrites(p, window),
+      zeroLogged: zeroLogged(p, window),
+    }
+  } catch {
+    return {
+      agentType: type, version: 'unknown', firstUserText: '', inWindow: false,
+      turns: emptyMeasures(), rewrites: emptyRewrites(), zeroLogged: emptyZero(),
+    }
+  }
+}
+
+function ratio(a, b, digits) {
+  return b > 0 ? +(a / b).toFixed(digits) : null
+}
+
+// Per-type sums over measureFile results (rt5's ratios). It does not filter on inWindow: the
+// caller picks the files. Only numbers, agent types and version strings reach the output.
+// zeroByVersion has a key only for versions with at least one script in the window.
+// turnsPerAgent's denominator is files, so it is never null for a type that has an entry.
+export function rollUp(files) {
+  const out = { byType: {}, zeroByVersion: {} }
+  try {
+    if (!Array.isArray(files)) return out
+    for (const f of files) {
+      if (!f || typeof f !== 'object' || !f.turns || typeof f.turns !== 'object') continue
+      const type = typeof f.agentType === 'string' && f.agentType !== '' ? f.agentType : 'other'
+      const s = (out.byType[type] ??= {
+        files: 0, modelTurns: 0, actions: 0, innerCalls: 0, directCalls: 0, scripts: 0,
+        turnsPerAgent: null, actionsPerTurn: null, innerPerScript: null,
+        buckets: emptyMeasures().buckets, rewrites: emptyRewrites(), zeroLogged: emptyZero(),
+      })
+      const t = f.turns
+      s.files++
+      s.modelTurns += num(t.modelTurns)
+      s.actions += num(t.actions)
+      s.innerCalls += num(t.innerCalls)
+      s.directCalls += num(t.directCalls)
+      s.scripts += num(t.scripts)
+      for (const k of Object.keys(s.buckets)) s.buckets[k] += num(t.buckets?.[k])
+      for (const c of REWRITE_CAUSES) {
+        s.rewrites[c].events += num(f.rewrites?.[c]?.events)
+        s.rewrites[c].tokens += num(f.rewrites?.[c]?.tokens)
+      }
+      const z = f.zeroLogged && typeof f.zeroLogged === 'object' ? f.zeroLogged : emptyZero()
+      for (const k of Object.keys(s.zeroLogged)) s.zeroLogged[k] += num(z[k])
+      if (num(z.scripts) > 0) {
+        const v = typeof f.version === 'string' && f.version !== '' ? f.version : 'unknown'
+        const zv = (out.zeroByVersion[v] ??= { zero: 0, helper: 0, tool: 0, none: 0 })
+        for (const k of Object.keys(zv)) zv[k] += num(z[k])
+      }
+    }
+    for (const s of Object.values(out.byType)) {
+      s.turnsPerAgent = ratio(s.modelTurns, s.files, 1)
+      s.actionsPerTurn = ratio(s.actions, s.modelTurns, 2)
+      s.innerPerScript = ratio(s.innerCalls, s.scripts, 2)
+    }
+    return out
+  } catch {
+    return { byType: {}, zeroByVersion: {} }
+  }
+}
