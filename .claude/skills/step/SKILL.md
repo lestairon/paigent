@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -25,6 +25,18 @@ the next decision needs, and comes back only when a result changes it.
 A trivial change (a typo, a comment, a run-note wording fix) skips this command.
 Tools run as `node ${CLAUDE_PROJECT_DIR}/.claude/tools/<tool> … --root <worktree>`
 once the worktree exists, so they act on the branch's files.
+
+**Measures.** At close-out (section 6), before its commit, run
+`node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs --from <the date the worktree was created> --to <now> --match .worktrees/<id>-<slug> --ledger <ledger dir>`
+and paste its output as the `## Measures` block of `progress.md`, after `## History`.
+Then add two lines under that block: `- text in force: <sha>` (from
+`git log -1 --format=%h main -- .claude/agents .claude/skills/step`) and
+`- owner: <yes|no|not asked>` (leave `not asked` until section 8's answer comes).
+Add one `## Evidence` line on the item: the date, then the `--evidence` output, then a link to the ledger's `progress.md`.
+Exit 1 ("no transcripts matched") is recorded as such, never as zeros. When the step
+is S9's first child (`parent: S9`, no sibling closed), add the same evidence line to
+S19's `## Evidence`, prefixed `S19 section 5 measure:`. Numbers only: never paste
+transcript text.
 
 **History.** When you act on an event that changes the plan's course, add one line
 inside the `## History` block of the ledger's `progress.md` (add the heading if it is
@@ -233,3 +245,4 @@ the old commit a minute after the merge, re-index.
 
 To the owner, briefly: what changed (commit range), the rulings and their cost
 if wrong, the minors deferred, and the ledger path.
+Ask the owner: "could you follow this step from its unit pane?" and record the yes or no in the Measures block.
