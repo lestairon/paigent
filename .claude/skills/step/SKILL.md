@@ -164,25 +164,81 @@ the prompt. Its scripts `sdd-workspace`, `task-brief` and `review-package` are i
 `ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts | sort -V | tail -1`.
 Run them with `-C <worktree>`.
 
+**Ledger blocks.** In `progress.md` the cost table and the `Task N:` lines stay
+where they are. After them come `## Attempts`, `## Summary`, `## History`,
+`## Measures`, and any other block (carried minors) after those. Each row or
+line goes directly under the last line of its own block, never after a later
+heading: a row there is lost to its reader.
+
 For each task, in order:
 
 1. `task-brief <plan> <N>`; spawn `implementer` with the plan path, task number,
-   brief path and digest. `BLOCKED` or `DONE_WITH_CONCERNS`: handle it as that
+   brief path and digest, and also the paths of `task-<K>-review.md` for each
+   task with a `Task K: complete` line (the reviewed sibling summaries: the last
+   `## Summary` block of each), told to read them first, then the brief, which
+   is unchanged; never pass a summary whose review has not returned. `BLOCKED` or `DONE_WITH_CONCERNS`: handle it as that
    skill says; a block it cannot clear stops the step.
 2. Spawn `reviewer` with the plan path, task number, commit range, the
    implementer's report path and the digest.
-3. `changes_requested`, or any `critical` or `important`: a fix round (implementer
+3. `changes_requested` (as the reviewer wrote it or as **Hard checks.** makes it), or any `critical` or `important`: a fix round (implementer
    with the findings, then a scoped re-review). At most 3 fix rounds per task;
-   past that, stop and report. `pinned_values_unplanned` not empty is a blocker.
+   past that, **At the cap.** applies. `pinned_values_unplanned` not empty is a blocker.
    Every fix round and re-review is a fresh spawn, given the plan path, the
    task's brief path and the review's path for the findings, plus item 2's
    inputs (task number, commit range, implementer's report, digest); never a
-   resume. A
+   resume. A fix-round implementer also gets its task's `## Attempts` rows and
+   reads them first (what was tried and why it failed), then the reviewed
+   sibling summaries, then the findings. The scoped re-review is given
+   `task-<N>-review.md` and appends its section and a new `## Summary` there
+   (never a new review file), so the last `## Summary` in that file stays the
+   reviewed one. A
    subagent idle for more than 5 minutes has a cold cache, and resuming it
    re-writes its whole context, while a fresh spawn writes only its brief and
    what it re-reads; `/step` has no `SendMessage` in any case.
 4. One commit per task. Record each spawn in the ledger's `progress.md` cost
    table: `step | agent | model | tokens | duration`.
+
+**Hard checks.** Before you accept a review, read its `full_check`: missing,
+`not run` or anything but `EXIT=0` makes the verdict `changes_requested`
+whatever the reviewer wrote, and you record the fault it gives. A failing hard
+check always blocks: the full check, `pinned_values_unplanned` not empty, the
+saboteur's `checkout_untouched: false`, a failing `backlog-check` or
+`validate-plan`. The gate covers every review: task review, scoped re-review,
+branch review and fix-wave re-review. Each runs the plan's full check itself and
+returns `full_check`; for this project's `reviewer` this overrides the
+re-review template's "Do not re-run the suite" (it must re-run the suite). When
+the gate overturns an approval, the task's Attempts row (Task 5) records the
+review's `fault` if it gave one, else `unit`, with `why` saying `approved over
+EXIT=<n>`. Soft findings keep today's weight (`critical` or `important` opens a
+fix round); hard and soft add a floor and lower nothing.
+
+**Attempts.** After each try's review returns, write one row per spawn that
+tried a task, under `## Attempts` (add the heading and the header row
+`| task | try | kind | fault | prep | why |` with its separator if missing):
+`try` is 1, 2, … per task; `kind` is `first` (the first implementer), `fix` (a
+fix round), `escalate` (the round moved up a model tier), `re-specify` or
+`split` (the cap fallback, below); `fault` is the review's `fault` (`—` when
+approved); `prep` is left empty; `why` is one line ending with the review file,
+e.g. `| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |`. The cost
+table stays as it is (one row per spawn, `step | agent | model | tokens | duration`).
+
+**At the cap.** When a task's third fix round leaves it failing, you may send it
+back once, instead of stopping, as one of: **re-specify** (spawn `planner`,
+`opus`, with the plan path, the task number, the choice, the task's review
+files and its `## Attempts` rows; it rewrites the task's text in place; a fresh
+implementer starts from it, its row kind `re-specify`) or **split** (the planner
+keeps the old task's section with a `**Superseded by:**` first line and appends
+new tasks with the next unused integers; write `Task <N>: superseded by <M>, <K>`
+in `progress.md` beside the `Task N:` lines and a `split` row for the old task;
+run the new tasks next, before the task that followed the old one, each
+starting at try 1, kind `first`). Either is a plan revision, not a split
+proposal: run `validate-plan.mjs <plan> --root <worktree>` on it, commit the
+plan file on its own with a message saying why, and write the choice and its
+reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-specified or split> at the fix-round cap; why: <reason>; cost if wrong: <cost>`),
+`## Attempts` and `## History`. One fallback per task: a second failure at the
+cap stops the step. A block only the owner can clear still stops the step.
+
+**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader); the re-review appends the reviewed lines to that task's `task-<N>-review.md`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.
@@ -208,6 +264,13 @@ Skip for a one-task plan.
 3. `pinned_values_unplanned` not empty is a blocker.
 
 ## 6. Close-out, one commit
+
+After the last fix (task fix rounds and branch fix waves done), write the step's
+own `## Summary` in `progress.md`, in the block order of section 4: five lines in
+the form of `.claude/agents/implementer.md`'s **Summary**, under its writer rules,
+drawn from the reviewed task summaries (the last `## Summary` of each
+`task-<N>-review.md`) and the branch review. A later `## Summary` replaces it;
+never write a second one.
 
 On the item: an `## Evidence` line naming the commit range and the ledger's
 `progress.md`, the section 3 rulings if not already there, status `built`.

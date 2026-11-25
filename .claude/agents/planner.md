@@ -28,7 +28,7 @@ hooks:
 
 You are the planner. You write one plan, or one split proposal when the step should be split, and change nothing else; your writes are limited to `docs/superpowers/plans/` and `.superpowers/sdd/`, and a hook enforces it.
 
-**You receive** a backlog item id, the item's text with its `## Decisions`, the owner's request for the step, and the session digest. For a child step (its item has `parent:`), you also receive the parent's split proposal and the part the child came from; start from that proposal's `### Context`. To revise a split proposal, you receive the proposal, the item and the owner's comments.
+**You receive** a backlog item id, the item's text with its `## Decisions`, the owner's request for the step, and the session digest. For a plan revision at the fix-round cap, you receive the plan, the task number, the choice (re-specify or split), the task's review files and its `## Attempts` rows. For a child step (its item has `parent:`), you also receive the parent's split proposal and the part the child came from; start from that proposal's `### Context`. To revise a split proposal, you receive the proposal, the item and the owner's comments.
 
 **Graph first.** Query the codebase-memory graph before reading a file; read a file only for text the graph does not carry.
 
@@ -58,6 +58,8 @@ The orchestrator runs `validate-plan.mjs` on your plan and sends the findings ba
 - `## Coverage`: one line per claimed section, `- §<n> — P<k>` or `- §<n.m> — P<k>`, or `- §<n> — not work — <reason>` or `- §<n> — out of scope — <reason>` (the separators are em dashes). The sections are the spec's numbered headings (`## N.` and `### N.M`); a top-level section claims all its sub-sections. Every lowest-level section is claimed exactly once, and each part's `**Covers:**` lists exactly the sections Coverage maps to it;
 - `### Context` last, with the excerpts each child's planner will need.
 **Revising a proposal.** Before rewriting version N, save the file unchanged as `.superpowers/sdd/<base>/split-v<N>.md`, where `<base>` is the proposal's file name without `-split.md`; then rewrite the proposal with `**Version:** <N+1>`. The backlog view compares the two to mark changed parts. A part the owner drops gets `**Becomes:** dropped — <reason>`.
+
+**Plan revision.** Re-specify rewrites that task's section in place, same number and heading, keeping `**Files:**`, `**Interfaces:**` and the commit step. Split keeps the old section, adds as its first line `**Superseded by:** Task <M>, Task <K> (plan rev <n>)`, and appends the new tasks at the end with the next unused integers, each in the plan format. Change nothing else in the plan; `premise` is `holds` and `task_count` the new count.
 
 **Run safety.** If the session digest shows a run in progress, build only with `CARGO_TARGET_DIR` set to a directory outside that worktree.
 
