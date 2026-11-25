@@ -173,7 +173,10 @@ heading: a row there is lost to its reader.
 For each task, in order:
 
 1. `task-brief <plan> <N>`; spawn `implementer` with the plan path, task number,
-   brief path and digest. `BLOCKED` or `DONE_WITH_CONCERNS`: handle it as that
+   brief path and digest, and also the paths of `task-<K>-review.md` for each
+   task with a `Task K: complete` line (the reviewed sibling summaries: the last
+   `## Summary` block of each), told to read them first, then the brief, which
+   is unchanged; never pass a summary whose review has not returned. `BLOCKED` or `DONE_WITH_CONCERNS`: handle it as that
    skill says; a block it cannot clear stops the step.
 2. Spawn `reviewer` with the plan path, task number, commit range, the
    implementer's report path and the digest.
@@ -183,7 +186,12 @@ For each task, in order:
    Every fix round and re-review is a fresh spawn, given the plan path, the
    task's brief path and the review's path for the findings, plus item 2's
    inputs (task number, commit range, implementer's report, digest); never a
-   resume. A
+   resume. A fix-round implementer also gets its task's `## Attempts` rows and
+   reads them first (what was tried and why it failed), then the reviewed
+   sibling summaries, then the findings. The scoped re-review is given
+   `task-<N>-review.md` and appends its section and a new `## Summary` there
+   (never a new review file), so the last `## Summary` in that file stays the
+   reviewed one. A
    subagent idle for more than 5 minutes has a cold cache, and resuming it
    re-writes its whole context, while a fresh spawn writes only its brief and
    what it re-reads; `/step` has no `SendMessage` in any case.
@@ -203,6 +211,16 @@ the gate overturns an approval, the task's Attempts row (Task 5) records the
 review's `fault` if it gave one, else `unit`, with `why` saying `approved over
 EXIT=<n>`. Soft findings keep today's weight (`critical` or `important` opens a
 fix round); hard and soft add a floor and lower nothing.
+
+**Attempts.** After each try's review returns, write one row per spawn that
+tried a task, under `## Attempts` (add the heading and the header row
+`| task | try | kind | fault | prep | why |` with its separator if missing):
+`try` is 1, 2, … per task; `kind` is `first` (the first implementer), `fix` (a
+fix round), `escalate` (the round moved up a model tier), `re-specify` or
+`split` (the cap fallback, below); `fault` is the review's `fault` (`—` when
+approved); `prep` is left empty; `why` is one line ending with the review file,
+e.g. `| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |`. The cost
+table stays as it is (one row per spawn, `step | agent | model | tokens | duration`).
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.

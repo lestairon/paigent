@@ -131,3 +131,30 @@ test('section 4 Hard checks paragraph gates every verdict', () => {
   }
   assert.ok(sec4.includes('as the reviewer wrote it or as **Hard checks.** makes it'))
 })
+
+const attemptsPara = section(sec4, '**Attempts.**', '**Model, on every spawn.**')
+const itemOne = section(sec4, '1. `task-brief', '2. Spawn')
+const itemThree = section(sec4, '3. `changes_requested`', '4. One commit')
+
+test('section 4 Attempts paragraph carries a header and a row the reader parses', () => {
+  assert.ok(attemptsPara, '**Attempts.** paragraph')
+  const header = '| task | try | kind | fault | prep | why |'
+  const row = '| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |'
+  assert.ok(attemptsPara.includes('`' + header + '`'))
+  assert.ok(attemptsPara.includes('`' + row.replace(/\s+/g, ' ') + '`'))
+  const r = readAttempts(header + '\n' + fill(row))
+  assert.equal(r.unreadable, 0)
+  assert.equal(r.rows.length, 1)
+  assert.equal(r.rows[0].task, 3)
+  assert.equal(r.rows[0].try, 2)
+  assert.equal(r.rows[0].kind, 'fix')
+  assert.equal(r.rows[0].fault, 'context')
+  assert.equal(r.rows[0].prep, null)
+  for (const k of ['first', 'fix', 'escalate', 're-specify', 'split']) assert.ok(attemptsPara.includes('`' + k + '`'), k)
+  assert.ok(attemptsPara.includes('prep') && attemptsPara.includes('left empty'))
+})
+
+test('section 4 items 1 and 3 pass reviewed summaries and attempts rows', () => {
+  for (const w of ['Task K: complete', '## Summary', 'reviewed sibling summaries', 'first']) assert.ok(itemOne.includes(w), w)
+  for (const w of ['## Attempts', 'first', 'task-<N>-review.md', 'append']) assert.ok(itemThree.includes(w), w)
+})
