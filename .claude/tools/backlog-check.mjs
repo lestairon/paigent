@@ -3,15 +3,19 @@
 // keeps the generated index in .claude/backlog.md.
 //   (no flag)  rewrite the index region, then report as --check
 //   --check    report contradictions; exit 1 on any error, else 0; warnings print as `- ! ` lines
-//   --summary  at most 8 lines, no git, no writes, always exit 0
+//   --summary  at most 8 lines, no git, no writes, always exit 0; may end the current and
+//              next lines with the step's last ## History line, read by path from its
+//              worktree ledger
 //   --root D   act on D instead of this repo (tests)
 // exit 2 on a usage error. Parsing, rules and rendering live in lib/.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadItems } from './lib/backlog-load.mjs'
+import { parseItem } from './lib/backlog-parse.mjs'
+import { lastHistory } from './lib/view-ledger.mjs'
 import { checkItems } from './lib/backlog-rules.mjs'
 import { orderFindings } from './lib/backlog-order.mjs'
 import { renderIndex, renderSummary, reportLines } from './lib/backlog-render.mjs'
@@ -87,6 +91,50 @@ function liveRun(root) {
   return main ? readLiveRun(main) : null
 }
 
+// A step's last ## History line, read from files only (no git, so --summary
+// stays git-free). Under <main checkout>/.worktrees (the root itself when it is
+// not a worktree), every directory named <id>-* in name order: its item file
+// <id>.md or <id>-*.md whose id is the step's, that item's plan: stem, then
+// .superpowers/sdd/<stem>/progress.md. The first directory that yields a line
+// wins. → (id) => string | null; any failure reads as null.
+function historyLookup(root) {
+  const worktrees = join(mainCheckoutOf(root) ?? root, '.worktrees')
+  const fromDir = (dir, id) => {
+    const itemsDir = join(dir, '.claude', 'backlog', 'items')
+    const files = readdirSync(itemsDir)
+      .filter((f) => f === `${id}.md` || (f.startsWith(`${id}-`) && f.endsWith('.md')))
+      .sort()
+    for (const f of files) {
+      try {
+        const { meta } = parseItem(readFileSync(join(itemsDir, f), 'utf8'), f)
+        if (meta?.id !== id || typeof meta.plan !== 'string') continue
+        const stem = basename(meta.plan).replace(/\.md$/, '')
+        const line = lastHistory(readFileSync(join(dir, '.superpowers', 'sdd', stem, 'progress.md'), 'utf8'))
+        if (line !== null) return line
+      } catch {
+        // this item file gives nothing; try the next
+      }
+    }
+    return null
+  }
+  return (id) => {
+    try {
+      const dirs = readdirSync(worktrees).filter((d) => d.startsWith(`${id}-`)).sort()
+      for (const d of dirs) {
+        try {
+          const line = fromDir(join(worktrees, d), id)
+          if (line !== null) return line
+        } catch {
+          // this directory gives nothing; try the next
+        }
+      }
+      return null
+    } catch {
+      return null
+    }
+  }
+}
+
 // → { start, end } of the generated region, null when the file has no markers
 // at all, or 'broken' when it has one without the other or in the wrong order.
 function indexRegion(text) {
@@ -135,7 +183,7 @@ function summary(root) {
     const items = loadItems(root)
     if (items.length === 0) return ['backlog: no items']
     const exists = (p) => existsSync(join(root, p))
-    return renderSummary(items, [...checkItems(items, { exists, onMain: () => null }), ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS })], liveRun(root))
+    return renderSummary(items, [...checkItems(items, { exists, onMain: () => null }), ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS })], liveRun(root), historyLookup(root))
   } catch (e) {
     return [`backlog: unreadable — ${e instanceof Error ? e.message : String(e)}`]
   }
