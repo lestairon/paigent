@@ -35,3 +35,47 @@ export function readSummary(text) {
   }
   return out
 }
+
+export const ATTEMPTS_HEADER = /^\|\s*task\s*\|\s*try\s*\|\s*kind\s*\|\s*fault\s*\|\s*prep\s*\|\s*why\s*\|\s*$/i
+const KINDS = ['first', 'fix', 'escalate', 're-specify', 'split']
+const FAULTS = ['input', 'context', 'unit']
+const PREPS = ['used', 'stale', 'discarded']
+const NONE = /^(?:-|—)?$/
+
+// Rows after an Attempts header up to the next "#" line. Unreadable rows are counted, not thrown.
+export function readAttempts(text) {
+  const rows = []
+  let unreadable = 0
+  let inTable = false
+  for (const line of String(text).split(/\r?\n/)) {
+    if (ATTEMPTS_HEADER.test(line)) {
+      inTable = true
+      continue
+    }
+    if (line.startsWith('#')) {
+      inTable = false
+      continue
+    }
+    if (!inTable || !line.startsWith('|')) continue
+    if (/^\|[\s:|-]*$/.test(line)) continue
+    const cells = line.split('|').slice(1).map((c) => c.trim())
+    if (cells[cells.length - 1] === '') cells.pop()
+    const t = /^T(\d+)$/.exec(cells[0] ?? '')
+    const tryN = /^\d+$/.test(cells[1] ?? '') ? Number(cells[1]) : 0
+    const fault = cells[3] ?? ''
+    const prep = cells[4] ?? ''
+    const ok =
+      cells.length >= 6 && t && tryN >= 1 && KINDS.includes(cells[2]) &&
+      (NONE.test(fault) || FAULTS.includes(fault)) && (NONE.test(prep) || PREPS.includes(prep))
+    if (!ok) {
+      unreadable++
+      continue
+    }
+    rows.push({
+      task: Number(t[1]), try: tryN, kind: cells[2],
+      fault: NONE.test(fault) ? null : fault, prep: NONE.test(prep) ? null : prep,
+      why: cells.slice(5).join(' | '),
+    })
+  }
+  return { rows, unreadable }
+}

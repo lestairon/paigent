@@ -59,3 +59,16 @@ test('S16 excerpt', () => {
   assert.equal(r.cost.has(3), false)
   assert.equal(r.cost.size, 2)
 })
+
+test('an Attempts header ends the cost table', () => {
+  const cost = ['| step | agent | model | tokens | duration |', '|---|---|---|---|---|', '| T1 | implementer | opus | 100 | 10 s |']
+  const base = readLedger(cost.join('\n'))
+  const r = readLedger([...cost, '| task | try | kind | fault | prep | why |', '| T1 | 1 | fix | — | | why |'].join('\n'))
+  assert.deepEqual(r.cost.get(1), base.cost.get(1))
+  assert.equal(r.attempts.length, 1)
+  assert.equal(r.unreadable.attempts, 0)
+})
+test('pinned fixtures have no attempts', () => {
+  for (const f of ['old-split-during-planning.md', 'old-order-as-position.md']) assert.deepEqual(readLedger(fixture(f)).attempts, [])
+  assert.deepEqual(readLedger(S16).attempts, [])
+})

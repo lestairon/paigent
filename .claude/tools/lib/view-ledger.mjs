@@ -1,5 +1,5 @@
 import { posix } from 'node:path'
-import { readSummary } from './ledger-blocks.mjs'
+import { readSummary, readAttempts, ATTEMPTS_HEADER } from './ledger-blocks.mjs'
 
 const { basename } = posix
 
@@ -42,7 +42,7 @@ export function readLedger(text) {
       inTable = true
       continue
     }
-    if (line.startsWith('#')) {
+    if (line.startsWith('#') || ATTEMPTS_HEADER.test(line)) {
       inTable = false
       continue
     }
@@ -65,7 +65,8 @@ export function readLedger(text) {
     const prev = cost.get(n) ?? { tokens: 0, seconds: 0 }
     cost.set(n, { tokens: prev.tokens + Number(tokenText), seconds: prev.seconds + Number(s[1]) })
   }
-  return { done, cost, summary: readSummary(text) }
+  const a = readAttempts(text)
+  return { done, cost, summary: readSummary(text), attempts: a.rows, unreadable: { attempts: a.unreadable } }
 }
 
 export function ledgerCandidates(planPath, dirs) {
