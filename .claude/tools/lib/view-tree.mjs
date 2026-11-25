@@ -6,14 +6,11 @@
 // by the schema (backlog-view/schema.json, checked by view-schema.mjs) for
 // kinds, fields, edges, roots and displays; "items", "plan-tasks" and
 // "split-parts" are the only sources.
+import { byChainThenId, orderChains } from './backlog-order.mjs'
 import { statusDisplay } from './view-schema.mjs'
 
 const DEFAULT_FIELDS = { id: 'id', title: 'title', status: 'status', order: 'order' }
 const basename = (file) => String(file ?? '').split('/').pop().replace(/\.md$/, '')
-const orderKey = (v) => (Number.isFinite(v) ? v : Infinity)
-// Sorts nodes by their item's order (none last), then by id.
-const byOrderThenId = (orders) => (a, b) =>
-  orderKey(orders.get(a)) - orderKey(orders.get(b)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 const asList = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v])
 
 function schemaShape(schema) {
@@ -142,8 +139,7 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
   const shape = schemaShape(schema)
   const nodes = new Map()
   const firstFile = new Map() // base id → file of the item that kept it
-  const placed = [] // { node, kind, meta, baseId }
-  const orders = new Map() // node → its item's order, for sorting only
+  const placed = [] // { node, kind, meta, baseId, order }
 
   for (const { item, root, flight } of items) {
     const meta = item.meta ?? {}
@@ -179,7 +175,6 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
       statusFrom: 'item',
       children: [],
     }
-    orders.set(node, meta[fields.order])
     nodes.set(id, { id, kind: nodeKind, root, file: item.file, item })
 
     if (kind && kind === shape.taskParent && plans.has(id)) {
@@ -191,14 +186,14 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
         node.children = taskNodes({ schema, shape, stepId: id, stepStatus: status, root, plan, ledger, nodes })
       }
     }
-    placed.push({ node, kind, meta, baseId })
+    placed.push({ node, kind, meta, baseId, order: meta[fields.order] })
   }
 
   // Child steps: nested under their parent, not placed under criteria.
   const byId = new Map() // base id → placed entry (duplicate ids excluded)
   for (const p of placed) if (p.node.id === p.baseId) byId.set(p.baseId, p)
   const nested = new Map() // parent id → child nodes
-  const isNested = new Set()
+  const nestedUnder = new Map() // child node → the parent id it is nested under
   for (const p of placed) {
     const rule = p.kind ? shape.nest.get(p.kind) : undefined
     if (!rule) continue
@@ -216,21 +211,26 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
     }
     if (!nested.has(pid)) nested.set(pid, [])
     nested.get(pid).push(p.node)
-    isNested.add(p.node)
+    nestedUnder.set(p.node, pid)
   }
 
   const rootNodes = placed.filter((p) => p.kind === shape.rootKind).map((p) => p.node)
   const rootById = new Map(rootNodes.map((n) => [n.id, n]))
   const unlinked = []
   for (const { node, kind, meta } of placed) {
-    if (kind === shape.rootKind || isNested.has(node)) continue
+    if (kind === shape.rootKind || nestedUnder.has(node)) continue
     const field = kind ? shape.parentField.get(kind) : undefined
     const parents = field ? [...new Set(asList(meta[field]))].filter((p) => rootById.has(p)) : []
     if (parents.length === 0) unlinked.push(node)
     for (const p of parents) rootById.get(p).children.push(node)
   }
 
-  const sort = byOrderThenId(orders)
+  // Sorts nodes by the order key (none last), then by id; a child's key runs
+  // through the parent it is actually nested under.
+  const chains = orderChains(
+    placed.map((p) => ({ id: p.node.id, order: p.order, parent: nestedUnder.get(p.node) ?? null })),
+  )
+  const sort = byChainThenId(chains, (node) => node.id)
   const roots = [...rootNodes].sort(sort)
   for (const r of roots) r.children.sort(sort)
   for (const [pid, kids] of nested) byId.get(pid).node.children.push(...kids.sort(sort))
