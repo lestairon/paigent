@@ -2,7 +2,7 @@
 // backlog-check: verifies .claude/backlog/items/*.md against the repo and
 // keeps the generated index in .claude/backlog.md.
 //   (no flag)  rewrite the index region, then report as --check
-//   --check    report contradictions; exit 1 on any, else 0
+//   --check    report contradictions; exit 1 on any error, else 0; warnings print as `- ! ` lines
 //   --summary  at most 8 lines, no git, no writes, always exit 0
 //   --root D   act on D instead of this repo (tests)
 // exit 2 on a usage error. Parsing, rules and rendering live in lib/.
@@ -13,7 +13,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadItems } from './lib/backlog-load.mjs'
 import { checkItems } from './lib/backlog-rules.mjs'
-import { renderIndex, renderSummary } from './lib/backlog-render.mjs'
+import { renderIndex, renderSummary, reportLines } from './lib/backlog-render.mjs'
 
 const BEGIN = '<!-- backlog:index:begin -->'
 const END = '<!-- backlog:index:end -->'
@@ -159,9 +159,9 @@ function main() {
     }),
     ...indexFinding(file, index),
   ]
-  for (const f of findings) process.stdout.write(`- ✗ ${f.id}: ${f.rule} — ${f.message}\n`)
-  if (findings.length === 0) process.stdout.write(`backlog: ${items.length} items, no contradictions\n`)
-  return findings.length === 0 ? 0 : 1
+  const { lines, exitCode } = reportLines(findings, items.length)
+  for (const line of lines) process.stdout.write(`${line}\n`)
+  return exitCode
 }
 
 process.exitCode = main()

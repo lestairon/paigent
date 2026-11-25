@@ -6,6 +6,7 @@ const SHOWN_FINDINGS = 2
 
 const valid = (items) => items.filter((it) => it.errors.length === 0)
 const oneLine = (v) => String(v).replace(/\s+/g, ' ').trim()
+const isWarning = (f) => f.level === 'warning'
 const ordered = (items, kind) =>
   valid(items)
     .filter((it) => it.meta.kind === kind)
@@ -16,6 +17,20 @@ export function renderIndex(items) {
     ({ meta }) => `| ${meta.id} | ${meta.kind} | ${meta.status} | ${meta.title} | ${meta.plan ?? ''} |`,
   )
   return ['| id | kind | status | title | plan |', '|---|---|---|---|---|', ...rows].join('\n')
+}
+
+// Findings → the --check report. A finding is an error unless its level is
+// 'warning'; errors print first as "- ✗ ", warnings as "- ! ". Only errors
+// set exit 1; with none, the no-contradictions line closes the report.
+export function reportLines(findings, itemCount) {
+  const errors = findings.filter((f) => !isWarning(f))
+  const warnings = findings.filter(isWarning)
+  const lines = [
+    ...errors.map((f) => `- ✗ ${f.id}: ${f.rule} — ${f.message}`),
+    ...warnings.map((f) => `- ! ${f.id}: ${f.rule} — ${f.message}`),
+  ]
+  if (errors.length === 0) lines.push(`backlog: ${itemCount} items, no contradictions`)
+  return { lines, exitCode: errors.length === 0 ? 0 : 1 }
 }
 
 export function renderSummary(items, findings, run) {
@@ -33,13 +48,18 @@ export function renderSummary(items, findings, run) {
 
   const unreadable = items.length - valid(items).length
   const runLine = run ? [`run in progress: ${oneLine(run.name)} on ${oneLine(run.db)}, cap $${oneLine(run.max_usd)}, since ${oneLine(run.started)}${typeof run.worktree === 'string' && oneLine(run.worktree) !== '' ? `, worktree ${oneLine(run.worktree)}` : ''}`] : []
-  const errorLines =
-    findings.length > 0
+  const errors = findings.filter((f) => !isWarning(f))
+  const warningCount = findings.length - errors.length
+  // Warnings come last, so the 8-line cap drops them before any error line.
+  const errorLines = [
+    ...(errors.length > 0
       ? [
-          `errors: ${findings.length} — run node .claude/tools/backlog-check.mjs --check`,
-          ...findings.slice(0, SHOWN_FINDINGS).map((f) => `  ✗ ${f.id}: ${f.rule} — ${oneLine(f.message)}`),
+          `errors: ${errors.length} — run node .claude/tools/backlog-check.mjs --check`,
+          ...errors.slice(0, SHOWN_FINDINGS).map((f) => `  ✗ ${f.id}: ${f.rule} — ${oneLine(f.message)}`),
         ]
-      : []
+      : []),
+    ...(warningCount > 0 ? [`warnings: ${warningCount} — run node .claude/tools/backlog-check.mjs --check`] : []),
+  ]
   // An unreadable item may be the current step: claim nothing about totals.
   if (unreadable > 0) {
     const head = `backlog: ${unreadable} item file${unreadable === 1 ? '' : 's'} unreadable — the counts and current step are unknown`
