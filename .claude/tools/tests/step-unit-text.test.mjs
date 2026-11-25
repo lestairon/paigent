@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { readSummary, readAttempts, readSuperseded, readHistory } from '../lib/ledger-blocks.mjs'
 
+import { readLedger } from '../lib/view-ledger.mjs'
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 export const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 export const skill = read('../../skills/step/SKILL.md')
@@ -207,4 +208,39 @@ test('section 4 Fix waves paragraph folds fixes into the tasks they correct', ()
 
 test('implementer Summary paragraph covers fix waves', () => {
   assert.ok(summaryPara.includes('fix wave') && summaryPara.includes('each task it corrects'))
+})
+
+const sec6 = section(skill, '## 6. Close-out', '## 7.').replace(/\s+/g, ' ').replace('After the last fix', 'after the last fix')
+
+test('section 6 has close-out write the step Summary', () => {
+  assert.ok(sec6, 'section 6')
+  for (const w of ['## Summary', 'progress.md', 'after the last fix', 'reviewed', 'task summaries', 'branch review', '.claude/agents/implementer.md']) {
+    assert.ok(sec6.includes(w), w)
+  }
+  assert.ok(sec6.indexOf('## Summary') < sec6.indexOf('On the item:'))
+})
+
+test('the documented ledger forms read end to end', () => {
+  const sum = /~~~text\n(## Summary\n[\s\S]*?)\n~~~/.exec(impl)[1]
+  const sup = fill(/`(Task <N>: superseded by [^`]*)`/.exec(capPara)[1])
+  const row = fill(/`(\| T<n> \| <try> \| fix[^`]*)`/.exec(attemptsPara)[1])
+  const hist1 = fill(/`(- <YYYY-MM-DD> <HH:MM> branch fix wave [^`]*)`/.exec(fixPara)[1])
+  const hist2 = fill(/`(- <YYYY-MM-DD> <HH:MM> <unit> <event>[^`]*)`/.exec(section(skill, '**History.**', '## 1.').replace(/\s+/g, ' '))[1])
+  const text = [
+    '## Cost', '| step | agent | model | tokens | duration |', '|---|---|---|---|---|', '| T1 | implementer | sonnet | 1,000 | 10 s |',
+    '- Task 1: complete', sup, '',
+    '## Attempts', '| task | try | kind | fault | prep | why |', '|---|---|---|---|---|---|', row, '',
+    fill(sum), '',
+    '## History', hist1, hist2, '',
+    '## Measures', '- window: a .. b; transcripts: 1',
+  ].join('\n')
+  const r = readLedger(text)
+  assert.deepEqual([...r.done], [1])
+  assert.deepEqual([...r.cost.keys()], [1])
+  assert.deepEqual(r.cost.get(1), { tokens: 1000, seconds: 10 })
+  assert.equal(r.attempts.length, 1)
+  for (const k of ['did', 'found', 'differs', 'open', 'safe']) assert.notEqual(r.summary[k], null, k)
+  assert.equal(r.history.length, 2)
+  assert.deepEqual(r.superseded.get(3), [4, 5])
+  assert.deepEqual(r.unreadable, { attempts: 0, history: 0 })
 })

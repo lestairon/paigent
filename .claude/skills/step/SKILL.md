@@ -265,6 +265,13 @@ Skip for a one-task plan.
 
 ## 6. Close-out, one commit
 
+After the last fix (task fix rounds and branch fix waves done), write the step's
+own `## Summary` in `progress.md`, in the block order of section 4: five lines in
+the form of `.claude/agents/implementer.md`'s **Summary**, under its writer rules,
+drawn from the reviewed task summaries (the last `## Summary` of each
+`task-<N>-review.md`) and the branch review. A later `## Summary` replaces it;
+never write a second one.
+
 On the item: an `## Evidence` line naming the commit range and the ledger's
 `progress.md`, the section 3 rulings if not already there, status `built`.
 `git add` the ledger directory (its `.gitignore` keeps the `*.diff` packages
