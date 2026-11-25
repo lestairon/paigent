@@ -13,10 +13,15 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadItems } from './lib/backlog-load.mjs'
 import { checkItems } from './lib/backlog-rules.mjs'
+import { orderFindings } from './lib/backlog-order.mjs'
 import { renderIndex, renderSummary, reportLines } from './lib/backlog-render.mjs'
 
 const BEGIN = '<!-- backlog:index:begin -->'
 const END = '<!-- backlog:index:end -->'
+// Keys duplicated on main when S21 landed, 2026-11-25: none. A duplicate listed
+// here warns, any other errors.
+const KNOWN_DUPLICATE_KEYS = []
+
 const USAGE = 'usage: backlog-check.mjs [--check | --summary] [--root <dir>]\n'
 
 function parseArgs(argv) {
@@ -130,7 +135,7 @@ function summary(root) {
     const items = loadItems(root)
     if (items.length === 0) return ['backlog: no items']
     const exists = (p) => existsSync(join(root, p))
-    return renderSummary(items, checkItems(items, { exists, onMain: () => null }), liveRun(root))
+    return renderSummary(items, [...checkItems(items, { exists, onMain: () => null }), ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS })], liveRun(root))
   } catch (e) {
     return [`backlog: unreadable — ${e instanceof Error ? e.message : String(e)}`]
   }
@@ -157,6 +162,7 @@ function main() {
       onMain: gitFacts(opts.root),
       requireGit: true,
     }),
+    ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS }),
     ...indexFinding(file, index),
   ]
   const { lines, exitCode } = reportLines(findings, items.length)

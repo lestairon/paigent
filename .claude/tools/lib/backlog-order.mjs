@@ -66,3 +66,44 @@ export function itemChains(items) {
   }
   return chains
 }
+
+const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+
+// Duplicate sibling and top-level orders (spec §5.10). Only items with no parse
+// errors, a resolved parent chain (rooted) and a finite order are considered;
+// the rest belong to checkItems' parse, bad-parent and parent-cycle rules. Items
+// group by their parent and formatted key, so cousins whose parents share an
+// order are not siblings (the parents' own duplicate is reported). A group whose
+// key is in `known` is a warning; any other is an error (no `level`).
+export function orderFindings(items, { known = [] } = {}) {
+  const chains = itemChains(items)
+  const knownKeys = new Set(known)
+  const groups = new Map()
+  const seen = new Set()
+  for (const it of items) {
+    if (it.errors.length !== 0) continue
+    const id = it.meta.id
+    if (seen.has(id)) continue
+    seen.add(id)
+    const entry = chains.get(id)
+    if (!entry || !entry.rooted || !Number.isFinite(it.meta.order)) continue
+    const key = formatChain(entry.chain)
+    const parent = entry.chain.length > 1 ? it.meta.parent : null
+    const group = `${parent ?? ''}|${key}`
+    if (!groups.has(group)) groups.set(group, { key, parent, order: it.meta.order, ids: [] })
+    groups.get(group).ids.push(String(id))
+  }
+  const findings = []
+  for (const { key, parent, order, ids } of groups.values()) {
+    if (ids.length < 2) continue
+    ids.sort(byText)
+    const where = parent ? `share order ${order} under ${parent}` : `share top-level order ${order}`
+    const text = `${ids.join(' and ')} ${where} (key ${key})`
+    findings.push(
+      knownKeys.has(key)
+        ? { id: ids[0], rule: 'duplicate-order', level: 'warning', message: `existing duplicate, fix when convenient: ${text}` }
+        : { id: ids[0], rule: 'duplicate-order', message: text },
+    )
+  }
+  return findings.sort((a, b) => byText(a.id, b.id))
+}

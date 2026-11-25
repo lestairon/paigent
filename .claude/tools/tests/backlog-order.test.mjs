@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { orderChains, compareChains, formatChain, byChainThenId, itemChains } from '../lib/backlog-order.mjs'
+import { orderChains, compareChains, formatChain, byChainThenId, itemChains, orderFindings } from '../lib/backlog-order.mjs'
 
 test('chains: top, child, grandchild', () => {
   const m = orderChains([
@@ -60,4 +60,68 @@ test('byChainThenId breaks ties by id', () => {
     { id: 'a', order: 1, parent: null },
   ])
   assert.deepEqual(['b', 'a'].sort(byChainThenId(m, (x) => x)), ['a', 'b'])
+})
+
+const oi = (id, kind, order, parent, errors = []) => ({ meta: { id, kind, order, parent }, errors })
+
+test('orderFindings: two siblings with the same order are one error', () => {
+  const f = orderFindings([oi('S20', 'step', 95), oi('S22', 'step', 2, 'S20'), oi('S21', 'step', 2, 'S20'), oi('S23', 'step', 3, 'S20')])
+  assert.deepEqual(f, [{ id: 'S21', rule: 'duplicate-order', message: 'S21 and S22 share order 2 under S20 (key 95.2)' }])
+})
+
+test('orderFindings: two top-level steps at the same order are an error', () => {
+  const f = orderFindings([oi('S9', 'step', 75), oi('S40', 'step', 75)])
+  assert.deepEqual(f, [{ id: 'S40', rule: 'duplicate-order', message: 'S40 and S9 share top-level order 75 (key 75)' }])
+})
+
+test('orderFindings: a top-level step and a criterion at the same order are an error', () => {
+  const f = orderFindings([oi('S9', 'step', 75), oi('K9', 'criterion', 75)])
+  assert.deepEqual(f, [{ id: 'K9', rule: 'duplicate-order', message: 'K9 and S9 share top-level order 75 (key 75)' }])
+})
+
+test('orderFindings: a known key warns', () => {
+  const f = orderFindings([oi('S9', 'step', 75), oi('K9', 'criterion', 75)], { known: ['75'] })
+  assert.deepEqual(f, [
+    { id: 'K9', rule: 'duplicate-order', level: 'warning', message: 'existing duplicate, fix when convenient: K9 and S9 share top-level order 75 (key 75)' },
+  ])
+})
+
+test('orderFindings: equal orders under different parents are fine', () => {
+  const f = orderFindings([oi('S1', 'step', 10), oi('S2', 'step', 20), oi('S3', 'step', 1, 'S1'), oi('S4', 'step', 1, 'S2')])
+  assert.deepEqual(f, [])
+})
+
+test('orderFindings: cousins under parents sharing an order are not siblings', () => {
+  const f = orderFindings([oi('S1', 'step', 10), oi('S2', 'step', 10), oi('S3', 'step', 1, 'S1'), oi('S4', 'step', 1, 'S2')])
+  assert.deepEqual(f.map((x) => x.message), ['S1 and S2 share top-level order 10 (key 10)'])
+})
+
+test('orderFindings: unknown parents, cycles and criterion parents are skipped', () => {
+  const f = orderFindings([
+    oi('S1', 'step', 5),
+    oi('S2', 'step', 5, 'zz'),
+    oi('S3', 'step', 6, 'S4'),
+    oi('S4', 'step', 7, 'S3'),
+    oi('S6', 'step', 6),
+    oi('S7', 'step', 7),
+    oi('K1', 'criterion', 110),
+    oi('S5', 'step', 6, 'K1'),
+  ])
+  assert.deepEqual(f, [])
+})
+
+test('orderFindings: items with parse errors, missing orders and repeated ids are skipped', () => {
+  const f = orderFindings([
+    oi('S1', 'step', 5),
+    oi('S2', 'step', 5, undefined, ['bad']),
+    oi('S3', 'step', undefined),
+    oi('S4', 'step', undefined),
+    oi('S1', 'step', 5),
+  ])
+  assert.deepEqual(f, [])
+})
+
+test('orderFindings: the S20 fixture with children 1 to 11 has none', () => {
+  const kids = Array.from({ length: 11 }, (_, i) => oi(`S${21 + i}`, 'step', i + 1, 'S20'))
+  assert.deepEqual(orderFindings([oi('S9', 'step', 75), oi('S20', 'step', 95), oi('K1', 'criterion', 110), ...kids]), [])
 })
