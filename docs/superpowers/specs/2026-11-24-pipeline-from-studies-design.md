@@ -879,6 +879,6 @@ Second builder check (2026-11-24, after the unit revision and the S18 trial):
   with the pane's summary row hidden and the reviewer gate kept; the preparer's
   early read stays, since a failed check already marks its notes `stale`. The
   failure is recorded on the item as evidence, and a fix goes to a later step.
-- **Order against S9, and who commits S9's one-off `parallel:`** (owner):
-  open. Until answered, the lane pilot is planned against "the first eligible
-  pair", not named parts.
+- **Order against S9, and who commits S9's one-off `parallel:`**: recorded
+  under section 11 (my call, 2026-11-24; the owner may override). The lane
+  pilot is planned against "the first eligible pair", not named parts.
