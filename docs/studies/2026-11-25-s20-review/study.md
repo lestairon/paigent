@@ -176,3 +176,4 @@ Not read or not verified:
 - Open question 4 is not a real conflict. The memory file's 2026-11-17 update moved planners to Opus because Fable was unavailable. Only its one-line description was stale; it is fixed.
 - Checked: SKILL.md:197 says `/step` has no `SendMessage`; SKILL.md:350 asks the "unit pane" question while §7.2's pane (S31) is unbuilt; S9 is planned.
 - Not re-checked here: turns per agent, the prefix-changed comparison with S22-S24, the 57-finding inventory.
+- The 2.2M "found: rework" figure marked "measured" above is the first context-reuse study's and was not re-checked here or by the returns check. The 2.81M wait-turn figure is the only large saving confirmed twice.
