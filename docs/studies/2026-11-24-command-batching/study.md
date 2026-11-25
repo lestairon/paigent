@@ -136,6 +136,7 @@ The options are ranked by expected time saved against risk. Each one is under st
 
 - The size of the human-wait share is unknown. Permission prompts are not counted in the transcripts here. The `/fewer-permission-prompts` report would give a first figure.
 - Whether "0 logged" scripts did real work through `edit`, `write` or `file`. Checking one script's code would settle it.
+  - 2026-11-25 — answered by .claude/tools/step-measures.mjs (S23): of 433 zero-logged scripts up to 2026-11-24T14:26Z, 20 called edit/write/file, 23 called $ or tools, 390 neither; by harness version: 2.1.328: 4/50, 2.1.329: 1/66, 2.1.330: 7/246, 2.1.331: 8/71 (helper/zero); counts vs the table above: equal (implementer 1,227/52, reviewer 738/102, planner 501/114). Older versions do not differ in kind: helper use is small in all (2-11%), so most 0-logged scripts did no logged work. Transcripts of 2026-11-25 log write and file() as virtual Write and Read.
 
 ## Sources
 
