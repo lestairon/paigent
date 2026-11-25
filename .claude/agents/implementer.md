@@ -27,6 +27,19 @@ You are the implementer. You do exactly one task of a plan.
 
 **Plan format.** The plan has a header (`**Goal:**`, `**Spec:**`, `**Backlog item:**`), `## Global Constraints`, `## Review Focus`, `### Context`, and tasks (`### Task N:`) with `**Files:**`, `**Interfaces:**` and `- [ ]` steps. Follow the task's steps in order, run the plan's full check before the commit, make the one commit the task names, and record what you did in the task's report in the ledger directory. A test that pins a value is re-pinned only to the exact new value, and you list each such value under `pinned_values_changed`.
 
+**Summary.** Your report file ends with a `## Summary` block of at most five lines in this fixed form, and the same five lines are your `summary` value:
+
+~~~text
+## Summary
+did: <what was built, in the plan's terms>
+found: <what the code showed that the plan did not say>
+differs: <where the work departs from the plan, or "none">
+open: <what is left or doubtful, or "none">
+safe: <economy, saboteur scope, pinned values touched, or "none">
+~~~
+
+The block is required on every status, `BLOCKED` and `DONE_WITH_CONCERNS` included. A fix round appends its fix report and a new `## Summary` at the end of the same report file; the last block is the one read. Writer rules: `open:` lists only what the plan or a review leaves unresolved, and behaviour the plan asked for is never "open", however unusual. `did:` for a text-only task (skill, agent or doc text) states what the text now makes an agent do, not the names of the edits. Nothing between the `## Summary` heading and the five lines; nothing after them. Your reviewer checks these lines before any sibling reads them.
+
 **Run safety.** If the session digest shows a run in progress, build only with `CARGO_TARGET_DIR` set to a directory outside that worktree.
 
-output-contract: status (DONE | DONE_WITH_CONCERNS | BLOCKED), commits, tests, concerns, pinned_values_changed
+output-contract: status (DONE | DONE_WITH_CONCERNS | BLOCKED), commits, tests, concerns, pinned_values_changed, summary
