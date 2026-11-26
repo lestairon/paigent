@@ -1,7 +1,7 @@
 // The backlog view's schema (backlog-view/schema.json): validation and status
 // display lookup. Pure; never throws on any JSON value.
 
-const SOURCE_TYPES = ['items', 'plan-tasks', 'split-parts']
+const SOURCE_TYPES = ['items', 'plan-tasks', 'split-parts', 'spec-rules']
 const LINK_TYPES = ['spec', 'plan', 'evidence', 'backticks', 'ledger']
 const ITEM_FIELDS_REQUIRED = ['id', 'title', 'status']
 const STATUS_PARTS = ['label', 'icon', 'colour']
@@ -69,6 +69,32 @@ function checkUnit(unit, declared, errors) {
   })
 }
 
+// The optional rules key: the edges that place spec-rules kinds in the tree.
+// Returns the set of child kinds it names.
+function checkRules(rules, declared, errors) {
+  const children = new Set()
+  if (!isObject(rules)) {
+    errors.push('rules must be an object')
+    return children
+  }
+  if (!Array.isArray(rules.edges)) {
+    errors.push('rules.edges must be an array')
+    return children
+  }
+  rules.edges.forEach((e, i) => {
+    if (!isObject(e)) {
+      errors.push(`rules.edges[${i}] must be an object`)
+      return
+    }
+    for (const end of ['child', 'parent']) {
+      if (!declared(e[end])) errors.push(`rules.edges[${i}].${end} must name a declared kind`)
+    }
+    if (!isName(e.field)) errors.push(`rules.edges[${i}].field must be a non-empty string`)
+    if (isName(e.child)) children.add(e.child)
+  })
+  return children
+}
+
 // → string[]: empty when valid; each message names the JSON path at fault.
 export function checkSchema(obj) {
   if (!isObject(obj)) return ['schema must be a JSON object']
@@ -99,8 +125,12 @@ export function checkSchema(obj) {
       if (isName(e.child)) edgeChildren.add(e.child)
     })
   }
+  const ruleChildren = own(obj, 'rules') ? checkRules(obj.rules, declared, errors) : new Set()
   if (kinds) {
     for (const name of Object.keys(kinds)) {
+      if (typeOf(name) === 'spec-rules' && !ruleChildren.has(name)) {
+        errors.push(`kinds.${name} is a spec-rules kind but no rules edge's child`)
+      }
       if (typeOf(name) === 'plan-tasks' && !edgeChildren.has(name)) {
         errors.push(`kinds.${name} is a plan-tasks kind but no edge's child`)
       }

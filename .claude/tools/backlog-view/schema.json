@@ -40,6 +40,25 @@
         "proposed": { "label": "proposed task", "icon": "·", "colour": "#6e7681" },
         "dropped":  { "label": "dropped",       "icon": "✕", "colour": "#6e7681" }
       }
+    },
+    "rules": {
+      "source": { "type": "spec-rules", "field": "spec" },
+      "statuses": {
+        "rules": { "label": "rules", "icon": "§", "colour": "#58a6ff" }
+      }
+    },
+    "rule-group": {
+      "source": { "type": "spec-rules", "field": "group" },
+      "statuses": {
+        "group": { "label": "group", "icon": "▤", "colour": "#8b949e" }
+      }
+    },
+    "rule": {
+      "source": { "type": "spec-rules", "field": "rule" },
+      "statuses": {
+        "live":    { "label": "live",    "icon": "◆", "colour": "#d2a8ff" },
+        "retired": { "label": "retired", "icon": "◇", "colour": "#6e7681" }
+      }
     }
   },
   "edges": [
@@ -49,6 +68,13 @@
     { "child": "part", "parent": "step", "field": "split" },
     { "child": "outline", "parent": "part", "field": "outline" }
   ],
+  "rules": {
+    "edges": [
+      { "child": "rules", "parent": "step", "field": "spec" },
+      { "child": "rule-group", "parent": "rules", "field": "group" },
+      { "child": "rule", "parent": "rule-group", "field": "rule" }
+    ]
+  },
   "roots": "criterion",
   "unlinked": { "id": "unlinked", "title": "Not linked to a criterion" },
   "unit": { "source": { "type": "unit-record" }, "kinds": ["criterion", "step", "part", "outline", "task"] },
