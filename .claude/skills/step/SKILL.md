@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -109,7 +109,12 @@ only what you print. Side questions about measures go to another session.
 2. In the worktree, create the item if section 1 found none.
 3. Spawn `planner` with the item path, the owner's request and the digest; for a
    child step (its item has `parent:`), also the parent's `split:` proposal path
-   and the part (`P<n>`) the child came from.
+   and the part (`P<n>`) the child came from. For a child step, first run
+   `node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs --item <id> --root <worktree>`:
+   exit 0 writes `.superpowers/sdd/context-packs/<id>.md` and prints its path;
+   pass that path to the planner with the proposal path and the part. On exit 1,
+   spawn the planner without a pack and say why in one line (the printed
+   reason); on exit 2, stop and report.
 4. If `premise` is `stale: <why>`, the planner wrote a plan with no tasks (or
    none at all). Stop, report why and the worktree left behind, and set nothing.
    If `premise` is `split: <proposal path>`, the planner wrote a split proposal
@@ -118,7 +123,8 @@ only what you print. Side questions about measures go to another session.
    back to the planner once; still failing, stop and report. Exit 2: stop.
 6. Set the item `in-progress` with `plan:` and `branch: step/<id>-<slug>`, run
    `backlog-check.mjs --root <worktree>` (write mode), and commit the plan, the
-   item, `.claude/backlog.md` and the ledger, if created.
+   item, `.claude/backlog.md`, the ledger, if created, and
+   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it.
 7. **Split proposal.** Run `validate-plan.mjs --split <proposal> --root <worktree>`.
    Exit 1: send the findings back to the planner once; still failing, stop and
    report. Exit 2: stop. Set the item's `split: <proposal path>` (status stays
@@ -194,11 +200,22 @@ For each task, in order:
    brief path and digest, and also the paths of `task-<K>-review.md` for each
    task with a `Task K: complete` line (the reviewed sibling summaries: the last
    `## Summary` block of each), told to read them first, then the brief, which
-   is unchanged; never pass a summary whose review has not returned. `BLOCKED` or `DONE_WITH_CONCERNS`: handle it as that
+   is unchanged; never pass a summary whose review has not returned. When the
+   ledger holds `task-<N>-prep.md` (implementer N-1's note for this task), pass
+   its path with its fate, as for summaries: never pass a note whose review has
+   not returned; `used` passes the path; `stale` passes the path and the commit
+   range of the fix commits on the task that wrote it (§8.3's N..N'), told to
+   re-read what that range touched; `discarded` passes nothing. For every task
+   but the last, also name the note path `<ledger>/task-<N+1>-prep.md` the
+   implementer may write (when task N+1 is superseded, the next task in run
+   order); the implementer decides whether that task depends on task N, and
+   writes no note in saboteur scope. `BLOCKED` or `DONE_WITH_CONCERNS`: handle it as that
    skill says; a block it cannot clear stops the step.
 2. Spawn `reviewer` with the plan path, task number, commit range, the
    implementer's report path and the implementer's `## Summary` (the last block
-   of its report), and the digest.
+   of its report), and the digest. When `task-<N+1>-prep.md` exists after the
+   implementer's return, also pass the note path; the reviewer checks it under
+   `**Note check.**`.
 3. `changes_requested` (as the reviewer wrote it or as **Hard checks.** makes it), or any `critical` or `important`: a fix round (implementer
    with the findings, then a scoped re-review). At most 3 fix rounds per task;
    past that, **At the cap.** applies. `pinned_values_unplanned` not empty is a blocker.
@@ -213,7 +230,8 @@ For each task, in order:
    reviewed one. A
    subagent idle for more than 5 minutes has a cold cache, and resuming it
    re-writes its whole context, while a fresh spawn writes only its brief and
-   what it re-reads; `/step` has no `SendMessage` in any case.
+   what it re-reads; `/step`'s allowed tools leave out `SendMessage`
+   in any case.
 4. One commit per task. Record each spawn in the ledger's `progress.md` cost
    table: `step | agent | model | tokens | duration`.
 
@@ -237,8 +255,18 @@ tried a task, under `## Attempts` (add the heading and the header row
 `try` is 1, 2, … per task; `kind` is `first` (the first implementer), `fix` (a
 fix round), `escalate` (the round moved up a model tier), `re-specify` or
 `split` (the cap fallback, below); `fault` is the review's `fault` (`—` when
-approved); `prep` is left empty; `why` is one line ending with the review file,
-e.g. `| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |`. The cost
+approved); `prep` is filled only on task N+1's try-1 row (kind `first`), and only
+when `task-<N+1>-prep.md` exists: `used` when review N was approved with no fix
+round and no finding against the note or the summary; `stale` when task N had a
+fix round or a review finding against the note or the summary; `discarded` when
+a fix round's report lists `pinned_values_changed` or the plan was revised before
+task N+1 started (`discarded` wins over `stale`; also write the History line
+`- <YYYY-MM-DD> <HH:MM> T<N+1> prep discarded: <why> (<source>)`); every other
+row's `prep` is empty; `why` is one line ending with the review file,
+e.g. `| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |`, and on
+task N+1's try-1 row `| T<n> | 1 | first | — | used | <why> (task-<n>-review.md) |`,
+`| T<n> | 1 | first | — | stale | <why> (task-<n>-review.md) |` or
+`| T<n> | 1 | first | — | discarded | <why> (task-<n>-review.md) |`. The cost
 table stays as it is (one row per spawn, `step | agent | model | tokens | duration`).
 
 **At the cap.** When a task's third fix round leaves it failing, you may send it
@@ -256,6 +284,21 @@ plan file on its own with a message saying why, and write the choice and its
 reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-specified or split> at the fix-round cap; why: <reason>; cost if wrong: <cost>`),
 `## Attempts` and `## History`. One fallback per task: a second failure at the
 cap stops the step. A block only the owner can clear still stops the step.
+
+**Amendment.** When a review of task N returns `approved` (after the hard
+checks) and its `amend` is not `none`, act before task N+1 starts: spawn
+`planner` (`opus`) with the plan path, the task numbers `amend` names, the
+review path and the digest, told to amend those tasks; run
+`validate-plan.mjs <plan> --root <worktree>` on the result (exit 1: back to the
+planner once; still failing, stop the step); commit the plan file on its own with
+a message saying which tasks and why; write the ruling on the item's `## Decisions`
+`- <YYYY-MM-DD> — ruling — T<K> amended after T<n>'s summary; why: <reason>; cost if wrong: <cost>`
+and the History line
+`- <YYYY-MM-DD> <HH:MM> plan rev <n> plan revision: amended T<K> after T<n>'s summary (task-<n>-review.md)`.
+A waiting note for task N+1 becomes `discarded` (the plan was revised before it
+started). A task already complete is never amended: if `amend` names one, write
+a History line saying so and stop for the owner. Record the planner spawn in the
+cost table with step `T<n> amend`.
 
 **Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader); the re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
 

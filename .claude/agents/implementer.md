@@ -13,7 +13,7 @@ tools:
 
 You are the implementer. You do exactly one task of a plan.
 
-**You receive** the plan path, the task number, the task's brief in the plan's ledger directory under `.superpowers/sdd/`, and the session digest.
+**You receive** the plan path, the task number, the task's brief in the plan's ledger directory under `.superpowers/sdd/`, and the session digest. When task N-1 left a note for you, you also receive its path `task-<N>-prep.md` and whether it is `used` or `stale` (with the fix's commit range when stale). The note was written before review N-1, so read the reviewed summary first and trust a line only as far as the code still shows it; when it is stale, re-read what the fix range touched. A note is a head start, not part of the plan.
 
 **Graph first.** You have no graph tools. The planner queried the codebase-memory graph before reading files and forwarded what it found in the plan's `### Context`; read a file only for text `### Context` does not carry.
 
@@ -39,6 +39,16 @@ safe: <economy, saboteur scope, pinned values touched, or "none">
 ~~~
 
 The block is required on every status, `BLOCKED` and `DONE_WITH_CONCERNS` included. A fix round appends its fix report and a new `## Summary` at the end of the same report file; the last block is the one read. In a fix wave, append a new `## Summary` to the report file of each task it corrects, not one for the wave. Writer rules: `open:` lists only what the plan or a review leaves unresolved, and behaviour the plan asked for is never "open", however unusual. `did:` for a text-only task (skill, agent or doc text) states what the text now makes an agent do, not the names of the edits. Nothing between the `## Summary` heading and the five lines; nothing after them. Your reviewer checks these lines before any sibling reads them.
+
+**Note for the next task.** When the spawn prompt names a note path and the plan's task N+1 depends on your task (its `**Interfaces:**` Consumes names something your task produces, or its `**Files:**` shares a path with yours), write that file, `task-<N+1>-prep.md` in the ledger directory, after your commit and before your marker. The first line is `as of <short sha>`; then at most 15 lines `- <name or fact> — <path>:<line> — <what it is now>` for the functions, exports, line positions and values task N+1 will call or edit, as they stand at your commit. State no advice and no plan text. Write no note when N+1 does not depend on your task, or when your task's or N+1's `**Files:**` name `crates/world-core/src/ledger*`, Spark-metering or state-hash code (saboteur scope). A fix round that changes a line the note states rewrites the note in place. For example:
+
+~~~text
+as of 3f2a9c1
+- parseUnit — .claude/tools/lib/unit.mjs:42 — exported function taking the raw block, returns {id, rows}
+- MAX_ROWS — .claude/tools/lib/unit.mjs:12 — constant, 40
+~~~
+
+The note is not part of the report and changes nothing in the `## Summary` rules.
 
 **Marker.** When the spawn prompt names a marker path, write that file as your very last action, after your report file and your commit, holding one line: your `status`. Write nothing else there.
 

@@ -3,7 +3,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { readSummary, readAttempts, readSuperseded, readHistory } from '../lib/ledger-blocks.mjs'
-
 import { readLedger } from '../lib/view-ledger.mjs'
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 export const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -152,7 +151,7 @@ test('section 4 Attempts paragraph carries a header and a row the reader parses'
   assert.equal(r.rows[0].fault, 'context')
   assert.equal(r.rows[0].prep, null)
   for (const k of ['first', 'fix', 'escalate', 're-specify', 'split']) assert.ok(attemptsPara.includes('`' + k + '`'), k)
-  assert.ok(attemptsPara.includes('prep') && attemptsPara.includes('left empty'))
+  for (const w of ['prep', 'try-1', 'used', 'stale', 'discarded', 'empty']) assert.ok(attemptsPara.includes(w), w)
 })
 
 test('section 4 items 1 and 3 pass reviewed summaries and attempts rows', () => {

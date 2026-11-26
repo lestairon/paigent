@@ -152,8 +152,7 @@ reviewer's findings, a surviving mutant's weight, a summary's accuracy.
 Where: `.claude/agents/reviewer.md` and `/step` section 4, whose
 orchestrator reads the full check's exit before it accepts a verdict; the
 branch review (`/step` section 5) returns the same `full_check`, `fault` and
-`summary`. Mostly
-practice written down; the tag is new. [study]
+`summary`. Mostly practice written down; the tag is new. [study]
 
 ### 5.4 Ladder and roll-up
 
@@ -201,12 +200,12 @@ by-design behaviour as a defect, and one misled a sibling's brief (M5).
   the reviewer's corrections applied, is the one siblings and views read. [trial]
 - A `found:` line that names a gap in the task's own deliverable (something
   the task's text asks for that the commit does not do) is also a finding, at
-  the severity of the gap. The branch review reads every task's reviewed
+  the severity of the gap, unless the plan defers it by name. The branch review reads every task's reviewed
   `found:` and `open:` lines and judges each: resolved, deferred (with where)
   or a finding.
 - The next implementer reads the reviewed summaries of finished siblings
-  first, then the brief, which is unchanged. The preparer (8.2) may read an
-  unreviewed one early; a failed check marks its notes `stale`.
+  first, then the brief, which is unchanged. Implementer N's note for N+1
+  (8.2) reaches N+1 only after review N, and a failed check marks it `stale`.
 - At close-out (`/step` section 6) the orchestrator writes a `## Summary` in
   `progress.md`: the step's own five lines, from its task summaries and the
   branch review. The human view of a step shows it. An idea shows its
@@ -577,7 +576,7 @@ passes.
 
 | Setting | Units | Starts | Writes ahead? |
 |---|---|---|---|
-| Read ahead (8.2–8.3) | task N+1 while task N is reviewed | a read-only preparer | no |
+| Read ahead (8.2–8.3) | task N+1 while task N is reviewed | implementer N's note, no new spawn | no |
 | Lanes (8.4–8.8) | two sibling parts of one split | two `/step` sessions | yes, each in its own worktree, checked again at catch-up |
 
 They are separate subsections so lanes can merge before S9's pair while read
@@ -585,41 +584,60 @@ ahead lands later (section 11).
 
 ### 8.2 Read ahead
 
-While reviewer N reviews task N, a **preparer** reads for task N+1: its
-brief, the summaries of finished siblings (5.5), the files and graph queries
-the task names. It writes nothing to the step worktree and runs no build; its
-notes stay in the session scratchpad until used. [study]
+A read-only preparer agent was planned here and was replaced on 2026-11-25
+(owner, after the review `docs/studies/2026-11-25-s20-review/study.md`) by a
+note from implementer N: the agent that holds the context writes it at no
+read cost (context-reuse study, proposal 9).
 
-The preparer is a new agent, `.claude/agents/preparer.md` (`sonnet`), with
-read-only tools, so it cannot edit by construction; `/step` saves its report.
+When task N+1 depends on task N (its `**Interfaces:**` consume what N
+produces, or its `**Files:**` share a path with N's), implementer N writes
+`task-<N+1>-prep.md` in the ledger after its commit: a first line
+`as of <short sha>`, then at most 15 lines
+`- <name or fact> — <path>:<line> — <what it is now>`. The note holds facts
+N+1 needs, as they stand at N's commit; no advice, no plan text. Otherwise
+there is no note.
 
-(my call) A held implementer would need `SendMessage`, which `/step` lacks,
-and would be cold after a review anyway; so a preparer reads and a fresh
-implementer starts from its notes.
-
-`/step` section 4 gains one step: when it spawns reviewer N, it spawns the
-preparer for N+1 in the same message. When review N passes, implementer N+1
-is spawned fresh with its brief and the notes path, told the notes predate its
-start. The notes are copied into the ledger with task N+1's commit, as
-`task-<N+1>-prep.md`. Every preparer spawn is a cost-table row, used or not.
-
-No preparer runs when task N or N+1 is in saboteur scope (`ledger*`, Spark
+No note is written when task N or N+1 is in saboteur scope (`ledger*`, Spark
 metering, state hash): their fix rounds re-pin values most often. [study]
+
+Reviewer N checks every line of the note against the commit, with the
+summary (5.5); a wrong line is a `note` finding. Implementer N+1 gets the
+note only after review N returns, and is told it was written before review N.
+
+(my call) `/step`'s allowed tools leave `SendMessage` out by choice, and a
+held implementer would be cold after a review anyway; so the note travels as
+a file and implementer N+1 starts fresh.
+
+**Planner context pack** (owner, 2026-11-25, review D7). For a child step,
+`/step` runs `context-pack.mjs` before it spawns the planner and passes
+`.superpowers/sdd/context-packs/<id>.md`. The pack holds the part, the
+item's and the parent's decisions, the covered and the Constraints sections
+pasted whole, every other section's heading, the proposal's Context, and each
+closed sibling's step summary and files. The planner reads it first.
+`planner.md` lists every `validate-plan` rule, so no planner reads validator
+code.
 
 ### 8.3 When notes are discarded
 
-The fate goes in the `prep` column of `## Attempts` (5.6).
-- Review N passes with no fix round: `used`.
-- A fix round: `stale`. Implementer N+1 still gets them, with the N..N'
-  diff, and re-reads what the fix touched. A reviewer finding against task
-  N's summary also makes them `stale`.
-- The fix changes a value under the plan's "Pinned values", or the plan is
-  revised (5.7): `discarded`, and N+1 starts without them.
+The fate of the note goes in the `prep` column of `## Attempts` (5.6), on
+task N+1's try-1 row (kind `first`); the cell is empty when there was no
+note.
+- Review N approved with no fix round and no finding against the note or the
+  summary: `used`.
+- A fix round on N, or a reviewer finding against the note or task N's
+  summary: `stale`. Implementer N+1 still gets the note, with the N..N'
+  range of the fix commits, and re-reads what the fix touched.
+- The fix changes a value under the plan's pinned values (the fix's
+  `pinned_values_changed` is not empty), or the plan is revised (5.7 or the
+  amendment below) before N+1 starts: `discarded`. N+1 starts without it,
+  and a History line `prep discarded` records why.
 
-When review N passes and task N's summary contradicts a later task's brief,
-the orchestrator asks the planner to amend that brief before N+1 starts (study
-revision 6; a plan revision, so the notes are discarded) (my call: taken now,
-since the summary makes the contradiction visible at no extra cost).
+The reviewer of task N returns `amend`, naming each later task whose text
+its reviewed summary contradicts. When review N passes with `amend` not
+`none`, the orchestrator asks the planner to amend those tasks before N+1
+starts (study revision 6; a plan revision, so a waiting note is discarded). A
+task already complete is never amended. (my call: taken now, since the
+summary makes the contradiction visible at no extra cost.)
 
 ### 8.4 Lanes: admitting a pair
 
@@ -859,7 +877,7 @@ Nothing useful is dropped. "Later" means a later step, not this spec.
   7.3 and S17's style: plain HTML, CSS and inline SVG, no libraries.
 - The exact form of the `rule:`, `check:` and `fault` fields in review
   files.
-- The preparer's prompt, and where its notes sit in the scratchpad.
+- The note's line form (decided in S28: §8.2).
 - Whether the build lock of 8.5 is needed, from the measurement.
 - Wording of all agent and skill text.
 
@@ -890,8 +908,8 @@ Second builder check (2026-11-24, after the unit revision and the S18 trial):
   the other then catches up against it as usual. No waiting state, no
   cross-session signal.
 - **The 10.1 acceptance re-run fails** (my call): the child step still merges,
-  with the pane's summary row hidden and the reviewer gate kept; the preparer's
-  early read stays, since a failed check already marks its notes `stale`. The
+  with the pane's summary row hidden and the reviewer gate kept; the note for
+  N+1 stays, since a failed check already marks it `stale`. The
   failure is recorded on the item as evidence, and a fix goes to a later step.
 - **Order against S9, and who commits S9's one-off `parallel:`**: recorded
   under section 11 (my call, 2026-11-24; the owner may override). The lane
