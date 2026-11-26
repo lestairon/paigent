@@ -5,11 +5,13 @@ import { mkdtempSync, cpSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defaultTranscripts, render } from '../step-measures.mjs'
+import { defaultTranscripts, render, firstTurn } from '../step-measures.mjs'
 
 const cli = fileURLToPath(new URL('../step-measures.mjs', import.meta.url))
 const T = fileURLToPath(new URL('./fixtures/transcripts', import.meta.url))
 const L = fileURLToPath(new URL('./fixtures/step-ledger', import.meta.url))
+const R = fileURLToPath(new URL('./fixtures/reads/reads.jsonl', import.meta.url))
+const NOT_YET = '- not recorded yet: read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)'
 const base = ['--from', '2026-11-20', '--to', '2026-11-20', '--transcripts', T, '--ledger', L]
 
 function run(...a) {
@@ -103,4 +105,54 @@ test('default transcript root maps worktree and main to the same slug', () => {
 test('render of an empty roll-up still ends with the fixed line', () => {
   const out = render({ byType: {}, zeroByVersion: {} }, {}, { from: 0, to: 1 }, 'text')
   assert.match(out, /- attempts: not recorded\n- findings: not recorded/)
+})
+
+test('reads: the read log line sits before the fixed last line', () => {
+  const r = run(...base, '--all', '--reads', R)
+  assert.equal(r.status, 0)
+  assert.match(r.stdout, /^- reads: \d+ reads \(/m)
+  assert.ok(r.stdout.includes('- reads: 6 reads (3.8k tok); by type: implementer 2 (1.5k tok), reviewer 2 (0.2k tok), main 2 (2.1k tok); tool code 2 (1.5k tok); graph snippets 1 (0.1k tok); partial 1\n'))
+  const lines = r.stdout.split('\n').filter(Boolean)
+  assert.equal(lines.at(-1), NOT_YET)
+  assert.match(lines.at(-2), /^- reads: /)
+  assert.ok(!r.stdout.includes('CANARY-7f3a'))
+})
+
+test('reads: with --match only the kept sessions count', () => {
+  const r = run(...base, '--match', '.worktrees/S99-demo', '--reads', R)
+  assert.equal(r.status, 0)
+  assert.match(r.stdout, /^- reads: not recorded \(no read log rows in the window\)$/m)
+})
+
+test('reads: a missing read log says not recorded and exits 0', () => {
+  const r = run(...base, '--all', '--reads', '/nonexistent/reads.jsonl')
+  assert.equal(r.status, 0)
+  assert.match(r.stdout, /^- reads: not recorded \(no read log rows in the window\)$/m)
+  assert.equal(r.stdout.split('\n').filter(Boolean).at(-1), NOT_YET)
+})
+
+test('reads: json has a reads key, object or null', () => {
+  const j = JSON.parse(run(...base, '--all', '--reads', R, '--json').stdout)
+  assert.equal(typeof j.reads, 'object')
+  assert.equal(j.reads.reads, 6)
+  const n = JSON.parse(run(...base, '--all', '--reads', '/nonexistent/reads.jsonl', '--json').stdout)
+  assert.ok('reads' in n)
+  assert.equal(n.reads, null)
+})
+
+test('reads: evidence line is unchanged by --reads', () => {
+  assert.equal(run(...base, '--all', '--reads', R, '--evidence').stdout, run(...base, '--all', '--reads', '/nonexistent/reads.jsonl', '--evidence').stdout)
+})
+
+test('reads: --reads with no value exits 2', () => {
+  assert.equal(run(...base, '--all', '--reads').status, 2)
+})
+
+test('firstTurn handles 200,000 turn times without throwing', () => {
+  const t0 = Date.parse('2026-11-20T00:00:00.000Z')
+  const lines = []
+  for (let i = 0; i < 200000; i++) {
+    lines.push(JSON.stringify({ type: 'assistant', uuid: 'u' + i, timestamp: new Date(t0 + 200000 - i).toISOString(), message: { id: 'm' + i, role: 'assistant', content: [{ type: 'text', text: 'x' }] } }))
+  }
+  assert.equal(firstTurn(lines.join('\n'), t0, t0 + 10 ** 9), t0 + 1)
 })
