@@ -51,7 +51,7 @@ safe: text only, reviewer.md body; no economy or saboteur scope; pinned values n
 did: as in S19/T3, except the reviewer starts the full check unawaited only when calls come back as (dispatched #N) and otherwise awaits it with the timeout; the long-run example groups the command and says to join commands with && or run one call each; its file writes stay limited to .superpowers/sdd/ (a hook enforces Write and Edit) except command output redirected into its scratchpad, or into the task's ledger directory when no scratchpad is named
 found: the same shell verification as S19/T2 after fix wave 1; the example string is identical in implementer, reviewer and saboteur; full check 413 pass 0 fail
 differs: none
-open: none
+open: fix-wave-1 review minor, deferred (progress.md "Deferred minors", item S19-D2): reviewer.md's "Big output stays out" bullet has no no-scratchpad fallback of its own and relies on the scope sentence
 safe: text only, no frontmatter or tests; the write-scope sentence now names the scratchpad exception while the hook is unchanged; pinned values: none
 
 ### S19/T4
@@ -72,14 +72,14 @@ safe: text only, no frontmatter or tests; saboteur working rules changed, not it
 did: /step's orchestrator batches its own work in one script per decision, and spawns every fix round and re-review fresh with the plan path, the task's brief path and the review's path, never a resume, because a subagent idle over 5 minutes has a cold cache and /step has no SendMessage
 found: 7 lines added to SKILL.md; frontmatter and section 2.8 untouched; full check 413 pass 0 fail, backlog-check and preflight exit 0
 differs: none
-open: none
+open: the task review's minor is deferred: the fresh re-review input list at SKILL.md:149-150 gives only the plan, brief and review paths and should add "plus item 2's inputs" (fixed later by fix wave 1, change 4)
 safe: text only, SKILL.md body; no economy or saboteur scope; pinned values not stated in the report
 
 ### S19/T5 after fix wave 1
 did: as in S19/T5, and a fresh fix-round or re-review spawn now also gets item 2's inputs: task number, commit range, implementer's report and digest
 found: the re-review input list at SKILL.md item 3 gained the clause; frontmatter unchanged; full check 413 pass 0 fail
 differs: none
-open: none
+open: fix-wave-1 review minor, deferred (progress.md "Deferred minors", item S19-D2): the rewrap leaves a short orphan line ("resume. A") in SKILL.md item 3
 safe: text only, no frontmatter or tests; no economy or saboteur scope; pinned values: none
 
 ### S19
