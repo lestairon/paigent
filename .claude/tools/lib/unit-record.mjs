@@ -1,4 +1,4 @@
-import { blockSections, readSummary } from './ledger-blocks.mjs'
+import { readSummary } from './ledger-blocks.mjs'
 
 export { readSummary }
 
@@ -20,15 +20,22 @@ export { readSummary }
 //     "Task <n>: complete (…; <k> minor(s) deferred: <text>)" from after "deferred: " to the line's
 //     last ")" (task n).
 // Review (task-<n>-review.md or branch-review.md): the last "verdict: approved|changes_requested"
-//   line gives verdict (else null); the last "full check:" line gives fullCheck: "EXIT=0" pass,
-//   another "EXIT=<n>" fail, anything else or no line "not run"; the last
-//   "pinned_values_unplanned:" line gives pinned: "none" for an empty value, "empty.", "none" or
-//   "[]", else the value text; no line gives null. Findings are the "- " lines of the last
-//   "## Findings" block as { severity, text, check }: a leading "critical:", "important:" or
-//   "minor:" gives severity and is stripped from text; a "summary safe:" or "summary open:" line is
-//   important and a "summary <key>:" line minor (text kept whole); anything else, including a bare
-//   "summary:" line, has severity null. A trailing "— check: hard|soft" gives check and is stripped
-//   from text; else check is null.
+//   line, in any case ("Verdict:" too), gives verdict, lowercased (else null); the last
+//   "full check:" line gives fullCheck: "EXIT=0" pass, another "EXIT=<n>" fail, anything else or
+//   no line "not run"; the last "pinned_values_unplanned:" line gives pinned: its value has a
+//   trailing "— check: x" removed and is cut at the first sentence end ("." then whitespace or the
+//   end) or " — "; if that is empty or its first word, trailing ".,;:" removed, is "none", "empty"
+//   or "[]", pinned is "none", else the cut value (the listed values; the explanation is dropped);
+//   no line gives null. Findings are the "- " lines of the last "## Findings" block (up to the next
+//   "#" or "##" heading; "###" lines stay inside it) as { severity, text, check }; "- none" lines
+//   are skipped. A "### Critical|Important|Minor" subheading, or a non-bullet line
+//   "critical:|important:|minor:" (S27 task-2 shape, "minor:" followed by bullets), sets the
+//   severity of the bullets after it (text kept whole); another "###" subheading clears it. Text
+//   after such a line's colon, other than "none", is itself a finding of that severity. With
+//   none set: a leading "critical:", "important:" or "minor:" gives severity and is stripped from
+//   text; a "summary safe:" or "summary open:" line is important and a "summary <key>:" line minor
+//   (text kept whole); anything else, including a bare "summary:" line, has severity null. A
+//   trailing "— check: hard|soft" gives check and is stripped from text; else check is null.
 // Task summary: the last "## Summary" of task-<n>-review.md (reviewed true), else of
 //   task-<n>-report.md (reviewed false; also when the review has no Summary block), else null;
 //   lines is readSummary's object, file the file name.
@@ -38,7 +45,8 @@ export { readSummary }
 // Decisions for a unit: a task (kind "task", integer n) gets the lines naming "Task <n>" or "T<n>"
 //   as a whole word; any other kind gets all.
 // Why: a step's first sentence of the plan's "**Goal:**" line; a task's first sentence of its
-//   "- Produces:" line (a parenthetical before the colon, "- Produces (…):", also reads); else
+//   "- Produces:" line (a parenthetical before the colon, "- Produces (…):", also reads; the match
+//   never crosses a line end, so an empty Produces line, nested bullets below it, gives null); else
 //   null. A sentence ends at ".", "!" or "?" followed by whitespace or the line's end.
 
 const str = (t) => (typeof t === 'string' ? t : '')
@@ -110,17 +118,42 @@ export function carriedMinors(progressText) {
   }, () => [])
 }
 
-const VERDICT = /^(?:[-*]\s+)?verdict:\s*(approved|changes_requested)\b/
+const VERDICT = /^(?:[-*]\s+)?verdict:\s*(approved|changes_requested)\b/i
 const FULL_CHECK = /^(?:[-*]\s+)?full check:\s*(.*)$/
 const PINNED = /^(?:[-*]\s+)?pinned_values_unplanned:(.*)$/
-const PINNED_NONE = ['', 'empty.', 'none', '[]']
+const PINNED_NONE = ['', 'empty', 'none', '[]']
 const CHECK = /\s*—\s*check:\s*(hard|soft)\s*$/
 const SEVERITY = /^(critical|important|minor):\s*/
 const SUMMARY_KEY = /^summary (\S+):/
+const SEVERITIES = ['critical', 'important', 'minor']
+const SUBHEADING = /^###\s+(.*?)\s*$/
+const BARE_SEVERITY = /^(critical|important|minor):/i
 
 const emptyReview = () => ({ verdict: null, fullCheck: 'not run', pinned: null, findings: [] })
 
-function finding(body) {
+function pinnedValue(raw) {
+  let v = raw.replace(CHECK, '').trim()
+  const cut = /\.(?=\s|$)|\s—\s/.exec(v)
+  if (cut) v = v.slice(0, cut.index).trim()
+  const first = v.split(/\s+/)[0].replace(/[.,;:]+$/, '')
+  return PINNED_NONE.includes(first) ? 'none' : v
+}
+
+function lastFindingsBlock(lines) {
+  let start = -1
+  lines.forEach((line, i) => {
+    if (line.trimEnd() === '## Findings') start = i
+  })
+  if (start < 0) return []
+  const out = []
+  for (const line of lines.slice(start + 1)) {
+    if (/^#{1,2}\s/.test(line)) break
+    out.push(line)
+  }
+  return out
+}
+
+function finding(body, heading) {
   let text = body
   let check = null
   const c = CHECK.exec(text)
@@ -129,6 +162,7 @@ function finding(body) {
     text = text.slice(0, c.index)
   }
   let severity = null
+  if (heading !== null) return { severity: heading, text: text.trim(), check }
   const s = SEVERITY.exec(text)
   if (s) {
     severity = s[1]
@@ -146,25 +180,33 @@ export function readReview(text) {
     let check = null
     for (const line of linesOf(text)) {
       const v = VERDICT.exec(line)
-      if (v) out.verdict = v[1]
+      if (v) out.verdict = v[1].toLowerCase()
       const f = FULL_CHECK.exec(line)
       if (f) check = f[1].trim()
       const p = PINNED.exec(line)
-      if (p) {
-        const value = p[1].trim()
-        out.pinned = PINNED_NONE.includes(value) ? 'none' : value
-      }
+      if (p) out.pinned = pinnedValue(p[1])
     }
     if (check !== null) {
       const e = /^EXIT=(\d+)\b/.exec(check)
       if (e) out.fullCheck = e[1] === '0' ? 'pass' : 'fail'
     }
-    const blocks = blockSections(str(text), 'Findings')
-    if (blocks.length > 0) {
-      for (const line of blocks[blocks.length - 1]) {
-        const m = /^-\s+(.*?)\s*$/.exec(line)
-        if (m && m[1] !== '') out.findings.push(finding(m[1]))
+    let heading = null
+    for (const line of lastFindingsBlock(linesOf(text))) {
+      const h = SUBHEADING.exec(line)
+      if (h) {
+        const name = h[1].toLowerCase()
+        heading = SEVERITIES.includes(name) ? name : null
+        continue
       }
+      const b = BARE_SEVERITY.exec(line)
+      if (b) {
+        heading = b[1].toLowerCase()
+        const rest = line.slice(b[0].length).trim()
+        if (rest !== '' && !/^none\.?$/i.test(rest)) out.findings.push(finding(rest, heading))
+        continue
+      }
+      const m = /^-\s+(.*?)\s*$/.exec(line)
+      if (m && m[1] !== '' && !/^none\.?$/i.test(m[1])) out.findings.push(finding(m[1], heading))
     }
     return out
   }, emptyReview)
@@ -228,7 +270,7 @@ export function decisionsFor(decisions, unit) {
 }
 
 const GOAL = /^\*\*Goal:\*\*\s*(.*)$/m
-const PRODUCES = /^\s*[-*]\s+Produces(?:\s*\([^)]*\))?:\s*(.*)$/m
+const PRODUCES = /^[ \t]*[-*][ \t]+Produces(?:[ \t]*\([^)\n]*\))?:[ \t]*(.*)$/m
 
 function firstSentence(line) {
   const t = line.trim()

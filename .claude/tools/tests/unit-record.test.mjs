@@ -16,6 +16,7 @@ const newFiles = filesOf('new')
 const oldProgress = oldFiles.get('progress.md')
 const newProgress = newFiles.get('progress.md')
 const item = read('item.md')
+const real = (name) => read('real/' + name)
 
 test('taskRanges: old ledger', () => {
   const r = taskRanges(oldProgress)
@@ -98,6 +99,56 @@ test('readReview: branch review with changes requested', () => {
   for (const v of ['', 'empty.', 'none', '[]']) assert.equal(readReview('pinned_values_unplanned: ' + v).pinned, 'none')
 })
 
+test('readReview: real S27 review with ### Critical/Important/Minor subheadings and "Verdict:"', () => {
+  const r = readReview(real('s27-task-1-review.md'))
+  assert.equal(r.verdict, 'approved')
+  assert.equal(r.fullCheck, 'pass')
+  assert.equal(r.pinned, 'none')
+  assert.deepEqual(r.findings.map((f) => [f.severity, f.check]), [['minor', 'soft'], ['minor', 'soft']])
+  assert.ok(r.findings[0].text.startsWith('`function f { cargo t; }` (the keyword form'))
+  assert.ok(r.findings[1].text.startsWith('`builtin builtin cd ...`'))
+  const first = readReview(real('s27-task-1-review.md').split('\n---\n')[0])
+  assert.equal(first.verdict, 'changes_requested')
+  assert.deepEqual(first.findings.map((f) => f.severity), ['important', 'important', 'important', 'minor', 'minor'])
+  assert.ok(first.findings[0].text.startsWith('Shell reserved words cause a silent allow'))
+  assert.equal(first.findings[2].text, 'summary open: "none" is wrong. The reserved-word gap and the missing header blind spots are open.')
+})
+
+test('readReview: real S27 review with bare "minor:" lines heading the bullets', () => {
+  const r = readReview(real('s27-task-2-review.md'))
+  assert.equal(r.verdict, 'approved')
+  assert.equal(r.fullCheck, 'pass')
+  assert.equal(r.pinned, 'none')
+  assert.deepEqual(r.findings.map((f) => [f.severity, f.check]), [['minor', 'soft'], ['minor', 'soft']])
+  assert.ok(r.findings[0].text.startsWith('The task brief (task-2-brief.md)'))
+})
+
+test('readReview: subheading severity, none lines, unknown subheadings, verdict case', () => {
+  const t = '## Findings\n### Critical\n- none\n### Important\n- a\n### Other\n- b\n- minor: c\n## Notes\n- d'
+  assert.deepEqual(readReview(t).findings, [
+    { severity: 'important', text: 'a', check: null },
+    { severity: null, text: 'b', check: null },
+    { severity: 'minor', text: 'c', check: null },
+  ])
+  assert.equal(readReview('VERDICT: Changes_Requested').verdict, 'changes_requested')
+  const bare = '## Findings\ncritical: none\nimportant: the gate allows x — check: hard\nminor:\n- y'
+  assert.deepEqual(readReview(bare).findings, [
+    { severity: 'important', text: 'the gate allows x', check: 'hard' },
+    { severity: 'minor', text: 'y', check: null },
+  ])
+})
+
+test('readReview: pinned reads the first token, the explanation is dropped', () => {
+  const p = (v) => readReview('pinned_values_unplanned: ' + v).pinned
+  assert.equal(p('none. The diff adds regex constants and fixtures only; no golden hash. — check: hard'), 'none')
+  assert.equal(p('- none'), '- none')
+  assert.equal(readReview('- pinned_values_unplanned: none. The only new constant is RESERVED — check: hard').pinned, 'none')
+  assert.equal(p('empty'), 'none')
+  assert.equal(p('none (no constant changed)'), 'none')
+  assert.equal(p('MAX_DEPTH 5 → 6. Raised for nested shells — check: hard'), 'MAX_DEPTH 5 → 6')
+  assert.equal(p('settings.json autoMode count 8 — check: hard'), 'settings.json autoMode count 8')
+})
+
 test('taskSummary: review first, then report, else null', () => {
   const t1 = taskSummary(1, newFiles)
   assert.equal(t1.reviewed, true)
@@ -147,6 +198,8 @@ test('whyOf: first sentence of the Goal or the Produces line', () => {
   const taskSection = '### Task 1: X\n**Interfaces:**\n- Consumes: a\n- Produces: readers for the ledger. They never throw.\n'
   assert.equal(whyOf({ kind: 'task', taskSection }), 'readers for the ledger.')
   assert.equal(whyOf({ kind: 'task', taskSection: '- Produces (all pure): one line\n' }), 'one line')
+  assert.equal(whyOf({ kind: 'task', taskSection: '- Produces (x):\n- next' }), null)
+  assert.equal(whyOf({ kind: 'task', taskSection: '**Interfaces:**\n- Produces (all pure, never throwing):\n  - `taskRanges(progressText)` → a Map.\n' }), null)
   assert.equal(whyOf({ kind: 'criterion', planText }), null)
   assert.equal(whyOf({ kind: 'step', planText: 'no goal' }), null)
 })
