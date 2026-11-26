@@ -1,9 +1,11 @@
 // Pins the /step text for lanes (spec §8.4 to §8.9; plan
 // docs/superpowers/plans/2026-11-26-lanes.md, S26). Presence and placement of
-// wording only; behaviour is checked by the first runs (spec §10.1).
+// wording, plus one run of the prescribed lock form through the cargo gate;
+// the behaviour of /step is checked by the first runs (spec §10.1).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { cargoDecision } from '../lib/cargo-gate.mjs'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 const skill = read('../../skills/step/SKILL.md')
@@ -48,9 +50,32 @@ test('a lane has its own worktree, cut from a main that holds its dependencies, 
 })
 
 test('two concurrent full checks are measured once and a lock serializes builds that do not fit', () => {
-  for (const w of ['/usr/bin/time -v', 'peak', 'lanes-build-measure.md', '80%', 'flock', 'builds: serialized', 'once']) {
+  for (const w of ['lanes-build-measure.md', 'flock', 'builds: serialized', 'once per machine']) {
     assert.ok(lanes.includes(w), w)
   }
+})
+
+test('the measurement samples machine memory while both runs are live and fits at 20% left', () => {
+  for (const w of [
+    'While both runs are live',
+    'samples `/proc/meminfo` every two seconds and keeps the lowest `MemAvailable`',
+    "each run's wall time and result, `MemTotal`, the lowest `MemAvailable`",
+    'whether either run failed for lack of memory',
+    'both pass and the lowest `MemAvailable` stays at or above 20% of `MemTotal`',
+  ]) {
+    assert.ok(lanes.includes(w), w)
+  }
+  for (const w of ['/usr/bin/time', 'GNU', 'peak']) assert.ok(!lanes.includes(w), `not ${w}`)
+})
+
+test('the prescribed full-check lock leaves cargo in sight of the paid-run gate', () => {
+  const form = '(flock 9 && <full check>) 9><repo root>/.worktrees/.full-check.lock'
+  assert.ok(lanes.includes(`\`${form}\``), 'the lock form')
+  assert.ok(lanes.includes('never as a `flock <lock> <command>` prefix'), 'no prefix form')
+  assert.ok(!lanes.includes('flock <repo root>'), 'the prefix form is gone')
+  const command = form.replace('<full check>', 'node --version && cargo test').replace('<repo root>', '/repo')
+  const marker = { kind: 'live', worktree: '/repo/.worktrees/run', pid: 4242 }
+  assert.equal(cargoDecision({ command, cwd: marker.worktree, home: '/home/u', marker }).decision, 'deny')
 })
 
 test('section 2.1 cuts a lane worktree only when what its part depends on is on main', () => {
@@ -84,10 +109,4 @@ test('the measurement uses a detached throwaway worktree of the sibling lane bra
     assert.ok(lanes.includes(w), w)
   }
   assert.ok(!lanes.includes('in both worktrees at once'), 'no run in the two lane worktrees')
-})
-
-test('a missing /usr/bin/time stops the step for the owner with no substitute', () => {
-  for (const w of ['`/usr/bin/time` is missing', 'owner to install GNU `time`', 'no substitute']) {
-    assert.ok(lanes.includes(w), w)
-  }
 })
