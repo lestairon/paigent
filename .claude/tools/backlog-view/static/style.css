@@ -35,3 +35,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .badge.estimate { background: #3a414b; color: #d6d9de; }
 .badge.changed { background: #e0a82e; }
 .badge.dropped { background: #6e7681; }
+.unit-row { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #262a31; }
+.unit-label { margin: 0 0 3px; font-size: 11px; font-weight: normal; text-transform: uppercase; color: #8a8f98; }
+.unit-line { margin: 1px 0; white-space: pre-wrap; }
+.muted { color: #8a8f98; }
+button.unit-line { display: block; text-align: left; margin: 1px 0; }
+details.unit-line summary { cursor: pointer; }
+.unit-files { margin: 2px 0 2px 16px; padding: 0; list-style: none; color: #aab0b9; }

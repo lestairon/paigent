@@ -163,10 +163,43 @@ async function select(id) {
   }
 }
 
+// One section per row of the unit pane (pane.unit.rows): the label as a small
+// heading, each line as text. Every string goes through textContent (el()).
+function unitLineEl(l) {
+  const files = Array.isArray(l.files) ? l.files : []
+  const cls = 'unit-line' + (l.muted ? ' muted' : '')
+  if (files.length > 0) {
+    const details = el('details', cls)
+    details.appendChild(el('summary', null, l.text))
+    const ul = el('ul', 'unit-files')
+    for (const f of files) ul.appendChild(el('li', null, f))
+    details.appendChild(ul)
+    return details
+  }
+  if (l.link && typeof l.link.path === 'string') {
+    const btn = el('button', cls, l.text)
+    btn.addEventListener('click', () => openFile(l.link.root, l.link.path, ''))
+    return btn
+  }
+  return el('div', cls, l.text)
+}
+
+function renderUnit(unit) {
+  const box = el('div', 'unit')
+  for (const row of unit.rows || []) {
+    const sec = el('section', 'unit-row unit-' + row.row)
+    sec.appendChild(el('h4', 'unit-label', row.label))
+    for (const l of row.lines || []) sec.appendChild(unitLineEl(l))
+    box.appendChild(sec)
+  }
+  return box
+}
+
 function renderPane(pane) {
   paneEl.replaceChildren()
   currentFile = pane.file
   currentRoot = pane.root
+  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit))
   const table = el('table')
   for (const pair of pane.header || []) {
     const tr = el('tr')
