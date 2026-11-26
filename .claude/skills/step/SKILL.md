@@ -175,8 +175,9 @@ For each `OPEN` entry under the plan's `## Owner decisions`, decide it yourself
 and write it to the item's `## Decisions` as
 `- <date> — ruling — <what>; why: <reason>; cost if wrong: <cost>`, and mark the
 plan entry with the date. This does not stop the step. These do stop it, for the
-owner: anything that spends money, deletes data outside the worktree, or
-contradicts a spec's "decided" line.
+owner: anything that spends money, deletes data outside the worktree,
+contradicts a spec's "decided" line, or departs from an `[owner]` rule (a
+`- R<n> ruling:` line in the plan's `### Readings` on a rule marked `[owner]`).
 
 ## 4. Tasks
 
