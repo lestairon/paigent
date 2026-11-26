@@ -19,7 +19,7 @@ yourself; if the project is not indexed, stop.
 
 You orchestrate; you do not write code or re-read what an agent already read.
 Pass paths and one-line summaries between agents, never one agent's full output.
-Every spawn in sections 2 to 5 passes `model` explicitly, per the table in section 4.
+Every spawn in sections 2 to 5, and a lane's catch-up spawns in section 7, passes `model` explicitly, per the table in section 4.
 Batch your own work as the agents do: one script gathers the reads and tool runs
 the next decision needs, and comes back only when a result changes it.
 A trivial change (a typo, a comment, a run-note wording fix) skips this command.
@@ -35,7 +35,7 @@ Then add two lines under that block: `- text in force: <sha>` (from
 Add one `## Evidence` line on the item: the date, then the `--evidence` output, then a link to the ledger's `progress.md`.
 Exit 1 ("no transcripts matched") is recorded as such, never as zeros. When the step
 is S9's first child (`parent: S9`, no sibling closed), add the same evidence line to
-S19's `## Evidence`, prefixed `S19 section 5 measure:`. Numbers only: never paste
+S19's `## Evidence`, prefixed `S19 section 5 measure:`; for a lane, only the lane first in its `parallel:` line's merge order adds it. Numbers only: never paste
 transcript text.
 
 **History.** When you act on an event that changes the plan's course, add one line
@@ -57,10 +57,12 @@ session, after `/clear` or after a compaction), run
 its lines. When it says `next: branch review` or `next: close-out`, list the
 `<ledger>/.markers/` directory (names only) before you spawn a branch review or a branch
 fix wave: a `rev-branch-<w>` or `impl-branch-<w>` marker may already be waiting, and the
-digest cannot show it; if one is there, act on it as **Spawn and wait.** says
+digest cannot show it. A lane lists it the same way before it spawns a build measurement
+or a catch-up spawn, at any `next:`: the digest shows no `impl-measure-`, `impl-catchup-`
+or `rev-catchup-` marker either. If one is there, act on it as **Spawn and wait.** says
 instead of spawning again. For any marker found this way or shown by the digest, pass
 spawn-wait as `--since` the mtime of the newest earlier marker for the
-same task or wave (a marker with the same `-T<n>-` or `-branch-` stem and a lower try or
+same task or wave (a marker with the same `-T<n>-`, `-branch-`, `-measure-` or `-catchup-<k>-` stem and a lower try or
 wave number), or 0 when there is none: read an mtime with `stat -c %Y <marker>` (whole seconds) and
 multiply by 1000, which gives `--since` in whole epoch ms. Never print into your context a memory file, a directory listing
 (that one listing excepted), a whole report or review, a diff, or a prompt template or skill
@@ -83,11 +85,13 @@ only what you print. Side questions about measures go to another session.
    root, so a child inherits its parent's place and 75.3 is above 90) is not
    `closed` and this item gives no `parallel:` reason (the item's ancestors,
    found by following `parent:`, do not count: they are the umbrellas it belongs
-   to); if a plan already claims it (an item `plan:`
+   to; a second lane is admitted by its `parallel:` line, as here, and its
+   scope check comes in 2.5, after its plan exists); if a plan already claims it (an item `plan:`
    field, or a file in `docs/superpowers/plans/` whose `**Backlog item:**` is this
    id; a split proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
-   unless item 3 applies.
+   unless item 3 applies. A second session on the same id is still refused by
+   that branch or worktree check, `parallel:` or not.
 3. **A split under review.** If `git worktree list` shows a worktree on
    `step/<id>-*` and that worktree's copy of the item has `split:` set and
    `status: planned`, the step is a split proposal waiting for the owner (it may
@@ -106,10 +110,14 @@ only what you print. Side questions about measures go to another session.
    from the repo root. Everything from here on (plan, ledger, backlog edits,
    commits) happens in that worktree, on that branch, and merges together.
    Every agent is told the worktree's absolute path and works only there.
+   A lane's worktree is cut only from a `main` on which every item its part
+   depends on (the proposal's `**Depends on:**`, mapped through `**Becomes:**`)
+   is `closed`; otherwise stop and report.
 2. In the worktree, create the item if section 1 found none.
 3. Spawn `planner` with the item path, the owner's request and the digest; for a
    child step (its item has `parent:`), also the parent's `split:` proposal path
-   and the part (`P<n>`) the child came from. For a child step, first run
+   and the part (`P<n>`) the child came from; for a lane whose sibling lane is in
+   flight (**Lanes.**), also the sibling's worktree path. For a child step, first run
    `node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs --item <id> --root <worktree>`:
    exit 0 writes `.superpowers/sdd/context-packs/<id>.md` and prints its path;
    pass that path to the planner with the proposal path and the part. On exit 1,
@@ -121,6 +129,12 @@ only what you print. Side questions about measures go to another session.
    and no plan: skip 5 and 6 and go to 7.
 5. Run `validate-plan.mjs <plan> --root <worktree>`. Exit 1: send the findings
    back to the planner once; still failing, stop and report. Exit 2: stop.
+   On exit 0, when the item has `parent:` and `parallel:` and a sibling lane is in flight
+   (as the **Lanes.** paragraph defines it), read that sibling's plan `**Files:**` in its worktree;
+   if both plans touch economy or saboteur scope (as the **Lanes.** paragraph defines it),
+   stop for the owner before any task. Run this check once more after 2.6's commit,
+   before the first task: a sibling with no plan yet runs it itself later, and when
+   both lanes see each other's plan, both stop.
 6. Set the item `in-progress` with `plan:` and `branch: step/<id>-<slug>`, run
    `backlog-check.mjs --root <worktree>` (write mode), and commit the plan, the
    item, `.claude/backlog.md`, the ledger, if created, and
@@ -158,6 +172,14 @@ only what you print. Side questions about measures go to another session.
      e.g. `75.1`; never the parent's order + n), an `## Evidence` line
      `- <date> — split from <id>, part P<n> of [<proposal path>](<proposal path>) v<N>`,
      an empty `## Decisions`, and a `## Scope` section naming the part's covers;
+   - when the owner's approval names the pair of parts to run at once (two parts,
+     neither depending on the other), write
+     `parallel: "<C1> ∥ <C2>; share <files both parts' outlines or covers touch, or none>; merge order <first>, then <second>"`
+     on both children's items, in this same approval commit, so it is on `main`
+     before either lane starts. The reason names the pair, the files they share
+     and the merge order: dependency order, then the economy lane first (spec
+     §8.7), then the lower `order`. `backlog-rules.mjs` exempts umbrellas only, so each child carries its
+     own line. The proposal format does not change (spec §11);
    - fill each part's `**Becomes:**` with its new id (dropped parts keep
      `dropped — <reason>`), without changing the version;
    - add `- <date> — owner — split approved: v<N> of [<proposal path>](<proposal path>); children <ids>`
@@ -168,6 +190,73 @@ only what you print. Side questions about measures go to another session.
      the parent; remove the worktree if it is clean, as section 7 says.
    Report the children in order and the first to run; each then goes through
    `/step <child id>` as usual, in dependency order.
+
+**Lanes.** A **lane** is a child step admitted to run beside one sibling by an
+owner-named pair: both items carry the `parallel:` line of 2.10. Each lane runs
+in its own `/step` session at the repo root. A sibling lane is **in flight** when `git worktree list` shows a worktree on `step/<sibling id>-*` and the sibling's item at the repo root is not `closed`. Its item and plan are read in that worktree, never on `main`: 2.6 writes `in-progress` and `plan:` only on the sibling's own branch, so `main` and this lane's worktree still show it `planned`. Read its item `.claude/backlog/items/<sibling id>-<slug>.md` there (`<slug>` from its branch) and the plan that item's `plan:` names; with no `plan:` there yet, it has no plan to check. 2.5's scope check, the paid-run rule below and the planner's cap rise (2.3) use this. Every commit a lane session makes on `main` (the one-off, the `builds:` line, section 7's close, section 8's owner answer) names each path it records (`git commit <paths>`), so it never takes in the other lane's staged edit. The one-off, for an umbrella
+approved before lanes existed (its children have no `parallel:`): make one commit
+on `main`, only after the owner's yes that names the pair, that adds the same
+`parallel:` line to both children before the second lane starts. After the edit,
+run `backlog-check.mjs --root <repo root>` (write mode, exit 0); the two items
+and `.claude/backlog.md` go in that commit. There is one worktree per lane, cut
+from a `main` that holds all its dependencies (2.1), and one cargo target
+directory per worktree: the default `<worktree>/target`. Never give two lanes
+one shared `CARGO_TARGET_DIR`. Two concurrent full checks are measured before
+the first pair that builds Rust: before the second lane of that pair starts its
+tasks, spawn `implementer` (`sonnet`, marker `impl-measure-<try>.done`, as **Spawn and wait.** says) to run the plan's full check twice at once.
+While both runs are live, the `implementer` samples `/proc/meminfo` every two
+seconds and keeps the lowest `MemAvailable`. The measurement never runs in the
+sibling lane's checkout. One run is in the second lane's worktree, with its default
+target directory. The second run is in a detached throwaway worktree of the sibling
+lane's branch, with that worktree's own default target directory: from the repo
+root, run `git worktree add .worktrees/lanes-measure <sibling lane branch> --detach`
+before the spawn and `git worktree remove .worktrees/lanes-measure` after its
+report. The `implementer` writes `lanes-build-measure.md` in the second lane's
+ledger: each run's wall time and result, `MemTotal`, the lowest `MemAvailable`,
+and whether either run failed for lack of memory, ending with a `## Summary` block. The runs fit when both pass and
+the lowest `MemAvailable` stays at or above 20% of `MemTotal`. Add one
+`## Evidence` line to the umbrella item in the repo root: the date, `builds: concurrent` when they fit or `builds: serialized`
+when they do not, and the path of `lanes-build-measure.md` in backticks, not as a
+link: the file is on the second lane's branch, and `backlog-check.mjs` fails an
+evidence link to a path the repo root does not have. Run
+`backlog-check.mjs --root <repo root>` (write mode, exit 0), then commit the
+umbrella item and `.claude/backlog.md` on `main` in its own commit, before the
+second lane starts its first task. Each lane reads the `builds:` line from the
+repo root's copy of the umbrella item before it spawns an agent that runs a full
+check. Only under `builds: serialized`, every agent that runs a full check in
+either lane runs it as
+`(flock 9 && <full check>) 9><repo root>/.worktrees/.full-check.lock`, and its
+spawn prompt says so. Write it that way, never as a `flock <lock> <command>`
+prefix: the paid-run cargo gate must still see the cargo command, and the lock
+covers the whole chain. Only the full checks wait on the lock. The measurement is
+done once per machine: a later pair reads the `builds:` line on its umbrella or on
+an earlier umbrella and does not measure again. Never measure while a paid run is
+live: the measurement waits. Of a pair, at most one lane at a time touches
+economy or saboteur scope: its plan's `**Files:**` names a path section 5 sends
+to the saboteur (`crates/world-core/src/ledger*`, Spark metering, the state hash)
+or economy code (the ledger, Spark, prices, economy constants); 2.5 checks it.
+The part that holds a paid run runs alone (no sibling lane is in flight while it
+runs), and no lane builds while a paid run is live: the cargo gate denies cargo in
+the run's worktree, and a lane in another worktree waits too. Each lane's plan
+names any persona or context cap rise it needs (`.claude/rules/prompts.md`: a cap
+may rise only when the plan names it). A named cap rise is normal (spec §8.6,
+owner); an overrun no plan named, found at catch-up, stops the step. Stops that
+need the owner are presented together: a lane that stops for the owner reads the
+sibling lane's `progress.md` and names any `owner stop` line in its `## History`
+with no later line, in the same report, so the owner answers both lanes at once. The pilot is the
+first eligible pair: S9's P1 Places ∥ P2 Homes and lodging when its approved split
+has that pair, with P2 (economy) merged first; otherwise the first approved pair
+that meets the lane rules above. Nothing waits for a pair. The lane that merges
+second is the lane whose sibling is already `closed` on `main` when it reaches
+section 7; it can differ from the lane that started second (the one that measured
+builds). The lane that merges second writes the umbrella's lanes marks in
+section 8, on `main` at the repo root, never on its branch: one `## Evidence`
+line with the spec §10.1 lanes marks — wall clock (the first lane's worktree
+creation to the second lane's merge) against the lanes' summed durations (their
+`## Measures`), catch-ups and conflicts (their History `catch-up` lines),
+collision fixes after merge, the path `lanes-build-measure.md` in backticks or the
+date of the earlier `builds:` line, and the owner's answer. By then both lanes
+have merged, so both ledgers are on `main`.
 
 ## 3. Owner decisions
 
@@ -320,7 +409,15 @@ as its very last action. Names are unique per spawn and never reused, because a
 marker left by an earlier spawn would end a new wait at once:
 `impl-T<n>-<try>.done` and `rev-T<n>-<try>.done` for a task, and for the
 branch `rev-branch-<w>.done` (`w` 0 for the branch review, then the fix wave's
-number for its re-review) and `impl-branch-<w>.done` (fix waves from 1). Never
+number for its re-review) and `impl-branch-<w>.done` (fix waves from 1). A lane's spawns outside sections 4 and 5
+follow this paragraph too: `impl-measure-<try>.done` (report `lanes-build-measure.md`),
+`impl-catchup-<k>-<try>.done` (report `catch-up-<k>-report.md`) and
+`rev-catchup-<k>-<try>.done` (report `catch-up-<k>-review.md`). Each of those files
+ends with a `## Summary` block, and a fix round or re-review appends a new one to the
+same file; a fix round takes the next `<try>`, at most 3, then the step stops
+(**At the cap.** does not apply). Their report lost line has unit `branch`, and each
+spawn gets a cost row (`lanes measure`, `catch-up <k>`, `catch-up <k> review`,
+`catch-up <k> fix <try>`). Never
 name a marker that already exists under `<ledger>/.markers/`: a spawn whose name
 is taken (a re-spawn after `LOST`, a re-review after one) takes the next
 `<try>` or `<w>` that is not there yet. In the same script as the Agent call, take
@@ -375,6 +472,9 @@ drawn from the reviewed task summaries (the last `## Summary` of each
 `task-<N>-review.md`) and the branch review. There is one step summary: a later
 fix edits that block in place.
 
+For the lane that merges second, the close-out writes nothing on the umbrella
+item; its lanes marks are written on `main` in section 8 (see **Lanes.**).
+
 **Deferred records.** Close-out writes records under `## Deferred` on this item
 (add the heading at the end of the item file if it is missing) for each minor of
 the branch review that no fix wave fixed and each bullet of the ledger's
@@ -422,6 +522,54 @@ ledger.
 
 ## 7. Merge
 
+**Catch-up.** For a lane, before the merge command below and only when
+`git log --oneline <lane branch>..main` prints anything: (1) spawn
+`implementer` (`sonnet`, marker `impl-catchup-<k>-<try>.done`, k from 1, as
+**Spawn and wait.** says) with a catch-up brief: in the lane's worktree,
+`git merge --no-ff --no-commit main` (a merge, not a rebase: the recorded task ranges and
+the kept branch stay valid, §14); a conflict only in generated files is
+resolved by regenerating them, never by hand; a conflict in a
+`.claude/backlog/items/` file where both sides only added lines (two `left by:`
+lines on one record, two evidence lines) is resolved by keeping both sides' lines,
+with `backlog-check` exit 0 after (3); on any other conflict,
+`git merge --abort` and report `BLOCKED`; (2) re-measure every pinned value
+the plan names (golden hash, schema version, bindings, prompt caps) and
+regenerate generated files; (3) regenerate `.claude/backlog.md` with
+`backlog-check.mjs --root <worktree>` (write mode, exit 0), then commit the merge
+with the regenerated files and the index in it (the catch-up commit); (4) run the full check (under `builds: serialized`, in the lock form
+of **Lanes.**) and write `catch-up-<k>-report.md` in the ledger, ending with a `## Summary` block.
+Then (5) spawn `reviewer` (marker `rev-catchup-<k>-<try>.done`) on the catch-up diff (the merge commit against the
+lane's previous tip), `sonnet` unless the catch-up diff touches economy or saboteur scope, then `opus`,
+given the other lane's summary (the `## Summary` of its ledger `progress.md`,
+at the repo root once it has merged, else in its worktree; else the last `## Summary` of its latest `task-<N>-review.md` there, else "none yet") and the expected new pin values, as `reviewer.md`'s
+**Catch-up review.** says; its findings go through the fix loop of section 4;
+(6) spawn `saboteur` when the catch-up diff touches its scope (section 5's
+paths); (7) go on to the merge, and repeat from (1) if `main` moved meanwhile.
+A lane writes no `## Evidence` line on the umbrella item on its branch: the
+`builds:` line (**Lanes.**) and the lanes marks (section 8) are committed on
+`main` at the repo root, so `main`'s umbrella edits never meet a lane edit
+there and the abort rule does not fire on them. A pinned value moved only by
+the catch-up: the planner amends the plan's Pinned values as a plan revision,
+with a History line naming the merge; an economy value (golden hash, economy
+constants, persona or prompt caps) moved by it stops the step for the owner
+before merging (§14). A persona or context cap over its pin that no plan named
+is a stop (§8.6). Each catch-up is one line in `## History`:
+`- <date> <HH:MM> branch catch-up: merged main <short sha> into the lane; <pins moved or none> (catch-up-<k>-report.md)`.
+Because catch-up runs after the close-out commit (section 6), its ledger files
+(`catch-up-<k>-report.md`, `catch-up-<k>-review.md`, the History line) and any
+pin plan revision are committed on the lane branch before the merge command below,
+with the message `<id> catch-up <k>: merged main <short sha>`; a pin moved by
+the catch-up updates the step summary's `safe:` line in place in that commit;
+`## Measures` is not re-run (the 10.1 lanes marks count catch-ups from
+History). Merge order: dependency order, then the economy lane first, then the lower `order`, as a
+tie-break when both are ready together, not a wait (§14).
+
+**Base check.** For a lane, after the catch-up and before the merge command
+below, run `git log --oneline step/<id>-<slug>..main`. Empty output means the
+catch-up base is `main`'s tip: go on to the merge. Any output means `main`
+moved: catch up again (**Catch-up.**, from (1)), then run this check again.
+Never merge a lane otherwise.
+
 In the checkout that has `main` (the repo root): `git merge --no-ff step/<id>-<slug>`.
 If that checkout is not on `main`, or the merge would touch files with
 uncommitted changes there, stop and report; never stash, reset or check out
@@ -455,3 +603,12 @@ answer on `main`: set the `- owner:` line under the ledger's `## Measures` block
 answer to this step's `## Evidence` line on the item, run
 `backlog-check.mjs --root <repo root>` (write mode), and commit the ledger, the item and
 `.claude/backlog.md` together on `main` with the message `backlog(<id>): owner answer`.
+For the lane that merges second (**Lanes.**), also ask the owner "can I track two
+lanes?" and add to the umbrella item, on `main` at the repo root, its lanes marks
+line: one `## Evidence` line with wall clock against the lanes' summed durations,
+catch-ups and conflicts, collision fixes after merge, `lanes-build-measure.md` in
+backticks (never as a link) or the date of the earlier `builds:` line, and that
+answer. Run `backlog-check.mjs --root <repo root>` (write mode, exit 0) after
+that edit, and commit the umbrella item file (name it explicitly) with the
+ledger, the item and `.claude/backlog.md` in the same `backlog(<id>): owner answer`
+commit on `main`.
