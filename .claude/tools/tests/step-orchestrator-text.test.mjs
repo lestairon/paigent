@@ -117,11 +117,60 @@ test('it sends a resume at branch review or close-out to the markers directory, 
   assert.ok(resumePara.indexOf('next: branch review') < resumePara.indexOf('<ledger>/.markers/'))
 })
 
-test('every flag the Resume and printing paragraph names is in the step-resume usage', () => {
-  const cli = fileURLToPath(new URL('../step-resume.mjs', import.meta.url))
-  const r = spawnSync(process.execPath, [cli], { encoding: 'utf8' })
-  const usage = r.stdout + r.stderr
+test('every flag the Resume and printing paragraph names is in the step-resume or spawn-wait usage', () => {
+  const run = (f) => spawnSync(process.execPath, [fileURLToPath(new URL(f, import.meta.url))], { encoding: 'utf8' })
+  const r = run('../step-resume.mjs')
+  const w = run('../spawn-wait.mjs')
+  assert.ok((r.stdout + r.stderr).includes('--ledger'), 'step-resume usage names --ledger')
+  const usage = r.stdout + r.stderr + w.stdout + w.stderr
   const flags = [...new Set(resumePara.match(/--[a-z][a-z-]*/g) ?? [])]
   assert.ok(flags.length >= 1, 'flags named')
   for (const f of flags) assert.ok(usage.includes(f), f)
+})
+
+// Branch fix wave 1 (branch-review.md): --since on a re-run and a resume, .nothrow(), exit 2,
+// a branch fix wave's --report, and the harness assumptions A4 and A1.
+const fixWavesPara = section(sec4, '**Fix waves.**', '**Model, on every spawn.**').replace(/\s+/g, ' ')
+
+test('spawn-wait is awaited with .nothrow() and the Agent result is kept in a variable', () => {
+  assert.ok(spawnPara.includes('.nothrow()'), '.nothrow()')
+  assert.ok(spawnPara.indexOf('.nothrow()') < spawnPara.indexOf('On exit 3'), 'before the exit actions')
+  assert.ok(spawnPara.includes('in a variable'), 'Agent result in a variable')
+})
+
+test("a re-run after exit 3 keeps the first call's --since", () => {
+  assert.ok(spawnPara.includes('same `--since`'), 'same --since')
+  assert.ok(spawnPara.includes("first script's code"), "already in the first script's code")
+})
+
+test('exit 2 is a usage error: fix the call, never a report lost line', () => {
+  const at = spawnPara.indexOf('exit 2')
+  assert.ok(at >= 0, 'exit 2')
+  const clause = spawnPara.slice(at, spawnPara.indexOf('.', spawnPara.indexOf('run it again', at)) + 1)
+  for (const t of ['usage error', 'fix the call', 'run it again', 'never', 'report lost']) assert.ok(clause.includes(t), t)
+})
+
+test('a branch fix wave passes as --report the report its implementer appends to', () => {
+  for (const t of ['impl-branch-<w>', 'lowest-numbered', 'last task', '**Fix waves.**']) assert.ok(spawnPara.includes(t), t)
+  for (const t of ['lowest-numbered task whose files the fix names', "last task's report", 'spawn prompt', '`--report`']) {
+    assert.ok(fixWavesPara.includes(t), t)
+  }
+})
+
+test('the Spawn and wait paragraph states the A4 and A1 assumptions in one sentence', () => {
+  const s = spawnPara.split(/(?<=\.) (?=[A-Z*])/).find((x) => x.includes('(A4)'))
+  assert.ok(s, 'sentence naming A4')
+  assert.ok(s.includes('(A1') && s.includes('cache') && s.includes('notification') && s.includes('cost'), s)
+})
+
+test('the Spawn and wait paragraph does not point at the Resume paragraph', () => {
+  assert.ok(!spawnPara.includes('Resume'))
+  assert.ok(!spawnPara.includes('--ledger'))
+})
+
+test('a resume that finds a marker takes --since from the newest earlier marker, or 0', () => {
+  for (const t of ['--since', 'mtime', 'newest earlier marker', '-T<n>-', '-branch-', 'lower', '0 when there is none', 'epoch ms', '**Spawn and wait.**']) {
+    assert.ok(resumePara.includes(t), t)
+  }
+  assert.ok(resumePara.indexOf('next: branch review') < resumePara.indexOf('--since'))
 })

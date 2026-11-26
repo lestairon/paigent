@@ -57,8 +57,11 @@ session, after `/clear` or after a compaction), run
 its lines. When it says `next: branch review` or `next: close-out`, list the
 `<ledger>/.markers/` directory (names only) before you spawn a branch review or a branch
 fix wave: a `rev-branch-<w>` or `impl-branch-<w>` marker may already be waiting, and the
-digest cannot show it; if one is there, act on it as the spawn-and-wait paragraph says
-instead of spawning again. Never print into your context a memory file, a directory listing
+digest cannot show it; if one is there, act on it as **Spawn and wait.** says
+instead of spawning again. For any marker found this way or shown by the digest, pass
+spawn-wait as `--since` the mtime, in whole epoch ms, of the newest earlier marker for the
+same task or wave (a marker with the same `-T<n>-` or `-branch-` stem and a lower try or
+wave number), or 0 when there is none. Never print into your context a memory file, a directory listing
 (that one listing excepted), a whole report or review, a diff, or a prompt template or skill
 section you have already read: keep such text in a script variable, fill a template inside
 the script, and return only a path, a count or the one line you need. Read a report or review
@@ -253,7 +256,7 @@ reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-spe
 `## Attempts` and `## History`. One fallback per task: a second failure at the
 cap stops the step. A block only the owner can clear still stops the step.
 
-**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader); the re-review appends the reviewed lines to that task's `task-<N>-review.md`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
+**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader); the re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.
@@ -276,19 +279,28 @@ number for its re-review) and `impl-branch-<w>.done` (fix waves from 1). Never
 name a marker that already exists under `<ledger>/.markers/`: a spawn whose name
 is taken (a re-spawn after `LOST`, a re-review after one) takes the next
 `<try>` or `<w>` that is not there yet. In the same script as the Agent call, take
-`Date.now()` before it, then await
+`Date.now()` before it, keep the Agent call's result in a variable, then await
 `node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs --marker <path> --report <report or review path> --since <that time>`
-with `.timeout(600000)`, and return only its line, plus the Agent call's result
-when it is not `async_launched` (the hand-back shape: that result is the
-return). Act on that line with the return (the notification's or the
+with `.nothrow()` and `.timeout(600000)`, so that exit 1 or 3 does not throw the
+Agent call's result away, and return only its line, plus that result when it is
+not `async_launched` (the hand-back shape: that result is the return). For an
+`impl-branch-<w>` spawn the `--report` is the one **Fix waves.** names: the report of
+the lowest-numbered task whose files the fix names, or the last task's report
+when it names none. Act on that line with the return (the notification's or the
 hand-back's), whichever comes first; a notification for a spawn you have already
 acted on is not acted on again and needs no `Poll`. On exit 3 (still waiting),
-run spawn-wait again, not `Poll`. On `exitCode` null (the shell moved it to the
-background) or a refused command, one `Poll`. On `LOST` (the marker came but
-the report or review file has no `## Summary` written since the spawn), write
-the History line `- <YYYY-MM-DD> <HH:MM> T<n> report lost: <marker> (<report>)`
-(unit `branch` for a branch spawn) and spawn the same role fresh, as a fix
-round would. The planner and the saboteur are spawned and awaited as before.
+run spawn-wait again with the same `--since`, not `Poll`: that time is already in
+the first script's code. On exit 2 (usage error) the call is wrong: fix the call
+and run it again; it is not `LOST` and never gets a report lost line. On
+`exitCode` null (the shell moved it to the background) or a refused command, one
+`Poll`. On `LOST` (the marker came but the report or review file has no
+`## Summary` written since the spawn), write the History line
+`- <YYYY-MM-DD> <HH:MM> T<n> report lost: <marker> (<report>)` (unit `branch` for a
+branch spawn) and spawn the same role fresh, as a fix round would. This text
+assumes that the orchestrator's cache lasts the whole in-script wait (A4) and,
+for its cost claim only, that the agent's notification may arrive in the same
+turn as the script's result (A1). The planner and the saboteur are spawned and
+awaited as before.
 
 ## 5. Whole-branch review
 
