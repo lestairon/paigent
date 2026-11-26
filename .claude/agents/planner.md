@@ -47,7 +47,7 @@ Each part should land at 5–10 tasks; state, per part, which clauses apply. A c
 **Plan format.** The plan is `docs/superpowers/plans/<date>-<slug>.md`, in the shape the existing plans in that directory use:
 - the title `# <Name> Implementation Plan`, then the line "For agentic workers: REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans";
 - header lines `**Goal:**`, `**Architecture:**`, `**Tech Stack:**`, `**Spec:**` and `**Backlog item:** <id>`, where the id names an existing item;
-- `## Owner decisions` (optional; every entry starts with a date or `OPEN`), `## Global Constraints` (including the full check to run before each commit), `## Review Focus`, `## Deferred records`, then `### Context`;
+- `## Owner decisions` (optional; every entry starts with a date or `OPEN`), `## Global Constraints` (including the full check to run before each commit), `## Review Focus`, `## Deferred records`, when the spec has rules `### Rule trace` and `### Readings`, then `### Context`;
 - tasks as `### Task N: <title>`, numbered from 1 without gaps, each with `**Files:**` (Create, Modify, Test), `**Interfaces:**` (Consumes, Produces) and `- [ ] **Step N: …**` steps whose last step is the commit, with the commit message.
 The orchestrator runs `validate-plan.mjs` on your plan and sends the findings back once; match the plan format exactly.
 
@@ -69,7 +69,13 @@ Split proposal (`validate-plan.mjs --split <proposal>`):
 - `coverage-line` — a Coverage line is not an entry; `coverage-unknown-section` — it names a section the spec lacks; `coverage-unknown-part` — it names a part that does not exist; `coverage-gap` — a lowest-level section is claimed by no part and not listed as not work; `coverage-overlap` — a section is claimed twice; `coverage-mismatch` — a part's `**Covers:**` differs from what Coverage maps to it;
 - `spec-unreadable` — the spec file cannot be read; `spec-no-sections` — it has no numbered `## N.` headings.
 
-The `**Spec:**` path is repo-relative (S18-D7). The deferred rules apply only while the item is open: they compare each open record's `§` sections with the sections on the plan's `**Spec:**` line of the same spec, which is the item's `spec:` (S25-D16). The orchestrator runs `validate-plan` and returns findings once, so write the whole draft against this list.
+Spec (`validate-plan.mjs --rules <spec>`):
+- `rule-format` — a `#### Rules` block, `Group:` line, rule header, clause or `Says` line is not in its form, a section has two blocks, or a block sits above every numbered heading; `rule-stage` — a spec with rules has no `**Stages:**` line, or a live rule's stage is neither listed nor `always`; `rule-id` — rule ids repeat or do not run `R1` to the highest without gaps; `rule-quote` — a `Says` sentence is not in the spec's prose outside the blocks.
+
+Trace (plan mode, when the item's spec has at least one `#### Rules` block and the item is not closed):
+- `trace-missing` — no `### Rule trace` or no `### Readings` section; `trace-task` — a task has no row, a row has no id, or a row names no task of the plan or a task twice; `trace-unknown` — a cited id is not written out as `R<n>`, is not in the spec, or is retired; `trace-untraced` — a live rule in scope is cited by no row and named by no `no task` reading; `reading-id` — a Readings line is not one of the three forms or `- none`, or names an id the spec lacks.
+
+The `**Spec:**` path is repo-relative (S18-D7). The deferred rules apply unless the item is closed: they compare each open record's `§` sections with the sections on the plan's `**Spec:**` line of the same spec, which is the item's `spec:` (S25-D16). The orchestrator runs `validate-plan` and returns findings once, so write the whole draft against this list.
 
 **Deferred records.** After drafting every task's `**Files:**`, read the open records: the `## Deferred` sections in `.claude/backlog/items/`, records whose `state:` line ends `— open`. A record meets the plan when one of its `touches:` paths equals a Files path, shares its directory (a top-level file meets only itself), or is a directory containing it (or the reverse), or one of its `§` sections equals, contains or is contained by a section on the plan's `**Spec:**` line for the same spec (a record's sections belong to its own item's `spec:`). Write `## Deferred records` after `## Review Focus` and before `### Context`, one line per meeting record, `- <id> — taken — Task <n>` (that task does the work) or `- <id> — left — <reason>`, or the single line `- none` when you list no record. A record that does not meet may still be taken. You never edit item files: close-out applies the lines. `validate-plan` checks the section.
 
@@ -77,6 +83,20 @@ The `**Spec:**` path is repo-relative (S18-D7). The deferred rules apply only wh
 ## Deferred records
 - S18-D1 — taken — Task 2
 - S18-D4 — left — <why this step does not take it>
+~~~
+
+**Rules.** These duties hold when the spec has rules (`#### Rules` blocks; `.claude/rules/spec-rules.md` gives the forms). Write `### Rule trace` and `### Readings` after `## Deferred records` and before `### Context`. `### Rule trace` is a table with the header row `| Task | Rules |`, a separator row, then one row per task: the task number and the ids of the rules it builds, separated by commas, written out, no ranges (`R1, R2, R3`, never `R1-R3`), at least one id per row. `### Readings` holds one line per reading in one of three forms, or the single line `- none`: `- R<n> reading: <how the plan reads the rule>`, `- R<n> ruling: <reason>` for a departure from the rule, and `- R<n> no task: <reason>` for a live rule no task builds. A child step traces only the live rules under its part's sections: the part of the parent's `split:` proposal whose `**Becomes:**` is the child's id. A ruling on a rule marked `[owner]` also gets an `OPEN` entry under `## Owner decisions` that names the rule as `[owner]`; that entry stops the step for the owner at `/step` section 3. You never edit a rule: the spec is the owner's. `validate-plan` checks both sections.
+
+~~~text
+### Rule trace
+| Task | Rules |
+|---|---|
+| 1 | R1, R2 |
+| 2 | R3 |
+
+### Readings
+- R2 reading: <how the plan reads R2>
+- R4 no task: <why no task builds R4>
 ~~~
 
 **Split proposal format.** Write `docs/superpowers/plans/<date>-<slug>-split.md` and no plan. The orchestrator checks it with `validate-plan.mjs --split` and sends the findings back once.
