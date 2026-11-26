@@ -116,8 +116,8 @@ test('a resumed session adds only its new turns and their re-writes', () => {
   const m = orchestratorMeasures(over(parseSession(text), parseSession(text + later)))
   assert.equal(m.sessions, 2)
   assert.equal(m.turns, 9)
-  assert.equal(m.growth, 20000)
-  assert.equal(m.unattributed, 16300)
+  assert.equal(m.growth, 21000)
+  assert.equal(m.unattributed, 17300)
   assert.equal(m.waitOnly, 5)
   assert.equal(m.contextClose, 61000)
   assert.deepEqual(m.rewrites['prefix changed'], { events: 2, tokens: 15000 })
@@ -180,9 +180,55 @@ test('only a counted session\'s compaction in its own window leaves growth unkno
   assert.equal(orchestratorMeasures([entryA, entryB, repeat]).growth, 280000)
 })
 
+// The 08:00-10:00 window sorts first and counts b-out, so entryB's growth starts there.
 test('a turn an earlier entry left outside its window counts for a later one', () => {
-  const m = orchestratorMeasures([entryB, { session: sessionB, window: between('08:00', '10:00') }])
-  assert.deepEqual(grown(m), [2, 3, 5000, 150000, 120000, 20000])
+  const early = { session: sessionB, window: between('08:00', '10:00') }
+  for (const entries of [[entryB, early], [early, entryB]]) {
+    assert.deepEqual(grown(orchestratorMeasures(entries)), [2, 3, 5000, 150000, 145000, 45000])
+  }
+})
+
+// A is a1 40,000 and a2 41,000. B repeats them, adds a 100,000-token owner message, then b1 141,000
+// and b2 142,000. A: growth 1,000, all unattributed. B, from a2: growth 101,000, unattributed 1,000.
+test('a resumed chain grows from the counted predecessor, in either order', () => {
+  const first = [at('r-a1', '10:00', 40000), at('r-a2', '10:01', 41000)]
+  const resumed = [
+    ...first,
+    { type: 'user', uuid: 'u-r-owner', timestamp: '2026-11-20T10:02:00Z', message: { content: big } },
+    at('r-b1', '10:03', 141000),
+    at('r-b2', '10:04', 142000),
+  ]
+  const [a, b] = over(parseSession(lines(...first)), parseSession(lines(...resumed)))
+  const forward = orchestratorMeasures([a, b])
+  assert.deepEqual(grown(forward), [2, 4, 40000, 142000, 102000, 2000])
+  assert.deepEqual(orchestratorMeasures([b, a]), forward)
+})
+
+test('adjoining windows over one session grow from its start to its close', () => {
+  const session = parseSession(lines(at('w-1', '10:00', 40000), at('w-2', '11:00', 60000)))
+  const head = { session, window: between('09:00', '10:30') }
+  const tail = { session, window: between('10:30', '12:00') }
+  for (const entries of [[head, tail], [tail, head]]) {
+    assert.deepEqual(grown(orchestratorMeasures(entries)), [2, 2, 40000, 60000, 20000, 20000])
+  }
+})
+
+test('a counted session with no new turn with usage leaves growth and unattributed unknown', () => {
+  const bare = (id, time) => ({
+    type: 'assistant',
+    uuid: 'u-' + id,
+    timestamp: `2026-11-20T${time}:00Z`,
+    message: { id, model: 'm', content: [] },
+  })
+  const alone = { session: parseSession(lines(bare('n-1', '15:00'))), window: day }
+  // The same after a counted predecessor: A's turns, then one turn without usage.
+  const first = at('p-1', '15:10', 1000)
+  const earlier = { session: parseSession(lines(first)), window: day }
+  const later = { session: parseSession(lines(first, bare('p-2', '15:20'))), window: day }
+  for (const entries of [[entryA, alone], [alone, entryA], [earlier, later], [later, earlier]]) {
+    const m = orchestratorMeasures(entries)
+    assert.deepEqual([m.sessions, m.growth, m.unattributed], [2, null, null])
+  }
 })
 
 test('a first in-window turn is compared with its predecessor outside the window', () => {

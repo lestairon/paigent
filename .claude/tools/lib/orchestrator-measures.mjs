@@ -238,12 +238,35 @@ function byContext(turns) {
   return turns.filter((t) => Number.isFinite(t.ctx)).sort((a, b) => (a.ts || 0) - (b.ts || 0))
 }
 
-// One counted session's growth and the part its items do not explain, or null when unknown.
-function growthOf(items, compacted) {
+// One counted session's growth and the part its items do not explain, or null when unknown. It runs
+// to the session's last new turn with usage from its first one, or from that turn's predecessor in
+// the session when an earlier entry counted the predecessor. `counted` holds the ids of the turns
+// counted so far; a predecessor is never one of this entry's new turns.
+function growthOf(items, session, counted, compacted) {
   const timed = byContext(items.turns)
   if (compacted || timed.length === 0) return null
-  const growth = timed[timed.length - 1].ctx - timed[0].ctx
+  const whole = byContext(objects(session.turns))
+  const prev = whole[whole.indexOf(timed[0]) - 1]
+  const start = prev && counted.has(prev.id) ? prev : timed[0]
+  const growth = timed[timed.length - 1].ctx - start.ctx
   return { growth, unattributed: growth - sum(Object.values(estimates(items)), (n) => n) }
+}
+
+// The times of an entry's first and last in-window turn; an entry with none sorts after the others.
+function turnSpan({ session, window }) {
+  const times = objects(session?.turns)
+    .map((t) => t.ts)
+    .filter((ts) => Number.isFinite(ts) && inWindow(ts, window?.from, window?.to))
+    .sort((a, b) => a - b)
+  return { first: times[0] ?? Number.MAX_VALUE, last: times[times.length - 1] ?? Number.MAX_VALUE }
+}
+
+// The entries by first, then last, in-window turn. Entries equal in both keep the order passed.
+function inTurnOrder(entries) {
+  return objects(entries)
+    .map((entry) => ({ entry, ...turnSpan(entry) }))
+    .sort((a, b) => a.first - b.first || a.last - b.last)
+    .map((x) => x.entry)
 }
 
 // Every counted item of the entries, each once, and the growth of each counted session.
@@ -256,13 +279,14 @@ function gather(entries) {
     turns: [], returns: [], printed: [], owner: [], advisorResults: [],
     growths: [], rewrites: rewrites(null),
   }
-  for (const { session, window } of objects(entries)) {
+  for (const { session, window } of inTurnOrder(entries)) {
     const inside = (ts) => inWindow(ts, window?.from, window?.to)
     const items = contribution(session, inside, seen)
     for (const [kind, list] of Object.entries(items)) all[kind].push(...list)
     if (items.turns.length === 0) continue
     addRewrites(all.rewrites, session, new Set(items.turns), window)
-    all.growths.push(growthOf(items, Array.isArray(session.compacts) && session.compacts.some(inside)))
+    const compacted = Array.isArray(session.compacts) && session.compacts.some(inside)
+    all.growths.push(growthOf(items, session, seen.turns, compacted))
   }
   return all
 }
@@ -299,10 +323,11 @@ function summarize(all) {
 }
 
 // `entries` is a list of { session, window }: a parseSession result and its own { from, to } as in
-// transcript-measures (none: the whole session). The result's `sessions` counts the entries that add
-// an in-window turn no earlier entry had. Growth and unattributed are the sums of those sessions'
-// own values, null when one of them has a compaction in its window or no turn with usage. Context
-// at start and close are those of the earliest and latest counted turn.
+// transcript-measures (none: the whole session). Entries are taken by their first, then last,
+// in-window turn. The result's `sessions` counts the entries that add an in-window turn no earlier
+// entry had. Growth and unattributed are the sums of those sessions' own values (see growthOf), null
+// when one of them has a compaction in its window or no new turn with usage. Context at start and
+// close are those of the earliest and latest counted turn.
 export function orchestratorMeasures(entries) {
   try {
     return summarize(gather(entries))
