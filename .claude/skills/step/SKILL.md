@@ -106,6 +106,9 @@ only what you print. Side questions about measures go to another session.
    from the repo root. Everything from here on (plan, ledger, backlog edits,
    commits) happens in that worktree, on that branch, and merges together.
    Every agent is told the worktree's absolute path and works only there.
+   A lane's worktree is cut only from a `main` on which every item its part
+   depends on (the proposal's `**Depends on:**`, mapped through `**Becomes:**`)
+   is `closed`; otherwise stop and report.
 2. In the worktree, create the item if section 1 found none.
 3. Spawn `planner` with the item path, the owner's request and the digest; for a
    child step (its item has `parent:`), also the parent's `split:` proposal path
@@ -184,7 +187,26 @@ approved before lanes existed (its children have no `parallel:`): make one commi
 on `main`, only after the owner's yes that names the pair, that adds the same
 `parallel:` line to both children before the second lane starts. After the edit,
 run `backlog-check.mjs --root <repo root>` (write mode, exit 0); the two items
-and `.claude/backlog.md` go in that commit.
+and `.claude/backlog.md` go in that commit. There is one worktree per lane, cut
+from a `main` that holds all its dependencies (2.1), and one cargo target
+directory per worktree: the default `<worktree>/target`. Never give two lanes
+one shared `CARGO_TARGET_DIR`. Two concurrent full checks are measured before
+the first pair that builds Rust: before the second lane of that pair starts its
+tasks, spawn `implementer` (`sonnet`) to run the plan's full check in both
+worktrees at once, each under `/usr/bin/time -v` and each with its own default
+target directory. It writes `lanes-build-measure.md` in the second lane's
+ledger: the wall time and peak resident memory of each run, the machine's total
+memory, and whether either failed for lack of memory. The runs fit when both
+pass and the sum of the two peaks is under 80% of total memory. Add one
+`## Evidence` line to the umbrella item: the date, `builds: concurrent` when
+they fit or `builds: serialized` when they do not, and a link to
+`lanes-build-measure.md`. Only under `builds: serialized`, every agent that runs
+a full check in either lane runs it under
+`flock <repo root>/.worktrees/.full-check.lock`, and its spawn prompt says so;
+the lock serializes only the builds. The measurement is done once per machine: a
+later pair reads the `builds:` line on its umbrella or on an earlier umbrella and
+does not measure again. Never measure while a paid run is live: the measurement
+waits.
 
 ## 3. Owner decisions
 
