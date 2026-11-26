@@ -28,8 +28,24 @@
 //   first. Inputs are lists or wrappers ({ lines } from readHistory, { rows } from readAttempts) that may carry a
 //   path; decisions and evidence take itemPath, History lines and attempts take ledgerPath (or the
 //   wrapper's path). source.line is the item line number where the reader gives one, else null.
+//
+// Summary row (summaryOf, spec 7.2): SUMMARY_ROW is the one switch, read only as the default of
+//   summaryOf's show option; show false gives hidden true and every other field empty. five lists
+//   did, found, differs, open, safe from summary (a step's readSummary object, or a task's
+//   taskSummary result { lines, reviewed, file }), 'not recorded' for a missing or empty key; each
+//   entry carries reviewed (the taskSummary flag; null for a step summary or none), as does the
+//   result. findings is, in order: for each { file, review } in findings whose review exists and
+//   whose verdict is not 'approved' (null counts), its review findings (kind 'review', with file),
+//   then, when that review has read false, one entry "findings not read: <file>" (kind 'unread',
+//   severity null); then the carried minors (kind 'carried', severity 'minor'): for a task, those
+//   whose task is n; else all. open and safe are overridden when that findings list is non-empty;
+//   the original text stays. decisions is decisionsFor(decisions, { kind, n }). children, for an
+//   idea, a criterion or a step with child summaries, is [{ id, did }] from each child's summary
+//   did line ('not recorded' when absent). questions passes the item's open questions through as
+//   { text, sections }. A missing review (null) adds nothing.
 
 import { TASK_RUNGS, STEP_RUNGS, rollUp } from './unit-ladder.mjs'
+import { decisionsFor } from './unit-record.mjs'
 
 const isObj = (x) => x !== null && typeof x === 'object'
 const str = (x) => (typeof x === 'string' ? x : null)
@@ -175,5 +191,75 @@ export function historyOf(arg) {
     return [...entries.map(({ at, ...e }) => e), ...undated]
   } catch {
     return []
+  }
+}
+
+export const SUMMARY_ROW = true
+
+const FIVE = ['did', 'found', 'differs', 'open', 'safe']
+const NOT_RECORDED = 'not recorded'
+const textOf = (x) => (typeof x === 'string' && x.trim() !== '' ? x : NOT_RECORDED)
+const HIDDEN = () => ({ hidden: true, reviewed: null, five: [], children: [], decisions: [], findings: [], questions: [] })
+const FALLBACK = () => ({
+  hidden: false, reviewed: null, children: [], decisions: [], findings: [], questions: [],
+  five: ['did', 'found', 'differs', 'open', 'safe'].map((key) => ({ key, text: 'not recorded', overridden: false, reviewed: null })),
+})
+
+function openFindings(reviews) {
+  const out = []
+  for (const r of Array.isArray(reviews) ? reviews : []) {
+    if (!isObj(r) || !isObj(r.review)) continue
+    const { review } = r
+    if (review.verdict === 'approved') continue
+    const file = str(r.file)
+    for (const f of Array.isArray(review.findings) ? review.findings : []) {
+      if (!isObj(f) || typeof f.text !== 'string') continue
+      out.push({ kind: 'review', severity: SEVERITIES.includes(f.severity) ? f.severity : null, text: f.text, check: str(f.check), file })
+    }
+    if (review.read === false) {
+      out.push({ kind: 'unread', severity: null, text: 'findings not read: ' + (file ?? NOT_RECORDED), check: null, file })
+    }
+  }
+  return out
+}
+
+function carriedFor(carried, kind, n) {
+  const list = (Array.isArray(carried) ? carried : []).filter((c) => isObj(c) && typeof c.text === 'string')
+  const mine = kind === 'task' ? list.filter((c) => Number.isInteger(n) && c.task === n) : list
+  return mine.map((c) => ({
+    kind: 'carried', severity: 'minor', text: c.text, check: null, file: null,
+    task: Number.isInteger(c.task) ? c.task : null, line: Number.isInteger(c.line) ? c.line : null,
+  }))
+}
+
+export function summaryOf(arg, opts) {
+  try {
+    const show = isObj(opts) && Object.hasOwn(opts, 'show') && opts.show !== undefined ? opts.show : SUMMARY_ROW
+    if (!show) return HIDDEN()
+    const { kind, n, summary, childSummaries, decisions, findings, carried, questions } = isObj(arg) ? arg : {}
+    const fromTask = isObj(summary) && isObj(summary.lines)
+    const lines = fromTask ? summary.lines : isObj(summary) ? summary : {}
+    const reviewed = fromTask && typeof summary.reviewed === 'boolean' ? summary.reviewed : null
+    const open = [...openFindings(findings), ...carriedFor(carried, kind, n)]
+    const five = FIVE.map((key) => ({
+      key, text: textOf(lines[key]), overridden: (key === 'open' || key === 'safe') && open.length > 0, reviewed,
+    }))
+    const kids = Array.isArray(childSummaries) ? childSummaries.filter(isObj) : []
+    const parentKind = kind === 'idea' || kind === 'criterion' || (kind === 'step' && kids.length > 0)
+    const children = parentKind
+      ? kids.map((c) => {
+        const s = isObj(c.summary) ? (isObj(c.summary.lines) ? c.summary.lines : c.summary) : {}
+        return { id: str(c.id) ?? NOT_RECORDED, did: textOf(s.did) }
+      })
+      : []
+    const qs = (Array.isArray(questions) ? questions : [])
+      .filter((q) => isObj(q) && typeof q.text === 'string')
+      .map((q) => ({ text: q.text, sections: Array.isArray(q.sections) ? q.sections.filter((s) => typeof s === 'string') : [] }))
+    return {
+      hidden: false, reviewed, five, children,
+      decisions: decisionsFor(decisions, { kind, n }), findings: open, questions: qs,
+    }
+  } catch {
+    return FALLBACK()
   }
 }
