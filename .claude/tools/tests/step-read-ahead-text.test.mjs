@@ -3,6 +3,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { read, skill, impl, rev, planner, section, contract, fill } from './step-unit-text.test.mjs'
+import { readAttempts } from '../lib/ledger-blocks.mjs'
+import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 
 const spec = read('../../../docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md')
 const flat = (s) => s.replace(/\s+/g, ' ')
@@ -99,4 +101,52 @@ test('the Note check comes after the Summary check fenced block', () => {
 test('reviewer.md You receive mentions the note path', () => {
   const recv = flat(section(rev, '**You receive**', '**Graph first.**'))
   assert.ok(recv.includes('note'), 'note')
+})
+
+const sec4 = flat(section(skill, '## 4. Tasks', '## 5.'))
+const item1 = section(sec4, '1. `task-brief', '2. Spawn')
+const item2 = section(sec4, '2. Spawn', '3. `changes_requested`')
+const attempts4 = section(sec4, '**Attempts.**', '**At the cap.**')
+
+test('section 4 item 1 passes the note with its fate and names the note path', () => {
+  assert.ok(item1, 'item 1')
+  for (const w of ['task-<N+1>-prep.md', 'never pass a note whose review has not returned', 'discarded', 'stale', 'commit range']) {
+    assert.ok(item1.includes(w), w)
+  }
+})
+
+test('section 4 item 2 gives the reviewer the note path to check', () => {
+  assert.ok(item2, 'item 2')
+  for (const w of ['note', '**Note check.**']) assert.ok(item2.includes(w), w)
+})
+
+test('section 4 Attempts example rows carry each prep fate and the readers count them', () => {
+  assert.ok(attempts4, '**Attempts.** paragraph')
+  const header = '| task | try | kind | fault | prep | why |'
+  const rows = ['used', 'stale', 'discarded'].map((p) => '| T<n> | 1 | first | — | ' + p + ' | <why> (task-<n>-review.md) |')
+  for (const [i, row] of rows.entries()) {
+    assert.ok(attempts4.includes('`' + row + '`'), row)
+    const r = readAttempts(header + '\n' + fill(row))
+    assert.equal(r.unreadable, 0)
+    assert.equal(r.rows.length, 1)
+    assert.equal(r.rows[0].kind, 'first')
+    assert.equal(r.rows[0].try, 1)
+    assert.equal(r.rows[0].prep, ['used', 'stale', 'discarded'][i])
+  }
+  const progress = '## Attempts\n\n' + header + '\n|---|---|---|---|---|---|\n' + rows.map((row, i) => fill(row).replace('T3', 'T' + (i + 2))).join('\n') + '\n'
+  const m = ledgerMeasures({ progress, reviews: [], reports: [] })
+  assert.equal(m.attempts.unreadable, 0)
+  assert.deepEqual(m.attempts.prep, { used: 1, stale: 1, discarded: 1 })
+  assert.ok(attempts4.includes('T<N+1> prep discarded'), 'History line form')
+})
+
+test('section 4 says the allowed tools leave out SendMessage', () => {
+  assert.ok(!sec4.includes('has no `SendMessage`'))
+  assert.ok(sec4.includes("`/step`'s allowed tools leave out `SendMessage`"))
+})
+
+test('the History paragraph still names prep discarded', () => {
+  const para = skill.split('\n\n').find((p) => p.includes('The events: plan revision'))
+  assert.ok(para, 'History paragraph')
+  assert.ok(flat(para).includes('prep discarded'))
 })
