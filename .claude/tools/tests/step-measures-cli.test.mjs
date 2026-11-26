@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { mkdtempSync, cpSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defaultTranscripts, render } from '../step-measures.mjs'
 
@@ -24,7 +27,10 @@ test('match selects only the named worktree; the S990 planner is not selected', 
   assert.match(r.stdout, /^- reviewer: /m)
   assert.doesNotMatch(r.stdout, /planner/)
   assert.match(r.stdout, /transcripts: 2/)
-  assert.equal(lines.filter(Boolean).at(-1), '- not recorded yet: summary errors and summary cost (P4), read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)')
+  assert.equal(lines.filter(Boolean).at(-1), '- not recorded yet: read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)')
+  assert.match(r.stdout, /^- orchestrator: 1 sessions, 2 turns, 1 wait-only /m)
+  assert.match(r.stdout, /^- summaries: \d+ errors \(safe \d+\); /m)
+  assert.match(r.stdout, /^- history: \d+ task fix rounds, \d+ branch fix waves, \d+ reports lost$/m)
 })
 
 test('json parses; evidence is one line', () => {
@@ -32,6 +38,29 @@ test('json parses; evidence is one line', () => {
   const e = run(...base, '--match', '.worktrees/S99-demo', '--evidence')
   assert.equal(e.stdout.trim().split('\n').length, 1)
   assert.match(e.stdout, /^measures: 2 agents, /)
+  assert.match(e.stdout, /^measures: 2 agents, actions\/turn implementer [\d.]+, reviewer [\d.]+, /)
+  assert.ok(e.stdout.includes('orchestrator 1 wait-only of 2 turns'))
+  const j = JSON.parse(run(...base, '--match', '.worktrees/S99-demo', '--json').stdout)
+  assert.equal(typeof j.orchestrator, 'object')
+  assert.notEqual(j.orchestrator, null)
+  assert.equal(j.orchestrator.turns, 2)
+})
+
+test('all counts the turn before the step', () => {
+  assert.match(run(...base, '--all').stdout, /^- orchestrator: 1 sessions, 3 turns, 1 wait-only /m)
+})
+
+test('a transcripts root with no session file says the orchestrator is not recorded', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'step-measures-'))
+  try {
+    cpSync(join(T, 'sess-a'), join(dir, 'sess-a'), { recursive: true })
+    const r = run('--from', '2026-11-20', '--to', '2026-11-20', '--transcripts', dir, '--ledger', L, '--match', '.worktrees/S99-demo')
+    assert.equal(r.status, 0)
+    assert.match(r.stdout, /^- orchestrator: not recorded \(no session transcript\)$/m)
+    assert.match(run('--from', '2026-11-20', '--to', '2026-11-20', '--transcripts', dir, '--ledger', L, '--match', '.worktrees/S99-demo', '--evidence').stdout, /, orchestrator n\/a$/m)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('a prefix of the name matches neither S99-demo nor S990-other', () => {

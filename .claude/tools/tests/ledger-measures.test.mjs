@@ -42,3 +42,105 @@ test('never throws', () => {
   assert.doesNotThrow(() => ledgerMeasures({}))
   assert.doesNotThrow(() => ledgerMeasures())
 })
+
+const noSummaries = { errors: 0, safeErrors: 0, tokens: 0, stepTokens: null }
+const noHistory = { taskFixRounds: 0, branchFixWaves: 0, reportsLost: 0, unreadable: 0 }
+
+test('summary errors are the list lines of reviews', () => {
+  const review = [
+    '- summary open: x — check: soft',
+    '  * summary safe: y — check: soft',
+    'summary open: no list marker',
+    '- **[Important] summary open: resolved in a re-review** — ADDRESSED',
+    '## Summary',
+    'open: none',
+  ].join('\n')
+  const m = ledgerMeasures({ reviews: [review] })
+  assert.equal(m.summaries.errors, 2)
+  assert.equal(m.summaries.safeErrors, 1)
+})
+
+test('summary errors: bullets, leading spaces, every key, one per line, reviews only', () => {
+  const line = '- summary safe: z — check: soft'
+  const m = ledgerMeasures({
+    progress: line,
+    reports: [line],
+    reviews: [
+      '* summary did: a\n   - summary found: b. summary safe: c',
+      '- summary differs: d\r\n- Summary check: open: was wrong',
+    ],
+  })
+  assert.equal(m.summaries.errors, 3)
+  assert.equal(m.summaries.safeErrors, 0)
+})
+
+test('summary tokens: every Summary block of progress, reports and reviews, rounded once', () => {
+  // Characters per block: 18, then 20 and 18, then 21; 77 / 3.6 = 21.39.
+  const m = ledgerMeasures({
+    progress: '## Summary\ndid: a\n',
+    reports: ['## Summary\nfound: bb\n# next\nnot counted\n## Summary\nsafe: x'],
+    reviews: ['not counted\n## Summary\nopen: none'],
+  })
+  assert.equal(m.summaries.tokens, 21)
+})
+
+const COST_HEADER = '| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n'
+
+test('step tokens: the tokens cells of the cost table, up to its end', () => {
+  const progress = '## Cost\n' + COST_HEADER +
+    '| Plan | planner | opus | 228,959 | — |\n' +
+    '| T1 | implementer | sonnet | 1000 | 32s |\n' +
+    '| T2 | implementer | sonnet | ~500 | 32s |\n' +
+    '| T3 | implementer | sonnet | — | 32s |\n' +
+    '| T4 | implementer | sonnet | | 32s |\n' +
+    '\n' +
+    '| T5 | implementer | sonnet | 7000 | 32s |\n'
+  assert.equal(ledgerMeasures({ progress }).summaries.stepTokens, 229959)
+})
+
+test('step tokens: every cost table is summed; reviews and reports are not read', () => {
+  const table = COST_HEADER + '| T1 | implementer | sonnet | 10 | 1s |\n'
+  const m = ledgerMeasures({ progress: table + 'text\n' + table, reports: [table], reviews: [table] })
+  assert.equal(m.summaries.stepTokens, 20)
+})
+
+test('step tokens: null without a cost table, 0 with one that has no readable row', () => {
+  const row = '| T1 | implementer | sonnet | 10 | 1s |'
+  assert.equal(ledgerMeasures({ progress: row }).summaries.stepTokens, null)
+  assert.equal(ledgerMeasures({ progress: COST_HEADER }).summaries.stepTokens, 0)
+})
+
+test('history counts', () => {
+  const progress = [
+    '## History',
+    '- 2026-11-25 10:00 T3 fix 2: fault context (task-3-review.md)',
+    '- 2026-11-25 T4 fix round: review (task-4-review.md)',
+    '- 2026-11-25 T3 re-specified at the fix-round cap: why',
+    '- 2026-11-25 T3 escalation: fix round moved to opus',
+    '- 2026-11-25 11:00 branch fix wave 1: corrected after branch review: what',
+    '- 2026-11-25 T5 report lost: impl-T5-1.done (task-5-report.md)',
+    '- 2026-11-25 branch report lost: rev-branch-0.done (branch-review.md)',
+    '- 2026-11-25 branch fix wave 2 report lost: impl-branch-2.done (task-1-report.md)',
+    '- 2026-11-25 T6 catch-up: after a report lost earlier',
+    'not a History line',
+    '',
+    '## Notes',
+    '- 2026-11-25 T9 fix round: outside the History block',
+  ].join('\n')
+  assert.deepEqual(ledgerMeasures({ progress }).history, {
+    taskFixRounds: 2, branchFixWaves: 1, reportsLost: 3, unreadable: 1,
+  })
+})
+
+test('new keys are zero without input', () => {
+  const m = ledgerMeasures(undefined)
+  assert.deepEqual(m.summaries, noSummaries)
+  assert.deepEqual(m.history, noHistory)
+})
+
+test('the catch-all result has the new keys', () => {
+  const m = ledgerMeasures({ get progress() { throw new Error('unreadable') } })
+  assert.deepEqual(m.summaries, noSummaries)
+  assert.deepEqual(m.history, noHistory)
+  assert.deepEqual(m.summary, { present: false })
+})

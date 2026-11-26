@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -46,10 +46,28 @@ is not read as cost and a stray line inside the History block is counted unreada
 `- <YYYY-MM-DD> <HH:MM> <unit> <event>: <why> (<source file>)`, leaving out HH:MM when
 the time is unknown, the unit a task (`T3`), `plan rev <n>` or `branch`. The events: plan revision, fix
 round, escalation (a model tier up), re-specify or split, prep discarded, catch-up,
-owner stop; one line each, written when you act (no hook writes history). Commit each
+owner stop, report lost (section 4's spawn-and-wait paragraph); one line each, written when you act (no hook writes history). Commit each
 plan revision on its own, the plan file only, with a message saying why; the ledger
 itself is committed at close-out (section 6). The digest shows the last line for a step
 in flight.
+
+**Resume and printing.** When a session picks up a step already in flight (a new
+session, after `/clear` or after a compaction), run
+`node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs --ledger <ledger dir>` and act on
+its lines. When it says `next: branch review` or `next: close-out`, list the
+`<ledger>/.markers/` directory (names only) before you spawn a branch review or a branch
+fix wave: a `rev-branch-<w>` or `impl-branch-<w>` marker may already be waiting, and the
+digest cannot show it; if one is there, act on it as **Spawn and wait.** says
+instead of spawning again. For any marker found this way or shown by the digest, pass
+spawn-wait as `--since` the mtime of the newest earlier marker for the
+same task or wave (a marker with the same `-T<n>-` or `-branch-` stem and a lower try or
+wave number), or 0 when there is none: read an mtime with `stat -c %Y <marker>` (whole seconds) and
+multiply by 1000, which gives `--since` in whole epoch ms. Never print into your context a memory file, a directory listing
+(that one listing excepted), a whole report or review, a diff, or a prompt template or skill
+section you have already read: keep such text in a script variable, fill a template inside
+the script, and return only a path, a count or the one line you need. Read a report or review
+when a ruling, a concern or close-out needs it; agents keep their full context, so this limits
+only what you print. Side questions about measures go to another session.
 
 ## 1. Premise (read-only, on the current checkout)
 
@@ -179,7 +197,8 @@ For each task, in order:
    is unchanged; never pass a summary whose review has not returned. `BLOCKED` or `DONE_WITH_CONCERNS`: handle it as that
    skill says; a block it cannot clear stops the step.
 2. Spawn `reviewer` with the plan path, task number, commit range, the
-   implementer's report path and the digest.
+   implementer's report path and the implementer's `## Summary` (the last block
+   of its report), and the digest.
 3. `changes_requested` (as the reviewer wrote it or as **Hard checks.** makes it), or any `critical` or `important`: a fix round (implementer
    with the findings, then a scoped re-review). At most 3 fix rounds per task;
    past that, **At the cap.** applies. `pinned_values_unplanned` not empty is a blocker.
@@ -238,7 +257,7 @@ reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-spe
 `## Attempts` and `## History`. One fallback per task: a second failure at the
 cap stops the step. A block only the owner can clear still stops the step.
 
-**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader); the re-review appends the reviewed lines to that task's `task-<N>-review.md`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
+**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader); the re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.
@@ -251,12 +270,52 @@ inherits yours. The agent file's `model:` is only a default.
 A task that needs a third fix round moves up a tier for that round. Never
 `fable` unless the owner asks.
 
+**Spawn and wait.** Every implementer and reviewer spawn in sections 4 and 5
+names a marker `<ledger>/.markers/<name>` in its prompt, which the agent writes
+as its very last action. Names are unique per spawn and never reused, because a
+marker left by an earlier spawn would end a new wait at once:
+`impl-T<n>-<try>.done` and `rev-T<n>-<try>.done` for a task, and for the
+branch `rev-branch-<w>.done` (`w` 0 for the branch review, then the fix wave's
+number for its re-review) and `impl-branch-<w>.done` (fix waves from 1). Never
+name a marker that already exists under `<ledger>/.markers/`: a spawn whose name
+is taken (a re-spawn after `LOST`, a re-review after one) takes the next
+`<try>` or `<w>` that is not there yet. In the same script as the Agent call, take
+`Date.now()` before it, keep the Agent call's result in a variable, then await
+`node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs --marker <path> --report <report or review path> --since <that time>`
+with `.nothrow()` and `.timeout(600000)`, so that exit 1 or 3 does not throw the
+Agent call's result away, and return only its line, plus that result when it is
+not `async_launched` (the hand-back shape: that result is the return). For an
+`impl-branch-<w>` spawn the `--report` is the one **Fix waves.** names: the report of
+the lowest-numbered task whose files the fix names, or the last task's report
+when it names none. For a `rev-branch-<w>` spawn with w >= 1 the `--report` is the
+`task-<N>-review.md` of that same task, the file its re-review appends to (see **Fix waves.**). Act on that line with the return (the notification's or the
+hand-back's), whichever comes first; a notification for a spawn you have already
+acted on is not acted on again and needs no `Poll`. On exit 3 (still waiting),
+run spawn-wait again with the same `--since`, not `Poll`: that time is already in
+the first script's code. On exit 2 (usage error) the call is wrong: fix the call
+and run it again; it is not `LOST` and never gets a report lost line. On
+`exitCode` null (the shell moved it to the background) or a refused command, one
+`Poll`. On `LOST` (the marker came but the report or review file has no
+`## Summary` written since the spawn), write the History line
+`- <YYYY-MM-DD> <HH:MM> T<n> report lost: <marker> (<report>)` (unit `branch` for a
+branch spawn) and spawn the same role fresh, as a fix round would. This text
+assumes that the orchestrator's cache lasts the whole in-script wait (A4) and,
+for its cost claim only, that the agent's notification may arrive in the same
+turn as the script's result (A1). The planner and the saboteur are spawned and
+awaited as before.
+
 ## 5. Whole-branch review
 
 Skip for a one-task plan.
 
 1. `review-package <plan> <branch base> HEAD`, then spawn `reviewer` (`opus`) on
-   the whole range. Findings go through the fix loop of section 4.
+   the whole range with the plan path, the range, the package path, the ledger
+   directory, the digest and the marker `<ledger>/.markers/rev-branch-0.done`
+   (the next free `<w>` if that name is taken, as **Spawn and wait.** says), told
+   to read every task's reviewed summary as `reviewer.md`'s **Branch review.**
+   says and to return its full contract: `verdict`, `full_check`, `critical`,
+   `important`, `minor`, `pinned_values_unplanned`, `fault`, `summary`.
+   Findings go through the fix loop of section 4.
 2. If the range changes `crates/world-core/src/ledger*`, Spark metering or the
    state hash, spawn `saboteur` with the plan path, range and digest. A
    surviving mutant is a finding: a test is added for it, through the fix loop.
@@ -347,4 +406,8 @@ the old commit a minute after the merge, re-index.
 
 To the owner, briefly: what changed (commit range), the rulings and their cost
 if wrong, the minors deferred, and the ledger path.
-Ask the owner: "could you follow this step from its unit pane?" and record the yes or no in the Measures block.
+Ask the owner: "could you follow this step from the backlog view as it is now (its ledger page, summaries and rungs)?" Section 8 runs after the merge, so record the
+answer on `main`: set the `- owner:` line under the ledger's `## Measures` block, add the
+answer to this step's `## Evidence` line on the item, run
+`backlog-check.mjs --root <repo root>` (write mode), and commit the ledger, the item and
+`.claude/backlog.md` together on `main` with the message `backlog(<id>): owner answer`.

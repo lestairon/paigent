@@ -5,8 +5,9 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { pathToFileURL } from 'node:url'
-import { measureFile, rollUp, REWRITE_CAUSES } from './lib/transcript-measures.mjs'
+import { measureFile, rollUp, inWindow, REWRITE_CAUSES } from './lib/transcript-measures.mjs'
 import { ledgerMeasures } from './lib/ledger-measures.mjs'
+import { parseSession, stepStart, orchestratorMeasures } from './lib/orchestrator-measures.mjs'
 
 export const USAGE = [
   'usage: step-measures.mjs --from <date|ISO> --ledger <dir> (--match <.worktrees/<id>-<slug>> | --all)',
@@ -99,17 +100,61 @@ function agentType(jsonl) {
   }
 }
 
+function isDir(p) {
+  try {
+    return statSync(p).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+// The time of a transcript's first turn inside the window, else null.
+function firstTurn(text, from, to) {
+  const times = parseSession(text).turns.map((t) => t.ts).filter((ts) => inWindow(ts, from, to))
+  return times.length > 0 ? Math.min(...times) : null
+}
+
+// files: the kept subagent measures, each with firstTurn (its first in-window turn time).
+// sessions: the <transcripts>/<session>.jsonl paths that exist, of every session directory with a
+// kept subagent file; with --all, every such root file with a turn in the window.
 export function collect(opts) {
   const files = []
-  for (const sess of list(opts.transcripts, () => true)) {
+  const sessions = []
+  const sessionFile = (dir) => dir + '.jsonl'
+  for (const sess of list(opts.transcripts, () => true).filter(isDir)) {
+    let kept = false
     for (const f of list(join(sess, 'subagents'), (n) => n.endsWith('.jsonl'))) {
-      const m = measureFile(readText(f), agentType(f), { from: opts.fromMs, to: opts.toMs })
+      const text = readText(f)
+      const m = measureFile(text, agentType(f), { from: opts.fromMs, to: opts.toMs })
       if (!m.inWindow) continue
       if (!opts.all && !matches(m.firstUserText, opts.match)) continue
-      files.push(m)
+      files.push({ ...m, firstTurn: firstTurn(text, opts.fromMs, opts.toMs) })
+      kept = true
+    }
+    if (kept && !opts.all && existsSync(sessionFile(sess))) sessions.push(sessionFile(sess))
+  }
+  if (opts.all) {
+    for (const p of list(opts.transcripts, (n) => n.endsWith('.jsonl'))) {
+      if (!isDir(p) && firstTurn(readText(p), opts.fromMs, opts.toMs) !== null) sessions.push(p)
     }
   }
-  return files
+  return { files, sessions }
+}
+
+// The orchestrator measures of the session files, or null when there is none. With --match every
+// session's window starts at one step start: the earliest turn of any session whose own REPL code
+// names the match path, else the first kept subagent turn; so files of one resumed chain share it.
+export function orchestratorOf(paths, files, opts) {
+  if (paths.length === 0) return null
+  const parsed = paths.map((p) => parseSession(readText(p)))
+  let from = opts.fromMs
+  if (!opts.all) {
+    const marks = parsed.map((s) => stepStart(s, opts.match)).filter((ts) => ts !== null)
+    const subagent = files.map((f) => f.firstTurn).filter((ts) => ts !== null)
+    const start = marks.length > 0 ? Math.min(...marks) : subagent.length > 0 ? Math.min(...subagent) : from
+    from = Math.max(from, start)
+  }
+  return orchestratorMeasures(parsed.map((session) => ({ session, window: { from, to: opts.toMs } })))
 }
 
 export function readLedger(dir) {
@@ -128,20 +173,39 @@ function kv(o) {
   return Object.entries(o).map(([a, b]) => a + ' ' + b).join(', ')
 }
 
-export function render(rollup, ledger, win, mode, transcripts = 0) {
+const m = (n) => (n / 1e6).toFixed(1)
+const kn = (n) => (n === null || n === undefined ? 'n/a' : k(n) + 'k')
+
+function orchestratorLine(o) {
+  if (!o) return '- orchestrator: not recorded (no session transcript)'
+  const rw = REWRITE_CAUSES.reduce((t, c) => ({ events: t.events + o.rewrites[c].events, tokens: t.tokens + o.rewrites[c].tokens }), { events: 0, tokens: 0 })
+  return '- orchestrator: ' + o.sessions + ' sessions, ' + o.turns + ' turns, ' + o.waitOnly + ' wait-only (' + m(o.waitReads) +
+    'M reads), returns ' + o.returns + ' (' + k(o.returnTokens) + 'k tok), printed ' + k(o.printedTokens) + 'k tok, advisor ' +
+    o.advisor.calls + ' calls (ctx ' + kn(o.advisor.ctxMin) + '-' + kn(o.advisor.ctxMax) + '), context ' + kn(o.contextStart) +
+    ' to ' + kn(o.contextClose) + ', unattributed growth ' + kn(o.unattributed) + ' (thinking ' + k(o.thinking) + 'k), re-writes ' +
+    rw.events + ' (' + k(rw.tokens) + "k tok; gap 5m-1h " + o.rewrites['gap 5m-1h'].events + ')'
+}
+
+function summariesLine(s) {
+  const pct = s.stepTokens ? (100 * s.tokens / s.stepTokens).toFixed(1) + '%' : 'n/a'
+  return '- summaries: ' + s.errors + ' errors (safe ' + s.safeErrors + '); ' + k(s.tokens) + 'k tok of ' + kn(s.stepTokens) +
+    ' step tokens (' + pct + ')'
+}
+
+export function render(rollup, ledger, win, mode, transcripts = 0, orchestrator = null) {
   const lm = ledgerMeasures(ledger)
   const types = Object.entries(rollup.byType)
   const sum = (f) => types.reduce((n, [, s]) => n + f(s), 0)
   const rewriteEvents = sum((s) => REWRITE_CAUSES.reduce((n, c) => n + s.rewrites[c].events, 0))
   if (mode === 'json') {
-    return JSON.stringify({ window: { from: iso(win.from), to: iso(win.to) }, transcripts, ...rollup, ledger: lm })
+    return JSON.stringify({ window: { from: iso(win.from), to: iso(win.to) }, transcripts, ...rollup, ledger: lm, orchestrator })
   }
   if (mode === 'evidence') {
     const att = lm.attempts ? lm.attempts.rows : 'not recorded'
-    const apt = sum((s) => s.actions)
-    const mt = sum((s) => s.modelTurns)
-    return 'measures: ' + sum((s) => s.files) + ' agents, ' + (mt > 0 ? +(apt / mt).toFixed(2) : 'n/a') +
-      ' actions/turn, ' + rewriteEvents + ' re-writes, attempts ' + att
+    const perType = types.map(([t, s]) => t + ' ' + v(s.actionsPerTurn)).join(', ')
+    const orch = orchestrator ? orchestrator.waitOnly + ' wait-only of ' + orchestrator.turns + ' turns' : 'n/a'
+    return 'measures: ' + sum((s) => s.files) + ' agents, actions/turn ' + (perType || 'n/a') + ', ' + rewriteEvents +
+      ' re-writes, attempts ' + att + ', orchestrator ' + orch
   }
   const out = ['## Measures', '- window: ' + iso(win.from) + ' .. ' + iso(win.to) + '; transcripts: ' + transcripts]
   for (const [t, s] of types) {
@@ -150,6 +214,7 @@ export function render(rollup, ledger, win, mode, transcripts = 0) {
       ' actions/turn, ' + v(s.innerPerScript) + ' inner/script; scripts 0/1/2-3/4+: ' +
       b['0'] + '/' + b['1'] + '/' + b['2-3'] + '/' + b['4+'])
   }
+  out.push(orchestratorLine(orchestrator))
   const all = { scripts: 0, zero: 0, helper: 0, tool: 0, none: 0 }
   const rw = Object.fromEntries(REWRITE_CAUSES.map((c) => [c, { events: 0, tokens: 0 }]))
   for (const [, s] of types) {
@@ -171,7 +236,10 @@ export function render(rollup, ledger, win, mode, transcripts = 0) {
     ? f.tagged + ' tagged (rule id ' + f.withRuleId + ', rule none ' + f.ruleNone + '; check hard ' + f.checkHard + ', soft ' + f.checkSoft + ')'
     : 'not recorded'))
   out.push('- concerns: ' + lm.concerns.withConcerns + ' of ' + lm.concerns.reports + ' reports')
-  out.push('- not recorded yet: summary errors and summary cost (P4), read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)')
+  out.push(summariesLine(lm.summaries))
+  const h = lm.history
+  out.push('- history: ' + h.taskFixRounds + ' task fix rounds, ' + h.branchFixWaves + ' branch fix waves, ' + h.reportsLost + ' reports lost')
+  out.push('- not recorded yet: read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)')
   return out.join('\n')
 }
 
@@ -188,10 +256,11 @@ export function main(argv, env = {}) {
       return { code: 2, err: 'unreadable directory: ' + d + '\n' + USAGE }
     }
   }
-  const files = collect(o)
+  const { files, sessions } = collect(o)
   if (files.length === 0) return { code: 1, out: 'not recorded: no transcripts matched' }
   const mode = o.json ? 'json' : o.evidence ? 'evidence' : 'text'
-  return { code: 0, out: render(rollUp(files), readLedger(o.ledger), { from: o.fromMs, to: o.toMs }, mode, files.length) }
+  const win = { from: o.fromMs, to: o.toMs }
+  return { code: 0, out: render(rollUp(files), readLedger(o.ledger), win, mode, files.length, orchestratorOf(sessions, files, o)) }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

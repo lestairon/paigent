@@ -1,8 +1,18 @@
 // Counts over a step ledger's progress file, review files and reports. Pure, never throws.
-import { readAttempts, readSummary, ATTEMPTS_HEADER } from './ledger-blocks.mjs'
+// summaries: errors are the "- summary <key>:" list lines of reviews; tokens are the characters of
+// every "## Summary" block (heading and lines, joined by newlines) in all three, / 3.6, rounded once;
+// stepTokens sums the tokens cells of the cost tables in progress, null when there is none.
+// history: counts over the "## History" lines of progress.
+import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER } from './ledger-blocks.mjs'
 
 const RULE = /\brule:\s*(R\d+|none)\b/
 const CHECK = /\bcheck:\s*(hard|soft)\b/
+const SUMMARY_ERROR = /^\s*[-*]\s+summary (did|found|differs|open|safe):/
+const COST_HEADER = /^\|\s*step\s*\|\s*agent\s*\|\s*model\s*\|\s*tokens\s*\|\s*duration\s*\|\s*$/i
+const TASK_FIX = /^T\d+ fix(?: round| \d+)?\b/
+const BRANCH_FIX_WAVE = /^branch fix wave \d+:/
+const REPORT_LOST = /^(?:T\d+|plan rev \d+|branch(?: fix wave \d+)?) report lost\b/
+const CHARS_PER_TOKEN = 3.6
 
 const strs = (v) => (Array.isArray(v) ? v.map((x) => String(x ?? '')) : [])
 
@@ -41,6 +51,45 @@ function findingsOf(reviews) {
   return any ? f : null
 }
 
+function summaryErrorsOf(reviews) {
+  const keys = reviews.flatMap((t) => t.split(/\r?\n/)).flatMap((l) => SUMMARY_ERROR.exec(l)?.[1] ?? [])
+  return { errors: keys.length, safeErrors: keys.filter((k) => k === 'safe').length }
+}
+
+function summaryTokensOf(texts) {
+  const blocks = texts.flatMap((t) => blockSections(t, 'Summary'))
+  const chars = blocks.reduce((n, lines) => n + ['## Summary', ...lines].join('\n').length, 0)
+  return Math.round(chars / CHARS_PER_TOKEN)
+}
+
+function stepTokensOf(progress) {
+  let total = null
+  let inTable = false
+  for (const line of progress.split(/\r?\n/)) {
+    if (COST_HEADER.test(line)) {
+      total ??= 0
+      inTable = true
+      continue
+    }
+    if (!line.startsWith('|')) inTable = false
+    if (!inTable) continue
+    const cell = (line.split('|')[4] ?? '').trim().replaceAll(',', '')
+    if (/^\d+$/.test(cell)) total += Number(cell)
+  }
+  return total
+}
+
+function historyOf(progress) {
+  const { lines, unreadable } = readHistory(progress)
+  const count = (re) => lines.filter((l) => re.test(l.text)).length
+  return {
+    taskFixRounds: count(TASK_FIX),
+    branchFixWaves: count(BRANCH_FIX_WAVE),
+    reportsLost: count(REPORT_LOST),
+    unreadable,
+  }
+}
+
 export function ledgerMeasures(input) {
   try {
     const progress = String(input?.progress ?? '')
@@ -51,8 +100,21 @@ export function ledgerMeasures(input) {
       findings: findingsOf(reviews),
       concerns: { reports: reports.length, withConcerns: reports.filter((r) => r.includes('DONE_WITH_CONCERNS')).length },
       summary: { present: readSummary(progress) !== null },
+      summaries: {
+        ...summaryErrorsOf(reviews),
+        tokens: summaryTokensOf([progress, ...reports, ...reviews]),
+        stepTokens: stepTokensOf(progress),
+      },
+      history: historyOf(progress),
     }
   } catch {
-    return { attempts: null, findings: null, concerns: { reports: 0, withConcerns: 0 }, summary: { present: false } }
+    return {
+      attempts: null,
+      findings: null,
+      concerns: { reports: 0, withConcerns: 0 },
+      summary: { present: false },
+      summaries: { errors: 0, safeErrors: 0, tokens: 0, stepTokens: null },
+      history: { taskFixRounds: 0, branchFixWaves: 0, reportsLost: 0, unreadable: 0 },
+    }
   }
 }
