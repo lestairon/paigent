@@ -51,6 +51,26 @@ Each part should land at 5–10 tasks; state, per part, which clauses apply. A c
 - tasks as `### Task N: <title>`, numbered from 1 without gaps, each with `**Files:**` (Create, Modify, Test), `**Interfaces:**` (Consumes, Produces) and `- [ ] **Step N: …**` steps whose last step is the commit, with the commit message.
 The orchestrator runs `validate-plan.mjs` on your plan and sends the findings back once; match the plan format exactly.
 
+**What validate-plan checks.** Write the whole draft against this list. Plan (`validate-plan.mjs <plan>`):
+- `header-goal` — no `**Goal:**` line; `header-spec` — no `**Spec:**` line;
+- `header-backlog-item` — no `**Backlog item:**` line, or it names no id; `backlog-item-unknown` — the id has no item in `.claude/backlog/items/`;
+- `section-global-constraints`, `section-review-focus`, `section-context` — the `## Global Constraints`, `## Review Focus` or `### Context` section is missing;
+- `tasks` — no `### Task N:` heading; `task-numbering` — tasks are not numbered from 1 without gaps;
+- `task-files` — a task has no `**Files:**` block; `task-commit` — a task has no `- [ ]` step whose text contains Commit;
+- `owner-decisions` — an `## Owner decisions` entry starts with neither a date (`YYYY-MM-DD`) nor `OPEN`;
+- `deferred-section` — a malformed `## Deferred records` line, or no section while open records meet; `deferred-unrecorded` — an open meeting record is not listed; `deferred-unknown` — a listed id is no record, or neither open nor taken or left by this item; `deferred-task` — a record is taken by a task the plan lacks.
+
+Split proposal (`validate-plan.mjs --split <proposal>`):
+- `split-title` — no `# <Name> Split Proposal` title, or it does not end with ` Split Proposal`;
+- `header-backlog-item`, `backlog-item-unknown`, `header-spec` — as above; `header-version` — no `**Version:**` line, or it is not an integer of 1 or more; `header-status` — `**Status:**` is present and is not `declined`;
+- `section-why-split`, `section-parts`, `section-coverage`, `section-context` — the `## Why split`, `## Parts`, `## Coverage` or `### Context` section is missing;
+- `parts-count` — fewer than 2 parts; `part-numbering` — parts are not numbered from P1 without gaps; `part-field` — a part lacks one of its `**…:**` lines; `part-estimate` — `**Tasks (estimate):**` is not an integer of 1 or more; `part-outline` — the outline has a different number of titles than the estimate;
+- `part-depends` — `**Depends on:**` is not `none` or a list like `P1, P2`, names itself, or names a missing part; `part-depends-cycle` — parts depend on each other in a cycle; `part-becomes` — `**Becomes:**` is not `—`, an item id or `dropped — <reason>`;
+- `coverage-line` — a Coverage line is not an entry; `coverage-unknown-section` — it names a section the spec lacks; `coverage-unknown-part` — it names a part that does not exist; `coverage-gap` — a lowest-level section is claimed by no part and not listed as not work; `coverage-overlap` — a section is claimed twice; `coverage-mismatch` — a part's `**Covers:**` differs from what Coverage maps to it;
+- `spec-unreadable` — the spec file cannot be read; `spec-no-sections` — it has no numbered `## N.` headings.
+
+The `**Spec:**` path is repo-relative (S18-D7). The deferred rules apply only while the item is open: they compare each open record's `§` sections with the sections on the plan's `**Spec:**` line of the same spec, which is the item's `spec:` (S25-D16). The orchestrator runs `validate-plan` and returns findings once, so write the whole draft against this list.
+
 **Deferred records.** After drafting every task's `**Files:**`, read the open records: the `## Deferred` sections in `.claude/backlog/items/`, records whose `state:` line ends `— open`. A record meets the plan when one of its `touches:` paths equals a Files path, shares its directory (a top-level file meets only itself), or is a directory containing it (or the reverse), or one of its `§` sections equals, contains or is contained by a section on the plan's `**Spec:**` line for the same spec (a record's sections belong to its own item's `spec:`). Write `## Deferred records` after `## Review Focus` and before `### Context`, one line per meeting record, `- <id> — taken — Task <n>` (that task does the work) or `- <id> — left — <reason>`, or the single line `- none` when you list no record. A record that does not meet may still be taken. You never edit item files: close-out applies the lines. `validate-plan` checks the section.
 
 ~~~text
