@@ -42,3 +42,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.unit-line { display: block; text-align: left; margin: 1px 0; }
 details.unit-line summary { cursor: pointer; }
 .unit-files { margin: 2px 0 2px 16px; padding: 0; list-style: none; color: #aab0b9; }
+.rules-tabs { margin: 0 0 10px; }
+.rules-tab { margin: 0 4px 0 0; }
+.rules-tab.active { background: #26324a; border-color: #4c9be8; }
+.flow-box { margin: 0 0 10px; padding: 4px 8px; border: 1px solid #2f343c; }
+.flow-band { margin: 0 0 10px; padding: 4px 8px; border: 1px dashed #3a414b; }
+.flow-pin { display: inline-block; margin: 0 6px 0 0; padding: 0 5px; border-radius: 3px; background: #232830; color: #9fb4d4; }
+.rule-says { white-space: pre-wrap; }
+.rule-source { margin: 0 0 0 6px; padding: 0 5px; font-size: 11px; color: #8a8f98; }
+.untraced { color: #e0a82e; }
+.row.retired .title { text-decoration: line-through; }

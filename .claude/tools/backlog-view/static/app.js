@@ -102,6 +102,7 @@ function renderRow(node, path) {
   row.dataset.id = node.id
   if (node.kind === 'part' || node.kind === 'outline') row.classList.add('proposed')
   if (node.status === 'dropped') row.classList.add('dropped')
+  if (node.status === 'retired') row.classList.add('retired')
   const kids = node.children || []
   const cycle = path.has(node.id)
   const open = kids.length > 0 && !cycle && expanded.has(node.id)
@@ -195,11 +196,188 @@ function renderUnit(unit) {
   return box
 }
 
+// The rules pane (spec §7.3, plan S30 Task 8): pane.rules is { kind, pane } from /api/node.
+// Every string goes through textContent (el()); no HTML is inserted here.
+const RULES_TABS = ['Rules', 'Flow', 'Trace']
+let rulesTabShown = 'Rules'
+let rulesTabNode = null
+
+function renderRules(rules) {
+  const box = el('div', 'unit rules')
+  const p = rules.pane || {}
+  if (rules.kind === 'rule') box.appendChild(rulePaneEl(p))
+  else if (rules.kind === 'group') box.appendChild(groupPaneEl(p))
+  else if (rules.kind === 'rules') {
+    const tabs = el('div', 'rules-tabs')
+    for (const name of RULES_TABS) {
+      const btn = el('button', 'rules-tab' + (name === rulesTabShown ? ' active' : ''), name)
+      btn.addEventListener('click', () => {
+        rulesTabShown = name
+        box.replaceWith(renderRules(rules))
+      })
+      tabs.appendChild(btn)
+    }
+    box.appendChild(tabs)
+    const t = p.tabs || {}
+    if (rulesTabShown === 'Flow') box.appendChild(flowTabEl(t.flow || {}))
+    else if (rulesTabShown === 'Trace') box.appendChild(traceTabEl(t.trace || {}))
+    else box.appendChild(rulesTabEl(t.rules || {}))
+    for (const f of p.unread || []) box.appendChild(el('div', 'unit-line note', 'not read: ' + f))
+  }
+  return box
+}
+
+function ruleRowEl(r) {
+  const row = el('div', 'row' + (r.retired ? ' retired' : ''))
+  row.append(el('span', 'rid', r.id), el('span', 'title', r.name || ''))
+  if (r.provenance) row.appendChild(el('span', 'badge estimate', r.provenance))
+  if (r.retired) row.appendChild(el('span', 'muted', 'retired ' + r.retired.date + ': ' + r.retired.reason))
+  return row
+}
+
+function rulesTabEl(tab) {
+  const sec = el('div')
+  const groups = tab.groups || []
+  if (groups.length === 0) sec.appendChild(el('div', 'unit-line muted', 'none'))
+  for (const g of groups) {
+    const details = el('details', 'unit-row')
+    details.appendChild(el('summary', null, '§' + g.section + ' ' + (g.title || '') + (g.summary ? ' — ' + g.summary : '')))
+    for (const r of g.rules || []) details.appendChild(ruleRowEl(r))
+    sec.appendChild(details)
+  }
+  return sec
+}
+
+function pinsEl(ids) {
+  const line = el('div', 'unit-line')
+  if (!ids || ids.length === 0) line.appendChild(el('span', 'muted', 'none'))
+  for (const id of ids || []) line.appendChild(el('span', 'flow-pin', id))
+  return line
+}
+
+function flowTabEl(flow) {
+  const sec = el('div')
+  if (Array.isArray(flow.stages)) {
+    for (const b of flow.stages) {
+      const boxEl = el('section', 'flow-box')
+      boxEl.append(el('h4', 'unit-label', b.stage), pinsEl(b.pins))
+      sec.appendChild(boxEl)
+    }
+  } else {
+    sec.appendChild(el('div', 'unit-line muted', 'no Stages line'))
+  }
+  const always = el('section', 'flow-band')
+  always.append(el('h4', 'unit-label', 'always holds'), pinsEl(flow.always))
+  const unstaged = el('section', 'flow-band')
+  unstaged.append(el('h4', 'unit-label', 'not on the Stages line'), pinsEl(flow.unstaged))
+  sec.append(always, unstaged)
+  return sec
+}
+
+function traceTabEl(trace) {
+  const sec = el('div')
+  if (trace.planned !== true) sec.appendChild(el('div', 'unit-line muted', 'no plan yet: rules only'))
+  else if (trace.traced !== true) sec.appendChild(el('div', 'unit-line muted', 'the plan has no Rule trace'))
+  else {
+    const columns = trace.columns || []
+    const table = el('table')
+    const head = el('tr')
+    head.appendChild(el('th', null, 'task'))
+    for (const c of columns) head.appendChild(el('th', null, '§' + c))
+    table.appendChild(head)
+    for (const row of trace.rows || []) {
+      const tr = el('tr')
+      tr.appendChild(el('th', null, 'Task ' + row.task))
+      for (const c of columns) tr.appendChild(el('td', null, ((row.cells || {})[c] || []).join(', ')))
+      table.appendChild(tr)
+    }
+    sec.appendChild(table)
+  }
+  for (const r of trace.rules || []) {
+    const text = r.id + (r.marked ? ' (untraced)' : '') + (r.retired ? ' (retired)' : '') +
+      ': ' + r.tasks + ' tasks, ' + r.findings + ' findings'
+    sec.appendChild(el('div', 'unit-line' + (r.marked ? ' untraced' : '') + (r.retired ? ' muted' : ''), text))
+  }
+  return sec
+}
+
+function ruleSection(label) {
+  const sec = el('section', 'unit-row')
+  sec.appendChild(el('h4', 'unit-label', label))
+  return sec
+}
+
+function rulePaneEl(p) {
+  const box = el('div')
+  box.appendChild(ruleRowEl(p))
+  for (const c of p.clauses || []) {
+    const sec = ruleSection(c.kind)
+    const line = el('div', 'unit-line', c.text)
+    for (const s of c.sources || []) {
+      if (s.link && typeof s.link.path === 'string') {
+        const btn = el('button', 'rule-source', s.text)
+        btn.addEventListener('click', () => openFile(currentRoot, s.link.path, ''))
+        line.appendChild(btn)
+      } else {
+        line.appendChild(el('span', 'rule-source', s.text))
+      }
+    }
+    sec.appendChild(line)
+    box.appendChild(sec)
+  }
+  const says = ruleSection('Says')
+  if (p.says) says.appendChild(el('blockquote', 'rule-says', p.says))
+  else says.appendChild(el('div', 'unit-line muted', 'not recorded'))
+  box.appendChild(says)
+  const stage = ruleSection('Stage')
+  stage.appendChild(el('div', 'unit-line' + (p.stage ? '' : ' muted'), p.stage || 'not recorded'))
+  box.appendChild(stage)
+  const tasks = ruleSection('Tasks')
+  const taskList = p.tasks || []
+  tasks.appendChild(el('div', 'unit-line' + (taskList.length ? '' : ' muted'),
+    taskList.length ? taskList.map((n) => 'Task ' + n).join(', ') : 'none'))
+  box.appendChild(tasks)
+  const readings = ruleSection('Readings')
+  if ((p.readings || []).length === 0) readings.appendChild(el('div', 'unit-line muted', 'none'))
+  for (const r of p.readings || []) readings.appendChild(el('div', 'unit-line', r.kind + ': ' + r.text))
+  box.appendChild(readings)
+  const findings = ruleSection('Findings')
+  if ((p.findings || []).length === 0) findings.appendChild(el('div', 'unit-line muted', 'none'))
+  for (const f of p.findings || []) {
+    findings.appendChild(el('div', 'unit-line', (f.severity || 'not recorded') + ' ' + f.text +
+      ' — check: ' + (f.check || 'not recorded') + ' — ' + f.file))
+  }
+  for (const f of p.unread || []) findings.appendChild(el('div', 'unit-line note', 'not read: ' + f))
+  box.appendChild(findings)
+  return box
+}
+
+function groupPaneEl(g) {
+  const box = el('div')
+  const head = ruleSection('§' + g.section + ' ' + (g.title || ''))
+  head.appendChild(el('div', 'unit-line' + (g.summary ? '' : ' muted'), g.summary || 'no summary line'))
+  box.appendChild(head)
+  for (const r of g.rules || []) {
+    const one = el('div', 'unit-row')
+    one.appendChild(rulePaneEl(r))
+    box.appendChild(one)
+  }
+  return box
+}
+// end of the rules pane code
+
 function renderPane(pane) {
   paneEl.replaceChildren()
   currentFile = pane.file
   currentRoot = pane.root
   if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit))
+  if (pane.rules) {
+    if (pane.id !== rulesTabNode) {
+      rulesTabNode = pane.id
+      rulesTabShown = 'Rules'
+    }
+    paneEl.appendChild(renderRules(pane.rules))
+  }
   const table = el('table')
   for (const pair of pane.header || []) {
     const tr = el('tr')
