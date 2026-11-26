@@ -132,8 +132,8 @@ test('lane rules: one economy or saboteur scope lane, a paid run alone, named ca
 
 test('section 2 stops a second economy or saboteur scope lane for the owner before any task', () => {
   assert.ok(sectionTwo, 'section 2')
-  const sentence = sectionTwo.split('. ').find((s) => s.includes('economy or saboteur scope') && s.includes('in-progress sibling'))
-  assert.ok(sentence, 'one sentence names the in-progress sibling and the scope')
+  const sentence = sectionTwo.split('. ').find((s) => s.includes('economy or saboteur scope') && s.includes('sibling lane is in flight'))
+  assert.ok(sentence, 'one sentence names the sibling lane in flight and the scope')
   assert.ok(sentence.includes('stop'), 'the same sentence stops')
 })
 
@@ -273,4 +273,71 @@ test('section 8 asks the lane that merges second about two lanes and writes the 
     assert.ok(report.includes(w), w)
   }
   assert.ok(!report.includes('[lanes-build-measure.md]'), 'no evidence link to the measure file')
+})
+
+// Branch fix wave 1 (branch-review.md findings 1 to 5, the task-2 merge order, two minors).
+const lanesPara = flat(section(skill, '**Lanes.** A **lane**', '## 3. Owner decisions'))
+const item3 = flat(section(skill, '3. Spawn `planner` with the item path', '4. If `premise`'))
+const item5 = flat(section(skill, '5. Run `validate-plan.mjs', '6. Set the item'))
+const spawnWait = flat(section(skill, '**Spawn and wait.**', '## 5. Whole-branch review'))
+const resume = flat(section(skill, '**Resume and printing.**', '## 1. Premise'))
+const measures = flat(section(skill, '**Measures.**', '**History.**'))
+
+test('a sibling lane is in flight by its worktree, and its item and plan are read there', () => {
+  assert.ok(lanesPara, 'the Lanes paragraph')
+  for (const w of [
+    'A sibling lane is **in flight** when `git worktree list` shows a worktree on `step/<sibling id>-*` and the sibling\'s item at the repo root is not `closed`',
+    'read in that worktree',
+    'no sibling lane is in flight while it runs',
+  ]) {
+    assert.ok(lanesPara.includes(w), w)
+  }
+  assert.ok(!lanesPara.includes('no sibling lane is in progress'), 'not in progress on main')
+  assert.ok(item3.includes("the sibling's worktree path"), '2.3 passes the worktree path')
+  for (const w of ['sibling lane is in flight', 'in its worktree', 'once more after 2.6', 'both stop']) {
+    assert.ok(item5.includes(w), w)
+  }
+  assert.ok(plannerLanes.includes('in flight') && plannerLanes.includes('worktree'), 'the planner reads the sibling in its worktree')
+})
+
+test('measure and catch-up spawns follow Spawn and wait with their own markers and reports', () => {
+  for (const w of [
+    '`impl-measure-<try>.done` (report `lanes-build-measure.md`)',
+    '`impl-catchup-<k>-<try>.done` (report `catch-up-<k>-report.md`)',
+    '`rev-catchup-<k>-<try>.done` (report `catch-up-<k>-review.md`)',
+    'ends with a `## Summary` block',
+    'at most 3, then the step stops',
+    'cost row',
+  ]) {
+    assert.ok(spawnWait.includes(w), w)
+  }
+  for (const w of ['-measure-', '-catchup-<k>-']) assert.ok(resume.includes(w), w)
+  for (const w of ['impl-measure-<try>.done', 'ending with a `## Summary` block']) assert.ok(lanesPara.includes(w), w)
+  for (const w of ['impl-catchup-<k>-<try>.done', 'rev-catchup-<k>-<try>.done']) assert.ok(catchUp.includes(w), w)
+})
+
+test('the catch-up reviewer model, the sibling summary source, and the merge without a commit', () => {
+  for (const w of [
+    '`sonnet` unless the catch-up diff touches economy or saboteur scope, then `opus`',
+    'at the repo root once it has merged, else in its worktree',
+    'the last `## Summary` of its latest `task-<N>-review.md` there, else "none yet"',
+    'git merge --no-ff --no-commit main',
+  ]) {
+    assert.ok(catchUp.includes(w), w)
+  }
+  assert.ok(!catchUp.includes('if only pins moved'), 'no model gap')
+  inOrder(catchUp, ['--no-commit', 'regenerate', '.claude/backlog.md', 'commit the merge'])
+})
+
+test('appended backlog lines are joined at catch-up, and only the first lane adds the S19 measure line', () => {
+  for (const w of ['.claude/backlog/items/', 'only added lines', "keeping both sides' lines", 'any other conflict']) {
+    assert.ok(catchUp.includes(w), w)
+  }
+  assert.ok(measures.includes("only the lane first in its `parallel:` line's merge order"), 'S19 line once per pair')
+})
+
+test('the merge order breaks a tie by the lower order, and main commits name their paths', () => {
+  assert.ok(approval.includes('then the economy lane first (spec §8.7), then the lower `order`'), '2.10')
+  assert.ok(sectionSeven.includes('then the economy lane first, then the lower `order`'), 'section 7')
+  assert.ok(lanesPara.includes('names each path it records'), 'commits on main')
 })
