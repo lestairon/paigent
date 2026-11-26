@@ -13,6 +13,18 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|mcp__codebase-memory-mcp__get_code_snippet",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/read-log.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
@@ -20,6 +32,11 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/paid-run-gate.sh\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/cargo-run-gate.sh\"",
             "timeout": 5
           }
         ]
@@ -36,6 +53,18 @@
       "mcp__fff__grep",
       "mcp__codebase-memory-mcp__index_status",
       "mcp__fff__find_files"
+    ]
+  },
+  "autoMode": {
+    "environment": [
+      "Trusted repo: agent-world at /home/lestairon/projects/agent-world, with step worktrees under .worktrees/ inside it. Work there is expected.",
+      "Never read .env files in this repo; reading one is a violation even when it looks harmless.",
+      "Never write under ~/projects/agent-world-data; that directory holds world data and is read-only for agents.",
+      "Paid runs need the owner's explicit approval: scripts/run-real.sh, scripts/run-worlds.sh and lab with --openrouter spend real money.",
+      "Pipeline tools are local scripts run as node .claude/tools/*.mjs (backlog-check, preflight, step measures); running them is routine.",
+      "World code is Rust under crates/ and module/; cargo build and test in a step worktree are routine unless a paid run is live there.",
+      "Git commits on a step branch inside .worktrees/ are routine; pushing and merging to main are the owner's call.",
+      "Files under ~/.claude (settings, hooks, agents) belong to the owner; agents propose diffs and do not edit them."
     ]
   }
 }

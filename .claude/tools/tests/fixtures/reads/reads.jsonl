@@ -1,0 +1,8 @@
+{"ts":"2026-11-20T09:00:00.000Z","session":"s1","agent_id":"a1","agent_type":"implementer","tool":"Read","path":"/x/.claude/tools/a.mjs","symbol":null,"chars":3600,"partial":false,"cwd":"/x"}
+{"ts":"2026-11-20T09:01:00.000Z","session":"s1","agent_id":"a1","agent_type":"implementer","tool":"Read","path":".claude/tools/lib/b.mjs","symbol":null,"chars":1800,"partial":true,"cwd":"/x"}
+{"ts":"2026-11-20T09:02:00.000Z","session":"s1","agent_id":"a2","agent_type":"reviewer","tool":"Read","path":"/x/src/c.rs","symbol":null,"chars":720,"partial":false,"cwd":"/x"}
+{not json
+{"ts":"2026-11-20T09:03:00.000Z","session":"s2","agent_id":null,"agent_type":"main","tool":"mcp__codebase-memory-mcp__get_code_snippet","path":null,"symbol":"proj.src.foo","chars":360,"partial":false,"cwd":"/x"}
+{"ts":"2026-11-20T09:04:00.000Z","session":"s2","agent_id":null,"agent_type":"main","tool":"Read","path":"/x/docs/d.md","symbol":null,"chars":7200,"partial":false,"cwd":"/x"}
+{"ts":"2026-11-20T09:05:00.000Z","session":"s1","agent_id":"a2","agent_type":"reviewer","tool":"Read","path":"/x/README.md","symbol":null,"chars":36,"partial":false,"cwd":"/x"}
+{"ts":"2026-11-22T09:00:00.000Z","session":"s1","agent_id":"a1","agent_type":"implementer","tool":"Read","path":"/x/.claude/tools/z.mjs","symbol":null,"chars":99999,"partial":false,"cwd":"/x"}

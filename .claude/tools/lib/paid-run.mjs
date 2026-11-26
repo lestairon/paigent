@@ -26,7 +26,7 @@ const isLab = (w) => endsWithPath(w.replace(/^(--bin|--package|-p)=/, ''), 'lab'
 const MAX_DEPTH = 5
 
 // → string[][] : segments, each a list of unquoted words.
-function split(command) {
+export function split(command) {
   const segments = []
   let words = []
   let word = null // null: no word open; '' : an open, empty word (e.g. "")

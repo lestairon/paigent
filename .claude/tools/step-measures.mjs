@@ -2,16 +2,18 @@
 // Step measures, numbers only. Reads subagent transcripts and a step ledger, prints counts.
 // No transcript text (prompts, scripts) is ever printed.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, basename } from 'node:path'
 import { homedir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { measureFile, rollUp, inWindow, REWRITE_CAUSES } from './lib/transcript-measures.mjs'
 import { ledgerMeasures } from './lib/ledger-measures.mjs'
 import { parseSession, stepStart, orchestratorMeasures } from './lib/orchestrator-measures.mjs'
+import { readMeasures } from './lib/read-measures.mjs'
+import { logPath } from './lib/read-log.mjs'
 
 export const USAGE = [
   'usage: step-measures.mjs --from <date|ISO> --ledger <dir> (--match <.worktrees/<id>-<slug>> | --all)',
-  '         [--to <date|ISO>] [--transcripts <dir>] [--root <path>] [--json | --evidence]',
+  '         [--to <date|ISO>] [--transcripts <dir>] [--root <path>] [--reads <file>] [--json | --evidence]',
   '  --from         window start; a date alone means 00:00:00Z',
   '  --to           window end; a date alone means 23:59:59.999Z; default now',
   '  --match        keep transcripts whose first user text names this worktree path',
@@ -19,6 +21,7 @@ export const USAGE = [
   '  --ledger       step ledger directory (progress.md, *-review.md, *-report.md)',
   '  --transcripts  transcript root; default ~/.claude/projects/<main checkout, / as ->',
   '  --root         checkout path; default the current directory',
+  '  --reads        read log; default <main checkout of --root>/.claude/.cache/reads.jsonl',
   '  --json         the numbers as one JSON object',
   '  --evidence     one summary line',
 ].join('\n')
@@ -49,7 +52,7 @@ function parseDate(s, end) {
   return Number.isNaN(t) ? null : t
 }
 
-const FLAGS = new Set(['--from', '--to', '--match', '--ledger', '--transcripts', '--root'])
+const FLAGS = new Set(['--from', '--to', '--match', '--ledger', '--transcripts', '--root', '--reads'])
 const BOOLS = new Set(['--all', '--json', '--evidence'])
 
 export function parseArgs(argv) {
@@ -109,9 +112,15 @@ function isDir(p) {
 }
 
 // The time of a transcript's first turn inside the window, else null.
-function firstTurn(text, from, to) {
-  const times = parseSession(text).turns.map((t) => t.ts).filter((ts) => inWindow(ts, from, to))
-  return times.length > 0 ? Math.min(...times) : null
+// The smallest number of a list, else null; a loop, so a long list never meets the argument limit.
+function least(list) {
+  let min = null
+  for (const x of list) if (min === null || x < min) min = x
+  return min
+}
+
+export function firstTurn(text, from, to) {
+  return least(parseSession(text).turns.map((t) => t.ts).filter((ts) => inWindow(ts, from, to)))
 }
 
 // files: the kept subagent measures, each with firstTurn (its first in-window turn time).
@@ -151,7 +160,7 @@ export function orchestratorOf(paths, files, opts) {
   if (!opts.all) {
     const marks = parsed.map((s) => stepStart(s, opts.match)).filter((ts) => ts !== null)
     const subagent = files.map((f) => f.firstTurn).filter((ts) => ts !== null)
-    const start = marks.length > 0 ? Math.min(...marks) : subagent.length > 0 ? Math.min(...subagent) : from
+    const start = least(marks) ?? least(subagent) ?? from
     from = Math.max(from, start)
   }
   return orchestratorMeasures(parsed.map((session) => ({ session, window: { from, to: opts.toMs } })))
@@ -176,6 +185,13 @@ function kv(o) {
 const m = (n) => (n / 1e6).toFixed(1)
 const kn = (n) => (n === null || n === undefined ? 'n/a' : k(n) + 'k')
 
+function readsLine(r) {
+  if (!r) return '- reads: not recorded (no read log rows in the window)'
+  const byType = Object.entries(r.byType).map(([t, s]) => t + ' ' + s.reads + ' (' + k(s.tokens) + 'k tok)').join(', ')
+  return '- reads: ' + r.reads + ' reads (' + k(r.tokens) + 'k tok); by type: ' + byType + '; tool code ' + r.toolCode.reads +
+    ' (' + k(r.toolCode.tokens) + 'k tok); graph snippets ' + r.snippets.reads + ' (' + k(r.snippets.tokens) + 'k tok); partial ' + r.partial
+}
+
 function orchestratorLine(o) {
   if (!o) return '- orchestrator: not recorded (no session transcript)'
   const rw = REWRITE_CAUSES.reduce((t, c) => ({ events: t.events + o.rewrites[c].events, tokens: t.tokens + o.rewrites[c].tokens }), { events: 0, tokens: 0 })
@@ -192,13 +208,13 @@ function summariesLine(s) {
     ' step tokens (' + pct + ')'
 }
 
-export function render(rollup, ledger, win, mode, transcripts = 0, orchestrator = null) {
+export function render(rollup, ledger, win, mode, transcripts = 0, orchestrator = null, reads = null) {
   const lm = ledgerMeasures(ledger)
   const types = Object.entries(rollup.byType)
   const sum = (f) => types.reduce((n, [, s]) => n + f(s), 0)
   const rewriteEvents = sum((s) => REWRITE_CAUSES.reduce((n, c) => n + s.rewrites[c].events, 0))
   if (mode === 'json') {
-    return JSON.stringify({ window: { from: iso(win.from), to: iso(win.to) }, transcripts, ...rollup, ledger: lm, orchestrator })
+    return JSON.stringify({ window: { from: iso(win.from), to: iso(win.to) }, transcripts, ...rollup, ledger: lm, orchestrator, reads })
   }
   if (mode === 'evidence') {
     const att = lm.attempts ? lm.attempts.rows : 'not recorded'
@@ -239,6 +255,7 @@ export function render(rollup, ledger, win, mode, transcripts = 0, orchestrator 
   out.push(summariesLine(lm.summaries))
   const h = lm.history
   out.push('- history: ' + h.taskFixRounds + ' task fix rounds, ' + h.branchFixWaves + ' branch fix waves, ' + h.reportsLost + ' reports lost')
+  out.push(readsLine(reads))
   out.push('- not recorded yet: read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)')
   return out.join('\n')
 }
@@ -260,7 +277,9 @@ export function main(argv, env = {}) {
   if (files.length === 0) return { code: 1, out: 'not recorded: no transcripts matched' }
   const mode = o.json ? 'json' : o.evidence ? 'evidence' : 'text'
   const win = { from: o.fromMs, to: o.toMs }
-  return { code: 0, out: render(rollUp(files), readLedger(o.ledger), win, mode, files.length, orchestratorOf(sessions, files, o)) }
+  const keep = o.all ? null : sessions.map((p) => basename(p, '.jsonl'))
+  const reads = readMeasures(readText(o.reads ?? logPath(root)), { from: o.fromMs, to: o.toMs, sessions: keep })
+  return { code: 0, out: render(rollUp(files), readLedger(o.ledger), win, mode, files.length, orchestratorOf(sessions, files, o), reads) }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
