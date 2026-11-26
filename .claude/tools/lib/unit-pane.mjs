@@ -20,9 +20,10 @@
 //
 // History (historyOf): ledger "## History" lines (kind history), item Decisions (decision) and
 //   Evidence (evidence), commits whose files include planPath (plan commit, date from the commit,
-//   text its subject), and Attempts rows (attempt, text "T<n> try <k> <kind>: <why>").
+//   text its subject), fixLines entries (fix, with links; an undated one is listed after all dated
+//   lines and before undated attempts), and Attempts rows (attempt, text "T<n> try <k> <kind>: <why>").
 //   Attempts rows carry no date: each takes the date and time of the first History line naming the same `T<n>`, else it is undated and listed after all dated lines in file order.
-//   Order: date descending, then time descending with an untimed line after timed ones of its date, then source rank (history, decision, evidence, plan commit, attempt), then later-in-file first.
+//   Order: date descending, then time descending with an untimed line after timed ones of its date, then source rank (history, fix, decision, evidence, plan commit, attempt), then later-in-file first.
 //   "File order" is each source's input order, except for commits: they arrive newest first, as git
 //   lists them, so a plan commit's place is counted from the end and the newer of one date lists
 //   first. Inputs are lists or wrappers ({ lines } from readHistory, { rows } from readAttempts) that may carry a
@@ -45,7 +46,8 @@
 //   { text, sections }. A missing review (null) adds nothing.
 
 import { TASK_RUNGS, STEP_RUNGS, rollUp } from './unit-ladder.mjs'
-import { decisionsFor } from './unit-record.mjs'
+import { decisionsFor, readSummary } from './unit-record.mjs'
+import { commitsBetween } from './unit-changed.mjs'
 
 const isObj = (x) => x !== null && typeof x === 'object'
 const str = (x) => (typeof x === 'string' ? x : null)
@@ -135,7 +137,7 @@ export function safeOf(arg) {
   }
 }
 
-const RANK = Object.freeze({ history: 0, decision: 1, evidence: 2, 'plan commit': 3, attempt: 4 })
+const RANK = Object.freeze({ history: 0, fix: 1, decision: 2, evidence: 3, 'plan commit': 4, attempt: 5 })
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const TIME = /^\d{2}:\d{2}$/
 
@@ -143,7 +145,7 @@ const namesTask = (text, n) => typeof text === 'string' && new RegExp('(?<![A-Za
 
 export function historyOf(arg) {
   try {
-    const { ledgerHistory, attempts, decisions, evidence, commits, planPath, itemPath = null, ledgerPath = null } = isObj(arg) ? arg : {}
+    const { ledgerHistory, attempts, decisions, evidence, commits, planPath, fixes, itemPath = null, ledgerPath = null } = isObj(arg) ? arg : {}
     const entries = []
     const history = listOf(ledgerHistory, 'lines').filter((h) => isObj(h) && DATE.test(h.date ?? ''))
     const hPath = pathOf(ledgerHistory, str(ledgerPath))
@@ -159,6 +161,18 @@ export function historyOf(arg) {
         at: i,
       })
     })
+    const undated = []
+    ;(Array.isArray(fixes) ? fixes : []).forEach((f, i) => {
+      if (!isObj(f) || typeof f.text !== 'string' || !(f.date === null || DATE.test(f.date ?? ''))) return
+      const src = isObj(f.source) ? f.source : {}
+      const e = {
+        date: f.date, time: f.date !== null && TIME.test(f.time ?? '') ? f.time : null, text: f.text,
+        source: { kind: 'fix', path: str(src.path) },
+        links: Array.isArray(f.links) ? f.links.filter((l) => typeof l === 'string') : [],
+      }
+      if (e.date === null) undated.push(e)
+      else entries.push({ ...e, at: i })
+    })
     item(decisions, 'decisions')
     item(evidence, 'evidence')
     const plan = str(planPath)
@@ -173,7 +187,6 @@ export function historyOf(arg) {
         })
       })
     }
-    const undated = []
     const aPath = pathOf(attempts, str(ledgerPath))
     listOf(attempts, 'rows').forEach((a, i) => {
       if (!isObj(a) || !Number.isInteger(a.task)) return
@@ -261,5 +274,46 @@ export function summaryOf(arg, opts) {
     }
   } catch {
     return FALLBACK()
+  }
+}
+
+// One History entry per fix wave (S31 Task 6, spec §5.11): fixes is fixRanges's list, files a Map
+// of ledger file name → text (as taskSummary reads), commits the step log newest first (optional).
+// text is "corrected after branch review: <what>", <what> the did line of the report's last
+// ## Summary, else the brief's first heading without its #s, else 'not recorded'. date is the date
+// of the fix range's tip commit, else null. links lists fix-wave-<n>-{brief,report,review}.md that
+// are present in files. One entry per wave number (the first wins). historyOf takes these as fixes.
+export function fixLines(arg) {
+  try {
+    const { fixes, files, commits } = isObj(arg) ? arg : {}
+    const get = typeof files?.get === 'function'
+      ? (k) => { const t = files.get(k); return typeof t === 'string' ? t : null }
+      : () => null
+    const seen = new Set()
+    const out = []
+    for (const f of Array.isArray(fixes) ? fixes : []) {
+      if (!isObj(f) || !Number.isInteger(f.n) || seen.has(f.n)) continue
+      seen.add(f.n)
+      const name = (k) => 'fix-wave-' + f.n + '-' + k + '.md'
+      const report = get(name('report'))
+      const brief = get(name('brief'))
+      const did = report === null ? null : readSummary(report)?.did
+      const heading = brief === null ? undefined : brief.split(/\r?\n/).find((l) => /^#{1,6}\s+\S/.test(l))
+      const what = typeof did === 'string' && did.trim() !== ''
+        ? did.trim()
+        : typeof heading === 'string' ? heading.replace(/^#{1,6}\s+/, '').trim() : NOT_RECORDED
+      const range = Array.isArray(commits) ? commitsBetween(commits, f.base, f.tip) : null
+      const tip = Array.isArray(range) && range.length > 0 ? range[0] : null
+      out.push({
+        date: isObj(tip) && DATE.test(tip.date ?? '') ? tip.date : null,
+        time: null,
+        text: 'corrected after branch review: ' + what,
+        source: { kind: 'fix', path: name('report') },
+        links: ['brief', 'report', 'review'].map(name).filter((k) => get(k) !== null),
+      })
+    }
+    return out
+  } catch {
+    return []
   }
 }

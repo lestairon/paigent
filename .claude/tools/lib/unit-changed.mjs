@@ -1,6 +1,7 @@
 // Changed data for the unit pane (S31 Task 3, spec §7.2): the step's git range from its item,
 // the parse of `git log --format=%x1e%H%x09%P%x09%cs%x09%s --numstat`, a task's commits inside
-// the step log, the merge-range guard, and per-path sums. Pure: no IO, never throws.
+// the step log, the merge-range guard, per-path sums, and (Task 6) fix-wave commits folded into
+// the tasks whose files they touch. Pure: no IO, never throws.
 
 const SHA = /^[0-9a-f]{7,40}$/
 const isSha = (s) => typeof s === 'string' && SHA.test(s)
@@ -123,4 +124,62 @@ export function changedOf(commits) {
   const files = [...byPath.values()].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
   const sum = (k) => files.reduce((n, f) => n + (f[k] === null ? 0 : f[k]), 0)
   return { files, added: sum('added'), deleted: sum('deleted'), commits: list }
+}
+
+const pathsOf = (c) => (Array.isArray(c.files) ? c.files.filter((f) => isObj(f) && typeof f.path === 'string').map((f) => f.path) : [])
+
+// Fix waves fold into tasks (S31 Task 6, spec §5.11, §7.5). tasks is taskRanges's Map n → { base,
+// tip }, fixes is fixRanges's list of { n, base, tip }. → { byTask: Map<n, commits[]>, stepOnly,
+// fixOf: Map<sha, n> }, every list newest first as commits are. A task's own commits are its range
+// (commitsBetween); a task with no range, or a range not found in commits, is absent from byTask
+// (base equal to tip gives []). Each fix commit goes once under every task whose own commits touch
+// one of its paths, else to stepOnly; fixOf maps it to its wave. Any other commit (the merge, the
+// plan commit, a commit in no range) goes to stepOnly. Where ranges overlap, a task range wins over
+// a fix range, and an earlier task (in the Map's order) over a later one. null commits gives null.
+export function attributeCommits(arg) {
+  try {
+    if (!isObj(arg) || !Array.isArray(arg.commits)) return null
+    const { commits } = arg
+    const tasks = arg.tasks instanceof Map ? arg.tasks : new Map()
+    const fixes = Array.isArray(arg.fixes) ? arg.fixes : []
+    const own = new Map()
+    const ownOf = new Map()
+    for (const [n, r] of tasks) {
+      if (!Number.isInteger(n) || !isObj(r)) continue
+      const list = commitsBetween(commits, r.base, r.tip)
+      if (list === null) continue
+      own.set(n, list)
+      for (const x of list) if (!ownOf.has(x)) ownOf.set(x, n)
+    }
+    const taskFiles = [...own].map(([n, list]) => [n, new Set(list.flatMap(pathsOf))])
+    const waveOf = new Map()
+    for (const f of fixes) {
+      if (!isObj(f) || !Number.isInteger(f.n)) continue
+      const list = commitsBetween(commits, f.base, f.tip)
+      if (list === null) continue
+      for (const x of list) if (!ownOf.has(x) && !waveOf.has(x)) waveOf.set(x, f.n)
+    }
+    const byTask = new Map([...own.keys()].map((n) => [n, []]))
+    const stepOnly = []
+    const fixOf = new Map()
+    for (const x of commits) {
+      if (!isObj(x)) continue
+      if (ownOf.has(x)) {
+        byTask.get(ownOf.get(x)).push(x)
+        continue
+      }
+      if (waveOf.has(x)) {
+        fixOf.set(x.sha, waveOf.get(x))
+        const paths = pathsOf(x)
+        const hit = taskFiles.filter(([, set]) => paths.some((p) => set.has(p))).map(([n]) => n)
+        if (hit.length === 0) stepOnly.push(x)
+        else for (const n of hit) byTask.get(n).push(x)
+        continue
+      }
+      stepOnly.push(x)
+    }
+    return { byTask, stepOnly, fixOf }
+  } catch {
+    return null
+  }
 }
