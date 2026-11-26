@@ -8,9 +8,12 @@
 // "split-parts" are the only sources. Besides the tree it returns two maps:
 // `keys`, each placed item's order key (formatChain of its chain, e.g. "75.3"),
 // and `aliases`, each part skipped because its `becomes` names an existing item
-// (part id → that item's id, e.g. S20/P11 → S31).
+// (part id → that item's id, e.g. S20/P11 → S31). With schema.deferred set and an open record
+// among `records` (parsed deferred records, each with its item's root), the Deferred node
+// (view-deferred.mjs) is the first root and its ids join `nodes`; without records nothing changes.
 import { byChainThenId, formatChain, orderChains } from './backlog-order.mjs'
 import { statusDisplay } from './view-schema.mjs'
+import { deferredTree } from './view-deferred.mjs'
 
 const DEFAULT_FIELDS = { id: 'id', title: 'title', status: 'status', order: 'order' }
 const basename = (file) => String(file ?? '').split('/').pop().replace(/\.md$/, '')
@@ -142,7 +145,7 @@ function taskNodes({ schema, shape, stepId, stepStatus, root, plan, ledger, node
 }
 
 // → { roots: Node[], nodes: Map<id, Info>, keys: Map<id, string>, aliases: Map<partId, itemId> }
-export function buildTree({ schema, items, plans, ledgers, proposals = new Map() }) {
+export function buildTree({ schema, items, plans, ledgers, proposals = new Map(), records = [] }) {
   const shape = schemaShape(schema)
   const nodes = new Map()
   const firstFile = new Map() // base id → file of the item that kept it
@@ -277,6 +280,11 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
       children: unlinked,
     })
     nodes.set(id, { id, kind: 'group' })
+  }
+  const deferred = schema.deferred ? deferredTree(records, schema.deferred) : null
+  if (deferred !== null) {
+    roots.unshift(deferred.node)
+    for (const [id, info] of deferred.infos) nodes.set(id, info)
   }
   return { roots, nodes, keys, aliases }
 }

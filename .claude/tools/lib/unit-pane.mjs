@@ -323,11 +323,13 @@ export function fixLines(arg) {
 // in order: name, summary, ladder, safe, changed, history, deferred, links. Each row is
 // { row, label, lines: [{ text, muted, link, files }] }; link is { root, path } or null, files a
 // list of strings or null. A row with nothing to show has the one line 'not recorded' (deferred
-// is filled by Task 9 and is empty here). The record (assembled by routes.mjs's unitOf) is
+// lists the unit's own deferred records, and is empty when it has none). The record (assembled by routes.mjs's unitOf) is
 // { id, kind, key, alias, title, why, root, itemPath, ledgerDir, summary (summaryOf's input),
 // ladder (ladderOf's result), safe (safeOf's result), changed (changedOf's result or null),
 // history (historyOf's result, source paths repo-relative), links (repo-relative paths that
-// exist) }. show is passed to summaryOf; hidden gives the one line naming the re-run results.
+// exist), deferred (the item's own parsed deferred records, every state; absent for tasks and
+// parts) }. deferred: one line per record "<id> — <state> — <what>", state 'open', 'taken by <id>'
+// or 'dismissed (<reason>)', linked to the item file. show is passed to summaryOf; hidden gives the one line naming the re-run results.
 // name: the label is "<id> · <key>" (just "<id>" when the unit has no key), then the title, the
 //   why line and, for a part alias, "also <partId>".
 // safe: "hard: … · findings: <c> critical, <i> important, <m> minor[, <u> unrated][ (not all
@@ -434,6 +436,22 @@ function historyRow(r) {
   return { row: 'history', label: 'history', lines: orNot(lines) }
 }
 
+function stateText(s) {
+  if (!isObj(s)) return NOT_RECORDED
+  if (s.kind === 'open') return 'open'
+  if (s.kind === 'taken') return 'taken by ' + (str(s.by) ?? NOT_RECORDED)
+  if (s.kind === 'dismissed') return 'dismissed (' + (str(s.reason) ?? NOT_RECORDED) + ')'
+  return NOT_RECORDED
+}
+
+function deferredRow(r) {
+  const lines = (Array.isArray(r.deferred) ? r.deferred : []).filter(isObj).map((d) => lineOf(
+    (str(d.id) ?? NOT_RECORDED) + ' — ' + stateText(d.state) + ' — ' + (str(d.what) ?? NOT_RECORDED),
+    { link: linkTo(r.root, str(r.itemPath)) },
+  ))
+  return { row: 'deferred', label: 'deferred', lines }
+}
+
 function linksRow(r) {
   const lines = (Array.isArray(r.links) ? r.links : []).filter((p) => typeof p === 'string' && p !== '').map((p) => lineOf(p, { link: linkTo(r.root, p) }))
   return { row: 'links', label: 'links', lines: orNot(lines) }
@@ -456,7 +474,7 @@ export function paneRows(record, opts) {
   add(() => safeRow(r), 'safe')
   add(() => changedRow(r), 'changed')
   add(() => historyRow(r), 'history')
-  rows.push({ row: 'deferred', label: 'deferred', lines: [] })
+  add(() => deferredRow(r), 'deferred')
   add(() => linksRow(r), 'links')
   return rows
 }

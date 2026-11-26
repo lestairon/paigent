@@ -5,11 +5,13 @@
 // text plus mtime and size of every source) changes. Besides the tree and node map it carries the
 // tree's order keys and part aliases, each step's ledger file names (ledgerFiles: the names in its
 // progress directory, which is a fingerprint source) and each in-flight step's worktree head
-// (flightHeads), for the unit pane.
+// (flightHeads), for the unit pane. It also carries records: the parsed ## Deferred records of the
+// same item files the tree shows (loadRecords on each root, kept by root and file), each with its
+// root key and item file, which feed the tree's Deferred node and each item's deferred row.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { loadItems } from '../lib/backlog-load.mjs'
+import { loadItems, loadRecords } from '../lib/backlog-load.mjs'
 import { planTasks } from '../lib/plan-rules.mjs'
 import { ledgerCandidates, readLedger } from '../lib/view-ledger.mjs'
 import { pickFlights } from '../lib/view-worktrees.mjs'
@@ -172,10 +174,26 @@ function build(root, schema, porcelain) {
   }
   sources.push(SCHEMA_PATH)
 
-  const { roots: tree, nodes, keys, aliases } = buildTree({ schema, items: entries, plans, ledgers, proposals })
+  // Deferred records of the item files the tree shows: one loadRecords per root, kept by file.
+  const shown = new Set(entries.map(({ item, root: key }) => key + '\0' + item.file))
+  const records = []
+  for (const key of new Set(entries.map((e) => e.root))) {
+    let loaded
+    try {
+      loaded = loadRecords(roots[key])
+    } catch {
+      loaded = []
+    }
+    for (const e of loaded) {
+      if (!shown.has(key + '\0' + e.file)) continue
+      for (const r of e.records) records.push({ ...r, root: key, file: e.file })
+    }
+  }
+
+  const { roots: tree, nodes, keys, aliases } = buildTree({ schema, items: entries, plans, ledgers, proposals, records })
   const flightHeads = new Map([...flights].map(([id, f]) => [id, f.head]))
   const text = fingerprint(porcelain, sources)
-  return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs, keys, aliases, ledgerFiles, flightHeads }, sources, text }
+  return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs, keys, aliases, ledgerFiles, flightHeads, records }, sources, text }
 }
 
 // → { current() }: the snapshot for the repo at root, rebuilt at most once per

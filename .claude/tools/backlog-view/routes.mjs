@@ -5,7 +5,9 @@
 // numstat log for the unit pane (memoised per handler by root and range);
 // writes nothing. In /api/node a node whose kind is in schema.unit.kinds gains
 // unit: { key, alias, rows }; a part alias id answers with its item's pane under
-// the requested id, see resolveNode.
+// the requested id, see resolveNode. A Deferred record node answers with the record's fields and
+// links to the item that found it and its from file; a group (or the Deferred node) with its record
+// count; an item's unit pane lists its own records in the deferred row.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { backtickPaths } from '../lib/backlog-parse.mjs'
@@ -33,7 +35,7 @@ const STATIC = {
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
 }
-const LABELS = { spec: 'spec', plan: 'plan', evidence: 'evidence', backticks: 'mentioned', ledger: 'ledger', proposal: 'split proposal' }
+const LABELS = { spec: 'spec', plan: 'plan', evidence: 'evidence', backticks: 'mentioned', ledger: 'ledger', proposal: 'split proposal', item: 'found by', from: 'from' }
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i
 
 class HttpError extends Error {
@@ -155,6 +157,81 @@ function partPane(snap, info) {
   }
 }
 
+// ---- Deferred records (S31 Task 9, spec 7.5) ----
+const recordOfInfo = (snap, info) =>
+  (snap.records ?? []).find((r) => r.id === info.recordId && r.root === info.root) ?? null
+
+function stateLine(s) {
+  if (s?.kind === 'open') return `${s.date} — open`
+  if (s?.kind === 'taken') return `${s.date} — taken by ${s.by}`
+  if (s?.kind === 'dismissed') return `${s.date} — dismissed (${s.reason})`
+  return 'not recorded'
+}
+
+function touchesLine(t) {
+  if (!t) return 'not recorded'
+  if (t.unknown) return 'unknown'
+  return [...(t.paths ?? []), ...(t.sections ?? []).map((s) => `${s.spec}#${s.section}`)].join(', ')
+}
+
+function recordPane(snap, info) {
+  const node = findNode(snap.tree, info.id)
+  const r = recordOfInfo(snap, info)
+  if (r === null) throw new HttpError(404, 'record not found')
+  const from = r.from ? `${r.from.backfill ? 'back-fill — ' : ''}${r.from.path}${r.from.line === null ? '' : ':' + r.from.line}` : 'not recorded'
+  const header = [
+    ['what', r.what],
+    ['from', from],
+    ['touches', touchesLine(r.touches)],
+    ['rule', r.rule ?? 'none'],
+    ['state', stateLine(r.state)],
+    ...(r.leftBy ?? []).map((l) => ['left by', `${l.date} — ${l.by} — ${l.reason}`]),
+  ]
+  return {
+    id: info.id,
+    kind: info.kind,
+    title: node?.title ?? r.id,
+    status: null,
+    root: info.root,
+    file: r.file,
+    header,
+    errors: [],
+    badges: badgesOf(snap.tree, info.id),
+    bodyHtml: '',
+    links: linksOf(snap, info.root, [['item', [r.file]], ['from', r.from ? [r.from.path] : []]]),
+  }
+}
+
+function countRecords(node) {
+  let n = 0
+  for (const c of node?.children ?? []) n += c.kind === 'record' ? 1 : countRecords(c)
+  return n
+}
+
+function deferredGroupPane(snap, info) {
+  const node = findNode(snap.tree, info.id)
+  const header = info.kind === 'deferred'
+    ? [['open records', String(new Set((snap.records ?? []).filter((r) => r.state?.kind === 'open').map((r) => r.root + '\0' + r.id)).size)], ['groups', String(node?.children.length ?? 0)]]
+    : [['records', String(countRecords(node))]]
+  return {
+    id: info.id,
+    kind: info.kind,
+    title: node?.title ?? info.id,
+    status: null,
+    root: null,
+    file: null,
+    header,
+    errors: [],
+    badges: badgesOf(snap.tree, info.id),
+    bodyHtml: '',
+    links: [],
+  }
+}
+
+// An item's own records (every state), for its unit pane's deferred row.
+const itemRecords = (snap, info) =>
+  info?.item ? (snap.records ?? []).filter((r) => r.root === info.root && r.file === info.item.file) : []
+
 function findNode(nodes, id) {
   for (const n of nodes) {
     if (n.id === id) return n
@@ -177,6 +254,8 @@ function nodeBody(state, schema, id, memo = new Map()) {
 
 function paneBody(snap, schema, info) {
   const id = info.id
+  if (info.kind === 'record' && info.recordId !== undefined) return recordPane(snap, info)
+  if (info.kind === 'deferred' || info.kind === 'deferred-group') return deferredGroupPane(snap, info)
   if (info.item) return itemPane(snap, schema, info)
   if (info.plan !== undefined) return taskPane(snap, info)
   if (info.proposal !== undefined) return partPane(snap, info)
@@ -431,7 +510,7 @@ export function unitOf(snap, schema, id, info, memo = new Map(), opts = {}) {
   } catch {
     record = {}
   }
-  const rows = paneRows({ ...record, id: info.id, kind: info.kind, key, alias, root: info.root ?? 'main' }, opts)
+  const rows = paneRows({ ...record, id: info.id, kind: info.kind, key, alias, root: info.root ?? 'main', deferred: itemRecords(snap, info) }, opts)
   return { key, alias, rows }
 }
 
