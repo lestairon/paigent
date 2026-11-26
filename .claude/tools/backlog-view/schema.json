@@ -51,6 +51,8 @@
   ],
   "roots": "criterion",
   "unlinked": { "id": "unlinked", "title": "Not linked to a criterion" },
+  "unit": { "source": { "type": "unit-record" }, "kinds": ["criterion", "step", "part", "outline", "task"] },
+  "deferred": { "id": "deferred", "title": "Deferred" },
   "links": {
     "criterion": ["spec", "plan", "evidence", "backticks"],
     "step": ["spec", "plan", "evidence", "backticks", "ledger"],

@@ -53,6 +53,22 @@ function checkKind(name, kind, errors) {
   }
 }
 
+// The optional unit key: the unit-record source and the kinds that get the unit pane.
+function checkUnit(unit, declared, errors) {
+  if (!isObject(unit)) {
+    errors.push('unit must be an object')
+    return
+  }
+  if (!isObject(unit.source) || unit.source.type !== 'unit-record') errors.push("unit.source.type must be 'unit-record'")
+  if (!Array.isArray(unit.kinds) || unit.kinds.length === 0) {
+    errors.push('unit.kinds must be a non-empty array')
+    return
+  }
+  unit.kinds.forEach((k, i) => {
+    if (!declared(k)) errors.push(`unit.kinds[${i}] must name a declared kind`)
+  })
+}
+
 // → string[]: empty when valid; each message names the JSON path at fault.
 export function checkSchema(obj) {
   if (!isObject(obj)) return ['schema must be a JSON object']
@@ -98,6 +114,18 @@ export function checkSchema(obj) {
 
   if (!isObject(obj.unlinked) || !isName(obj.unlinked.id) || !isName(obj.unlinked.title)) {
     errors.push('unlinked must be an object with non-empty id and title')
+  }
+
+  if (own(obj, 'unit')) checkUnit(obj.unit, declared, errors)
+  if (own(obj, 'deferred')) {
+    const d = obj.deferred
+    if (!isObject(d)) {
+      errors.push('deferred must be an object with non-empty id and title')
+    } else {
+      if (!isName(d.id)) errors.push('deferred.id must be a non-empty string')
+      if (!isName(d.title)) errors.push('deferred.title must be a non-empty string')
+      if (isName(d.id) && isObject(obj.unlinked) && d.id === obj.unlinked.id) errors.push('deferred.id must differ from unlinked.id')
+    }
   }
 
   if (!isObject(obj.links)) {

@@ -5,8 +5,11 @@
 // Pure: items, plans, ledgers and split proposals come in already read. Driven
 // by the schema (backlog-view/schema.json, checked by view-schema.mjs) for
 // kinds, fields, edges, roots and displays; "items", "plan-tasks" and
-// "split-parts" are the only sources.
-import { byChainThenId, orderChains } from './backlog-order.mjs'
+// "split-parts" are the only sources. Besides the tree it returns two maps:
+// `keys`, each placed item's order key (formatChain of its chain, e.g. "75.3"),
+// and `aliases`, each part skipped because its `becomes` names an existing item
+// (part id → that item's id, e.g. S20/P11 → S31).
+import { byChainThenId, formatChain, orderChains } from './backlog-order.mjs'
 import { statusDisplay } from './view-schema.mjs'
 
 const DEFAULT_FIELDS = { id: 'id', title: 'title', status: 'status', order: 'order' }
@@ -62,13 +65,16 @@ function parentCycle(id, parentId, byId, field) {
   return null
 }
 
-function partNodes({ schema, shape, stepId, root, proposal, firstFile, nodes }) {
+function partNodes({ schema, shape, stepId, root, proposal, firstFile, nodes, aliases }) {
   const { path, version, parts, changed } = proposal
   const out = []
   for (const part of parts) {
     const { n, title, dependsOn, estimate, becomes, outline } = part
-    if (becomes?.kind === 'item' && firstFile.has(becomes.id)) continue
     const id = `${stepId}/P${n}`
+    if (becomes?.kind === 'item' && firstFile.has(becomes.id)) {
+      aliases.set(id, becomes.id)
+      continue
+    }
     const status = becomes?.kind === 'dropped' ? 'dropped' : 'proposed'
     const badges = []
     if (Array.isArray(dependsOn)) {
@@ -135,7 +141,7 @@ function taskNodes({ schema, shape, stepId, stepStatus, root, plan, ledger, node
   })
 }
 
-// → { roots: Node[], nodes: Map<id, Info> }
+// → { roots: Node[], nodes: Map<id, Info>, keys: Map<id, string>, aliases: Map<partId, itemId> }
 export function buildTree({ schema, items, plans, ledgers, proposals = new Map() }) {
   const shape = schemaShape(schema)
   const nodes = new Map()
@@ -235,8 +241,11 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
   const roots = [...rootNodes].sort(sort)
   for (const r of roots) r.children.sort(sort)
   for (const [pid, kids] of nested) byId.get(pid).node.children.push(...kids.sort(sort))
+  const keys = new Map()
+  for (const [id, { chain }] of chains) keys.set(id, formatChain(chain))
 
   // Split steps: their proposed parts, after tasks and child steps.
+  const aliases = new Map()
   if (shape.partKind) {
     for (const { node, kind, meta } of placed) {
       if (kind !== shape.partParent) continue
@@ -250,7 +259,7 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
       const label = proposal.version === null ? 'split proposal' : `split proposal v${proposal.version}`
       node.badges.push({ type: 'split', text: label })
       const root = nodes.get(node.id).root
-      node.children.push(...partNodes({ schema, shape, stepId: node.id, root, proposal, firstFile, nodes }))
+      node.children.push(...partNodes({ schema, shape, stepId: node.id, root, proposal, firstFile, nodes, aliases }))
     }
   }
   if (unlinked.length > 0) {
@@ -269,5 +278,5 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
     })
     nodes.set(id, { id, kind: 'group' })
   }
-  return { roots, nodes }
+  return { roots, nodes, keys, aliases }
 }
