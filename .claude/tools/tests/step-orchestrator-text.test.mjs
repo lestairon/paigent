@@ -174,3 +174,19 @@ test('a resume that finds a marker takes --since from the newest earlier marker,
   }
   assert.ok(resumePara.indexOf('next: branch review') < resumePara.indexOf('--since'))
 })
+
+// Branch fix wave 1, second implementer: the re-review's --report and the marker mtime command.
+test("a branch fix wave's re-review passes the review file of the same task as --report", () => {
+  const at = spawnPara.indexOf('rev-branch-<w>', spawnPara.indexOf('For an'))
+  assert.ok(at >= 0, 'a sentence on the rev-branch re-review')
+  const sentence = spawnPara.slice(at, spawnPara.indexOf('. ', at) + 1)
+  for (const t of ['w >= 1', 'task-<N>-review.md', 'same task', 'appends to', '--report']) assert.ok(sentence.includes(t), t)
+})
+
+test('line 5 allows stat -c %Y, and the Resume paragraph reads a marker with it in whole seconds times 1000', () => {
+  const line = skill.split('\n')[4]
+  assert.ok(line.startsWith('allowed-tools:'))
+  assert.equal(line.split('Bash(stat -c %Y *)').length - 1, 1, 'one stat entry')
+  for (const t of ['stat -c %Y <marker>', 'whole seconds', '1000', 'epoch ms']) assert.ok(resumePara.includes(t), t)
+  assert.ok(resumePara.indexOf('stat -c %Y') > resumePara.indexOf('newest earlier marker'))
+})

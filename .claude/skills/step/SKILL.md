@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -59,9 +59,10 @@ its lines. When it says `next: branch review` or `next: close-out`, list the
 fix wave: a `rev-branch-<w>` or `impl-branch-<w>` marker may already be waiting, and the
 digest cannot show it; if one is there, act on it as **Spawn and wait.** says
 instead of spawning again. For any marker found this way or shown by the digest, pass
-spawn-wait as `--since` the mtime, in whole epoch ms, of the newest earlier marker for the
+spawn-wait as `--since` the mtime of the newest earlier marker for the
 same task or wave (a marker with the same `-T<n>-` or `-branch-` stem and a lower try or
-wave number), or 0 when there is none. Never print into your context a memory file, a directory listing
+wave number), or 0 when there is none: read an mtime with `stat -c %Y <marker>` (whole seconds) and
+multiply by 1000, which gives `--since` in whole epoch ms. Never print into your context a memory file, a directory listing
 (that one listing excepted), a whole report or review, a diff, or a prompt template or skill
 section you have already read: keep such text in a script variable, fill a template inside
 the script, and return only a path, a count or the one line you need. Read a report or review
@@ -286,7 +287,8 @@ Agent call's result away, and return only its line, plus that result when it is
 not `async_launched` (the hand-back shape: that result is the return). For an
 `impl-branch-<w>` spawn the `--report` is the one **Fix waves.** names: the report of
 the lowest-numbered task whose files the fix names, or the last task's report
-when it names none. Act on that line with the return (the notification's or the
+when it names none. For a `rev-branch-<w>` spawn with w >= 1 the `--report` is the
+`task-<N>-review.md` of that same task, the file its re-review appends to (see **Fix waves.**). Act on that line with the return (the notification's or the
 hand-back's), whichever comes first; a notification for a spawn you have already
 acted on is not acted on again and needs no `Poll`. On exit 3 (still waiting),
 run spawn-wait again with the same `--since`, not `Poll`: that time is already in
