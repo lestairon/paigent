@@ -317,3 +317,164 @@ export function fixLines(arg) {
     return []
   }
 }
+
+
+// The pane's rows (S31 Task 7, spec 7.2): paneRows turns one unit's record into the rows of 7.2,
+// in order: name, summary, ladder, safe, changed, history, deferred, links. Each row is
+// { row, label, lines: [{ text, muted, link, files }] }; link is { root, path } or null, files a
+// list of strings or null. A row with nothing to show has the one line 'not recorded' (deferred
+// is filled by Task 9 and is empty here). The record (assembled by routes.mjs's unitOf) is
+// { id, kind, key, alias, title, why, root, itemPath, ledgerDir, summary (summaryOf's input),
+// ladder (ladderOf's result), safe (safeOf's result), changed (changedOf's result or null),
+// history (historyOf's result, source paths repo-relative), links (repo-relative paths that
+// exist) }. show is passed to summaryOf; hidden gives the one line naming the re-run results.
+// name: the label is "<id> · <key>" (just "<id>" when the unit has no key), then the title, the
+//   why line and, for a part alias, "also <partId>".
+// safe: "hard: … · findings: <c> critical, <i> important, <m> minor[, <u> unrated][ (not all
+//   read)] · world code: <n> files|none|not recorded · pinned: …"; findings: not recorded when
+//   safeOf's findings is null.
+// changed: "<files> files, +<a> −<d>" (with "(<b> binary)" when some file has no line counts),
+//   then a line per file, or for a task a line per commit "<sha7> <subject>" with its files.
+// paneText(rows): plain text, each label on its own line, its lines indented two spaces, muted
+//   lines prefixed "~ ", a commit's files indented four spaces. Both are pure and never throw.
+export const HIDDEN_RESULTS = 'docs/studies/2026-11-24-recursive-decomposition/retrial-s19/results.md'
+
+const lineOf = (text, extra) => ({ text: String(text), muted: false, link: null, files: null, ...(extra ?? {}) })
+const linkTo = (root, path) => (typeof path === 'string' && path !== '' ? { root: typeof root === 'string' ? root : 'main', path } : null)
+const inDir = (dir, name) => (typeof name === 'string' && name !== '' ? (typeof dir === 'string' && dir !== '' ? dir + '/' + name : null) : null)
+const orNot = (lines) => (lines.length > 0 ? lines : [lineOf(NOT_RECORDED)])
+
+function fileText(f) {
+  if (!isObj(f) || typeof f.path !== 'string') return NOT_RECORDED
+  return Number.isInteger(f.added) && Number.isInteger(f.deleted) ? f.path + ' +' + f.added + ' −' + f.deleted : f.path + ' binary'
+}
+
+function nameRow(r) {
+  const label = typeof r.key === 'string' && r.key !== '' ? r.id + ' · ' + r.key : String(r.id ?? NOT_RECORDED)
+  const lines = [lineOf(str(r.title) ?? NOT_RECORDED), lineOf('why: ' + (str(r.why) ?? NOT_RECORDED))]
+  if (typeof r.alias === 'string' && r.alias !== '') lines.push(lineOf('also ' + r.alias))
+  return { row: 'name', label, lines }
+}
+
+function summaryRow(r, show) {
+  const s = summaryOf(r.summary, { show })
+  if (s.hidden) {
+    return { row: 'summary', label: 'summary', lines: [lineOf('summary row hidden: acceptance re-run failed', { link: linkTo('main', HIDDEN_RESULTS) })] }
+  }
+  const lines = []
+  for (const f of s.five) {
+    let text = f.key + ': ' + f.text
+    if (f.reviewed === false) text += ' (not reviewed)'
+    if (f.overridden) text += ' (overridden by the findings below)'
+    lines.push(lineOf(text, { muted: f.overridden === true }))
+  }
+  for (const c of s.children) lines.push(lineOf('child ' + c.id + ': ' + c.did))
+  for (const d of s.decisions) lines.push(lineOf('decision ' + d.date + ': ' + d.text, { link: linkTo(r.root, str(r.itemPath)) }))
+  for (const f of s.findings) {
+    const head = f.kind === 'unread' ? '' : f.kind === 'carried' ? 'minor (carried): ' : (f.severity ?? 'unrated') + ': '
+    lines.push(lineOf(head + f.text, { link: linkTo(r.root, inDir(r.ledgerDir, f.file)) }))
+  }
+  for (const q of s.questions) lines.push(lineOf('question: ' + q.text + (q.sections.length > 0 ? ' (' + q.sections.join(', ') + ')' : '')))
+  return { row: 'summary', label: 'summary', lines: orNot(lines) }
+}
+
+function ladderRow(r) {
+  const l = isObj(r.ladder) ? r.ladder : null
+  const lines = []
+  if (l !== null) {
+    const rungs = Array.isArray(l.rungs) ? l.rungs : []
+    if (rungs.length === 0 && typeof l.current === 'string') lines.push(lineOf('▶ ' + l.current))
+    for (const rung of rungs) {
+      const mark = rung === l.current ? '▶ ' : '  '
+      const count = isObj(l.counts) && Number.isInteger(l.counts[rung]) && Number.isInteger(l.live) ? ' ' + l.counts[rung] + ' of ' + l.live : ''
+      lines.push(lineOf(mark + rung + count))
+    }
+    if (rungs.length > 0 && l.current === null) lines.push(lineOf('current rung: not recorded'))
+    if (Number.isInteger(l.notRecorded) && l.notRecorded > 0) lines.push(lineOf(l.notRecorded + ' of ' + l.live + ' not recorded'))
+    if (typeof l.own === 'string') lines.push(lineOf('own: ' + l.own))
+  }
+  return { row: 'ladder', label: 'ladder', lines: orNot(lines) }
+}
+
+function safeRow(r) {
+  const s = isObj(r.safe) ? r.safe : safeOf(null)
+  const f = s.findings
+  let findings = NOT_RECORDED
+  if (isObj(f)) {
+    findings = f.critical + ' critical, ' + f.important + ' important, ' + f.minor + ' minor'
+    if (Number.isInteger(f.unrated) && f.unrated > 0) findings += ', ' + f.unrated + ' unrated'
+    if (s.unread === true) findings += ' (not all read)'
+  }
+  const world = Number.isInteger(s.worldFiles) ? (s.worldFiles === 0 ? 'none' : s.worldFiles + ' files') : NOT_RECORDED
+  const text = 'hard: ' + s.hard + ' · findings: ' + findings + ' · world code: ' + world + ' · pinned: ' + (str(s.pinned) ?? NOT_RECORDED)
+  return { row: 'safe', label: 'safe', lines: [lineOf(text)] }
+}
+
+function changedRow(r) {
+  const c = isObj(r.changed) ? r.changed : null
+  if (c === null || !Array.isArray(c.files)) return { row: 'changed', label: 'changed', lines: [lineOf(NOT_RECORDED)] }
+  const binary = c.files.filter((f) => isObj(f) && !(Number.isInteger(f.added) && Number.isInteger(f.deleted))).length
+  const lines = [lineOf(c.files.length + ' files, +' + c.added + ' −' + c.deleted + (binary > 0 ? ' (' + binary + ' binary)' : ''))]
+  if (r.kind === 'task') {
+    for (const k of Array.isArray(c.commits) ? c.commits : []) {
+      if (!isObj(k)) continue
+      lines.push(lineOf(String(k.sha ?? '').slice(0, 7) + ' ' + String(k.subject ?? ''), { files: (Array.isArray(k.files) ? k.files : []).map(fileText) }))
+    }
+  } else {
+    for (const f of c.files) lines.push(lineOf(fileText(f)))
+  }
+  return { row: 'changed', label: 'changed', lines }
+}
+
+function historyRow(r) {
+  const lines = (Array.isArray(r.history) ? r.history : []).filter(isObj).map((h) => lineOf(
+    (typeof h.date === 'string' ? h.date : 'undated') + (typeof h.time === 'string' ? ' ' + h.time : '') + ' ' + String(h.text ?? ''),
+    { link: linkTo(r.root, isObj(h.source) ? str(h.source.path) : null) },
+  ))
+  return { row: 'history', label: 'history', lines: orNot(lines) }
+}
+
+function linksRow(r) {
+  const lines = (Array.isArray(r.links) ? r.links : []).filter((p) => typeof p === 'string' && p !== '').map((p) => lineOf(p, { link: linkTo(r.root, p) }))
+  return { row: 'links', label: 'links', lines: orNot(lines) }
+}
+
+export function paneRows(record, opts) {
+  const show = isObj(opts) && Object.hasOwn(opts, 'show') && opts.show !== undefined ? opts.show : SUMMARY_ROW
+  const r = isObj(record) ? record : {}
+  const rows = []
+  const add = (fn, row) => {
+    try {
+      rows.push(fn())
+    } catch {
+      rows.push({ row, label: row, lines: [lineOf(NOT_RECORDED)] })
+    }
+  }
+  add(() => nameRow(r), 'name')
+  add(() => summaryRow(r, show), 'summary')
+  add(() => ladderRow(r), 'ladder')
+  add(() => safeRow(r), 'safe')
+  add(() => changedRow(r), 'changed')
+  add(() => historyRow(r), 'history')
+  rows.push({ row: 'deferred', label: 'deferred', lines: [] })
+  add(() => linksRow(r), 'links')
+  return rows
+}
+
+export function paneText(rows) {
+  try {
+    const out = []
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (!isObj(row)) continue
+      out.push(String(row.label ?? row.row ?? ''))
+      for (const l of Array.isArray(row.lines) ? row.lines : []) {
+        if (!isObj(l)) continue
+        out.push('  ' + (l.muted === true ? '~ ' : '') + String(l.text ?? ''))
+        for (const f of Array.isArray(l.files) ? l.files : []) out.push('    ' + String(f))
+      }
+    }
+    return out.length > 0 ? out.join('\n') + '\n' : ''
+  } catch {
+    return ''
+  }
+}

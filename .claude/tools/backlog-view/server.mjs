@@ -1,17 +1,20 @@
 // The backlog view's CLI: serves the page and the read-only API on 127.0.0.1.
-//   node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump]
+//   node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump] [--pane <id>]
+// --pane <id> prints that node's unit pane as plain text (paneText) and exits 0; an unknown id,
+// or a node with no unit pane, exits 2 with a message.
 // Reads schema.json and, through snapshot.mjs and routes.mjs, the repo's
 // backlog, plans and ledgers; writes nothing (no pid files, no logs).
 import { readFileSync } from 'node:fs'
 import http from 'node:http'
 import { join, resolve } from 'node:path'
 import { checkSchema } from '../lib/view-schema.mjs'
-import { createHandler } from './routes.mjs'
+import { paneText } from '../lib/unit-pane.mjs'
+import { createHandler, resolveNode, unitOf } from './routes.mjs'
 import { createState } from './snapshot.mjs'
 
 const HERE = import.meta.dirname
 const SCHEMA = join(HERE, 'schema.json')
-const USAGE = 'usage: node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump]'
+const USAGE = 'usage: node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump] [--pane <id>]'
 
 function usage(why) {
   process.stderr.write(`backlog-view: ${why}\n${USAGE}\n`)
@@ -19,7 +22,7 @@ function usage(why) {
 }
 
 function parseArgs(argv) {
-  const opts = { port: 8790, root: join(HERE, '..', '..', '..'), dump: false }
+  const opts = { port: 8790, root: join(HERE, '..', '..', '..'), dump: false, pane: null }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dump') opts.dump = true
@@ -27,6 +30,10 @@ function parseArgs(argv) {
       const v = argv[++i]
       if (v === undefined || !/^\d+$/.test(v) || Number(v) > 65535) usage(`bad port: ${v ?? '(missing)'}`)
       opts.port = Number(v)
+    } else if (a === '--pane') {
+      const v = argv[++i]
+      if (v === undefined || v === '') usage('--pane needs a node id')
+      opts.pane = v
     } else if (a === '--root') {
       const v = argv[++i]
       if (v === undefined || v === '') usage('--root needs a path')
@@ -60,6 +67,16 @@ const state = createState(opts.root, schema)
 if (opts.dump) {
   const { version, tree } = state.current()
   process.stdout.write(JSON.stringify({ version, roots: tree }, null, 2) + '\n')
+  process.exit(0)
+}
+
+if (opts.pane !== null) {
+  const snap = state.current()
+  const found = resolveNode(snap, opts.pane)
+  if (!found) usage(`unknown node: ${opts.pane}`)
+  const unit = unitOf(snap, schema, opts.pane, found.info)
+  if (unit === null) usage(`no unit pane for ${opts.pane} (kind ${found.info.kind})`)
+  process.stdout.write(paneText(unit.rows))
   process.exit(0)
 }
 

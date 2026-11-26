@@ -1,7 +1,10 @@
 // The backlog view's HTTP handler: the page's three static files and the
 // read-only JSON API (/api/tree, /api/node, /api/file). Reads the snapshot,
-// the static files, and repo files only through resolveServable's real path;
-// writes nothing.
+// the static files, and repo files (items, plans, ledgers, reviews, reports)
+// only through resolveServable's real path, and runs git.mjs's read-only
+// numstat log for the unit pane (memoised per handler by root and range);
+// writes nothing. In /api/node a node whose kind is in schema.unit.kinds gains
+// unit: { key, alias, rows }; a part alias id stays unknown (404), see resolveNode.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { backtickPaths } from '../lib/backlog-parse.mjs'
@@ -10,6 +13,12 @@ import { parseProposal } from '../lib/split-rules.mjs'
 import { bodyOf, renderFile, renderMarkdown } from '../lib/view-markdown.mjs'
 import { linkCandidates, normaliseRel, resolveServable } from '../lib/view-paths.mjs'
 import { statusDisplay } from '../lib/view-schema.mjs'
+import { readLedger } from '../lib/view-ledger.mjs'
+import { rollUp, stepRung, taskRung, TASK_RUNGS } from '../lib/unit-ladder.mjs'
+import { carriedMinors, decisionsFor, fixRanges, itemSections, readReview, readSummary, taskRanges, taskSummary, whyOf } from '../lib/unit-record.mjs'
+import { attributeCommits, changedOf, mergeChecked, parseNumstat, stepRange } from '../lib/unit-changed.mjs'
+import { fixLines, historyOf, ladderOf, paneRows, safeOf } from '../lib/unit-pane.mjs'
+import { logNumstat } from './git.mjs'
 
 const HEADERS = {
   'Content-Security-Policy':
@@ -156,10 +165,17 @@ function findNode(nodes, id) {
 const badgesOf = (tree, id) => findNode(tree, id)?.badges ?? []
 const statusOf = (tree, id) => findNode(tree, id)?.status ?? null
 
-function nodeBody(state, schema, id) {
+function nodeBody(state, schema, id, memo = new Map()) {
   const snap = state.current()
-  const info = typeof id === 'string' ? snap.nodes.get(id) : undefined
-  if (!info) throw new HttpError(404, 'unknown node')
+  const found = resolveNode(snap, id)
+  if (!found) throw new HttpError(404, 'unknown node')
+  const body = paneBody(snap, schema, found.info)
+  const unit = unitOf(snap, schema, id, found.info, memo)
+  return unit === null ? { ...body, id } : { ...body, id, unit }
+}
+
+function paneBody(snap, schema, info) {
+  const id = info.id
   if (info.item) return itemPane(snap, schema, info)
   if (info.plan !== undefined) return taskPane(snap, info)
   if (info.proposal !== undefined) return partPane(snap, info)
@@ -179,6 +195,254 @@ function nodeBody(state, schema, id) {
   }
 }
 
+// ---- The unit pane (S31 Task 7, spec 7.1, 7.2, 7.5) ----
+// unitOf gathers one unit's record and returns { key, alias, rows } (rows from paneRows). Every
+// ledger, review, report, item and plan file is read through resolveServable (softRead: a refused
+// or missing file is null, never a 404 of the whole node). The step's numstat log runs through
+// git.mjs's logNumstat, once per root and range per memo. Any failure gives rows of 'not recorded'.
+
+function softRead(snap, rootKey, rel) {
+  try {
+    const r = resolveServable(snap.roots, rootKey, rel)
+    return r.ok ? readFileSync(r.real, 'utf8') : null
+  } catch {
+    return null
+  }
+}
+
+const servable = (snap, rootKey, rel) => typeof rel === 'string' && rel !== '' && resolveServable(snap.roots, rootKey, rel).ok
+
+// The part id aliased to an item id, or null.
+function aliasOf(snap, itemId) {
+  for (const [part, id] of snap.aliases ?? new Map()) if (id === itemId) return part
+  return null
+}
+
+// A step's ledger, plan and git log, read once per request.
+function stepContext(snap, stepId, memo) {
+  const info = snap.nodes.get(stepId)
+  if (!info?.item) return null
+  const meta = info.item.meta ?? {}
+  const rootKey = info.root
+  const dirName = (snap.ledgerDirs.get(stepId) ?? [])[0] ?? null
+  const ledgerDir = dirName === null ? null : `.superpowers/sdd/${dirName}`
+  const names = dirName === null ? [] : snap.ledgerFiles?.get(stepId) ?? []
+  const cache = new Map()
+  const files = {
+    get(name) {
+      if (!names.includes(name)) return undefined
+      if (!cache.has(name)) cache.set(name, softRead(snap, rootKey, `${ledgerDir}/${name}`) ?? undefined)
+      return cache.get(name)
+    },
+  }
+  const progress = files.get('progress.md') ?? null
+  const ledger = progress === null ? null : readLedger(progress)
+  const planText = typeof meta.plan === 'string' ? softRead(snap, rootKey, meta.plan) : null
+  const itemText = softRead(snap, rootKey, info.item.file)
+  const range = stepRange(meta, snap.flightHeads?.get(stepId))
+  let log = null
+  if (range !== null) {
+    const root = snap.roots[rootKey]
+    const k = root + '\0' + range
+    if (!memo.has(k)) memo.set(k, logNumstat(root, range))
+    const text = memo.get(k)
+    if (text !== '') {
+      const parsed = parseNumstat(text)
+      log = meta.status === 'closed' ? mergeChecked(parsed, meta.commit) : parsed
+    }
+  }
+  return {
+    id: stepId, info, meta, rootKey, ledgerDir, names, files, progress, ledger, planText, log,
+    sections: itemSections(itemText),
+    tasks: planText === null ? [] : planTasks(planText),
+  }
+}
+
+const ledgerPath = (ctx, name) => (ctx.ledgerDir === null ? null : `${ctx.ledgerDir}/${name}`)
+const reviewOf = (ctx, name) => {
+  const text = ctx.files.get(name)
+  return typeof text === 'string' ? readReview(text) : null
+}
+
+// A child step's rung from the tree: its live tasks, and those done by the ledger (review clean).
+function treeStepRung(node) {
+  const tasks = (node.children ?? []).filter((c) => c.kind === 'task' && c.statusFrom !== 'superseded')
+  const clean = tasks.filter((c) => c.status === 'done').length
+  return { kind: 'step', ...stepRung({ status: node.status, tasks: { live: tasks.length, counts: { 'review clean': clean } } }) }
+}
+
+const childSteps = (snap, id) => (findNode(snap.tree, id)?.children ?? []).filter((c) => c.kind === 'step')
+
+// Each child step's ## Summary, read from its progress.md alone (no plan read, no git call).
+function childSummaries(snap, id) {
+  return childSteps(snap, id).map((c) => {
+    const info = snap.nodes.get(c.id)
+    const dir = (snap.ledgerDirs.get(c.id) ?? [])[0]
+    const text = info && dir !== undefined ? softRead(snap, info.root, `.superpowers/sdd/${dir}/progress.md`) : null
+    return { id: c.id, summary: text === null ? null : readSummary(text) }
+  })
+}
+
+// History entries with repo-relative source paths (a fix line names its report, else its first link).
+function fixPaths(ctx, entries) {
+  return entries.map((e) => {
+    if (e.source?.kind !== 'fix') return e
+    const name = e.links.includes(e.source.path) ? e.source.path : e.links[0] ?? null
+    return { ...e, source: { ...e.source, path: name === null ? null : ledgerPath(ctx, name) } }
+  })
+}
+
+const T_NAMED = (n) => new RegExp('(?<![A-Za-z0-9_])T' + n + '(?![A-Za-z0-9_])')
+
+function taskTaskRung(ctx, n) {
+  return taskRung(n, { ledger: ctx.ledger, files: ctx.names, stepStatus: ctx.meta.status })
+}
+
+function stepRecord(snap, ctx, memo) {
+  const { meta, sections, ledger } = ctx
+  const progressPath = ledgerPath(ctx, 'progress.md')
+  const kids = ctx.tasks.length > 0
+    ? ctx.tasks.map((t) => ({ kind: 'task', ...taskTaskRung(ctx, t.n) }))
+    : childSteps(snap, ctx.id).map(treeStepRung)
+  const own = ctx.tasks.length > 0
+    ? stepRung({ status: meta.status, tasks: rollUp(kids, TASK_RUNGS) }).rung
+    : stepRung({ status: meta.status }).rung
+  const review = reviewOf(ctx, 'branch-review.md')
+  const changed = ctx.log === null ? null : changedOf(ctx.log)
+  const fixes = fixLines({ fixes: fixRanges(ctx.progress), files: ctx.files, commits: ctx.log ?? undefined })
+  const history = historyOf({
+    ledgerHistory: ledger?.history ?? [], attempts: ledger?.attempts ?? [],
+    decisions: sections.decisions, evidence: sections.evidence,
+    commits: ctx.log ?? [], planPath: meta.plan, fixes,
+    itemPath: ctx.info.item.file, ledgerPath: progressPath,
+  })
+  return {
+    title: meta.title ?? ctx.id,
+    why: whyOf({ kind: 'step', planText: ctx.planText }),
+    itemPath: ctx.info.item.file,
+    ledgerDir: ctx.ledgerDir,
+    summary: {
+      kind: 'step', summary: ledger?.summary ?? null, childSummaries: childSummaries(snap, ctx.id),
+      decisions: sections.decisions, findings: [{ file: 'branch-review.md', review }],
+      carried: carriedMinors(ctx.progress), questions: sections.questions,
+    },
+    ladder: ladderOf({ kind: 'step', rung: own, children: kids }),
+    safe: safeOf({ review, changed }),
+    changed,
+    history: fixPaths(ctx, history),
+    links: [
+      servable(snap, ctx.rootKey, meta.plan) ? meta.plan : null,
+      ctx.names.includes('progress.md') ? progressPath : null,
+      ctx.names.includes('branch-review.md') ? ledgerPath(ctx, 'branch-review.md') : null,
+      servable(snap, ctx.rootKey, meta.spec) ? meta.spec : null,
+    ].filter((p) => p !== null),
+  }
+}
+
+function taskRecord(snap, ctx, info) {
+  const n = info.n
+  const { sections, ledger } = ctx
+  const task = ctx.tasks.find((t) => t.n === n)
+  const section = task && ctx.planText !== null ? ctx.planText.split(/\r?\n/).slice(task.line - 1, task.end - 1).join('\n') : null
+  const reviewName = `task-${n}-review.md`
+  const review = reviewOf(ctx, reviewName)
+  const fixList = fixRanges(ctx.progress)
+  const attributed = ctx.log === null ? null : attributeCommits({ commits: ctx.log, tasks: taskRanges(ctx.progress), fixes: fixList })
+  const own = attributed?.byTask.get(n)
+  const changed = Array.isArray(own) ? changedOf(own) : null
+  const waves = new Set((own ?? []).map((c) => attributed.fixOf.get(c.sha)).filter((w) => w !== undefined))
+  const fixes = fixLines({ fixes: fixList.filter((f) => waves.has(f.n)), files: ctx.files, commits: ctx.log ?? undefined })
+  const named = T_NAMED(n)
+  const progressPath = ledgerPath(ctx, 'progress.md')
+  const history = historyOf({
+    ledgerHistory: (ledger?.history ?? []).filter((h) => named.test(h.text ?? '')),
+    attempts: (ledger?.attempts ?? []).filter((a) => a.task === n),
+    decisions: decisionsFor(sections.decisions, { kind: 'task', n }), evidence: [],
+    fixes, itemPath: ctx.info.item.file, ledgerPath: progressPath,
+  })
+  const plan = ctx.meta.plan
+  return {
+    title: info.title,
+    why: whyOf({ kind: 'task', taskSection: section }),
+    itemPath: ctx.info.item.file,
+    ledgerDir: ctx.ledgerDir,
+    summary: {
+      kind: 'task', n, summary: taskSummary(n, ctx.files), decisions: sections.decisions,
+      findings: [{ file: reviewName, review }], carried: carriedMinors(ctx.progress), questions: sections.questions,
+    },
+    ladder: ladderOf({ kind: 'task', rung: taskTaskRung(ctx, n).rung }),
+    safe: safeOf({ review, changed }),
+    changed,
+    history: fixPaths(ctx, history),
+    links: [
+      ...['brief', 'report', 'review'].map((k) => `task-${n}-${k}.md`).filter((f) => ctx.names.includes(f)).map((f) => ledgerPath(ctx, f)),
+      servable(snap, ctx.rootKey, plan) ? plan : null,
+    ].filter((p) => p !== null),
+  }
+}
+
+function criterionRecord(snap, info, memo) {
+  const meta = info.item.meta ?? {}
+  const sections = itemSections(softRead(snap, info.root, info.item.file))
+  return {
+    title: meta.title ?? info.id,
+    why: null,
+    itemPath: info.item.file,
+    summary: {
+      kind: 'criterion', summary: null, childSummaries: childSummaries(snap, info.id),
+      decisions: sections.decisions, questions: sections.questions,
+    },
+    ladder: ladderOf({ kind: 'criterion', children: childSteps(snap, info.id).map(treeStepRung) }),
+    safe: safeOf(null),
+    changed: null,
+    history: historyOf({ decisions: sections.decisions, evidence: sections.evidence, itemPath: info.item.file }),
+    links: [],
+  }
+}
+
+function recordOf(snap, info, memo) {
+  if (info.kind === 'task' && info.plan !== undefined) {
+    const ctx = stepContext(snap, info.stepId, memo)
+    return ctx === null ? { title: info.title } : taskRecord(snap, ctx, info)
+  }
+  if (info.item && info.kind === 'step') {
+    const ctx = stepContext(snap, info.id, memo)
+    return ctx === null ? { title: info.id } : stepRecord(snap, ctx, memo)
+  }
+  if (info.item && info.kind === 'criterion') return criterionRecord(snap, info, memo)
+  if (info.proposal !== undefined) {
+    return { title: info.title, ladder: ladderOf({ kind: info.kind === 'part' ? 'part' : 'outline' }), safe: safeOf(null) }
+  }
+  return { title: info.item?.meta?.title ?? info.title ?? info.id }
+}
+
+// → { key, alias, rows } for a node whose kind is in schema.unit.kinds, else null. id is the
+// requested id, info its node; alias is the requested id when it differs from info.id, else the
+// part id aliased to the node (null when none).
+export function unitOf(snap, schema, id, info, memo = new Map(), opts = {}) {
+  const kinds = Array.isArray(schema?.unit?.kinds) ? schema.unit.kinds : []
+  if (!info || !kinds.includes(info.kind)) return null
+  const key = snap.keys?.get(info.id) ?? null
+  const alias = id !== info.id ? id : aliasOf(snap, info.id)
+  let record
+  try {
+    record = recordOf(snap, info, memo)
+  } catch {
+    record = {}
+  }
+  const rows = paneRows({ ...record, id: info.id, kind: info.kind, key, alias, root: info.root ?? 'main' }, opts)
+  return { key, alias, rows }
+}
+
+// The node a requested id names → { info, id } or null. A part alias id (a part whose Becomes
+// names an existing item) is not resolved: backlog-view-split.test.mjs pins it as 404, so the alias
+// shows only on its item's pane (unit.alias, "also <partId>"). Resolving it is this one line.
+export function resolveNode(snap, id) {
+  if (typeof id !== 'string') return null
+  const info = snap.nodes.get(id)
+  return info ? { info, id } : null
+}
+
 function fileBody(state, rootKey, path, from) {
   const snap = state.current()
   const candidates = (from ? linkCandidates(path ?? '', from) : [normaliseRel(path)]).filter((c) => c !== null)
@@ -194,6 +458,7 @@ function fileBody(state, rootKey, path, from) {
 
 // → (req, res) => void for the given state, schema and static directory.
 export function createHandler({ state, schema, staticDir }) {
+  const memo = new Map()
   return (req, res) => {
     try {
       const port = req.socket.localPort
@@ -212,7 +477,7 @@ export function createHandler({ state, schema, staticDir }) {
         return send(res, 200, type, readFileSync(join(staticDir, name)))
       }
       if (url.pathname === '/api/tree') return sendJson(res, 200, treeBody(state, schema, q.get('since')))
-      if (url.pathname === '/api/node') return sendJson(res, 200, nodeBody(state, schema, q.get('id')))
+      if (url.pathname === '/api/node') return sendJson(res, 200, nodeBody(state, schema, q.get('id'), memo))
       if (url.pathname === '/api/file') return sendJson(res, 200, fileBody(state, q.get('root'), q.get('path'), q.get('from')))
       return sendJson(res, 404, { error: 'not found' })
     } catch (err) {

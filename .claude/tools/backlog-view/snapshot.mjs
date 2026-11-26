@@ -2,7 +2,10 @@
 // in flight), named plans, split proposals, ledgers and the tree, tagged with
 // a version. Reads item files, plans, split proposals (and their saved previous
 // copies), ledger directories, git's worktree list and schema.json; writes nothing. Rebuilt only when the fingerprint (porcelain
-// text plus mtime and size of every source) changes.
+// text plus mtime and size of every source) changes. Besides the tree and node map it carries the
+// tree's order keys and part aliases, each step's ledger file names (ledgerFiles: the names in its
+// progress directory, which is a fingerprint source) and each in-flight step's worktree head
+// (flightHeads), for the unit pane.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -69,6 +72,15 @@ function ledgerDirsOf(roots, rootKey) {
     })
 }
 
+// → the sorted file names in a ledger directory ([] when it cannot be listed).
+function ledgerNames(dir) {
+  try {
+    return readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).sort()
+  } catch {
+    return []
+  }
+}
+
 function flightItemsOf(path, id) {
   return loadItems(path).filter((it) => {
     if (it.meta.kind === 'criterion') return false
@@ -106,6 +118,7 @@ function build(root, schema, porcelain) {
   const plans = new Map()
   const ledgers = new Map()
   const ledgerDirs = new Map()
+  const ledgerFiles = new Map()
   const dirsByRoot = new Map()
   for (const { item, root: key } of entries) {
     const { id, kind, plan } = item.meta
@@ -123,6 +136,11 @@ function build(root, schema, porcelain) {
       sources.push(join(roots[key], SDD_DIR, c, 'progress.md'), join(roots[key], SDD_DIR, c, 'plan-path'))
     }
     ledgerDirs.set(id, candidates.filter((c) => dirs.find((d) => d.name === c)?.hasProgress))
+    if (progress !== null) {
+      const dir = join(roots[key], SDD_DIR, progress)
+      sources.push(dir)
+      ledgerFiles.set(id, ledgerNames(dir))
+    }
     const text = progress === null ? null : readServable(roots, key, `.superpowers/sdd/${progress}/progress.md`)
     ledgers.set(id, text === null ? null : readLedger(text))
   }
@@ -154,9 +172,10 @@ function build(root, schema, porcelain) {
   }
   sources.push(SCHEMA_PATH)
 
-  const { roots: tree, nodes } = buildTree({ schema, items: entries, plans, ledgers, proposals })
+  const { roots: tree, nodes, keys, aliases } = buildTree({ schema, items: entries, plans, ledgers, proposals })
+  const flightHeads = new Map([...flights].map(([id, f]) => [id, f.head]))
   const text = fingerprint(porcelain, sources)
-  return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs }, sources, text }
+  return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs, keys, aliases, ledgerFiles, flightHeads }, sources, text }
 }
 
 // → { current() }: the snapshot for the repo at root, rebuilt at most once per
