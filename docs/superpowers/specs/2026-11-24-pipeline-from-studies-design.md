@@ -1,6 +1,6 @@
 # Pipeline from the studies — design
 
-**Date:** 2026-11-24 (revised the same day around the unit) · **Status:** approved by the owner 2026-11-24 · **Delivers through:** `/step`, as one new step the planner is expected to split (S18) · **Builds on:** S17 (backlog view), S18 (split during planning), S19 (batching and cache health) · **Evidence:** `docs/studies/2026-11-24-recursive-decomposition/` (`study.md`, `adapt.md`), `docs/studies/2026-11-24-logic-layer-plans/`, `docs/studies/2026-11-24-speculation-and-lanes/`, `docs/studies/2026-11-24-command-batching/study.md`, `docs/studies/2026-11-24-cache-health/study.md` · **Marks:** [owner] decided by the owner; (my call) the spec author's call; [study] a study finding the owner read but did not decide
+**Date:** 2026-11-24 (revised the same day around the unit) · **Revised:** 2026-11-25 by S32 (§5.3, §5.5, §5.8, §10.1, §10.3) · **Status:** approved by the owner 2026-11-24 · **Delivers through:** `/step`, as one new step the planner is expected to split (S18) · **Builds on:** S17 (backlog view), S18 (split during planning), S19 (batching and cache health) · **Evidence:** `docs/studies/2026-11-24-recursive-decomposition/` (`study.md`, `adapt.md`), `docs/studies/2026-11-24-logic-layer-plans/`, `docs/studies/2026-11-24-speculation-and-lanes/`, `docs/studies/2026-11-24-command-batching/study.md`, `docs/studies/2026-11-24-cache-health/study.md` · **Marks:** [owner] decided by the owner; (my call) the spec author's call; [study] a study finding the owner read but did not decide
 
 ## 1. Intent
 
@@ -743,6 +743,14 @@ The guesses are tested by the steps that use them. [owner] From the first
 
 - **Cost and cache:** actions per model turn per agent type; cache re-writes
   after gaps, by cause (the batching and cache studies' methods).
+- **The orchestrator (S32):** from its own session transcript, wait-only turns
+  (turns that do nothing but wait, a `Poll` or a `spawn-wait` run, with the tokens they re-read), returns
+  (agent hand-backs and their tokens), printed tokens, advisor calls with the
+  context of each, context at start and at close, and unattributed growth (what
+  the context gained beyond returns, printed output and owner text). Limits of
+  these figures, not thresholds: a task notification that arrives as a user
+  entry is not counted as a return (it reads as owner text), and an advisor
+  block that never ran still counts as a call.
 - **The unit (from the study's trial marks):**
   - summary errors: reviewer findings against summaries, a wrong `safe:`
     line counted on its own;
@@ -750,8 +758,7 @@ The guesses are tested by the steps that use them. [owner] From the first
   - agent quality (the owner's constraint): `concerns` naming missing
     context and `fault: context` rows per task, against earlier ledgers;
   - attempts per task by kind, with fault sources;
-  - the owner's yes or no, asked in the `/step` report: "could you follow
-    this step from its unit pane?"
+  - the owner's yes or no, asked in the `/step` report: "could you follow this step from the backlog view as it is now (its ledger page, summaries and rungs)?"
 - **Read ahead:** first-pass clean per task; implementer N+1's time to its
   first commit against past rates; waste (tokens of stale or discarded notes,
   as a share of step tokens; the study's bar was 10%).
@@ -781,7 +788,7 @@ The studies' scripts (the batching study's appendix;
 `docs/studies/2026-11-24-cache-health/scripts/`) become one read-only tool,
 `.claude/tools/step-measures.mjs`. It takes a step's time window and the
 ledger, and prints numbers only, never transcript content: per-turn usage
-from the subagents' transcripts, and counts from `## Attempts` and the
+from the subagents' and the orchestrator's transcripts, and counts from `## Attempts` and the
 reviews. It also settles the batching study's open question on "0 logged"
 scripts, by checking whether those scripts called `edit`, `write` or
 `file`. Tests run on fixture transcripts and ledgers.
