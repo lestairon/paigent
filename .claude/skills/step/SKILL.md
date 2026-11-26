@@ -83,7 +83,8 @@ only what you print. Side questions about measures go to another session.
    root, so a child inherits its parent's place and 75.3 is above 90) is not
    `closed` and this item gives no `parallel:` reason (the item's ancestors,
    found by following `parent:`, do not count: they are the umbrellas it belongs
-   to); if a plan already claims it (an item `plan:`
+   to; a second lane is admitted by its `parallel:` line, as here, and its
+   scope check comes in 2.5, after its plan exists); if a plan already claims it (an item `plan:`
    field, or a file in `docs/superpowers/plans/` whose `**Backlog item:**` is this
    id; a split proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
@@ -124,6 +125,10 @@ only what you print. Side questions about measures go to another session.
    and no plan: skip 5 and 6 and go to 7.
 5. Run `validate-plan.mjs <plan> --root <worktree>`. Exit 1: send the findings
    back to the planner once; still failing, stop and report. Exit 2: stop.
+   On exit 0, when the item has `parent:` and an in-progress sibling (a step with
+   the same `parent:` and `status: in-progress`) carries `parallel:`, read that
+   sibling's plan `**Files:**`; if both plans touch economy or saboteur scope (as
+   the **Lanes.** paragraph defines it), stop for the owner before any task.
 6. Set the item `in-progress` with `plan:` and `branch: step/<id>-<slug>`, run
    `backlog-check.mjs --root <worktree>` (write mode), and commit the plan, the
    item, `.claude/backlog.md`, the ledger, if created, and
@@ -220,7 +225,16 @@ prefix: the paid-run cargo gate must still see the cargo command, and the lock
 covers the whole chain. Only the full checks wait on the lock. The measurement is
 done once per machine: a later pair reads the `builds:` line on its umbrella or on
 an earlier umbrella and does not measure again. Never measure while a paid run is
-live: the measurement waits.
+live: the measurement waits. Of a pair, at most one lane at a time touches
+economy or saboteur scope: its plan's `**Files:**` names a path section 5 sends
+to the saboteur (`crates/world-core/src/ledger*`, Spark metering, the state hash)
+or economy code (the ledger, Spark, prices, economy constants); 2.5 checks it.
+The part that holds a paid run runs alone (no sibling lane is in progress while it
+runs), and no lane builds while a paid run is live: the cargo gate denies cargo in
+the run's worktree, and a lane in another worktree waits too. Each lane's plan
+names any persona or context cap rise it needs (`.claude/rules/prompts.md`: a cap
+may rise only when the plan names it). A named cap rise is normal (spec §8.6,
+owner); an overrun no plan named, found at catch-up, stops the step.
 
 ## 3. Owner decisions
 

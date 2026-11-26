@@ -110,3 +110,36 @@ test('the measurement uses a detached throwaway worktree of the sibling lane bra
   }
   assert.ok(!lanes.includes('in both worktrees at once'), 'no run in the two lane worktrees')
 })
+
+const planner = read('../../agents/planner.md')
+const sectionTwo = flat(section(skill, '## 2. Plan', '## 3. Owner decisions'))
+const plannerLanes = flat(section(planner, '**Lanes.**', '**Run safety.**'))
+
+test('lane rules: one economy or saboteur scope lane, a paid run alone, named cap rises', () => {
+  for (const w of [
+    'economy or saboteur scope',
+    'at most one lane',
+    'paid run',
+    'runs alone',
+    'no lane builds',
+    'cap rise',
+    '.claude/rules/prompts.md',
+  ]) {
+    assert.ok(lanes.includes(w), w)
+  }
+  for (const w of ['/usr/bin/time', 'peak']) assert.ok(!lanes.includes(w), `not ${w}`)
+})
+
+test('section 2 stops a second economy or saboteur scope lane for the owner before any task', () => {
+  assert.ok(sectionTwo, 'section 2')
+  const sentence = sectionTwo.split('. ').find((s) => s.includes('economy or saboteur scope') && s.includes('in-progress sibling'))
+  assert.ok(sentence, 'one sentence names the in-progress sibling and the scope')
+  assert.ok(sentence.includes('stop'), 'the same sentence stops')
+})
+
+test('the planner names a lane cap rise as an Owner decisions ruling', () => {
+  assert.ok(plannerLanes, 'the planner Lanes paragraph, before Run safety')
+  for (const w of ['parallel:', 'cap rise', '## Owner decisions', 'persona', 'context cap']) {
+    assert.ok(plannerLanes.includes(w), w)
+  }
+})
