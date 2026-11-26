@@ -11,9 +11,12 @@
 // (part id → that item's id, e.g. S20/P11 → S31). With schema.deferred set and an open record
 // among `records` (parsed deferred records, each with its item's root), the Deferred node
 // (view-deferred.mjs) is the first root and its ids join `nodes`; without records nothing changes.
+// With schema.rules.edges set, a placed step whose id maps in `rules` to stepRules data (view-rules.mjs)
+// gets its rules node as its first child, before tasks, child steps and parts, and its ids join `nodes`.
 import { byChainThenId, formatChain, orderChains } from './backlog-order.mjs'
 import { statusDisplay } from './view-schema.mjs'
 import { deferredTree } from './view-deferred.mjs'
+import { rulesNodes } from './view-rules.mjs'
 
 const DEFAULT_FIELDS = { id: 'id', title: 'title', status: 'status', order: 'order' }
 const basename = (file) => String(file ?? '').split('/').pop().replace(/\.md$/, '')
@@ -51,7 +54,23 @@ function schemaShape(schema) {
   for (const e of schema.edges) {
     if (partKind && e.parent === partKind && sourceType(e.child) === 'split-parts') outlineKind = e.child
   }
-  return { itemKindOf, taskKind, taskParent, rootKind, parentField, nest, partKind, partParent, partField, outlineKind }
+  // Spec rules (schema.rules.edges): step → rules → rule-group → rule; none when the key is absent.
+  const ruleEdges = Array.isArray(schema.rules?.edges) ? schema.rules.edges : []
+  let rulesKind = null
+  let rulesParent = null
+  let groupKind = null
+  let ruleKind = null
+  for (const e of ruleEdges) {
+    if (sourceType(e.child) === 'spec-rules' && sourceType(e.parent) === 'items') [rulesKind, rulesParent] = [e.child, e.parent]
+  }
+  for (const e of ruleEdges) {
+    if (rulesKind && e.parent === rulesKind && sourceType(e.child) === 'spec-rules') groupKind = e.child
+  }
+  for (const e of ruleEdges) {
+    if (groupKind && e.parent === groupKind && sourceType(e.child) === 'spec-rules') ruleKind = e.child
+  }
+  const ruleKinds = rulesKind && groupKind && ruleKind ? { rules: rulesKind, group: groupKind, rule: ruleKind } : null
+  return { itemKindOf, taskKind, taskParent, rootKind, parentField, nest, partKind, partParent, partField, outlineKind, rulesParent, ruleKinds }
 }
 
 // The ids round the parent cycle through id ([id, …, id]), or null when the
@@ -145,7 +164,7 @@ function taskNodes({ schema, shape, stepId, stepStatus, root, plan, ledger, node
 }
 
 // → { roots: Node[], nodes: Map<id, Info>, keys: Map<id, string>, aliases: Map<partId, itemId> }
-export function buildTree({ schema, items, plans, ledgers, proposals = new Map(), records = [] }) {
+export function buildTree({ schema, items, plans, ledgers, proposals = new Map(), records = [], rules = new Map() }) {
   const shape = schemaShape(schema)
   const nodes = new Map()
   const firstFile = new Map() // base id → file of the item that kept it
@@ -263,6 +282,18 @@ export function buildTree({ schema, items, plans, ledgers, proposals = new Map()
       node.badges.push({ type: 'split', text: label })
       const root = nodes.get(node.id).root
       node.children.push(...partNodes({ schema, shape, stepId: node.id, root, proposal, firstFile, nodes, aliases }))
+    }
+  }
+  // Spec rules: the rules node first, before tasks, child steps and parts.
+  if (shape.ruleKinds && rules instanceof Map && rules.size > 0) {
+    for (const { node, kind, baseId } of placed) {
+      if (kind !== shape.rulesParent || node.id !== baseId) continue
+      const data = rules.get(node.id)
+      if (data === null || data === undefined) continue
+      const built = rulesNodes({ stepId: node.id, root: nodes.get(node.id).root, data, schema, kinds: shape.ruleKinds })
+      if (built === null) continue
+      node.children.unshift(built.node)
+      for (const [id, info] of built.infos) nodes.set(id, info)
     }
   }
   if (unlinked.length > 0) {

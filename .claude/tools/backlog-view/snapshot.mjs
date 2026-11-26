@@ -8,6 +8,11 @@
 // (flightHeads), for the unit pane. It also carries records: the parsed ## Deferred records of the
 // same item files the tree shows (loadRecords on each root, kept by root and file), each with its
 // root key and item file, which feed the tree's Deferred node and each item's deferred row.
+// It also reads each step's spec: (through the allowlist, memoised per root and path; a refused
+// or missing spec gives no rules and is only stat-ed for the fingerprint) and, for a step with a
+// parent: whose item has a split:, that parent's split proposal (the part that becomes the step
+// gives its covers). The spec and the proposal are fingerprint sources. specRules maps each such
+// step id to its stepRules data (or null), which feeds the tree's rules nodes and the routes.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -18,6 +23,8 @@ import { pickFlights } from '../lib/view-worktrees.mjs'
 import { buildTree } from '../lib/view-tree.mjs'
 import { changedParts, parseProposal, previousCopyPath } from '../lib/split-rules.mjs'
 import { normaliseRel, resolveServable } from '../lib/view-paths.mjs'
+import { partCovers } from '../lib/rule-scope.mjs'
+import { stepRules } from '../lib/view-rules.mjs'
 import { listWorktrees, worktreeText } from './git.mjs'
 
 const ITEMS_DIR = join('.claude', 'backlog', 'items')
@@ -174,6 +181,42 @@ function build(root, schema, porcelain) {
   }
   sources.push(SCHEMA_PATH)
 
+  // Step specs and child scopes: each read once per root and path through the allowlist; a
+  // refused or missing file is only stat-ed (through the joined path) for the fingerprint.
+  const texts = new Map()
+  const readSource = (key, rel) => {
+    const memo = key + '\0' + rel
+    if (texts.has(memo)) return texts.get(memo)
+    const r = resolveServable(roots, key, rel)
+    const n = normaliseRel(rel)
+    if (r.ok) sources.push(r.real)
+    else if (n !== null) sources.push(join(roots[key], n))
+    const text = r.ok ? readFileSync(r.real, 'utf8') : null
+    texts.set(memo, text)
+    return text
+  }
+  const entryOf = new Map()
+  for (const e of entries) if (!entryOf.has(e.item.meta.id)) entryOf.set(e.item.meta.id, e)
+  const specRules = new Map()
+  for (const { item, root: key } of entries) {
+    const { id, kind, spec, parent } = item.meta
+    if (kind !== 'step' || typeof spec !== 'string' || spec === '' || specRules.has(id)) continue
+    const specText = readSource(key, spec)
+    if (specText === null) {
+      specRules.set(id, null)
+      continue
+    }
+    let covers = null
+    if (typeof parent === 'string' && parent !== '') {
+      const up = entryOf.get(parent)
+      const split = up?.item.meta.split
+      const proposalText = typeof split === 'string' && split !== '' ? readSource(up.root, split) : null
+      const found = proposalText === null ? null : partCovers(proposalText, id)
+      covers = found === null ? 'not-found' : found
+    }
+    specRules.set(id, stepRules({ specText, specPath: spec, covers }))
+  }
+
   // Deferred records of the item files the tree shows: one loadRecords per root, kept by file.
   const shown = new Set(entries.map(({ item, root: key }) => key + '\0' + item.file))
   const records = []
@@ -190,10 +233,10 @@ function build(root, schema, porcelain) {
     }
   }
 
-  const { roots: tree, nodes, keys, aliases } = buildTree({ schema, items: entries, plans, ledgers, proposals, records })
+  const { roots: tree, nodes, keys, aliases } = buildTree({ schema, items: entries, plans, ledgers, proposals, records, rules: specRules })
   const flightHeads = new Map([...flights].map(([id, f]) => [id, f.head]))
   const text = fingerprint(porcelain, sources)
-  return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs, keys, aliases, ledgerFiles, flightHeads, records }, sources, text }
+  return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs, keys, aliases, ledgerFiles, flightHeads, records, specRules }, sources, text }
 }
 
 // → { current() }: the snapshot for the repo at root, rebuilt at most once per
