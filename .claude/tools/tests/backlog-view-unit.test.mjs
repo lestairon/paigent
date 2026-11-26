@@ -151,6 +151,16 @@ test('server: unit pane in /api/node, the alias on its item, --pane, no writes',
     assert.deepEqual(texts(rowOf(s7.unit, 'links')), [PLAN, `${LEDGER}/progress.md`, `${LEDGER}/branch-review.md`])
   })
 
+  await t.test('a part alias id answers with its step pane under the requested id', async () => {
+    const s7 = await (await get('/api/node?id=S7')).json()
+    const p1 = await (await get('/api/node?id=S9%2FP1')).json()
+    assert.deepEqual(
+      [p1.id, p1.kind, p1.title, p1.file, p1.unit.key, p1.unit.alias],
+      ['S9/P1', 'step', 'step S7', '.claude/backlog/items/S7.md', '10', 'S9/P1'],
+    )
+    assert.deepEqual(p1.unit.rows, s7.unit.rows)
+  })
+
   await t.test('a task: its commits with their files', async () => {
     const t1 = await (await get('/api/node?id=S7%2FT1')).json()
     for (const k of ['header', 'bodyHtml', 'links']) assert.ok(Object.hasOwn(t1, k), k)
@@ -176,6 +186,9 @@ test('server: unit pane in /api/node, the alias on its item, --pane, no writes',
     const r = spawnSync(process.execPath, [SERVER, '--root', repo, '--pane', 'S7'], { encoding: 'utf8' })
     assert.equal(r.status, 0, r.stderr)
     assert.ok(r.stdout.startsWith('S7 · 10\n  step S7\n'), r.stdout.slice(0, 80))
+    const alias = spawnSync(process.execPath, [SERVER, '--root', repo, '--pane', 'S9/P1'], { encoding: 'utf8' })
+    assert.equal(alias.status, 0, alias.stderr)
+    assert.equal(alias.stdout, r.stdout)
     const bad = spawnSync(process.execPath, [SERVER, '--root', repo, '--pane', 'nope'], { encoding: 'utf8' })
     assert.equal(bad.status, 2)
     assert.match(bad.stderr, /unknown node: nope/)

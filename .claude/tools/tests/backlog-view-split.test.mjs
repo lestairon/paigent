@@ -187,8 +187,12 @@ test('server: part panes, live rebuild of a proposal, no writes', async (t) => {
     assert.ok(o.header.some(([k, v]) => k === 'part' && v === 'P1'))
   })
 
-  await t.test('a part that became a step has no pane', async () => {
-    await get('/api/node?id=S9%2FP2', 404)
+  await t.test('a part that became a step resolves to the step pane', async () => {
+    const p2 = await (await get('/api/node?id=S9%2FP2')).json()
+    assert.deepEqual(
+      [p2.id, p2.kind, p2.title, p2.file, p2.unit.alias],
+      ['S9/P2', 'step', 'step S19', '.claude/backlog/items/S19.md', 'S9/P2'],
+    )
   })
 
   await t.test('live rebuild', async () => {

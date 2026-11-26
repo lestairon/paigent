@@ -4,7 +4,8 @@
 // only through resolveServable's real path, and runs git.mjs's read-only
 // numstat log for the unit pane (memoised per handler by root and range);
 // writes nothing. In /api/node a node whose kind is in schema.unit.kinds gains
-// unit: { key, alias, rows }; a part alias id stays unknown (404), see resolveNode.
+// unit: { key, alias, rows }; a part alias id answers with its item's pane under
+// the requested id, see resolveNode.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { backtickPaths } from '../lib/backlog-parse.mjs'
@@ -298,7 +299,7 @@ function taskTaskRung(ctx, n) {
   return taskRung(n, { ledger: ctx.ledger, files: ctx.names, stepStatus: ctx.meta.status })
 }
 
-function stepRecord(snap, ctx, memo) {
+function stepRecord(snap, ctx) {
   const { meta, sections, ledger } = ctx
   const progressPath = ledgerPath(ctx, 'progress.md')
   const kids = ctx.tasks.length > 0
@@ -381,7 +382,7 @@ function taskRecord(snap, ctx, info) {
   }
 }
 
-function criterionRecord(snap, info, memo) {
+function criterionRecord(snap, info) {
   const meta = info.item.meta ?? {}
   const sections = itemSections(softRead(snap, info.root, info.item.file))
   return {
@@ -407,9 +408,9 @@ function recordOf(snap, info, memo) {
   }
   if (info.item && info.kind === 'step') {
     const ctx = stepContext(snap, info.id, memo)
-    return ctx === null ? { title: info.id } : stepRecord(snap, ctx, memo)
+    return ctx === null ? { title: info.id } : stepRecord(snap, ctx)
   }
-  if (info.item && info.kind === 'criterion') return criterionRecord(snap, info, memo)
+  if (info.item && info.kind === 'criterion') return criterionRecord(snap, info)
   if (info.proposal !== undefined) {
     return { title: info.title, ladder: ladderOf({ kind: info.kind === 'part' ? 'part' : 'outline' }), safe: safeOf(null) }
   }
@@ -435,11 +436,11 @@ export function unitOf(snap, schema, id, info, memo = new Map(), opts = {}) {
 }
 
 // The node a requested id names → { info, id } or null. A part alias id (a part whose Becomes
-// names an existing item) is not resolved: backlog-view-split.test.mjs pins it as 404, so the alias
-// shows only on its item's pane (unit.alias, "also <partId>"). Resolving it is this one line.
+// names an existing item) names that item's node, and id stays the requested one (spec 5.1: one
+// unit has one pane); unitOf then reports it as unit.alias.
 export function resolveNode(snap, id) {
   if (typeof id !== 'string') return null
-  const info = snap.nodes.get(id)
+  const info = snap.nodes.get(id) ?? snap.nodes.get(snap.aliases?.get(id))
   return info ? { info, id } : null
 }
 
