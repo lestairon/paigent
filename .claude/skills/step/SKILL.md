@@ -489,6 +489,44 @@ ledger.
 
 ## 7. Merge
 
+**Catch-up.** For a lane, before the merge command below and only when
+`git log --oneline <lane branch>..main` prints anything: (1) spawn
+`implementer` (`sonnet`) with a catch-up brief: in the lane's worktree,
+`git merge --no-ff main` (a merge, not a rebase: the recorded task ranges and
+the kept branch stay valid, §14); a conflict only in generated files is
+resolved by regenerating them, never by hand; on any other conflict,
+`git merge --abort` and report `BLOCKED`; (2) re-measure every pinned value
+the plan names (golden hash, schema version, bindings, prompt caps) and
+regenerate generated files; (3) regenerate `.claude/backlog.md` with
+`backlog-check.mjs --root <worktree>` (write mode, exit 0) in the catch-up
+commit; (4) run the full check (under `builds: serialized`, in the lock form
+of **Lanes.**) and write `catch-up-<k>-report.md` in the ledger (k from 1).
+Then (5) spawn `reviewer` on the catch-up diff (the merge commit against the
+lane's previous tip), `sonnet` if only pins moved, `opus` if economy code
+moved, given the other lane's step summary (the last `## Summary` block of its
+`progress.md`) and the expected new pin values, as `reviewer.md`'s
+**Catch-up review.** says; its findings go through the fix loop of section 4;
+(6) spawn `saboteur` when the catch-up diff touches its scope (section 5's
+paths); (7) go on to the merge, and repeat from (1) if `main` moved meanwhile.
+A lane writes no `## Evidence` line on the umbrella item on its branch: the
+`builds:` line (**Lanes.**) and the lanes marks (section 8) are committed on
+`main` at the repo root, so `main`'s umbrella edits never meet a lane edit
+there and the abort rule does not fire on them. A pinned value moved only by
+the catch-up: the planner amends the plan's Pinned values as a plan revision,
+with a History line naming the merge; an economy value (golden hash, economy
+constants, persona or prompt caps) moved by it stops the step for the owner
+before merging (§14). A persona or context cap over its pin that no plan named
+is a stop (§8.6). Each catch-up is one line in `## History`:
+`- <date> <HH:MM> branch catch-up: merged main <short sha> into the lane; <pins moved or none> (catch-up-<k>-report.md)`.
+Because catch-up runs after the close-out commit (section 6), its ledger files
+(`catch-up-<k>-report.md`, `catch-up-<k>-review.md`, the History line) and any
+pin plan revision are committed on the lane branch before `git merge --no-ff`,
+with the message `<id> catch-up <k>: merged main <short sha>`; a pin moved by
+the catch-up updates the step summary's `safe:` line in place in that commit;
+`## Measures` is not re-run (the 10.1 lanes marks count catch-ups from
+History). Merge order: dependency order, then the economy lane first, as a
+tie-break when both are ready together, not a wait (§14).
+
 In the checkout that has `main` (the repo root): `git merge --no-ff step/<id>-<slug>`.
 If that checkout is not on `main`, or the merge would touch files with
 uncommitted changes there, stop and report; never stash, reset or check out

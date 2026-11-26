@@ -143,3 +143,71 @@ test('the planner names a lane cap rise as an Owner decisions ruling', () => {
     assert.ok(plannerLanes.includes(w), w)
   }
 })
+
+const reviewer = read('../../agents/reviewer.md')
+const sectionSeven = flat(section(skill, '## 7. Merge', '## 8. Report'))
+const catchUp = flat(section(skill, '**Catch-up.**', 'In the checkout that has'))
+
+function inOrder(text, words) {
+  let at = 0
+  for (const w of words) {
+    const i = text.indexOf(w, at)
+    assert.ok(i >= 0, `${w}, after what precedes it`)
+    at = i + w.length
+  }
+}
+
+test('section 7 opens with a Catch-up paragraph before the merge command', () => {
+  assert.ok(catchUp, 'the Catch-up paragraph')
+  assert.ok(sectionSeven, 'section 7')
+  const a = sectionSeven.indexOf('**Catch-up.**')
+  const b = sectionSeven.indexOf('git merge --no-ff step/')
+  assert.ok(a >= 0 && b > a, 'Catch-up comes before the merge command')
+  assert.ok(!catchUp.includes('git merge --no-ff step/'), 'no merge command in the paragraph')
+})
+
+test('the catch-up merges main, re-measures pins, regenerates, checks, reviews and repeats, in order', () => {
+  inOrder(catchUp, [
+    'merge', 'main', 'not a rebase',
+    're-measure', 'pinned',
+    'regenerate',
+    '.claude/backlog.md',
+    'full check',
+    'sonnet', 'opus',
+    'other lane', '## Summary',
+    'saboteur',
+    'repeat',
+  ])
+})
+
+test('the catch-up names its conflicts, pins, stops, record and commit', () => {
+  assert.ok(catchUp.includes('never by hand') || catchUp.includes('never resolved by hand'), 'never by hand')
+  for (const w of [
+    'implementer',
+    'git merge --abort',
+    'generated',
+    'plan revision',
+    'Pinned values',
+    'cap',
+    '## History',
+    'catch-up-<k>-report.md',
+    'committed on the lane branch before',
+    'safe:',
+    'line on the umbrella item on its branch',
+  ]) {
+    assert.ok(catchUp.includes(w), w)
+  }
+  inOrder(catchUp, ['economy', 'stop'])
+  inOrder(catchUp, ['## Measures', 'not re-run'])
+})
+
+test('the reviewer has a Catch-up review paragraph after Branch review', () => {
+  const a = reviewer.indexOf('**Branch review.**')
+  const b = reviewer.indexOf('**Catch-up review.**')
+  assert.ok(a >= 0 && b > a, 'Catch-up review comes after Branch review')
+  const para = flat(section(reviewer, '**Catch-up review.**', '\n\n'))
+  assert.ok(para, 'the Catch-up review paragraph')
+  for (const w of ['catch-up', 'other lane', 'pinned', 'economy or saboteur scope', 'catch-up-<k>-review.md']) {
+    assert.ok(para.includes(w), w)
+  }
+})
