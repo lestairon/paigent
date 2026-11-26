@@ -1,0 +1,269 @@
+## S19
+
+S19 · 90
+  Batching and cache health: agents batch reads, fail loudly, keep big output out, never idle past the cache
+  why: The planner, implementer, reviewer and saboteur each carry a short `**Working in scripts.**` rule set (batch reads, fail loudly, keep big output out, never idle past the 5-minute cache), worded against the tools that agent actually has; `/step` says fix rounds and re-reviews are fresh spawns, never resumes, and batches its own reads.
+summary
+  did: the planner, implementer, reviewer and saboteur now batch their reads into one script, fail loudly on any refused or failed call, keep big output in files or variables, and (the three with a shell) run long commands with a grouped EXIT= marker and 200 s timeout, reading the result before a status, verdict or mutant count; /step batches its own reads and spawns every fix round and re-review fresh with item 2's inputs
+  found: the branch review found the first EXIT= example gave a false pass for commands joined with ; (exit 0 after a failed test run) and that reviewer.md's write scope contradicted the scratchpad redirect; fix wave 1 fixed both and two minors, shell-verified, scoped re-review clean; the global code-discovery hook may refuse Grep/Glob, covered by "check every inner result"
+  differs: none
+  ~ open: owner question on adding SendMessage to /step for warm resumes (spec §2 G5; planner recommends no); spec §5's measure on the next /step is not yet recorded; deferred minors: an orphan wrap line in SKILL.md, and reviewer.md's big-output bullet relies on its scope sentence for the no-scratchpad case (overridden by the findings below)
+  ~ safe: text only in four agent files and SKILL.md; no frontmatter, hooks, settings, code or tests; the paid-run gate sees every command (no shell script files); the 200 s timeout is a planned value; pinned_values_unplanned none (overridden by the findings below)
+  decision 2026-11-24: owner — implement the batching and cache-health rules from the two studies ("Proceed with implementation based on what we have so far"); /fewer-permission-prompts approved and done separately (3a23c9f); no between-task prompt queue; auto mode already in use.
+  findings not read: branch-review.md
+  minor (carried): re-review input list at SKILL.md:149-150 should say "plus item 2's inputs"
+  minor (carried): orphan wrap line in SKILL.md; reviewer.md "big output" bullet relies on its scope sentence for the no-scratchpad fallback; cbm-code-discovery-gate may refuse tools.Grep/Glob (already covered by "check every inner result").
+  question: Owner: add `SendMessage` to `/step`'s allowed-tools for warm resumes within 5 minutes? Planner recommends no for now (fix rounds start after a full review, so gaps are rarely under 5 minutes); revisit after the section 5 measure.
+  question: Whether the rules are followed is measured on the next /step (spec section 5).
+ladder
+    briefed 5 of 5
+    committed 5 of 5
+    check passes 5 of 5
+    review clean 5 of 5
+  ▶ merged 5 of 5
+  own: merged
+safe
+  hard: not run · findings: not recorded · world code: none · pinned: not recorded
+changed
+  30 files, +1034 −12
+  .claude/agents/implementer.md +8 −2
+  .claude/agents/planner.md +5 −0
+  .claude/agents/reviewer.md +9 −3
+  .claude/agents/saboteur.md +8 −2
+  .claude/backlog.md +3 −2
+  .claude/backlog/items/S19-batching-and-cache-health.md +23 −2
+  .claude/skills/step/SKILL.md +10 −1
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/branch-review.md +54 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/fix-wave-1-brief.md +13 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/fix-wave-1-report.md +30 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/fix-wave-1-review.md +14 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/plan-path +1 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/progress.md +37 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-1-brief.md +33 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-1-report.md +6 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-1-review.md +6 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-2-brief.md +34 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-2-report.md +4 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-2-review.md +7 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-3-brief.md +34 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-3-report.md +8 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-3-review.md +6 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-4-brief.md +34 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-4-report.md +4 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-4-review.md +9 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-5-brief.md +58 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-5-report.md +4 −0
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-5-review.md +37 −0
+  docs/superpowers/plans/2026-11-24-batching-and-cache-health.md +450 −0
+  docs/superpowers/specs/2026-11-24-batching-and-cache-health-design.md +85 −0
+history
+  2026-11-24 corrected after branch review: S19 fix wave 1 (from branch-review.md: important 1-2, minors 1-2)
+  2026-11-24 owner — implement the batching and cache-health rules from the two studies ("Proceed with implementation based on what we have so far"); /fewer-permission-prompts approved and done separately (3a23c9f); no between-task prompt queue; auto mode already in use.
+  2026-11-24 merged to main as e5aae29
+  2026-11-24 built: commits c15d63c..d60f571 (5 tasks + one fix wave), task reviews clean, branch review found a false-pass in the EXIT= example (fixed and shell-verified); 413 tool tests pass; ledger `.superpowers/sdd/2026-11-24-batching-and-cache-health/progress.md`
+  2026-11-24 studies: docs/studies/2026-11-24-command-batching/study.md and docs/studies/2026-11-24-cache-health/study.md
+  2026-11-24 docs(S19): plan, item in progress
+deferred
+  S19-D1 — open — Task 5: complete (commits 6df6878..0282fff, review clean; 1 minor deferred: re-review input list at SKILL.md:149-150 should say "plus item 2's inputs")
+  S19-D2 — open — Deferred minors: orphan wrap line in SKILL.md; reviewer.md "big output" bullet relies on its scope sentence for the no-scratchpad fallback; cbm-code-discovery-gate may refuse tools.Grep/Glob (already covered by "check every inner result").
+links
+  docs/superpowers/plans/2026-11-24-batching-and-cache-health.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/progress.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/branch-review.md
+  docs/superpowers/specs/2026-11-24-batching-and-cache-health-design.md
+
+## S19/T1
+
+S19/T1
+  Planner: working in scripts (G1, G2, G3)
+  why: a `**Working in scripts.**` paragraph with its bullets, inserted as its own paragraph immediately before the paragraph that starts `**Plan or split.**`.
+summary
+  did: the planner now works one script per turn: it gathers every graph query, search and read a decision needs in one script with Promise.allSettled, searches with the fff tools or Grep/Glob, checks every inner result (naming each failed call; empty means "no match" only after ruling out an error or refusal), keeps large results in REPL variables and pastes into the plan only the excerpts it relied on
+  found: the block mentions `$` only to say the planner has no shell, and has no Poll or timeout rule; the brief displayed &lt; where the file has the plain character; full check 413 pass 0 fail, backlog-check and preflight exit 0
+  differs: none
+  ~ open: none (overridden by the findings below)
+  ~ safe: text only, planner.md body; no economy or saboteur scope; pinned values: none (overridden by the findings below)
+  findings not read: task-1-review.md
+  question: Owner: add `SendMessage` to `/step`'s allowed-tools for warm resumes within 5 minutes? Planner recommends no for now (fix rounds start after a full review, so gaps are rarely under 5 minutes); revisit after the section 5 measure.
+  question: Whether the rules are followed is measured on the next /step (spec section 5).
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+safe
+  hard: not run · findings: not recorded · world code: none · pinned: not recorded
+changed
+  1 files, +5 −0
+  b67ebdb docs(agents): planner batches reads, checks results, keeps output out (S19 task 1)
+    .claude/agents/planner.md +5 −0
+history
+  not recorded
+deferred
+links
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-1-brief.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-1-report.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-1-review.md
+  docs/superpowers/plans/2026-11-24-batching-and-cache-health.md
+
+## S19/T2
+
+S19/T2
+  Implementer: working in scripts (G1–G4)
+  why: a `**Working in scripts.**` paragraph with its bullets, inserted as its own paragraph immediately before the paragraph that starts `**Plan format.**`.
+summary
+  did: as in S19/T2, and now the long-run example wraps the command in a group, `{ cmd; } > file 2>&1; e=$?; echo EXIT=$e >> file`, so the file and the exit code cover every command; several commands are joined with && (a ; hides an earlier failure) or run one call each; with no scratchpad named, output goes to the plan's ledger directory
+  found: shell-verified in a temp dir: "echo first && false && echo last" gives exit 1 and a file ending EXIT=1, "echo a && echo b" gives 0 and EXIT=0, and the old form with ; gave exit 0 (the false pass removed); the bullet now carries two adjacent parentheticals; full check 413 pass 0 fail
+  differs: none
+  ~ open: none (overridden by the findings below)
+  ~ safe: text only, no frontmatter or tests; no economy or saboteur scope; pinned values: none (overridden by the findings below)
+  findings not read: task-2-review.md
+  question: Owner: add `SendMessage` to `/step`'s allowed-tools for warm resumes within 5 minutes? Planner recommends no for now (fix rounds start after a full review, so gaps are rarely under 5 minutes); revisit after the section 5 measure.
+  question: Whether the rules are followed is measured on the next /step (spec section 5).
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+safe
+  hard: not run · findings: not recorded · world code: none · pinned: not recorded
+changed
+  4 files, +16 −8
+  d60f571 fix(S19): exit marker covers every command; reviewer scratchpad scope; fresh re-review inputs (S19)
+    .claude/agents/implementer.md +2 −2
+    .claude/agents/reviewer.md +3 −3
+    .claude/agents/saboteur.md +2 −2
+    .claude/skills/step/SKILL.md +3 −1
+  5655bb2 docs(agents): implementer batches, fails loudly, never idles past the cache (S19 task 2)
+    .claude/agents/implementer.md +6 −0
+history
+  2026-11-24 corrected after branch review: S19 fix wave 1 (from branch-review.md: important 1-2, minors 1-2)
+deferred
+links
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-2-brief.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-2-report.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-2-review.md
+  docs/superpowers/plans/2026-11-24-batching-and-cache-health.md
+
+## S19/T3
+
+S19/T3
+  Reviewer: working in scripts (G1–G4)
+  why: a `**Working in scripts.**` paragraph with its bullets, inserted as its own paragraph immediately before the paragraph that starts `**Plan format.**`.
+summary
+  did: as in S19/T3, except the reviewer starts the full check unawaited only when calls come back as (dispatched #N) and otherwise awaits it with the timeout; the long-run example groups the command and says to join commands with && or run one call each; its file writes stay limited to .superpowers/sdd/ (a hook enforces Write and Edit) except command output redirected into its scratchpad, or into the task's ledger directory when no scratchpad is named
+  found: the same shell verification as S19/T2 after fix wave 1; the example string is identical in implementer, reviewer and saboteur; full check 413 pass 0 fail
+  differs: none
+  open: fix-wave-1 review minor, deferred (progress.md "Deferred minors", item S19-D2): reviewer.md's "Big output stays out" bullet has no no-scratchpad fallback of its own and relies on the scope sentence
+  safe: text only, no frontmatter or tests; the write-scope sentence now names the scratchpad exception while the hook is unchanged; pinned values: none
+  question: Owner: add `SendMessage` to `/step`'s allowed-tools for warm resumes within 5 minutes? Planner recommends no for now (fix rounds start after a full review, so gaps are rarely under 5 minutes); revisit after the section 5 measure.
+  question: Whether the rules are followed is measured on the next /step (spec section 5).
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+safe
+  hard: not run · findings: not recorded · world code: none · pinned: not recorded
+changed
+  4 files, +16 −8
+  d60f571 fix(S19): exit marker covers every command; reviewer scratchpad scope; fresh re-review inputs (S19)
+    .claude/agents/implementer.md +2 −2
+    .claude/agents/reviewer.md +3 −3
+    .claude/agents/saboteur.md +2 −2
+    .claude/skills/step/SKILL.md +3 −1
+  89c2adb docs(agents): reviewer starts the check first, batches, reads results before a verdict (S19 task 3)
+    .claude/agents/reviewer.md +6 −0
+history
+  2026-11-24 corrected after branch review: S19 fix wave 1 (from branch-review.md: important 1-2, minors 1-2)
+deferred
+links
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-3-brief.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-3-report.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-3-review.md
+  docs/superpowers/plans/2026-11-24-batching-and-cache-health.md
+
+## S19/T4
+
+S19/T4
+  Saboteur: working in scripts (G1–G4)
+  why: a `**Working in scripts.**` paragraph with its bullets, inserted as its own paragraph immediately before the paragraph that starts `**Plan format.**`.
+summary
+  did: as in S19/T4, and the long-run example groups the command so the file and exit code cover every command, joined with && or run one call each; with no scratchpad named, each run's output goes to the plan's ledger directory
+  found: the same shell verification as S19/T2 after fix wave 1; the bullet now carries two adjacent parentheticals; full check 413 pass 0 fail
+  differs: none
+  ~ open: none (overridden by the findings below)
+  ~ safe: text only, no frontmatter or tests; saboteur working rules changed, not its scope; pinned values: none (overridden by the findings below)
+  findings not read: task-4-review.md
+  question: Owner: add `SendMessage` to `/step`'s allowed-tools for warm resumes within 5 minutes? Planner recommends no for now (fix rounds start after a full review, so gaps are rarely under 5 minutes); revisit after the section 5 measure.
+  question: Whether the rules are followed is measured on the next /step (spec section 5).
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+safe
+  hard: not run · findings: not recorded · world code: none · pinned: none
+changed
+  4 files, +16 −8
+  d60f571 fix(S19): exit marker covers every command; reviewer scratchpad scope; fresh re-review inputs (S19)
+    .claude/agents/implementer.md +2 −2
+    .claude/agents/reviewer.md +3 −3
+    .claude/agents/saboteur.md +2 −2
+    .claude/skills/step/SKILL.md +3 −1
+  6df6878 docs(agents): saboteur runs one mutant per script or unawaited, reads each result (S19 task 4)
+    .claude/agents/saboteur.md +6 −0
+history
+  2026-11-24 corrected after branch review: S19 fix wave 1 (from branch-review.md: important 1-2, minors 1-2)
+deferred
+links
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-4-brief.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-4-report.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-4-review.md
+  docs/superpowers/plans/2026-11-24-batching-and-cache-health.md
+
+## S19/T5
+
+S19/T5
+  /step: batch the orchestrator's reads; fix rounds are fresh spawns (G1, G5)
+  why: two added runs of lines; the frontmatter (`allowed-tools`) and section 2.8 are unchanged.
+summary
+  did: as in S19/T5, and a fresh fix-round or re-review spawn now also gets item 2's inputs: task number, commit range, implementer's report and digest
+  found: the re-review input list at SKILL.md item 3 gained the clause; frontmatter unchanged; full check 413 pass 0 fail
+  differs: none
+  ~ open: fix-wave-1 review minor, deferred (progress.md "Deferred minors", item S19-D2): the rewrap leaves a short orphan line ("resume. A") in SKILL.md item 3 (overridden by the findings below)
+  ~ safe: text only, no frontmatter or tests; no economy or saboteur scope; pinned values: none (overridden by the findings below)
+  findings not read: task-5-review.md
+  minor (carried): re-review input list at SKILL.md:149-150 should say "plus item 2's inputs"
+  question: Owner: add `SendMessage` to `/step`'s allowed-tools for warm resumes within 5 minutes? Planner recommends no for now (fix rounds start after a full review, so gaps are rarely under 5 minutes); revisit after the section 5 measure.
+  question: Whether the rules are followed is measured on the next /step (spec section 5).
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+safe
+  hard: not run · findings: not recorded · world code: none · pinned: none
+changed
+  4 files, +17 −8
+  d60f571 fix(S19): exit marker covers every command; reviewer scratchpad scope; fresh re-review inputs (S19)
+    .claude/agents/implementer.md +2 −2
+    .claude/agents/reviewer.md +3 −3
+    .claude/agents/saboteur.md +2 −2
+    .claude/skills/step/SKILL.md +3 −1
+  0282fff docs(step): batch the orchestrator's reads; fix rounds are fresh spawns (S19 task 5)
+    .claude/skills/step/SKILL.md +7 −0
+history
+  2026-11-24 corrected after branch review: S19 fix wave 1 (from branch-review.md: important 1-2, minors 1-2)
+deferred
+links
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-5-brief.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-5-report.md
+  .superpowers/sdd/2026-11-24-batching-and-cache-health/task-5-review.md
+  docs/superpowers/plans/2026-11-24-batching-and-cache-health.md
+
