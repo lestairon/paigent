@@ -158,6 +158,14 @@ only what you print. Side questions about measures go to another session.
      e.g. `75.1`; never the parent's order + n), an `## Evidence` line
      `- <date> — split from <id>, part P<n> of [<proposal path>](<proposal path>) v<N>`,
      an empty `## Decisions`, and a `## Scope` section naming the part's covers;
+   - when the owner's approval names the pair of parts to run at once (two parts,
+     neither depending on the other), write
+     `parallel: "<C1> ∥ <C2>; share <files both parts' outlines or covers touch, or none>; merge order <first>, then <second>"`
+     on both children's items, in this same approval commit, so it is on `main`
+     before either lane starts. The reason names the pair, the files they share
+     and the merge order: dependency order, then the economy lane first (spec
+     §8.7). `backlog-rules.mjs` exempts umbrellas only, so each child carries its
+     own line. The proposal format does not change (spec §11);
    - fill each part's `**Becomes:**` with its new id (dropped parts keep
      `dropped — <reason>`), without changing the version;
    - add `- <date> — owner — split approved: v<N> of [<proposal path>](<proposal path>); children <ids>`
@@ -168,6 +176,15 @@ only what you print. Side questions about measures go to another session.
      the parent; remove the worktree if it is clean, as section 7 says.
    Report the children in order and the first to run; each then goes through
    `/step <child id>` as usual, in dependency order.
+
+**Lanes.** A **lane** is a child step admitted to run beside one sibling by an
+owner-named pair: both items carry the `parallel:` line of 2.10. Each lane runs
+in its own `/step` session at the repo root. The one-off, for an umbrella
+approved before lanes existed (its children have no `parallel:`): make one commit
+on `main`, only after the owner's yes that names the pair, that adds the same
+`parallel:` line to both children before the second lane starts. After the edit,
+run `backlog-check.mjs --root <repo root>` (write mode, exit 0); the two items
+and `.claude/backlog.md` go in that commit.
 
 ## 3. Owner decisions
 
