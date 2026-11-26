@@ -211,3 +211,66 @@ test('the reviewer has a Catch-up review paragraph after Branch review', () => {
     assert.ok(para.includes(w), w)
   }
 })
+
+const base = flat(section(skill, '**Base check.**', 'In the checkout that has'))
+const item2 = flat(section(skill, '2. Stop and report if the item has no', '3. **A split under review.**'))
+const closeOut = flat(section(skill, '## 6. Close-out', '## 7. Merge'))
+const report = flat(skill.slice(skill.indexOf('## 8. Report')))
+
+test('section 7 checks the catch-up base is the tip of main before the merge command', () => {
+  assert.ok(base, 'the Base check paragraph')
+  assert.ok(sectionSeven, 'section 7')
+  for (const w of ['git log --oneline step/<id>-<slug>..main', 'tip', 'catch up again']) {
+    assert.ok(base.includes(w), w)
+  }
+  assert.ok(!base.includes('git merge --no-ff step/'), 'no merge command in the paragraph')
+  inOrder(sectionSeven, ['**Catch-up.**', '**Base check.**', 'git merge --no-ff step/'])
+})
+
+test('section 1 item 2 still refuses a second session on the same id', () => {
+  assert.ok(item2, 'section 1 item 2')
+  for (const w of ['parallel:', 'same id', 'refuse']) assert.ok(item2.includes(w), w)
+})
+
+test('two in flight: owner stops together, the first eligible pair, and the lanes marks', () => {
+  assert.ok(lanes, 'the Lanes paragraph')
+  for (const w of [
+    'owner stop',
+    'together',
+    'first eligible pair',
+    'merges second',
+    'wall clock',
+    'summed durations',
+    'catch-up',
+    'collision',
+    'section 8',
+  ]) {
+    assert.ok(lanes.includes(w), w)
+  }
+  inOrder(lanes, ['economy', 'first'])
+})
+
+test('nothing in the Lanes paragraph waits for S9 to name a pair', () => {
+  assert.ok(lanes, 'the Lanes paragraph')
+  for (const w of ['on hold', 'wait for S9']) assert.ok(!lanes.includes(w), `not ${w}`)
+})
+
+test('section 6 points the lane that merges second to the Lanes paragraph', () => {
+  assert.ok(closeOut, 'section 6')
+  for (const w of ['merges second', '**Lanes.**']) assert.ok(closeOut.includes(w), w)
+})
+
+test('section 8 asks the lane that merges second about two lanes and writes the umbrella marks on main', () => {
+  assert.ok(report, 'section 8')
+  for (const w of [
+    'can I track two lanes?',
+    'merges second',
+    'umbrella',
+    'lanes marks',
+    '`lanes-build-measure.md`',
+    'owner answer',
+  ]) {
+    assert.ok(report.includes(w), w)
+  }
+  assert.ok(!report.includes('[lanes-build-measure.md]'), 'no evidence link to the measure file')
+})

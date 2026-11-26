@@ -88,7 +88,8 @@ only what you print. Side questions about measures go to another session.
    field, or a file in `docs/superpowers/plans/` whose `**Backlog item:**` is this
    id; a split proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
-   unless item 3 applies.
+   unless item 3 applies. A second session on the same id is still refused by
+   that branch or worktree check, `parallel:` or not.
 3. **A split under review.** If `git worktree list` shows a worktree on
    `step/<id>-*` and that worktree's copy of the item has `split:` set and
    `status: planned`, the step is a split proposal waiting for the owner (it may
@@ -234,7 +235,23 @@ runs), and no lane builds while a paid run is live: the cargo gate denies cargo 
 the run's worktree, and a lane in another worktree waits too. Each lane's plan
 names any persona or context cap rise it needs (`.claude/rules/prompts.md`: a cap
 may rise only when the plan names it). A named cap rise is normal (spec §8.6,
-owner); an overrun no plan named, found at catch-up, stops the step.
+owner); an overrun no plan named, found at catch-up, stops the step. Stops that
+need the owner are presented together: a lane that stops for the owner reads the
+sibling lane's `progress.md` and names any `owner stop` line in its `## History`
+with no later line, in the same report, so the owner answers both lanes at once. The pilot is the
+first eligible pair: S9's P1 Places ∥ P2 Homes and lodging when its approved split
+has that pair, with P2 (economy) merged first; otherwise the first approved pair
+that meets the lane rules above. Nothing waits for a pair. The lane that merges
+second is the lane whose sibling is already `closed` on `main` when it reaches
+section 7; it can differ from the lane that started second (the one that measured
+builds). The lane that merges second writes the umbrella's lanes marks in
+section 8, on `main` at the repo root, never on its branch: one `## Evidence`
+line with the spec §10.1 lanes marks — wall clock (the first lane's worktree
+creation to the second lane's merge) against the lanes' summed durations (their
+`## Measures`), catch-ups and conflicts (their History `catch-up` lines),
+collision fixes after merge, the path `lanes-build-measure.md` in backticks or the
+date of the earlier `builds:` line, and the owner's answer. By then both lanes
+have merged, so both ledgers are on `main`.
 
 ## 3. Owner decisions
 
@@ -442,6 +459,9 @@ drawn from the reviewed task summaries (the last `## Summary` of each
 `task-<N>-review.md`) and the branch review. There is one step summary: a later
 fix edits that block in place.
 
+For the lane that merges second, the close-out writes nothing on the umbrella
+item; its lanes marks are written on `main` in section 8 (see **Lanes.**).
+
 **Deferred records.** Close-out writes records under `## Deferred` on this item
 (add the heading at the end of the item file if it is missing) for each minor of
 the branch review that no fix wave fixed and each bullet of the ledger's
@@ -527,6 +547,12 @@ the catch-up updates the step summary's `safe:` line in place in that commit;
 History). Merge order: dependency order, then the economy lane first, as a
 tie-break when both are ready together, not a wait (§14).
 
+**Base check.** For a lane, after the catch-up and before the merge command
+below, run `git log --oneline step/<id>-<slug>..main`. Empty output means the
+catch-up base is `main`'s tip: go on to the merge. Any output means `main`
+moved: catch up again (**Catch-up.**, from (1)), then run this check again.
+Never merge a lane otherwise.
+
 In the checkout that has `main` (the repo root): `git merge --no-ff step/<id>-<slug>`.
 If that checkout is not on `main`, or the merge would touch files with
 uncommitted changes there, stop and report; never stash, reset or check out
@@ -560,3 +586,12 @@ answer on `main`: set the `- owner:` line under the ledger's `## Measures` block
 answer to this step's `## Evidence` line on the item, run
 `backlog-check.mjs --root <repo root>` (write mode), and commit the ledger, the item and
 `.claude/backlog.md` together on `main` with the message `backlog(<id>): owner answer`.
+For the lane that merges second (**Lanes.**), also ask the owner "can I track two
+lanes?" and add to the umbrella item, on `main` at the repo root, its lanes marks
+line: one `## Evidence` line with wall clock against the lanes' summed durations,
+catch-ups and conflicts, collision fixes after merge, `lanes-build-measure.md` in
+backticks (never as a link) or the date of the earlier `builds:` line, and that
+answer. Run `backlog-check.mjs --root <repo root>` (write mode, exit 0) after
+that edit, and commit the umbrella item file (name it explicitly) with the
+ledger, the item and `.claude/backlog.md` in the same `backlog(<id>): owner answer`
+commit on `main`.
