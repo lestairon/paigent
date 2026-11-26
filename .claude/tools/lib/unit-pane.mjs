@@ -23,8 +23,9 @@
 //   text its subject), and Attempts rows (attempt, text "T<n> try <k> <kind>: <why>").
 //   Attempts rows carry no date: each takes the date and time of the first History line naming the same `T<n>`, else it is undated and listed after all dated lines in file order.
 //   Order: date descending, then time descending with an untimed line after timed ones of its date, then source rank (history, decision, evidence, plan commit, attempt), then later-in-file first.
-//   "File order" is each source's input order (commits as git lists them, newest first). Inputs
-//   are lists or wrappers ({ lines } from readHistory, { rows } from readAttempts) that may carry a
+//   "File order" is each source's input order, except for commits: they arrive newest first, as git
+//   lists them, so a plan commit's place is counted from the end and the newer of one date lists
+//   first. Inputs are lists or wrappers ({ lines } from readHistory, { rows } from readAttempts) that may carry a
 //   path; decisions and evidence take itemPath, History lines and attempts take ledgerPath (or the
 //   wrapper's path). source.line is the item line number where the reader gives one, else null.
 
@@ -146,12 +147,13 @@ export function historyOf(arg) {
     item(evidence, 'evidence')
     const plan = str(planPath)
     if (plan !== null) {
-      listOf(commits, 'commits').forEach((c, i) => {
+      const log = listOf(commits, 'commits')
+      log.forEach((c, i) => {
         if (!isObj(c) || !DATE.test(c.date ?? '') || !Array.isArray(c.files)) return
         if (!c.files.some((f) => isObj(f) && f.path === plan)) return
         entries.push({
           date: c.date, time: null, text: String(c.subject ?? ''),
-          source: { kind: 'plan commit', path: plan, line: null, sha: str(c.sha) }, at: i,
+          source: { kind: 'plan commit', path: plan, line: null, sha: str(c.sha) }, at: log.length - 1 - i,
         })
       })
     }

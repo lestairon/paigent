@@ -169,6 +169,19 @@ test('history: five sources merge newest first by date, time, rank, then later-i
   assert.equal(out[1].source.path, '.superpowers/sdd/x/progress.md')
 })
 
+test('history: plan commits of one date list newest first, as git gives them', () => {
+  const files = [{ path: 'docs/p.md' }]
+  const out = historyOf({
+    commits: [
+      { sha: 'ccccccc', date: '2026-11-25', subject: 'plan rev 2', files },
+      { sha: 'bbbbbbb', date: '2026-11-25', subject: 'plan rev 1', files },
+      { sha: 'aaaaaaa', date: '2026-11-25', subject: 'plan', files },
+    ],
+    planPath: 'docs/p.md',
+  })
+  assert.deepEqual(out.map((e) => e.text), ['plan rev 2', 'plan rev 1', 'plan'])
+})
+
 test('history: an attempt borrows the date of the first History line naming its task (T1 not T12)', () => {
   const out = historyOf({
     ledgerHistory: { lines: [
