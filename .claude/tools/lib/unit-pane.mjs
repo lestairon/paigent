@@ -207,7 +207,7 @@ export function historyOf(arg) {
   }
 }
 
-export const SUMMARY_ROW = true
+export const SUMMARY_ROW = false
 
 const FIVE = ['did', 'found', 'differs', 'open', 'safe']
 const NOT_RECORDED = 'not recorded'
