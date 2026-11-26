@@ -187,3 +187,32 @@ test('planner.md receives an amendment and Plan revision names Amend', () => {
   }
   assert.equal(contract(planner), 'output-contract: plan_path, task_count, owner_decisions, premise (holds | stale: <why> | split: <proposal path>)')
 })
+
+const sec2 = section(skill, '## 2. Plan', '## 3.')
+const item3 = flat(section(sec2, '3. Spawn `planner`', '4. If `premise`'))
+const item6 = flat(section(sec2, '6. Set the item', '7. **Split proposal.**'))
+
+test('the /step allowed-tools line lets it run context-pack.mjs', () => {
+  const line = skill.split('\n').find((l) => l.startsWith('allowed-tools:'))
+  assert.ok(line.includes('Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs *)'))
+  assert.ok(line.indexOf('step-resume.mjs *)') < line.indexOf('context-pack.mjs *)'), 'after step-resume.mjs')
+})
+
+test('section 2 item 3 builds the context pack for a child step', () => {
+  assert.ok(item3, 'item 3')
+  for (const w of ['context-pack.mjs --item <id> --root <worktree>', '.superpowers/sdd/context-packs/<id>.md', 'exit 1', 'without a pack', 'exit 2']) {
+    assert.ok(item3.includes(w), w)
+  }
+})
+
+test('section 2 item 6 commits the pack with the plan', () => {
+  assert.ok(item6, 'item 6')
+  assert.ok(item6.includes('.superpowers/sdd/context-packs/<id>.md'))
+})
+
+test('planner.md reads the context pack first', () => {
+  const recv = flat(section(planner, '**You receive**', '**Graph first.**'))
+  for (const w of ['context pack', 'read it first', 'before the proposal', 'open the spec or a sibling plan only for what the pack does not carry']) {
+    assert.ok(recv.includes(w), w)
+  }
+})
