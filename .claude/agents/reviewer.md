@@ -57,6 +57,8 @@ safe: <economy, saboteur scope, pinned values touched, or "none">
 
 A re-review appends its section and a new `## Summary` to the same `task-<N>-review.md`; the last block is the reviewed summary siblings and views read.
 
+**Marker.** When the spawn prompt names a marker path, write that file as your very last action, after your review file, holding one line: your `verdict`. Write nothing else there.
+
 **Run safety.** If the session digest shows a run in progress, build only with `CARGO_TARGET_DIR` set to a directory outside that worktree.
 
 output-contract: verdict (approved | changes_requested), full_check (EXIT=<n> | not run), critical, important, minor, pinned_values_unplanned, fault (input | context | unit | —), summary

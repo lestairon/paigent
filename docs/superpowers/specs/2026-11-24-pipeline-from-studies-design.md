@@ -267,7 +267,7 @@ acts:
 ~~~
 
 Events: plan revision, fix round, escalation, re-specify or split, prep
-discarded, catch-up, owner stop. The orchestrator commits each plan revision
+discarded, catch-up, owner stop, report lost. The orchestrator commits each plan revision
 on its own, the message saying why (the planner has no Bash). The ledger is committed only at close-out, so during a
 step the view reads it from the step's worktree (as S17's in-flight reading
 does); after the merge, from `main`.

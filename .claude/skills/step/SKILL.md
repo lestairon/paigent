@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -46,7 +46,7 @@ is not read as cost and a stray line inside the History block is counted unreada
 `- <YYYY-MM-DD> <HH:MM> <unit> <event>: <why> (<source file>)`, leaving out HH:MM when
 the time is unknown, the unit a task (`T3`), `plan rev <n>` or `branch`. The events: plan revision, fix
 round, escalation (a model tier up), re-specify or split, prep discarded, catch-up,
-owner stop; one line each, written when you act (no hook writes history). Commit each
+owner stop, report lost (section 4's spawn-and-wait paragraph); one line each, written when you act (no hook writes history). Commit each
 plan revision on its own, the plan file only, with a message saying why; the ledger
 itself is committed at close-out (section 6). The digest shows the last line for a step
 in flight.
@@ -250,6 +250,30 @@ inherits yours. The agent file's `model:` is only a default.
 
 A task that needs a third fix round moves up a tier for that round. Never
 `fable` unless the owner asks.
+
+**Spawn and wait.** Every implementer and reviewer spawn in sections 4 and 5
+names a marker `<ledger>/.markers/<name>` in its prompt, which the agent writes
+as its very last action. Names are unique per spawn and never reused, because a
+marker left by an earlier spawn would end a new wait at once:
+`impl-T<n>-<try>.done` and `rev-T<n>-<try>.done` for a task, and for the
+branch `rev-branch-<w>.done` (`w` 0 for the branch review, then the fix wave's
+number for its re-review) and `impl-branch-<w>.done` (fix waves from 1). Never
+name a marker that already exists under `<ledger>/.markers/`: a spawn whose name
+is taken (a re-spawn after `LOST`, a re-review after one) takes the next
+`<try>` or `<w>` that is not there yet. In the same script as the Agent call, take
+`Date.now()` before it, then await
+`node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs --marker <path> --report <report or review path> --since <that time>`
+with `.timeout(600000)`, and return only its line, plus the Agent call's result
+when it is not `async_launched` (the hand-back shape: that result is the
+return). Act on that line with the return (the notification's or the
+hand-back's), whichever comes first; a notification for a spawn you have already
+acted on is not acted on again and needs no `Poll`. On exit 3 (still waiting),
+run spawn-wait again, not `Poll`. On `exitCode` null (the shell moved it to the
+background) or a refused command, one `Poll`. On `LOST` (the marker came but
+the report or review file has no `## Summary` written since the spawn), write
+the History line `- <YYYY-MM-DD> <HH:MM> T<n> report lost: <marker> (<report>)`
+(unit `branch` for a branch spawn) and spawn the same role fresh, as a fix
+round would. The planner and the saboteur are spawned and awaited as before.
 
 ## 5. Whole-branch review
 
