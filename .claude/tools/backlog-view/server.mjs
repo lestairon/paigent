@@ -1,7 +1,8 @@
 // The backlog view's CLI: serves the page and the read-only API on 127.0.0.1.
 //   node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump] [--pane <id>]
-// --pane <id> prints that node's unit pane as plain text (paneText) and exits 0; an unknown id,
-// or a node with no unit pane, exits 2 with a message.
+// --pane <id> prints that node's unit pane as plain text (paneText) and exits 0; a rules node prints
+// rulesText, a rule ruleText and a rule group its heading and each rule's ruleText (exit 0); an
+// unknown id, or a node with no unit or rules pane, exits 2 with a message.
 // Reads schema.json and, through snapshot.mjs and routes.mjs, the repo's
 // backlog, plans and ledgers; writes nothing (no pid files, no logs).
 import { readFileSync } from 'node:fs'
@@ -9,7 +10,8 @@ import http from 'node:http'
 import { join, resolve } from 'node:path'
 import { checkSchema } from '../lib/view-schema.mjs'
 import { paneText } from '../lib/unit-pane.mjs'
-import { createHandler, resolveNode, unitOf } from './routes.mjs'
+import { ruleText, rulesText } from '../lib/rules-pane.mjs'
+import { createHandler, resolveNode, rulesOf, unitOf } from './routes.mjs'
 import { createState } from './snapshot.mjs'
 
 const HERE = import.meta.dirname
@@ -60,6 +62,13 @@ function loadSchema() {
   return schema
 }
 
+function rulesPaneText({ kind, pane }) {
+  if (kind === 'rules') return rulesText(pane)
+  if (kind === 'rule') return ruleText(pane)
+  const head = `§${pane.section} ${pane.title}${pane.summary ? ' — ' + pane.summary : ''}\n`
+  return head + pane.rules.map((r) => '\n' + ruleText(r)).join('')
+}
+
 const opts = parseArgs(process.argv.slice(2))
 const schema = loadSchema()
 const state = createState(opts.root, schema)
@@ -74,6 +83,11 @@ if (opts.pane !== null) {
   const snap = state.current()
   const found = resolveNode(snap, opts.pane)
   if (!found) usage(`unknown node: ${opts.pane}`)
+  const rules = rulesOf(snap, found.info)
+  if (rules !== null) {
+    process.stdout.write(rulesPaneText(rules))
+    process.exit(0)
+  }
   const unit = unitOf(snap, schema, opts.pane, found.info)
   if (unit === null) usage(`no unit pane for ${opts.pane} (kind ${found.info.kind})`)
   process.stdout.write(paneText(unit.rows))

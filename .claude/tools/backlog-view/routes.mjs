@@ -8,6 +8,10 @@
 // the requested id, see resolveNode. A Deferred record node answers with the record's fields and
 // links to the item that found it and its from file; a group (or the Deferred node) with its record
 // count; an item's unit pane lists its own records in the deferred row.
+// A rules, rule-group or rule node (spec §7.3) answers with the step, spec and scope in its header,
+// links to the spec and (when servable) the plan, and rules: { kind: 'rules' | 'group' | 'rule', pane }
+// (rulesOf). The step's plan: and every *review.md in its progress directory are read per request
+// through softRead; the rule data itself is the snapshot's specRules.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { backtickPaths } from '../lib/backlog-parse.mjs'
@@ -21,6 +25,7 @@ import { rollUp, stepRung, taskRung, TASK_RUNGS } from '../lib/unit-ladder.mjs'
 import { carriedMinors, decisionsFor, fixRanges, itemSections, readReview, readSummary, taskRanges, taskSummary, whyOf } from '../lib/unit-record.mjs'
 import { attributeCommits, changedOf, mergeChecked, parseNumstat, stepRange } from '../lib/unit-changed.mjs'
 import { fixLines, historyOf, ladderOf, paneRows, safeOf } from '../lib/unit-pane.mjs'
+import { groupPane, ruleFindings, rulePane, rulesPaneData, traceIndex } from '../lib/rules-pane.mjs'
 import { logNumstat } from './git.mjs'
 
 const HEADERS = {
@@ -259,6 +264,8 @@ function paneBody(snap, schema, info) {
   if (info.item) return itemPane(snap, schema, info)
   if (info.plan !== undefined) return taskPane(snap, info)
   if (info.proposal !== undefined) return partPane(snap, info)
+  const rules = rulesOf(snap, info)
+  if (rules !== null) return rulesPane(snap, info, rules)
   const node = findNode(snap.tree, id)
   return {
     id,
@@ -291,6 +298,70 @@ function softRead(snap, rootKey, rel) {
 }
 
 const servable = (snap, rootKey, rel) => typeof rel === 'string' && rel !== '' && resolveServable(snap.roots, rootKey, rel).ok
+
+const RULE_KINDS = { rules: 'rules', 'rule-group': 'group', rule: 'rule' }
+
+// A step's plan text and its ledger's review files, read per request.
+function ruleSources(snap, stepId) {
+  const step = snap.nodes.get(stepId)
+  const meta = step?.item?.meta ?? {}
+  const rootKey = step?.root ?? 'main'
+  const planText = typeof meta.plan === 'string' && meta.plan !== '' ? softRead(snap, rootKey, meta.plan) : null
+  const dirName = (snap.ledgerDirs?.get(stepId) ?? [])[0] ?? null
+  const names = dirName === null ? [] : snap.ledgerFiles?.get(stepId) ?? []
+  const reviews = []
+  for (const name of names) {
+    if (typeof name !== 'string' || !name.endsWith('review.md')) continue
+    const text = softRead(snap, rootKey, `.superpowers/sdd/${dirName}/${name}`)
+    // An unreadable review is given as empty text: ruleFindings lists it as not read.
+    reviews.push({ file: name, text: text ?? '' })
+  }
+  return { meta, rootKey, planText, reviews }
+}
+
+// → { kind: 'rules' | 'group' | 'rule', pane } for a rules, rule-group or rule node, else null.
+export function rulesOf(snap, info) {
+  const kind = RULE_KINDS[info?.kind]
+  if (kind === undefined || typeof info.stepId !== 'string') return null
+  const data = snap.specRules?.get(info.stepId) ?? null
+  if (data === null) return null
+  const { planText, reviews } = ruleSources(snap, info.stepId)
+  if (kind === 'rules') return { kind, pane: rulesPaneData({ data, planText, reviews }) }
+  const ctx = { specPath: data.specPath, index: traceIndex(planText), found: ruleFindings(reviews) }
+  if (kind === 'group') {
+    const group = data.groups.find((g) => g.section === info.section)
+    const pane = group === undefined ? null : groupPane(group, ctx)
+    return pane === null ? null : { kind, pane }
+  }
+  const rule = data.rules.find((r) => r.id === info.ruleId)
+  const pane = rule === undefined ? null : rulePane(rule, ctx)
+  return pane === null ? null : { kind, pane }
+}
+
+function rulesPane(snap, info, rules) {
+  const data = snap.specRules.get(info.stepId)
+  const step = snap.nodes.get(info.stepId)
+  const meta = step?.item?.meta ?? {}
+  const rootKey = step?.root ?? info.root
+  const spec = data.specPath
+  const scope = rulesPaneData({ data }).scope ?? 'all rules'
+  const plan = servable(snap, rootKey, meta.plan) ? [meta.plan] : []
+  const node = findNode(snap.tree, info.id)
+  return {
+    id: info.id,
+    kind: info.kind,
+    title: node?.title ?? info.id,
+    status: statusOf(snap.tree, info.id),
+    root: info.root,
+    file: spec,
+    header: [['step', info.stepId], ['spec', spec], ['scope', scope]],
+    errors: [],
+    badges: badgesOf(snap.tree, info.id),
+    bodyHtml: '',
+    links: linksOf(snap, info.root, [['spec', [spec]], ['plan', plan]]),
+    rules,
+  }
+}
 
 // The part id aliased to an item id, or null.
 function aliasOf(snap, itemId) {

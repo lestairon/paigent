@@ -41,7 +41,10 @@ function listing(dir, rel = '') {
 }
 
 const SPEC = 'docs/spec.md'
-const PLAN = 'docs/superpowers/plans/p1.md'
+const PLAN = 'docs/superpowers/plans/plan-traced.md'
+const PLAN_TRACED = join(HERE, 'fixtures', 'rules', 'plan-traced.md')
+const LEDGER = '.superpowers/sdd/plan-traced'
+const reviewText = (...lines) => ['## Verdict', '', 'approved', '', ...lines, ''].join('\n')
 const PROPOSAL = 'docs/superpowers/plans/p2-split.md'
 const proposal = [
   '# P2 Split Proposal', '', '**Backlog item:** S2', `**Spec:** \`${SPEC}\``, '**Version:** 1', '',
@@ -62,7 +65,11 @@ function fixture() {
   mkdirSync(join(repo, 'docs'), { recursive: true })
   copyFileSync(SPEC_GOOD, join(repo, SPEC))
   put(repo, 'docs/plain.md', '# Plain\n\n## 1. Intent\n\nNo rules here.\n')
-  put(repo, PLAN, '# Plan p1\n\n**Goal:** One. More.\n\n### Task 1: One\n\n- Produces: a file.\n')
+  put(repo, PLAN, readFileSync(PLAN_TRACED, 'utf8'))
+  put(repo, `${LEDGER}/plan-path`, PLAN + '\n')
+  put(repo, `${LEDGER}/progress.md`, '# Progress\n')
+  put(repo, `${LEDGER}/task-1-review.md`, reviewText('## Findings', '- important: lanes doubled — rule: R1 — check: hard'))
+  put(repo, `${LEDGER}/branch-review.md`, reviewText('No findings block here.'))
   put(repo, PROPOSAL, proposal)
   put(repo, '.claude/backlog/items/K1.md', item('K1', 'criterion', 'open', 100))
   put(repo, '.claude/backlog/items/S1.md', item('S1', 'step', 'in-progress', 10, `tests: [K1]\nspec: ${SPEC}\nplan: ${PLAN}\n`))
@@ -148,4 +155,114 @@ test('a spec edit is a new version with the new rule; no writes', () => {
   assert.ok(index(second.tree).has('S3/rules/R4'))
   const after = listing(repo).filter((l) => !l.startsWith(SPEC + '\t'))
   assert.deepEqual(after, before.filter((l) => !l.startsWith(SPEC + '\t')))
+})
+
+// Task 7: the rules field in /api/node and --pane.
+
+async function serve(repo) {
+  const { spawn } = await import('node:child_process')
+  const child = spawn(process.execPath, [SERVER, '--root', repo, '--port', '0'], { stdio: ['ignore', 'pipe', 'pipe'] })
+  const url = await new Promise((ok, fail) => {
+    let out = ''
+    child.stdout.on('data', (d) => {
+      out += d
+      const m = /http:\/\/127\.0\.0\.1:\d+\//.exec(out)
+      if (m) ok(m[0])
+    })
+    child.on('exit', (code) => fail(new Error('server exited ' + code)))
+  })
+  return { url, stop: () => child.kill() }
+}
+
+const getNode = async (url, id) => {
+  const r = await fetch(url + 'api/node?id=' + encodeURIComponent(id))
+  assert.equal(r.status, 200, id)
+  return r.json()
+}
+
+const PANE_FIELDS = ['id', 'kind', 'title', 'status', 'root', 'file', 'header', 'errors', 'badges', 'bodyHtml', 'links']
+
+test('/api/node answers rules, rule-group and rule nodes with a rules field; no writes', async () => {
+  const repo = fixture()
+  const before = listing(repo)
+  const { url, stop } = await serve(repo)
+  try {
+    const r = await getNode(url, 'S1/rules')
+    for (const k of PANE_FIELDS) assert.ok(Object.hasOwn(r, k), k)
+    assert.equal(r.id, 'S1/rules')
+    assert.equal(r.kind, 'rules')
+    assert.equal(r.file, SPEC)
+    assert.equal(r.bodyHtml, '')
+    assert.deepEqual(r.header, [['step', 'S1'], ['spec', SPEC], ['scope', 'all rules']])
+    assert.deepEqual(r.links.map((l) => [l.label, l.path, l.servable]), [['spec', SPEC, true], ['plan', PLAN, true]])
+    assert.ok(r.badges.some((b) => b.text === '2 rules'))
+    assert.equal(r.rules.kind, 'rules')
+    assert.deepEqual(Object.keys(r.rules.pane.tabs), ['rules', 'flow', 'trace'])
+    assert.deepEqual(r.rules.pane.unread, ['branch-review.md'])
+    const marked = r.rules.pane.tabs.trace.rules.filter((x) => x.marked).map((x) => x.id)
+    assert.deepEqual(marked, ['R2'])
+    assert.equal(r.rules.pane.tabs.trace.planned, true)
+
+    const r1 = await getNode(url, 'S1/rules/R1')
+    for (const k of PANE_FIELDS) assert.ok(Object.hasOwn(r1, k), k)
+    assert.equal(r1.rules.kind, 'rule')
+    assert.deepEqual(r1.rules.pane.tasks, [1, 2])
+    assert.deepEqual(r1.rules.pane.findings, [{ severity: 'important', check: 'hard', text: 'lanes doubled', file: 'task-1-review.md' }])
+    assert.deepEqual(r1.rules.pane.unread, ['branch-review.md'])
+
+    const g = await getNode(url, 'S1/rules/2.2')
+    assert.equal(g.rules.kind, 'group')
+    assert.equal(g.rules.pane.section, '2.2')
+    assert.deepEqual(g.rules.pane.rules.map((x) => x.id), ['R3'])
+    assert.ok(g.rules.pane.rules[0].retired, 'R3 is retired')
+
+    const s3 = await getNode(url, 'S3/rules')
+    assert.deepEqual(s3.header, [['step', 'S3'], ['spec', SPEC], ['scope', '§2.1']])
+    assert.deepEqual(s3.links.map((l) => l.label), ['spec'])
+    assert.equal(s3.rules.pane.tabs.trace.planned, false)
+    assert.ok(s3.rules.pane.tabs.trace.rules.every((x) => x.marked === false))
+
+    const s1 = await getNode(url, 'S1')
+    assert.equal(s1.kind, 'step')
+    assert.equal(Object.hasOwn(s1, 'rules'), false)
+    assert.ok(Array.isArray(s1.unit?.rows) && s1.unit.rows.length > 0, 'S1 keeps its unit rows')
+  } finally {
+    stop()
+  }
+  assert.deepEqual(listing(repo), before)
+})
+
+test('--pane prints the rules text and a rule; exit 0; no writes', () => {
+  const repo = fixture()
+  const before = listing(repo)
+  const pane = (id) => spawnSync(process.execPath, [SERVER, '--pane', id, '--root', repo], { encoding: 'utf8' })
+  const all = pane('S1/rules')
+  assert.equal(all.status, 0, all.stderr)
+  assert.equal(all.stderr, '')
+  assert.match(all.stdout, /^Rules\nscope: all rules\n/)
+  assert.match(all.stdout, /\nFlow\n/)
+  assert.match(all.stdout, /\nTrace\n/)
+  assert.match(all.stdout, /R2 \(untraced\): 0 tasks, 0 findings/)
+  assert.match(all.stdout, /not read: branch-review\.md/)
+  const r2 = pane('S1/rules/R2')
+  assert.equal(r2.status, 0, r2.stderr)
+  assert.match(r2.stdout, /^R2 Checked before merge \[owner\]\nstage: merge\n/)
+  assert.match(r2.stdout, /tasks: none/)
+  const g = pane('S1/rules/2.1')
+  assert.equal(g.status, 0, g.stderr)
+  assert.match(g.stdout, /^§2\.1 /)
+  assert.match(g.stdout, /\nR1 One economy lane/)
+  assert.match(g.stdout, /\nR2 Checked before merge/)
+  const step = pane('S1')
+  assert.equal(step.status, 0, step.stderr)
+  assert.doesNotMatch(step.stdout, /^Rules\n/)
+  assert.deepEqual(listing(repo), before)
+})
+
+test('the real repository: the rules source adds nothing to the tree', () => {
+  const root = join(HERE, '..', '..', '..')
+  const bare = structuredClone(SCHEMA)
+  delete bare.rules
+  for (const k of ['rules', 'rule-group', 'rule']) delete bare.kinds[k]
+  assert.deepEqual(createState(root, SCHEMA).current().tree, createState(root, bare).current().tree)
 })
