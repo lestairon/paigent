@@ -55,9 +55,10 @@ test('spec 5.5 and 5.3 carry the rules', () => {
   const where = flat(section(spec, '### 5.3', '### 5.4'))
   const w = where.slice(where.indexOf('Where:'))
   assert.ok(w.includes('branch review') && w.includes('full_check'), w)
+  assert.ok(w.includes('fault') && w.includes('summary'), w)
 })
 
-test('the reviewer contract is unchanged', () => {
+test('the reviewer contract carries amend', () => {
   const lines = rev.split('\n').filter((l) => l.startsWith('output-contract:'))
-  assert.deepEqual(lines, ['output-contract: verdict (approved | changes_requested), full_check (EXIT=<n> | not run), critical, important, minor, pinned_values_unplanned, fault (input | context | unit | —), summary'])
+  assert.deepEqual(lines, ['output-contract: verdict (approved | changes_requested), full_check (EXIT=<n> | not run), critical, important, minor, pinned_values_unplanned, fault (input | context | unit | —), amend (none | T<K>: <what>), summary'])
 })

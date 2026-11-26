@@ -67,3 +67,36 @@ test('the note paragraph sits between Summary and Marker; the contract is unchan
 test('implementer.md has a fenced note example', () => {
   assert.match(impl, /~~~text\n(as of [^\n]+\n(?:- [^\n]+ — [^\n]+:[^\n]+ — [^\n]+\n?)+)~~~/)
 })
+
+const noteCheck = flat(section(rev, '**Note check.**', '**Branch review.**'))
+
+test('reviewer.md has a Note check paragraph before Branch review', () => {
+  assert.ok(noteCheck, '**Note check.** before **Branch review.**')
+  for (const w of ['task-<N+1>-prep.md', 'each line', '- note <line>: <what is wrong> — check: soft', 'minor', 'important', 'stale']) {
+    assert.ok(noteCheck.includes(w), w)
+  }
+  const ex = [...noteCheck.matchAll(/`(- note [^`]+)`/g)].map((m) => m[1])
+  assert.ok(ex.length > 0, 'backticked example finding')
+  for (const e of ex) assert.match(e, /^- note [^:]+: .+ — check: soft$/)
+})
+
+test('reviewer.md has an Amend paragraph after Note check and before Branch review', () => {
+  const n = rev.indexOf('**Note check.**')
+  const a = rev.indexOf('**Amend.**')
+  const b = rev.indexOf('**Branch review.**')
+  assert.ok(n >= 0 && n < a && a < b, 'order')
+  const p = flat(section(rev, '**Amend.**', '**Branch review.**'))
+  for (const w of ['amend', 'none', 'T<K>:', 'later task', 'reviewed summary', 'complete']) assert.ok(p.includes(w), w)
+})
+
+test('the Note check comes after the Summary check fenced block', () => {
+  const s = rev.indexOf('**Summary check.**')
+  const fence = rev.indexOf('~~~text', s)
+  const n = rev.indexOf('**Note check.**')
+  assert.ok(s >= 0 && fence > s && n > fence, 'after the fenced block')
+})
+
+test('reviewer.md You receive mentions the note path', () => {
+  const recv = flat(section(rev, '**You receive**', '**Graph first.**'))
+  assert.ok(recv.includes('note'), 'note')
+})
