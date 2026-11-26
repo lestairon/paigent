@@ -40,3 +40,30 @@ test('the whole spec names the preparer only as replaced', () => {
 test('spec §5.5 keeps a deferred gap out of the findings (S32-D16)', () => {
   assert.ok(flat(section(spec, '### 5.5', '### 5.6')).includes('unless the plan defers it by name'))
 })
+
+const notePara = flat(section(impl, '**Note for the next task.**', '**Marker.**'))
+
+test('implementer.md tells implementer N to write the note for task N+1', () => {
+  assert.ok(notePara, '**Note for the next task.** paragraph')
+  for (const w of ['task-<N+1>-prep.md', 'as of', '15', '**Interfaces:**', '**Files:**', 'saboteur', 'ledger*', 'after your commit', 'before your marker', 'no advice']) {
+    assert.ok(notePara.includes(w), w)
+  }
+})
+
+test('implementer.md tells the next implementer how to read a note it receives', () => {
+  const recv = flat(section(impl, '**You receive**', '**Graph first.**'))
+  assert.ok(recv.includes('note'), 'note')
+  assert.ok(recv.includes('written before review'), 'written before review')
+})
+
+test('the note paragraph sits between Summary and Marker; the contract is unchanged', () => {
+  const a = impl.indexOf('**Summary.**')
+  const n = impl.indexOf('**Note for the next task.**')
+  const m = impl.indexOf('**Marker.**')
+  assert.ok(a >= 0 && a < n && n < m, 'order')
+  assert.equal(contract(impl), 'output-contract: status (DONE | DONE_WITH_CONCERNS | BLOCKED), commits, tests, concerns, pinned_values_changed, summary')
+})
+
+test('implementer.md has a fenced note example', () => {
+  assert.match(impl, /~~~text\n(as of [^\n]+\n(?:- [^\n]+ — [^\n]+:[^\n]+ — [^\n]+\n?)+)~~~/)
+})
