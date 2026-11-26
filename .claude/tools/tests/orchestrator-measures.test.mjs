@@ -23,7 +23,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parseSession, orchestratorMeasures } from '../lib/orchestrator-measures.mjs'
+import { parseSession, stepStart, orchestratorMeasures } from '../lib/orchestrator-measures.mjs'
 
 const text = readFileSync(new URL('./fixtures/orchestrator/sess-o.jsonl', import.meta.url), 'utf8')
 const day = { from: '2026-11-20T00:00:00Z', to: '2026-11-20T23:59:59.999Z' }
@@ -72,6 +72,8 @@ const zero = {
 }
 
 const lines = (...entries) => entries.map((e) => JSON.stringify(e)).join('\n')
+const over = (...sessions) => sessions.map((session) => ({ session, window: day }))
+const open = (...sessions) => sessions.map((session) => ({ session }))
 const turn = (id, minute, content) => ({
   type: 'assistant',
   uuid: 'u-' + id,
@@ -80,12 +82,12 @@ const turn = (id, minute, content) => ({
 })
 
 test('the fixture gives every measure for its window', () => {
-  assert.deepEqual(orchestratorMeasures([parseSession(text)], day), expected)
+  assert.deepEqual(orchestratorMeasures(over(parseSession(text))), expected)
 })
 
 test('a compaction inside the window leaves growth and unattributed unknown', () => {
   const compact = lines({ type: 'system', subtype: 'compact_boundary', uuid: 'u-c', timestamp: '2026-11-20T10:04:45Z' })
-  const m = orchestratorMeasures([parseSession(text + compact + '\n')], day)
+  const m = orchestratorMeasures(over(parseSession(text + compact + '\n')))
   assert.equal(m.growth, null)
   assert.equal(m.unattributed, null)
   assert.equal(m.contextStart, 40000)
@@ -95,8 +97,8 @@ test('a compaction inside the window leaves growth and unattributed unknown', ()
 
 test('a session passed twice counts its entries once', () => {
   const s = parseSession(text)
-  assert.deepEqual(orchestratorMeasures([s, s], day), { ...expected, sessions: 2 })
-  assert.deepEqual(orchestratorMeasures([s, parseSession(text)], day), { ...expected, sessions: 2 })
+  assert.deepEqual(orchestratorMeasures(over(s, s)), expected)
+  assert.deepEqual(orchestratorMeasures(over(s, parseSession(text))), expected)
 })
 
 test('a resumed session adds only its new turns and their re-writes', () => {
@@ -111,11 +113,107 @@ test('a resumed session adds only its new turns and their re-writes', () => {
       content: [],
     },
   })
-  const m = orchestratorMeasures([parseSession(text), parseSession(text + later)], day)
+  const m = orchestratorMeasures(over(parseSession(text), parseSession(text + later)))
+  assert.equal(m.sessions, 2)
   assert.equal(m.turns, 9)
+  assert.equal(m.growth, 20000)
+  assert.equal(m.unattributed, 16300)
   assert.equal(m.waitOnly, 5)
   assert.equal(m.contextClose, 61000)
   assert.deepEqual(m.rewrites['prefix changed'], { events: 2, tokens: 15000 })
+})
+
+// One assistant entry on 2026-11-20 at hh:mm with its cache read and write (input 0).
+const at = (id, time, read, write = 0, content = []) => ({
+  type: 'assistant',
+  uuid: 'u-' + id,
+  timestamp: `2026-11-20T${time}:00Z`,
+  message: { id, model: 'm', usage: { cache_read_input_tokens: read, cache_creation_input_tokens: write }, content },
+})
+const between = (from, to) => ({ from: `2026-11-20T${from}:00Z`, to: `2026-11-20T${to}:00Z` })
+const big = 'z'.repeat(360000) // 100,000 tokens
+
+// Two disjoint sessions. Each has one turn inside the other's window only, which neither counts.
+//   A, window 08:00-10:00: growth 200,000 - 40,000 = 160,000; return 100,000; unattributed 60,000.
+//   B, window 12:00-14:00: growth 150,000 - 30,000 = 120,000; owner 100,000; unattributed 20,000.
+const sessionA = parseSession(lines(
+  at('a-1', '08:10', 40000),
+  {
+    type: 'attachment',
+    uuid: 'u-a-note',
+    timestamp: '2026-11-20T08:20:00Z',
+    attachment: { type: 'queued_command', commandMode: 'task-notification', prompt: big },
+  },
+  at('a-2', '08:50', 200000),
+  at('a-out', '13:00', 900000),
+))
+const bLines = [
+  at('b-out', '09:00', 5000),
+  at('b-1', '12:10', 30000),
+  { type: 'user', uuid: 'u-b-owner', timestamp: '2026-11-20T12:20:00Z', message: { content: big } },
+  at('b-2', '12:50', 150000),
+]
+const sessionB = parseSession(lines(...bLines))
+const entryA = { session: sessionA, window: between('08:00', '10:00') }
+const entryB = { session: sessionB, window: between('12:00', '14:00') }
+const grown = (m) => [m.sessions, m.turns, m.contextStart, m.contextClose, m.growth, m.unattributed]
+
+test('several sessions sum their own growth and unattributed, each in its own window', () => {
+  assert.deepEqual(grown(orchestratorMeasures([entryA])), [1, 2, 40000, 200000, 160000, 60000])
+  assert.deepEqual(grown(orchestratorMeasures([entryB])), [1, 2, 30000, 150000, 120000, 20000])
+  for (const entries of [[entryA, entryB], [entryB, entryA]]) {
+    const m = orchestratorMeasures(entries)
+    assert.deepEqual(grown(m), [2, 4, 40000, 150000, 280000, 80000])
+    assert.equal(m.returnTokens, 100000)
+    assert.equal(m.ownerTokens, 100000)
+  }
+})
+
+test('only a counted session\'s compaction in its own window leaves growth unknown', () => {
+  const boundary = (time) => ({ type: 'system', subtype: 'compact_boundary', uuid: 'u-c', timestamp: `2026-11-20T${time}:00Z` })
+  const compacted = (time) => parseSession(lines(...bLines, boundary(time)))
+  const inside = orchestratorMeasures([entryA, { ...entryB, session: compacted('12:30') }])
+  assert.deepEqual(grown(inside), [2, 4, 40000, 150000, null, null])
+  const outside = orchestratorMeasures([entryA, { ...entryB, session: compacted('09:30') }])
+  assert.equal(outside.growth, 280000)
+  const repeat = { session: parseSession(lines(...bLines, boundary('15:00'))), window: between('12:00', '16:00') }
+  assert.equal(orchestratorMeasures([entryA, entryB, repeat]).growth, 280000)
+})
+
+test('a turn an earlier entry left outside its window counts for a later one', () => {
+  const m = orchestratorMeasures([entryB, { session: sessionB, window: between('08:00', '10:00') }])
+  assert.deepEqual(grown(m), [2, 3, 5000, 150000, 120000, 20000])
+})
+
+test('a first in-window turn is compared with its predecessor outside the window', () => {
+  const run = (code) => [{ type: 'tool_use', id: 't-run', name: 'REPL', input: { code } }]
+  const session = parseSession(lines(
+    at('c-0', '09:00', 100000),
+    at('c-1', '09:10', 20000, 85000, run('git worktree add .worktrees/S99-demo')),
+    at('c-2', '09:11', 105000, 1000),
+  ))
+  const window = { from: stepStart(session, '.worktrees/S99-demo'), to: day.to }
+  assert.equal(window.from, Date.parse('2026-11-20T09:10:00Z'))
+  const m = orchestratorMeasures([{ session, window }])
+  assert.deepEqual(m.rewrites, { ...noRewrites, 'gap 5m-1h': { events: 1, tokens: 80000 } })
+  assert.deepEqual(grown(m).slice(0, 5), [1, 2, 105000, 106000, 1000])
+})
+
+test('a step starts at the first turn whose own REPL code contains the match', () => {
+  const use = (name, input) => [{ type: 'tool_use', id: 't-' + name, name, input }]
+  const session = parseSession(lines(
+    turn('s-bash', '00', use('Bash', { command: 'S99-demo', code: 'S99-demo' })),
+    turn('s-text', '01', [{ type: 'text', text: 'S99-demo' }]),
+    { ...turn('s-virtual', '02', use('REPL', { code: 'S99-demo' })), isVirtual: true },
+    turn('s-first', '03', use('REPL', { code: 'run("S99-demo")' })),
+    turn('s-later', '04', use('REPL', { code: 'run("S99-demo")' })),
+  ))
+  assert.equal(stepStart(session, 'S99-demo'), Date.parse('2026-11-20T11:03:00Z'))
+  assert.equal(stepStart({ turns: [...session.turns].reverse() }, 'S99-demo'), Date.parse('2026-11-20T11:03:00Z'))
+  for (const match of ['S98-other', '', undefined, null, 5]) assert.equal(stepStart(session, match), null)
+  for (const bad of [undefined, null, 5, {}, { turns: [null, { tools: [null] }, { tools: 'x' }] }]) {
+    assert.equal(stepStart(bad, 'S99-demo'), null)
+  }
 })
 
 test('spawn-wait beside an Agent call, and any server tool use, are not waits', () => {
@@ -124,7 +222,7 @@ test('spawn-wait beside an Agent call, and any server tool use, are not waits', 
     turn('b', '01', [{ type: 'server_tool_use', id: 't-b', name: 'web_search', input: {} }]),
     turn('c', '02', [{ type: 'tool_use', id: 't-c', name: 'Read', input: {} }]),
   ))
-  const m = orchestratorMeasures([s])
+  const m = orchestratorMeasures(open(s))
   assert.equal(m.turns, 3)
   assert.equal(m.waitOnly, 0)
   assert.equal(m.advisor.calls, 0)
@@ -138,17 +236,17 @@ test('notifications without a task id are each kept', () => {
     attachment: { type: 'queued_command', commandMode: 'task-notification', prompt: 'z'.repeat(36) },
   })
   const s = parseSession(lines(note('n-1'), note('n-2')))
-  const m = orchestratorMeasures([s, s])
+  const m = orchestratorMeasures(open(s, s))
   assert.equal(m.returns, 2)
   assert.equal(m.returnTokens, 20)
 })
 
 test('empty and malformed input gives zeros and nulls', () => {
   for (const bad of [undefined, '', 'not json\n{', [], 'null\n5\n[]']) {
-    assert.deepEqual(orchestratorMeasures([parseSession(bad)], day), zero)
+    assert.deepEqual(orchestratorMeasures(over(parseSession(bad))), zero)
   }
-  for (const bad of [undefined, '', 'not json', [], [null, 5, {}]]) {
-    assert.deepEqual(orchestratorMeasures(bad, day), zero)
+  const junk = [[{}], [{ session: null }], [{ window: day }], [{ session: 5, window: 'x' }]]
+  for (const bad of [undefined, '', 'not json', [], [null, 5, {}], ...junk]) {
     assert.deepEqual(orchestratorMeasures(bad), zero)
   }
   const odd = lines(
@@ -157,11 +255,11 @@ test('empty and malformed input gives zeros and nulls', () => {
     { type: 'user', message: { content: [null] } },
     { type: 'attachment' },
   )
-  assert.equal(orchestratorMeasures([parseSession(odd)]).turns, 1)
+  assert.equal(orchestratorMeasures(open(parseSession(odd))).turns, 1)
 })
 
 test('the result carries no transcript text and no code', () => {
-  const out = JSON.stringify(orchestratorMeasures([parseSession(text)], day))
+  const out = JSON.stringify(orchestratorMeasures(over(parseSession(text))))
   for (const secret of ['CANARY-7f3a', 'tools.Agent', 'spawn-wait', 'git status']) {
     assert.ok(text.includes(secret), secret + ' is in the fixture')
     assert.ok(!out.includes(secret), secret + ' is absent from the result')

@@ -7,8 +7,9 @@
 //
 // parseSession keeps script code for in-process classification; it must never be printed.
 // A repeated line (same uuid) counts once. Its tool results are those of the session's own REPL
-// and Poll calls. orchestratorMeasures also counts an entry that a later session repeats once
-// (turns by id, results by tool use id, returns by task id, the rest by time and size).
+// and Poll calls. orchestratorMeasures takes each session with its own window; what a later one
+// repeats counts once (turns by id, results by tool use id, returns by task id, the rest by time
+// and size).
 // Timestamps are epoch ms. Token estimates are chars / 3.6, summed first and then rounded.
 
 import { rewrites, inWindow, REWRITE_CAUSES } from './transcript-measures.mjs'
@@ -154,6 +155,18 @@ export function parseSession(text) {
   }
 }
 
+// The time of the session's first turn whose own REPL code contains `match`, else null.
+export function stepStart(session, match) {
+  try {
+    if (typeof match !== 'string' || match === '') return null
+    const runs = (t) => objects(t.tools).some((x) => x.name === 'REPL' && str(x.code).includes(match))
+    const times = objects(session?.turns).filter((t) => Number.isFinite(t.ts) && runs(t)).map((t) => t.ts)
+    return times.length > 0 ? Math.min(...times) : null
+  } catch {
+    return null
+  }
+}
+
 function isWaitTool(tool) {
   if (tool.name === 'Poll') return true
   return tool.name === 'REPL' && str(tool.code).includes('spawn-wait.mjs') && !tool.code.includes('Agent')
@@ -170,9 +183,15 @@ function unseen(list, seen, key) {
   return out
 }
 
+// The same, but a key repeated inside the list also counts once.
+function firstOfEach(list, seen, key) {
+  return list.filter((x) => !seen.has(key(x)) && seen.add(key(x)))
+}
+
 const timeAndSize = (x) => x.ts + ':' + x.chars
 
-// Re-writes of one session's neighbouring turns, counted when the later turn is not a repeat.
+// Re-writes of one session's neighbouring turns, counted when the later turn is one of `fresh`.
+// The earlier turn of a pair may lie outside the window.
 function addRewrites(total, session, fresh, window) {
   const timed = objects(session.turns)
     .filter((t) => isObject(t.usage) && Number.isFinite(t.ts))
@@ -187,48 +206,75 @@ function addRewrites(total, session, fresh, window) {
   }
 }
 
-// Every counted item of the sessions inside the window, each once.
-function gather(sessions, window) {
-  const inside = (ts) => inWindow(ts, window?.from, window?.to)
+// What one session adds: its items inside its window that no earlier session had.
+function contribution(session, inside, seen) {
   const within = (list) => objects(list).filter((x) => inside(x.ts))
-  const seen = { turns: new Set(), results: new Set(), owner: new Set(), advisor: new Set(), notes: new Set() }
-  const tasks = new Map()
+  const notes = within(session?.notifications)
+  return {
+    turns: unseen(within(session?.turns), seen.turns, (t) => t.id),
+    returns: [
+      ...firstOfEach(notes.filter((n) => n.taskId), seen.tasks, (n) => n.taskId),
+      ...unseen(notes.filter((n) => !n.taskId), seen.notes, timeAndSize),
+    ],
+    printed: unseen(within(session?.toolResults), seen.results, (r) => r.toolUseId),
+    owner: unseen(within(session?.owner), seen.owner, timeAndSize),
+    advisorResults: unseen(within(session?.advisorResults), seen.advisor, timeAndSize),
+  }
+}
+
+// The token estimates of the items that enter the context.
+function estimates(items) {
+  return {
+    returnTokens: tokens(sum(items.returns, (x) => x.chars)),
+    printedTokens: tokens(sum(items.printed, (x) => x.chars)),
+    resultTokens: tokens(sum(items.advisorResults, (x) => x.chars)),
+    ownTokens: tokens(sum(items.turns, (t) => t.ownChars)),
+    ownerTokens: tokens(sum(items.owner, (x) => x.chars)),
+  }
+}
+
+// The turns that have a context, in time order.
+function byContext(turns) {
+  return turns.filter((t) => Number.isFinite(t.ctx)).sort((a, b) => (a.ts || 0) - (b.ts || 0))
+}
+
+// One counted session's growth and the part its items do not explain, or null when unknown.
+function growthOf(items, compacted) {
+  const timed = byContext(items.turns)
+  if (compacted || timed.length === 0) return null
+  const growth = timed[timed.length - 1].ctx - timed[0].ctx
+  return { growth, unattributed: growth - sum(Object.values(estimates(items)), (n) => n) }
+}
+
+// Every counted item of the entries, each once, and the growth of each counted session.
+function gather(entries) {
+  const seen = {
+    turns: new Set(), tasks: new Set(), notes: new Set(), results: new Set(),
+    owner: new Set(), advisor: new Set(),
+  }
   const all = {
-    sessions: 0, turns: [], returns: [], printed: [], owner: [], advisorResults: [],
-    compacted: false, rewrites: rewrites(null),
+    turns: [], returns: [], printed: [], owner: [], advisorResults: [],
+    growths: [], rewrites: rewrites(null),
   }
-  for (const s of objects(sessions)) {
-    if (within(s.turns).length > 0) all.sessions++
-    const fresh = unseen(objects(s.turns), seen.turns, (t) => t.id)
-    addRewrites(all.rewrites, s, new Set(fresh), window)
-    all.turns.push(...fresh.filter((t) => inside(t.ts)))
-    all.printed.push(...unseen(within(s.toolResults), seen.results, (r) => r.toolUseId))
-    all.owner.push(...unseen(within(s.owner), seen.owner, timeAndSize))
-    all.advisorResults.push(...unseen(within(s.advisorResults), seen.advisor, timeAndSize))
-    const notes = within(s.notifications)
-    all.returns.push(...unseen(notes.filter((n) => !n.taskId), seen.notes, timeAndSize))
-    for (const n of notes) if (n.taskId && !tasks.has(n.taskId)) tasks.set(n.taskId, n)
-    if (Array.isArray(s.compacts) && s.compacts.some(inside)) all.compacted = true
+  for (const { session, window } of objects(entries)) {
+    const inside = (ts) => inWindow(ts, window?.from, window?.to)
+    const items = contribution(session, inside, seen)
+    for (const [kind, list] of Object.entries(items)) all[kind].push(...list)
+    if (items.turns.length === 0) continue
+    addRewrites(all.rewrites, session, new Set(items.turns), window)
+    all.growths.push(growthOf(items, Array.isArray(session.compacts) && session.compacts.some(inside)))
   }
-  all.returns.push(...tasks.values())
   return all
 }
 
 function summarize(all) {
   const waits = all.turns.filter(isWaitOnly)
-  const timed = all.turns.filter((t) => Number.isFinite(t.ctx)).sort((a, b) => (a.ts || 0) - (b.ts || 0))
+  const timed = byContext(all.turns)
   const advised = timed.filter((t) => t.advisor > 0).map((t) => t.ctx)
-  const returnTokens = tokens(sum(all.returns, (x) => x.chars))
-  const printedTokens = tokens(sum(all.printed, (x) => x.chars))
-  const resultTokens = tokens(sum(all.advisorResults, (x) => x.chars))
-  const ownTokens = tokens(sum(all.turns, (t) => t.ownChars))
-  const ownerTokens = tokens(sum(all.owner, (x) => x.chars))
-  const contextStart = timed.length > 0 ? timed[0].ctx : null
-  const contextClose = timed.length > 0 ? timed[timed.length - 1].ctx : null
-  const growth = timed.length > 0 && !all.compacted ? contextClose - contextStart : null
-  const attributed = returnTokens + printedTokens + resultTokens + ownTokens + ownerTokens
+  const { returnTokens, printedTokens, resultTokens, ownTokens, ownerTokens } = estimates(all)
+  const known = all.growths.length > 0 && all.growths.every((g) => g !== null)
   return {
-    sessions: all.sessions,
+    sessions: all.growths.length,
     turns: all.turns.length,
     waitOnly: waits.length,
     waitReads: sum(waits, (t) => t.ctx),
@@ -244,20 +290,22 @@ function summarize(all) {
     ownTokens,
     ownerTokens,
     thinking: sum(all.turns, (t) => t.thinking),
-    contextStart,
-    contextClose,
-    growth,
-    unattributed: growth === null ? null : growth - attributed,
+    contextStart: timed.length > 0 ? timed[0].ctx : null,
+    contextClose: timed.length > 0 ? timed[timed.length - 1].ctx : null,
+    growth: known ? sum(all.growths, (g) => g.growth) : null,
+    unattributed: known ? sum(all.growths, (g) => g.unattributed) : null,
     rewrites: all.rewrites,
   }
 }
 
-// `sessions` is a list of parseSession results; `window` is { from, to } as in transcript-measures.
-// The result's `sessions` counts the inputs with at least one turn in the window. Context at
-// start and close are those of the earliest and latest turn over all of them.
-export function orchestratorMeasures(sessions, window) {
+// `entries` is a list of { session, window }: a parseSession result and its own { from, to } as in
+// transcript-measures (none: the whole session). The result's `sessions` counts the entries that add
+// an in-window turn no earlier entry had. Growth and unattributed are the sums of those sessions'
+// own values, null when one of them has a compaction in its window or no turn with usage. Context
+// at start and close are those of the earliest and latest counted turn.
+export function orchestratorMeasures(entries) {
   try {
-    return summarize(gather(sessions, window))
+    return summarize(gather(entries))
   } catch {
     return summarize(gather([]))
   }
