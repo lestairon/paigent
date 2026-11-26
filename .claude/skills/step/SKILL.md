@@ -192,21 +192,33 @@ from a `main` that holds all its dependencies (2.1), and one cargo target
 directory per worktree: the default `<worktree>/target`. Never give two lanes
 one shared `CARGO_TARGET_DIR`. Two concurrent full checks are measured before
 the first pair that builds Rust: before the second lane of that pair starts its
-tasks, spawn `implementer` (`sonnet`) to run the plan's full check in both
-worktrees at once, each under `/usr/bin/time -v` and each with its own default
-target directory. It writes `lanes-build-measure.md` in the second lane's
-ledger: the wall time and peak resident memory of each run, the machine's total
-memory, and whether either failed for lack of memory. The runs fit when both
-pass and the sum of the two peaks is under 80% of total memory. Add one
-`## Evidence` line to the umbrella item: the date, `builds: concurrent` when
-they fit or `builds: serialized` when they do not, and a link to
-`lanes-build-measure.md`. Only under `builds: serialized`, every agent that runs
-a full check in either lane runs it under
-`flock <repo root>/.worktrees/.full-check.lock`, and its spawn prompt says so;
-the lock serializes only the builds. The measurement is done once per machine: a
-later pair reads the `builds:` line on its umbrella or on an earlier umbrella and
-does not measure again. Never measure while a paid run is live: the measurement
-waits.
+tasks, spawn `implementer` (`sonnet`) to run the plan's full check twice at once,
+each run under `/usr/bin/time -v`. The measurement never runs in the sibling
+lane's checkout. One run is in the second lane's worktree, with its default target
+directory. The second run is in a detached throwaway worktree of the sibling
+lane's branch, with that worktree's own default target directory: from the repo
+root, run `git worktree add .worktrees/lanes-measure <sibling lane branch> --detach`
+before the spawn and `git worktree remove .worktrees/lanes-measure` after its
+report. When `/usr/bin/time` is missing, the `implementer` reports `BLOCKED`:
+stop for the owner to install GNU `time`; use no substitute. The `implementer`
+writes `lanes-build-measure.md` in the second lane's ledger: the wall time and
+peak resident memory of each run, the machine's total memory, and whether either
+failed for lack of memory. The runs fit when both pass and the sum of the two peaks is
+under 80% of total memory. Add one `## Evidence` line to the umbrella item in the
+repo root: the date, `builds: concurrent` when they fit or `builds: serialized`
+when they do not, and the path of `lanes-build-measure.md` in backticks, not as a
+link: the file is on the second lane's branch, and `backlog-check.mjs` fails an
+evidence link to a path the repo root does not have. Run
+`backlog-check.mjs --root <repo root>` (write mode, exit 0), then commit the
+umbrella item and `.claude/backlog.md` on `main` in its own commit, before the
+second lane starts its first task. Each lane reads the `builds:` line from the
+repo root's copy of the umbrella item before it spawns an agent that runs a full
+check. Only under `builds: serialized`, every agent that runs a full check in
+either lane runs it under `flock <repo root>/.worktrees/.full-check.lock`, and its
+spawn prompt says so; the lock serializes only the builds. The measurement is done
+once per machine: a later pair reads the `builds:` line on its umbrella or on an
+earlier umbrella and does not measure again. Never measure while a paid run is
+live: the measurement waits.
 
 ## 3. Owner decisions
 

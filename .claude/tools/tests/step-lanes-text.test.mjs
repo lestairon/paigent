@@ -59,3 +59,35 @@ test('section 2.1 cuts a lane worktree only when what its part depends on is on 
     assert.ok(worktreeItem.includes(w), w)
   }
 })
+
+test('the builds: line goes on main in its own commit and each lane reads the repo root copy', () => {
+  for (const w of [
+    'on `main` in its own commit',
+    'the umbrella item and `.claude/backlog.md`',
+    '--root <repo root>` (write mode, exit 0)',
+    'before the second lane starts its first task',
+    "reads the `builds:` line from the repo root's copy of the umbrella item before it spawns an agent that runs a full check",
+    'not as a link',
+    'its spawn prompt says so',
+  ]) {
+    assert.ok(lanes.includes(w), w)
+  }
+})
+
+test('the measurement uses a detached throwaway worktree of the sibling lane branch, never its checkout', () => {
+  for (const w of [
+    "never runs in the sibling lane's checkout",
+    'git worktree add .worktrees/lanes-measure <sibling lane branch> --detach',
+    'git worktree remove .worktrees/lanes-measure',
+    "that worktree's own default target directory",
+  ]) {
+    assert.ok(lanes.includes(w), w)
+  }
+  assert.ok(!lanes.includes('in both worktrees at once'), 'no run in the two lane worktrees')
+})
+
+test('a missing /usr/bin/time stops the step for the owner with no substitute', () => {
+  for (const w of ['`/usr/bin/time` is missing', 'owner to install GNU `time`', 'no substitute']) {
+    assert.ok(lanes.includes(w), w)
+  }
+})
