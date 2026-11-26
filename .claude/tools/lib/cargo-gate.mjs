@@ -11,8 +11,23 @@
 // after eval, in program position, are walked recursively with their own cd
 // walk starting at the outer current directory, up to depth 5.
 //
-// A text scanner cannot see: cargo inside a double-quoted command substitution
-// ("$(cargo t)"), variable indirection, env -C, or a script file that runs it.
+// Leading shell reserved words ({ ( ! if then else elif while until do) are
+// skipped before the program check and the cd walk, at every depth, because the
+// splitter leaves them as a segment's first word; 'builtin' is skipped before
+// cd and pushd.
+//
+// Blind spots (cargo runs, the gate sees no cargo segment, so it allows):
+// - wrappers not on the list above: xargs cargo, sudo cargo, doas, a make
+//   target or any script file that calls cargo, parallel, watchexec;
+// - command cd and command pushd: the directory change is not walked;
+// - cargo inside a double-quoted command substitution ("$(cargo t)"),
+//   variable indirection ($CARGO t, "${cmd[@]}"), aliases (alias c=cargo; c t)
+//   and functions defined outside the command, env -C, text piped into a shell
+//   (echo cargo t | bash); a here-document body or an inline function body is
+//   split as its own segments, so cargo there is seen;
+// - the splitter's own blind spots (paid-run.mjs split): its quoting and
+//   operator rules are approximate, so a command it splits wrongly is judged
+//   on the wrong words.
 
 import { posix } from 'node:path'
 import { split } from './paid-run.mjs'
@@ -21,6 +36,7 @@ const SHELLS = new Set(['bash', 'sh', 'zsh'])
 const MAX_DEPTH = 5
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/
 const RANK = { allow: 0, ask: 1, deny: 2 }
+const RESERVED = new Set(['{', '(', '!', 'if', 'then', 'else', 'elif', 'while', 'until', 'do'])
 
 const base = (w) => w.slice(w.lastIndexOf('/') + 1)
 const isAbs = (p) => typeof p === 'string' && p.startsWith('/')
@@ -34,7 +50,7 @@ function programIndex(words) {
   while (i < n) {
     const w = words[i]
     const b = base(w)
-    if (ASSIGN.test(w)) {
+    if (RESERVED.has(w) || ASSIGN.test(w)) {
       i++
     } else if (b === 'env') {
       i++
@@ -191,9 +207,12 @@ function judge(words, dir, home, marker) {
 
 function walk(command, dir, home, marker, depth, out) {
   for (const words of safeSplit(command)) {
-    const first = words[0]
+    let k = 0
+    while (k < words.length && RESERVED.has(words[k])) k++
+    if (words[k] === 'builtin') k++
+    const first = words[k]
     if (first === 'cd' || first === 'pushd') {
-      dir = cdTarget(first, words.slice(1), dir, home)
+      dir = cdTarget(first, words.slice(k + 1), dir, home)
       continue
     }
     if (depth < MAX_DEPTH) for (const c of nested(words)) walk(c, dir, home, marker, depth + 1, out)
