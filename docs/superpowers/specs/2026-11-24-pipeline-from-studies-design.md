@@ -150,7 +150,9 @@ reviewer's findings, a surviving mutant's weight, a summary's accuracy.
   a fix round. Hard/soft adds a floor; it lowers nothing.
 
 Where: `.claude/agents/reviewer.md` and `/step` section 4, whose
-orchestrator reads the full check's exit before it accepts a verdict. Mostly
+orchestrator reads the full check's exit before it accepts a verdict; the
+branch review (`/step` section 5) returns the same `full_check`, `fault` and
+`summary`. Mostly
 practice written down; the tag is new. [study]
 
 ### 5.4 Ladder and roll-up
@@ -197,6 +199,11 @@ by-design behaviour as a defect, and one misled a sibling's brief (M5).
   it** (the trial's M5 stop). A wrong line is a `check: soft` finding; a
   wrong `safe:` or `open:` line is `important`. The reviewed summary, with
   the reviewer's corrections applied, is the one siblings and views read. [trial]
+- A `found:` line that names a gap in the task's own deliverable (something
+  the task's text asks for that the commit does not do) is also a finding, at
+  the severity of the gap. The branch review reads every task's reviewed
+  `found:` and `open:` lines and judges each: resolved, deferred (with where)
+  or a finding.
 - The next implementer reads the reviewed summaries of finished siblings
   first, then the brief, which is unchanged. The preparer (8.2) may read an
   unreviewed one early; a failed check marks its notes `stale`.

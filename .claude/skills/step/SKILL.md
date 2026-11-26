@@ -179,7 +179,8 @@ For each task, in order:
    is unchanged; never pass a summary whose review has not returned. `BLOCKED` or `DONE_WITH_CONCERNS`: handle it as that
    skill says; a block it cannot clear stops the step.
 2. Spawn `reviewer` with the plan path, task number, commit range, the
-   implementer's report path and the digest.
+   implementer's report path and the implementer's `## Summary` (the last block
+   of its report), and the digest.
 3. `changes_requested` (as the reviewer wrote it or as **Hard checks.** makes it), or any `critical` or `important`: a fix round (implementer
    with the findings, then a scoped re-review). At most 3 fix rounds per task;
    past that, **At the cap.** applies. `pinned_values_unplanned` not empty is a blocker.
@@ -280,7 +281,13 @@ round would. The planner and the saboteur are spawned and awaited as before.
 Skip for a one-task plan.
 
 1. `review-package <plan> <branch base> HEAD`, then spawn `reviewer` (`opus`) on
-   the whole range. Findings go through the fix loop of section 4.
+   the whole range with the plan path, the range, the package path, the ledger
+   directory, the digest and the marker `<ledger>/.markers/rev-branch-0.done`
+   (the next free `<w>` if that name is taken, as **Spawn and wait.** says), told
+   to read every task's reviewed summary as `reviewer.md`'s **Branch review.**
+   says and to return its full contract: `verdict`, `full_check`, `critical`,
+   `important`, `minor`, `pinned_values_unplanned`, `fault`, `summary`.
+   Findings go through the fix loop of section 4.
 2. If the range changes `crates/world-core/src/ledger*`, Spark metering or the
    state hash, spawn `saboteur` with the plan path, range and digest. A
    surviving mutant is a finding: a test is added for it, through the fix loop.
