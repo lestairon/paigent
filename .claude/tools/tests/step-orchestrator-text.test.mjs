@@ -92,3 +92,36 @@ test('spec section 5.8 events list report lost', () => {
   const ev = section(spec, 'Events: plan revision', '.').replace(/\s+/g, ' ')
   assert.ok(ev.includes('report lost'), ev)
 })
+
+const resumePara = section(skill, '**Resume and printing.**', '## 1. Premise').replace(/\s+/g, ' ')
+
+test('line 5 allows step-resume', () => {
+  assert.ok(skill.split('\n')[4].includes('Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *)'))
+})
+
+test('the Resume and printing paragraph lies after the History example and before Premise', () => {
+  assert.ok(resumePara, 'paragraph **Resume and printing.** before ## 1. Premise')
+  const at = skill.indexOf('**Resume and printing.**')
+  const example = skill.indexOf('`- <YYYY-MM-DD>')
+  assert.ok(example > 0 && at > example, 'after the History example')
+  assert.ok(!resumePara.includes('`- <YYYY-MM-DD>'), 'no second History example')
+  for (const t of ['step-resume.mjs', '--ledger', 'memory file', 'directory listing', 'diff', 'template', 'path', 'ruling']) {
+    assert.ok(resumePara.includes(t), t)
+  }
+})
+
+test('it sends a resume at branch review or close-out to the markers directory, names only', () => {
+  for (const t of ['next: branch review', 'next: close-out', '<ledger>/.markers/', 'names only', 'rev-branch', 'impl-branch']) {
+    assert.ok(resumePara.includes(t), t)
+  }
+  assert.ok(resumePara.indexOf('next: branch review') < resumePara.indexOf('<ledger>/.markers/'))
+})
+
+test('every flag the Resume and printing paragraph names is in the step-resume usage', () => {
+  const cli = fileURLToPath(new URL('../step-resume.mjs', import.meta.url))
+  const r = spawnSync(process.execPath, [cli], { encoding: 'utf8' })
+  const usage = r.stdout + r.stderr
+  const flags = [...new Set(resumePara.match(/--[a-z][a-z-]*/g) ?? [])]
+  assert.ok(flags.length >= 1, 'flags named')
+  for (const f of flags) assert.ok(usage.includes(f), f)
+})

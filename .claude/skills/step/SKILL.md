@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -50,6 +50,20 @@ owner stop, report lost (section 4's spawn-and-wait paragraph); one line each, w
 plan revision on its own, the plan file only, with a message saying why; the ledger
 itself is committed at close-out (section 6). The digest shows the last line for a step
 in flight.
+
+**Resume and printing.** When a session picks up a step already in flight (a new
+session, after `/clear` or after a compaction), run
+`node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs --ledger <ledger dir>` and act on
+its lines. When it says `next: branch review` or `next: close-out`, list the
+`<ledger>/.markers/` directory (names only) before you spawn a branch review or a branch
+fix wave: a `rev-branch-<w>` or `impl-branch-<w>` marker may already be waiting, and the
+digest cannot show it; if one is there, act on it as the spawn-and-wait paragraph says
+instead of spawning again. Never print into your context a memory file, a directory listing
+(that one listing excepted), a whole report or review, a diff, or a prompt template or skill
+section you have already read: keep such text in a script variable, fill a template inside
+the script, and return only a path, a count or the one line you need. Read a report or review
+when a ruling, a concern or close-out needs it; agents keep their full context, so this limits
+only what you print. Side questions about measures go to another session.
 
 ## 1. Premise (read-only, on the current checkout)
 
