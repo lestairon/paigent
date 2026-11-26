@@ -70,8 +70,8 @@ test('carriedMinors: new shape reads the - lines under the carried heading', () 
 })
 
 test('readReview: missing review is not run, never a pass', () => {
-  assert.deepEqual(readReview(null), { verdict: null, fullCheck: 'not run', pinned: null, findings: [] })
-  assert.deepEqual(readReview(oldFiles.get('task-1-review.md') ?? null), { verdict: null, fullCheck: 'not run', pinned: null, findings: [] })
+  assert.deepEqual(readReview(null), { verdict: null, fullCheck: 'not run', pinned: null, findings: [], read: false })
+  assert.deepEqual(readReview(oldFiles.get('task-1-review.md') ?? null), { verdict: null, fullCheck: 'not run', pinned: null, findings: [], read: false })
   assert.equal(readReview('verdict: approved\nfull check: not run').fullCheck, 'not run')
 })
 
@@ -84,6 +84,7 @@ test('readReview: the last verdict, check, pinned value and findings block win',
     { severity: 'minor', text: '`function name { …; }` still allows cargo', check: 'soft' },
     { severity: 'important', text: 'summary open: omits the function-keyword blind spot', check: 'soft' },
   ])
+  assert.equal(r.read, true)
 })
 
 test('readReview: branch review with changes requested', () => {
@@ -96,6 +97,7 @@ test('readReview: branch review with changes requested', () => {
   ])
   assert.equal(r.findings[0].text, 'the run gate misses a chained cargo')
   assert.equal(r.findings[4].text, 'a note with no severity')
+  assert.equal(r.read, true)
   for (const v of ['', 'empty.', 'none', '[]']) assert.equal(readReview('pinned_values_unplanned: ' + v).pinned, 'none')
 })
 
@@ -107,6 +109,7 @@ test('readReview: real S27 review with ### Critical/Important/Minor subheadings 
   assert.deepEqual(r.findings.map((f) => [f.severity, f.check]), [['minor', 'soft'], ['minor', 'soft']])
   assert.ok(r.findings[0].text.startsWith('`function f { cargo t; }` (the keyword form'))
   assert.ok(r.findings[1].text.startsWith('`builtin builtin cd ...`'))
+  assert.equal(r.read, true)
   const first = readReview(real('s27-task-1-review.md').split('\n---\n')[0])
   assert.equal(first.verdict, 'changes_requested')
   assert.deepEqual(first.findings.map((f) => f.severity), ['important', 'important', 'important', 'minor', 'minor'])
@@ -121,6 +124,7 @@ test('readReview: real S27 review with bare "minor:" lines heading the bullets',
   assert.equal(r.pinned, 'none')
   assert.deepEqual(r.findings.map((f) => [f.severity, f.check]), [['minor', 'soft'], ['minor', 'soft']])
   assert.ok(r.findings[0].text.startsWith('The task brief (task-2-brief.md)'))
+  assert.equal(r.read, true)
 })
 
 test('readReview: subheading severity, none lines, unknown subheadings, verdict case', () => {
@@ -130,23 +134,76 @@ test('readReview: subheading severity, none lines, unknown subheadings, verdict 
     { severity: null, text: 'b', check: null },
     { severity: 'minor', text: 'c', check: null },
   ])
+  assert.equal(readReview(t).read, false, 'an unknown subheading is not a recognised shape')
   assert.equal(readReview('VERDICT: Changes_Requested').verdict, 'changes_requested')
   const bare = '## Findings\ncritical: none\nimportant: the gate allows x — check: hard\nminor:\n- y'
   assert.deepEqual(readReview(bare).findings, [
     { severity: 'important', text: 'the gate allows x', check: 'hard' },
     { severity: 'minor', text: 'y', check: null },
   ])
+  assert.equal(readReview(bare).read, true)
 })
 
 test('readReview: pinned reads the first token, the explanation is dropped', () => {
   const p = (v) => readReview('pinned_values_unplanned: ' + v).pinned
   assert.equal(p('none. The diff adds regex constants and fixtures only; no golden hash. — check: hard'), 'none')
-  assert.equal(p('- none'), '- none')
+  assert.equal(p('- none'), 'none')
   assert.equal(readReview('- pinned_values_unplanned: none. The only new constant is RESERVED — check: hard').pinned, 'none')
   assert.equal(p('empty'), 'none')
   assert.equal(p('none (no constant changed)'), 'none')
   assert.equal(p('MAX_DEPTH 5 → 6. Raised for nested shells — check: hard'), 'MAX_DEPTH 5 → 6')
   assert.equal(p('settings.json autoMode count 8 — check: hard'), 'settings.json autoMode count 8')
+})
+
+test('readReview: an empty pinned value is none only when no list follows it', () => {
+  const p = (t) => readReview(t).pinned
+  assert.equal(p('pinned_values_unplanned:\n- MAX_QUOTE_DEPTH = 8\n'), null)
+  assert.equal(p('pinned_values_unplanned:\n\n  MAX_QUOTE_DEPTH = 8\n'), null)
+  assert.equal(p('pinned_values_unplanned:\n* a\n'), null)
+  assert.equal(p('pinned_values_unplanned:\n\nfault: unit\n'), 'none')
+  assert.equal(p('pinned_values_unplanned:'), 'none')
+  assert.equal(p('verdict: approved'), null)
+})
+
+test('readReview: none statements yield no finding and count as stated none', () => {
+  for (const line of [
+    'none', 'None.', '(none)', 'None found.', '0', '- none', '- None found.', '- (none)', '- None. — check: soft',
+    '- critical: none', 'CRITICAL: 0', 'Critical: none. Important: none.', 'Critical: none. Important: none. Minor: 0.',
+    '- Important: (none)',
+  ]) {
+    const r = readReview('## Findings\n' + line + '\n')
+    assert.deepEqual(r.findings, [], line)
+    assert.equal(r.read, true, line)
+  }
+  const mixed = readReview('## Findings\n### Critical\nnone\n### Important\n- 0\n### Minor\n- a — check: soft\n')
+  assert.deepEqual(mixed.findings, [{ severity: 'minor', text: 'a', check: 'soft' }])
+  assert.equal(mixed.read, true)
+  assert.deepEqual(readReview('## Findings\nCritical: none. Important: the gate allows x\n').findings.length, 1)
+})
+
+test('readReview: trailer lines are not findings and end the read check', () => {
+  const r = readReview('## Findings\n- minor: a\nverdict: approved\nfull_check: EXIT=0\nfull check: EXIT=0\npinned_values_unplanned: none\nfault: unit\nThe reviewer ran it twice.\n')
+  assert.deepEqual(r.findings, [{ severity: 'minor', text: 'a', check: null }])
+  assert.equal(r.read, true)
+  assert.equal(r.verdict, 'approved')
+  const only = readReview('## Findings\nVerdict: approved\nprose\n')
+  assert.deepEqual(only.findings, [])
+  assert.equal(only.read, false, 'no finding and no stated none')
+})
+
+test('readReview: read is false for unread shapes, with recognised findings still returned', () => {
+  assert.equal(readReview('verdict: approved\n## Issues\n- a\n').read, false, 'no Findings block')
+  assert.equal(readReview('## Findings\n\n## Notes\n').read, false, 'empty block')
+  const numbered = readReview('## Findings\n### Important\n1. a\n2. b\n')
+  assert.deepEqual(numbered.findings, [])
+  assert.equal(numbered.read, false)
+  const prose = readReview('## Findings\n- minor: a\n**Bold item.** text\n')
+  assert.deepEqual(prose.findings, [{ severity: 'minor', text: 'a', check: null }])
+  assert.equal(prose.read, false)
+  const cont = readReview('## Findings\n- minor: a\n  continued here\n\t and here\n- b\n')
+  assert.equal(cont.findings.length, 2)
+  assert.equal(cont.read, true)
+  assert.equal(readReview('## Findings\n  indented with no finding above\n- a\n').read, false)
 })
 
 test('taskSummary: review first, then report, else null', () => {

@@ -23,19 +23,36 @@ export { readSummary }
 //   line, in any case ("Verdict:" too), gives verdict, lowercased (else null); the last
 //   "full check:" line gives fullCheck: "EXIT=0" pass, another "EXIT=<n>" fail, anything else or
 //   no line "not run"; the last "pinned_values_unplanned:" line gives pinned: its value has a
-//   trailing "— check: x" removed and is cut at the first sentence end ("." then whitespace or the
-//   end) or " — "; if that is empty or its first word, trailing ".,;:" removed, is "none", "empty"
-//   or "[]", pinned is "none", else the cut value (the listed values; the explanation is dropped);
-//   no line gives null. Findings are the "- " lines of the last "## Findings" block (up to the next
-//   "#" or "##" heading; "###" lines stay inside it) as { severity, text, check }; "- none" lines
-//   are skipped. A "### Critical|Important|Minor" subheading, or a non-bullet line
-//   "critical:|important:|minor:" (S27 task-2 shape, "minor:" followed by bullets), sets the
-//   severity of the bullets after it (text kept whole); another "###" subheading clears it. Text
-//   after such a line's colon, other than "none", is itself a finding of that severity. With
-//   none set: a leading "critical:", "important:" or "minor:" gives severity and is stripped from
-//   text; a "summary safe:" or "summary open:" line is important and a "summary <key>:" line minor
-//   (text kept whole); anything else, including a bare "summary:" line, has severity null. A
-//   trailing "— check: hard|soft" gives check and is stripped from text; else check is null.
+//   trailing "— check: x" removed; an empty value is "none" when the next non-blank line is
+//   neither a bullet nor indented (or there is none), and null when a bulleted or indented list
+//   follows; otherwise a leading "- " is dropped and the value is cut at the first sentence end
+//   ("." then whitespace or the end) or " — "; if its first word, trailing ".,;:" removed, is
+//   "none", "empty" or "[]", pinned is "none", else the cut value (the listed values; the
+//   explanation is dropped); no line gives null.
+//   Findings come from the last "## Findings" block (up to the next "#" or "##" heading; "###"
+//   lines stay inside it) as { severity, text, check }. A line, after a trailing
+//   "— check: hard|soft" is removed, is one of:
+//   - a none statement: "none", "none.", "(none)", "none found" or "0", optionally after "- " and
+//     a "critical:|important:|minor:" label, several labelled ones on one line allowed
+//     ("Critical: none. Important: none."); it gives no finding and states none;
+//   - a trailer line ("verdict:", "full check:", "full_check:", "pinned_values_unplanned:",
+//     "fault:", optionally after "- ", any case): not a finding; unrecognised lines after it are
+//     ignored;
+//   - a "### Critical|Important|Minor" subheading or a non-bullet "critical:|important:|minor:"
+//     line: sets the severity of the bullets after it (their text kept whole); text after the
+//     line's colon is itself a finding of that severity; another "###" subheading clears it (and
+//     is not a recognised shape);
+//   - a "- " line: a finding. With no severity set, a leading "critical:", "important:" or
+//     "minor:" gives severity and is stripped from text; a "summary safe:" or "summary open:" line
+//     is important and a "summary <key>:" line minor (text kept whole); anything else, including
+//     a bare "summary:" line, has severity null. A trailing "— check: hard|soft" gives check
+//     (else null);
+//   - an indented line directly after a finding line or its continuation: the continuation (not
+//     added to the text).
+//   read is true only when the block exists, every non-blank line in it before the first trailer
+//   line is one of these shapes, and it gives at least one finding or a none statement; otherwise
+//   false, with the recognised findings still returned. Verdicts written in headings, mid-line
+//   or on the next line are not read (verdict null).
 // Task summary: the last "## Summary" of task-<n>-review.md (reviewed true), else of
 //   task-<n>-report.md (reviewed false; also when the review has no Summary block), else null;
 //   lines is readSummary's object, file the file name.
@@ -121,22 +138,30 @@ export function carriedMinors(progressText) {
 const VERDICT = /^(?:[-*]\s+)?verdict:\s*(approved|changes_requested)\b/i
 const FULL_CHECK = /^(?:[-*]\s+)?full check:\s*(.*)$/
 const PINNED = /^(?:[-*]\s+)?pinned_values_unplanned:(.*)$/
-const PINNED_NONE = ['', 'empty', 'none', '[]']
+const PINNED_NONE = ['empty', 'none', '[]']
 const CHECK = /\s*—\s*check:\s*(hard|soft)\s*$/
 const SEVERITY = /^(critical|important|minor):\s*/
 const SUMMARY_KEY = /^summary (\S+):/
 const SEVERITIES = ['critical', 'important', 'minor']
 const SUBHEADING = /^###\s+(.*?)\s*$/
 const BARE_SEVERITY = /^(critical|important|minor):/i
+const TRAILER = /^(?:[-*]\s+)?(?:verdict|full[ _]check|pinned_values_unplanned|fault):/i
+const NONE_SEG = String.raw`(?:(?:critical|important|minor):\s*)?(?:none(?:\s+found)?|\(none\)|0)\.?`
+const NONE_LINE = new RegExp(String.raw`^(?:-\s+)?` + NONE_SEG + String.raw`(?:\s+` + NONE_SEG + ')*$', 'i')
+const LABELS = /(critical|important|minor):/gi
+const LIST_LINE = /^(?:\s+\S|[-*]\s)/
 
-const emptyReview = () => ({ verdict: null, fullCheck: 'not run', pinned: null, findings: [] })
+const emptyReview = () => ({ verdict: null, fullCheck: 'not run', pinned: null, findings: [], read: false })
 
-function pinnedValue(raw) {
-  let v = raw.replace(CHECK, '').trim()
+function pinnedValue(raw, next) {
+  const whole = raw.replace(CHECK, '').trim()
+  if (whole === '') return next !== undefined && LIST_LINE.test(next) ? null : 'none'
+  let v = whole.replace(/^[-*]\s+/, '')
   const cut = /\.(?=\s|$)|\s—\s/.exec(v)
   if (cut) v = v.slice(0, cut.index).trim()
   const first = v.split(/\s+/)[0].replace(/[.,;:]+$/, '')
-  return PINNED_NONE.includes(first) ? 'none' : v
+  if (PINNED_NONE.includes(first)) return 'none'
+  return v === '' ? whole : v
 }
 
 function lastFindingsBlock(lines) {
@@ -144,7 +169,7 @@ function lastFindingsBlock(lines) {
   lines.forEach((line, i) => {
     if (line.trimEnd() === '## Findings') start = i
   })
-  if (start < 0) return []
+  if (start < 0) return null
   const out = []
   for (const line of lines.slice(start + 1)) {
     if (/^#{1,2}\s/.test(line)) break
@@ -178,36 +203,70 @@ export function readReview(text) {
   return safe(() => {
     const out = emptyReview()
     let check = null
-    for (const line of linesOf(text)) {
+    const all = linesOf(text)
+    all.forEach((line, i) => {
       const v = VERDICT.exec(line)
       if (v) out.verdict = v[1].toLowerCase()
       const f = FULL_CHECK.exec(line)
       if (f) check = f[1].trim()
       const p = PINNED.exec(line)
-      if (p) out.pinned = pinnedValue(p[1])
-    }
+      if (p) out.pinned = pinnedValue(p[1], all.slice(i + 1).find((l) => l.trim() !== ''))
+    })
     if (check !== null) {
       const e = /^EXIT=(\d+)\b/.exec(check)
       if (e) out.fullCheck = e[1] === '0' ? 'pass' : 'fail'
     }
+    const block = lastFindingsBlock(all)
+    if (block === null) return out
     let heading = null
-    for (const line of lastFindingsBlock(linesOf(text))) {
-      const h = SUBHEADING.exec(line)
-      if (h) {
-        const name = h[1].toLowerCase()
-        heading = SEVERITIES.includes(name) ? name : null
-        continue
-      }
-      const b = BARE_SEVERITY.exec(line)
-      if (b) {
-        heading = b[1].toLowerCase()
-        const rest = line.slice(b[0].length).trim()
-        if (rest !== '' && !/^none\.?$/i.test(rest)) out.findings.push(finding(rest, heading))
-        continue
-      }
-      const m = /^-\s+(.*?)\s*$/.exec(line)
-      if (m && m[1] !== '' && !/^none\.?$/i.test(m[1])) out.findings.push(finding(m[1], heading))
+    let afterFinding = false
+    let trailer = false
+    let recognised = true
+    let statedNone = false
+    for (const line of block) {
+      if (line.trim() === '') continue
+      const shape = (() => {
+        if (TRAILER.test(line)) {
+          trailer = true
+          return 'trailer'
+        }
+        const h = SUBHEADING.exec(line)
+        if (h) {
+          const name = h[1].toLowerCase()
+          heading = SEVERITIES.includes(name) ? name : null
+          return heading === null ? null : 'subheading'
+        }
+        const bare = line.replace(CHECK, '').trim()
+        if (/^\S/.test(line) && NONE_LINE.test(bare)) {
+          statedNone = true
+          if (!/^-\s/.test(line)) {
+            const labels = [...bare.matchAll(LABELS)]
+            if (labels.length > 0) heading = labels[labels.length - 1][1].toLowerCase()
+          }
+          return 'none'
+        }
+        const b = BARE_SEVERITY.exec(line)
+        if (b) {
+          heading = b[1].toLowerCase()
+          const rest = line.slice(b[0].length).trim()
+          if (rest !== '') {
+            out.findings.push(finding(rest, heading))
+            return 'finding'
+          }
+          return 'severity'
+        }
+        const m = /^-\s+(.*?)\s*$/.exec(line)
+        if (m) {
+          out.findings.push(finding(m[1], heading))
+          return 'finding'
+        }
+        if (/^\s/.test(line) && afterFinding) return 'finding'
+        return null
+      })()
+      afterFinding = shape === 'finding'
+      if (shape === null && !trailer) recognised = false
     }
+    out.read = recognised && (out.findings.length > 0 || statedNone)
     return out
   }, emptyReview)
 }
