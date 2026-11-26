@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { read, skill, impl, rev, planner, section, contract, fill } from './step-unit-text.test.mjs'
-import { readAttempts } from '../lib/ledger-blocks.mjs'
+import { readAttempts, readHistory } from '../lib/ledger-blocks.mjs'
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 
 const spec = read('../../../docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md')
@@ -149,4 +149,41 @@ test('the History paragraph still names prep discarded', () => {
   const para = skill.split('\n\n').find((p) => p.includes('The events: plan revision'))
   assert.ok(para, 'History paragraph')
   assert.ok(flat(para).includes('prep discarded'))
+})
+
+const amendPara = flat(section(skill, '**Amendment.**', '**Fix waves.**'))
+
+test('section 4 has an Amendment paragraph between At the cap and Fix waves', () => {
+  const c = skill.indexOf('**At the cap.**')
+  const a = skill.indexOf('**Amendment.**')
+  const f = skill.indexOf('**Fix waves.**')
+  assert.ok(c >= 0 && c < a && a < f, 'order')
+  for (const w of ['amend', 'approved', 'before task N+1', 'planner', 'opus', 'validate-plan.mjs <plan> --root <worktree>', 'on its own', 'plan rev', 'discarded', '## Decisions', 'complete']) {
+    assert.ok(amendPara.includes(w), w)
+  }
+})
+
+test('the Amendment ruling form fills to a Decisions line', () => {
+  const d = /`(- <YYYY-MM-DD> — ruling — T<K> amended after T<n>'s summary; why: <reason>; cost if wrong: <cost>)`/.exec(amendPara)
+  assert.ok(d, 'backticked ruling form')
+  assert.match(fill(d[1]), /^- 2026-11-25 — ruling — T\d+ amended after T\d+'s summary; why: .+; cost if wrong: .+$/)
+})
+
+test('the Amendment History line form parses with readHistory', () => {
+  const m = /`(- <YYYY-MM-DD> <HH:MM> plan rev <n> plan revision: amended T<K> after T<n>'s summary \(task-<n>-review\.md\))`/.exec(amendPara)
+  assert.ok(m, 'backticked History form')
+  const h = readHistory('## History\n' + fill(m[1]) + '\n')
+  assert.equal(h.lines.length, 1)
+  assert.equal(h.unreadable, 0)
+  assert.ok(h.lines[0].text.includes('amended T5 after T3'), h.lines[0].text)
+})
+
+test('planner.md receives an amendment and Plan revision names Amend', () => {
+  const recv = flat(section(planner, '**You receive**', '**Graph first.**'))
+  for (const w of ['an amendment', 'the plan', 'task numbers', 'review path']) assert.ok(recv.includes(w), w)
+  const p = flat(section(planner, '**Plan revision.**', '**Run safety.**'))
+  for (const w of ['Amend', 'only the named tasks', 'in place', 'same number and heading', 'commit step', '**Files:**', '**Interfaces:**', 'only where the contradiction requires', 'never a complete task', '## Deferred records', 'validate-plan', 'S25-D15', '`holds`', '`task_count` unchanged']) {
+    assert.ok(p.includes(w), w)
+  }
+  assert.equal(contract(planner), 'output-contract: plan_path, task_count, owner_decisions, premise (holds | stale: <why> | split: <proposal path>)')
 })

@@ -279,6 +279,21 @@ reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-spe
 `## Attempts` and `## History`. One fallback per task: a second failure at the
 cap stops the step. A block only the owner can clear still stops the step.
 
+**Amendment.** When a review of task N returns `approved` (after the hard
+checks) and its `amend` is not `none`, act before task N+1 starts: spawn
+`planner` (`opus`) with the plan path, the task numbers `amend` names, the
+review path and the digest, told to amend those tasks; run
+`validate-plan.mjs <plan> --root <worktree>` on the result (exit 1: back to the
+planner once; still failing, stop the step); commit the plan file on its own with
+a message saying which tasks and why; write the ruling on the item's `## Decisions`
+`- <YYYY-MM-DD> — ruling — T<K> amended after T<n>'s summary; why: <reason>; cost if wrong: <cost>`
+and the History line
+`- <YYYY-MM-DD> <HH:MM> plan rev <n> plan revision: amended T<K> after T<n>'s summary (task-<n>-review.md)`.
+A waiting note for task N+1 becomes `discarded` (the plan was revised before it
+started). A task already complete is never amended: if `amend` names one, write
+a History line saying so and stop for the owner. Record the planner spawn in the
+cost table with step `T<n> amend`.
+
 **Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader); the re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
