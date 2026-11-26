@@ -1,0 +1,276 @@
+#0 2026-11-24T02:08 568bb857 | So, it's safe to start with S9?
+#1 2026-11-24T02:08 568bb857 | /clear
+#2 2026-11-24T02:36 e86b3b11 | Please look into the concept of tree visualization on prompts, how to decompose an idea, etc...
+Search in the web for more details, about theory, implementation and I also want you to brainstorm how could this fit into our current development pipeline.
+#3 2026-11-24T02:58 e86b3b11 | Yes, I start seeing those problems you mention. Hard to keep track of things, lot's of small moving parts, seems like git is starting to feel unmanageable for all LLMs changes, etc..
+#4 2026-11-24T03:06 e86b3b11 | I don't think there's noise right now. So A is a no-go.
+I would think I want a current, and maybe in the future it works for complex ideas? Or for steps, to better visualize, which ties into C
+#5 2026-11-24T03:11 e86b3b11 | Proceed with the browser page. Maybe a project similar to world-live, where you pass a schema or something to automatically view the tree + contents from an item linked to the backlog or in the backlog, you know what I mean? Let's discuss this better before implementing
+#6 2026-11-24T03:36 e86b3b11 | Looking for now, let's also explore the capabilities of working on it in the future, how it would look like?
+#7 2026-11-24T03:40 e86b3b11 | Let's go with the read only part.
+#8 2026-11-24T03:41 e86b3b11 | 1
+#9 2026-11-24T03:55 e86b3b11 | Approve, proceed.
+#10 2026-11-24T05:08 e86b3b11 | For new steps, for example, if I wanted to see the tree view from S9, what would I have to do?
+#11 2026-11-24T05:10 e86b3b11 | The idea is for us to pick apart a bigger idea, into it's smaller components, and display it through a tree view. What if I want to plan S9 and wanna see all it's components?
+#12 2026-11-24T05:13 e86b3b11 | If a step is too big or needs changes that are out of scope, or it's another responsibility, then let's branch an idea into multiple steps. The idea is not to make steps too small tho, not like tickets, each step should have their own tasks, but should also be splitted in a smart way. What do you think?
+#13 2026-11-24T05:27 e86b3b11 | Is there a way to approach this with a more methodical approach? to study and detect which version serves the most, or do we have to build, try, refine, basically implementing the PDCA? Also, spawn an advisor to ask about which version is best. I think the second looks good, but still want another opinion.
+#14 2026-11-24T05:33 e86b3b11 | Yes, proceed.
+#15 2026-11-24T05:38 e86b3b11 | 1
+#16 2026-11-24T05:41 e86b3b11 | Also, isn't this a great opportunity to also put that functionality in the backlog live page? A small web UI to read, and implement the proposal you gave me, inside the page itself, this of course would expand beyond the 'read only' idea, I'm fine with it.
+#17 2026-11-24T05:48 e86b3b11 | My fear with option 1 is that, will new claude sessions be able to pick up the tasks with the given context? Can the decisions be shown through the UI well? I guess the options should be natural language.
+#18 2026-11-24T05:49 e86b3b11 | Sounds good. Do the mock.
+#19 2026-11-24T05:49 e86b3b11 | /usage
+#20 2026-11-24T05:58 e86b3b11 | Looks good. Of course I would want each part to show the tasks, the UI be a bit more complete. I like the simple design it has. Maybe a good integration with Claude could do wonders. Also, if it could somehow organize claude changes into comprehensible chunks of information, or in a structured way, such a tree view, while claude does the live changes, it would be great. It's been kinda obfuscating all claude changes because some steps/tasks are so big.
+#21 2026-11-24T05:58 e86b3b11 | /usage
+#22 2026-11-24T06:01 e86b3b11 | I want to understand first the why, then the what changed, last if it's safe.
+#23 2026-11-24T06:06 e86b3b11 | I approve.
+#24 2026-11-24T06:08 e86b3b11 | Do these changes using a sub agent.
+#25 2026-11-24T06:08 e86b3b11 | /compact
+#26 2026-11-24T06:10 e86b3b11 | /usage
+#27 2026-11-24T06:17 e86b3b11 | /rate-limit-options
+#28 2026-11-24T07:20 e86b3b11 | /usage
+#29 2026-11-24T07:38 e86b3b11 | I also want to talk with you about: Plans have becoming more complex and difficult to read for humans, while they are optimized for agents. I was wondering...
+With your logic-oriented nature, what do you think about having a document for the agent instruction written in a schema-like, and so it could render inside the project as a structure. The structure itself would hold information, we can expand, and navigate through them. Making its schema valuable for agents, and human readability too, what other options are there to improve on this? and what do you think about it?
+#30 2026-11-24T07:38 e86b3b11 | /usage
+#31 2026-11-24T07:43 e86b3b11 | Isn't what you're proposing what is already implemented in @../../../MIA/? I want to take advantage of your ability to understand natural language and understand logic-heavy text.
+Also, to start the S9 pilot in a new session, how to?
+#32 2026-11-24T07:47 f4936477 | /step S9
+#33 2026-11-24T07:47 e86b3b11 | Study the logic-layer plan idea.
+#34 2026-11-24T07:48 e86b3b11 | /usage
+#35 2026-11-24T07:49 e86b3b11 | Do it through subagents and they should ask the advisor.
+#36 2026-11-24T07:49 e86b3b11 | PAss the infor you already found so they don't see the same websites
+#37 2026-11-24T07:55 f4936477 | /usage
+#38 2026-11-24T08:11 e86b3b11 | Can follow it, but it's too text heavy or compacted. A way to improve following, visualization would be good, remember the idea is for this to be rendered inside the backlog web UI.
+#39 2026-11-24T08:11 e86b3b11 | /usage
+#40 2026-11-24T08:27 e86b3b11 | Looks amazing. Do I have to pick between all of those? how expensive is this per step? I feel like they complement and show info in their own way. Also, I do not need the `as written` when inside the layer I should be able to see original text.
+I also have another question. Let's say now a step compromises of 8 parts and each part has 5+ tasks. How would all of this work? Would tasks be implemented individually or batched? Also, now that we're talking about batching, what do you think about creating a way to allow claude to batch terminal commands so you don't way over every single one, but enqueue based on a educated guess, and speed up progress?
+#41 2026-11-24T08:32 e86b3b11 | /usage
+#42 2026-11-24T08:40 e86b3b11 | Please, do the study. Also, I told you about a step splitting into 8 parts, because the session where I ran Step S9 returned this: [Image #1] 
+So, that's why I'm wondering how would this be approached.
+#43 2026-11-24T08:40 e86b3b11 | /usage
+#44 2026-11-24T13:51 d2c9bd5e | /resume
+#45 2026-11-24T13:51 e86b3b11 | Please, try again.
+#46 2026-11-24T13:51 c46a5d74 | /resume
+#47 2026-11-24T14:23 e86b3b11 | 1. I don't mind the persona cap problem. I am aware it needs to grow with the project.
+2. Looks good. But I also meant for smaller instructions Claude does. Please look in the web about this, I know there are mods/harnesses that do this, between tasks also look good.
+3. I will try with S9.
+
+Also, with the study, what would change from the plans/backlog itself to help visualize better? Also, S9 proposal is @.worktrees/S9-v0-e-world-substance/docs/superpowers/specs/2026-11-08-v0-e-world-substance-design.md.
+#48 2026-11-24T14:29 e86b3b11 | /usage
+#49 2026-11-24T14:34 e86b3b11 | 1. Looks good, can we pair this with good cache health so Claude aims to cache read/writes in a session to spend less tokens? Feel free to investigate about this concept.
+2. Yes.
+3. Approve
+4. I don't care about queueing prompts between tasks for now
+5. I already use prediction mode.
+#50 2026-11-24T14:35 e86b3b11 | I already use auto mode*
+#51 2026-11-24T14:44 e86b3b11 | Proceed with implementation based on what we have so far
+#52 2026-11-24T15:05 e86b3b11 | /usage
+#53 2026-11-24T15:13 e86b3b11 | Was the design decision for the web UI showing the trees we talked about? The design choices, and what we did with @docs/studies/2026-11-24-logic-layer-plans/layer.md, did you do have all of this in mind/consideration?
+#54 2026-11-24T15:14 e86b3b11 | Yes, when I said `everything so far` everything we've discussed, even the studies, that's their purpose, to build or try something new, not to discard them if we find something useful.
+#55 2026-11-24T15:19 e86b3b11 | /usage
+#56 2026-11-24T16:21 6ef6cde3 | /model sonnet
+#57 2026-11-24T16:24 6ef6cde3 | Between picking a job, I have 3 options for the same position, and responsibilities, only changes the bonuses:
+1. 34$/hr
+2. 31$/hr + 10 Paid non working days available from day 1 (Under client's approval)
+3. $30/hr, same as #2, but with a 500$ signing bonus, $500 annually and $200 training bonus twice a year for my professional development
+#58 2026-11-24T17:46 505a463a | /usage
+#59 2026-11-24T17:46 505a463a | /resume
+#60 2026-11-24T17:46 59267593 | /resume
+#61 2026-11-24T18:56 e86b3b11 | I have a question. Since steps can divide into Parts, and some ideas can take multiple steps. Aren't we seeing a pattern here? Maybe we're starting to break down concepts better, but also, we're rediscovering the same bottlenecks but present at another stage/scope. What do you think?
+#62 2026-11-24T20:05 e86b3b11 | C:\Users\ferch\Downloads\2311.05772v2.pdf I downloaded the research paper you suggested. and these are the similar/related papers that could help us find a better solution, just give me the name and I'll download the PDF. Spawn a new subagent to gather information about the paper and compare agains what we currently have. These are the related papers for the one you mentioned/gave (2311.05772): [Image #2]
+Also, I liked the table you presented, but I feel like the problem wasn't only about caching, or batching or sequential, but also how information is presented. Humans can keep in memory so much, and with the growing size and complexity of tasks, it could be hard to visualize or understand most of it. Another problem is visibility of changes, history, etc... I also do not want to sacrifice task quality nor how the information is organized for agents, so both humans and agents can navigate through their own paths, while both are linked in goals, progress, etc...
+#63 2026-11-24T20:10 e86b3b11 | These are the papers you mentioned, I don't know whether is better for multiple agents to tackle, then one agent reconciles all the findings, or if a single agent reading all the papers is good. I would guess the first option is better, but you feel free to pick and choose, as well as use your own strategy that could help us better to achieve this.
+C:\Users\ferch\Downloads\2503.23053v1.pdf C:\Users\ferch\Downloads\2402.01817v3.pdf C:\Users\ferch\Downloads\2405.17402v2.pdf C:\Users\ferch\Downloads\2210.02406v2.pdf C:\Users\ferch\Downloads\2406.19228v1.pdf C:\Users\ferch\Downloads\2402.10178v2.pdf
+#64 2026-11-24T20:11 e86b3b11 | /usage
+#65 2026-11-24T20:12 e86b3b11 | Also, make each reader ask the advisor for their findings before giving a result back
+#66 2026-11-24T20:53 e86b3b11 | The gap is what we are solving with the harness we're using (CC), it's capabilities, and the nature of this project, plus what we have built together.
+What we are solving is relevant to us, it is a specific problem we're finding, and we're solving for ourselves. We are planned to make educated guesses based on those studies, and create proposals that align with what we're looking for.
+#67 2026-11-24T20:53 e86b3b11 | We can even use the brainstorming skill to help us.
+#68 2026-11-24T20:54 e86b3b11 | Also, if trials are useful to do, or to make the educated guesses better, then let's run them.
+#69 2026-11-24T20:55 e86b3b11 | /usage
+#70 2026-11-25T01:39 e86b3b11 | For the questions:
+2. Since we're composing our view, the idea is to generate the values on creation. If the steps are created, they're numbered and ordered. On creation, there should be a clash of IDs. Give me an example where in a running task, we can see clashing ids?
+7. I don't mind the fix waves. They should be part of something bigger, not their own independent thing, so why don't show it as part of the item itself? Not as a 'fix wave' but as the item itself. What do you think? It's good to have documentation, but a human reader won't be looking for wave fixes normally, just the end result.
+8. Open. What do we do with this? Is there a way to link, display or keep our deferred items in check? If any deferred item is similar or related to other, it would be better to see that.
+#71 2026-11-25T02:55 e86b3b11 | Yes, add them and proceed with implementation.
+#72 2026-11-25T02:55 e86b3b11 | /usage
+#73 2026-11-25T04:57 e86b3b11 | /usage
+#74 2026-11-25T04:57 e86b3b11 | I approve. I will run S20 first, then regen S9 with the new format.
+#75 2026-11-25T05:20 e86b3b11 | /goal finish the rest of S22
+#76 2026-11-25T05:53 e86b3b11 | /goal finish all S20
+#77 2026-11-25T06:29 e86b3b11 | /usage
+#78 2026-11-25T06:45 e86b3b11 | /login
+#79 2026-11-25T06:46 e86b3b11 | /rate-limit-options
+#80 2026-11-25T06:46 e86b3b11 | /login
+#81 2026-11-25T06:47 e86b3b11 | /usage
+#82 2026-11-25T06:47 e86b3b11 | /login
+#83 2026-11-25T06:48 e86b3b11 | /rate-limit-options
+#84 2026-11-25T06:48 e86b3b11 | Please, continue.
+#85 2026-11-25T07:04 e86b3b11 | /usage
+#86 2026-11-25T07:34 e86b3b11 | Okay, we definitely this approach needs some changes. We are running implementer for each small task, as well as planner. When the idea was being discussed with u, it was planned, then each individual task is being planned too. We are not reusing compute, but recomputing when we already have most of the context sitting there. please dispatch a subagent with orchestrator details from S20, and to compare it with the context already present in the plan files. Find where where there's a coincidence of repeated work
+#87 2026-11-25T07:40 e86b3b11 | Pause the smaller tasks while we investigate
+#88 2026-11-25T07:41 e86b3b11 | /usage
+#89 2026-11-25T08:24 e86b3b11 | So, youre telling me that running each task in a fresh session would be more cache efficient?
+#90 2026-11-25T08:42 e86b3b11 | If I want to start a new session with all the info you had form the papers, the studies we've done, the prototypes, how would I do that? Does the current backlog project support this, or could it in the future with another tool or with a system good enough?
+#91 2026-11-25T08:43 e86b3b11 | /usage
+#92 2026-11-25T08:44 e86b3b11 | Also, stop the /goal
+#93 2026-11-25T08:44 e86b3b11 | /usage
+#94 2026-11-25T08:46 08eaa695 | /effort high
+#95 2026-11-25T08:47 08eaa695 | Please continue with the implementation of /step 25
+#96 2026-11-25T08:48 e86b3b11 | /goal clear
+#97 2026-11-25T08:48 e86b3b11 | /compact
+#98 2026-11-25T08:49 e86b3b11 | A new session asks for progress.md file to continue with S2, is it needed? If so, create it.
+#99 2026-11-25T08:51 e86b3b11 | Are the progress files still needed once the new system settles in?
+#100 2026-11-25T08:51 51d09756 | /usage
+#101 2026-11-25T16:25 40e67f0c | /resume
+#102 2026-11-25T16:26 40e67f0c | Please, continue with /step S25
+#103 2026-11-25T16:28 6a69ee98 | /resume
+#104 2026-11-25T16:36 40e67f0c | Compared to S24, how did you do?
+#105 2026-11-25T16:39 40e67f0c | What are you doing, what do you mean? Before taking any decision now, consult the advisor.
+#106 2026-11-25T16:45 40e67f0c | Why are we using some models on Opus and some on Sonnet? I do not have problems with using different models, but the switch should be warranted, since the caches do not share accross models. Also continue with S25
+#107 2026-11-25T17:11 40e67f0c | /usage
+#108 2026-11-25T17:16 e86b3b11 | In a new session, I prompted for it to continue with S25, and it is spawning a new subagent for each task, which goes against what u told be, it was a subagent per Step, and the subagent implements all the tasks
+#109 2026-11-25T20:48 50959e25 | /resume
+#110 2026-11-25T21:06 40e67f0c | /usage
+#111 2026-11-25T21:12 40e67f0c | Yes, the visibility has improved and steps are easier to read.
+Now what I want you to do, based on this task, and before you spawn any subagent, consult with the advisor. I want you spawn a subagent to study how this implementation, and want you to analyze the following:
+* I think since we're splitting bigger ideas/steps into sub-steps and/or tasks, we have achieved a good framework to decide which changes are working in the same scope or are related in work. While this happens, let's say for any given Step, a sub-agent can read/discover/analyze data and files, then later, another subagent re-read/discover/analyze(s), where there should be a way for this to not happen.
+* Agents working in a related task, can now advance work from other agents. Not really in a parallel work type way, but since the work now gets split across scoped steps with shared. One agent can find useful information or context for the subsequent agents that are going to spawn, before they do.
+
+Maybe what I'm explaining is already present in the S20 spec and can be achieved with S26+S28+S27, I still think there's valuable info from this run. It consumed all of my tokens for this single step and I'm pretty sure there are optimizations we can do with this system.
+Perhaps using a RAG-based tool or something like https://hindsight.vectorize.io/ would fix this specific issue, but I am confident this can be solved through design/architecture.
+Also, I think doing cache reads are great, but how can we reliably lower the need of subagents to re-read data even from cache with this system?
+Feel free to search in the academic literature any paper that could help us design this system, or suggest it to me, so I could share the PDF file with you so you can access the information better. This is not a requirement, do it if you think there's value from doing this.
+#112 2026-11-25T21:12 40e67f0c | /usage
+#113 2026-11-25T21:14 40e67f0c | Yes, the visibility has improved and steps are easier to read.
+Now what I want you to do, based on this task, and before you spawn any subagent, consult with the advisor. I want you spawn a subagent to study how this implementation, and want you to analyze the following:
+* I think since we're splitting bigger ideas/steps into sub-steps and/or tasks, we have achieved a good framework to decide which changes are working in the same scope or are related in work. While this happens, let's say for any given Step, a sub-agent can read/discover/analyze data and files, then later, another subagent re-read/discover/analyze(s), where there should be a way for this to not happen.
+* Agents working in a related task, can now advance work from other agents. Not really in a parallel work type way, but since the work now gets split across scoped steps with shared. One agent can find useful information or context for the subsequent agents that are going to spawn, before they do.
+
+Maybe what I'm explaining is already present in the S20 spec and can be achieved with S26+S28+S27, I still think there's valuable info from this run. It consumed all of my tokens for this single step and I'm pretty sure there are optimizations we can do with this system.
+Perhaps using a RAG-based tool or something like https://hindsight.vectorize.io/ would fix this specific issue, but I am confident this can be solved through design/architecture.
+Also, I think doing cache reads are great, but how can we reliably lower the need of subagents to re-read data even from cache with this system?
+Feel free to search in the academic literature any paper that could help us design this system, or suggest it to me, so I could share the PDF file with you so you can access the information better. This is not a requirement, do it if you think there's value from doing this.
+Also, if there's anything that claude offers us through any SDK, or feature (like MCP, hooks, mods, etc...) to improve, augment, or build on top of this system, also evaluate that.
+#114 2026-11-25T22:52 40e67f0c | C:\Users\ferch\Downloads\2503.13657v3.pdf C:\Users\ferch\Downloads\2510.04618v3.pdf
+Those are the papers you told me about.
+And from your findings, I feel weird about the proposal of returning only status. Would this fix this issue without causing another in other parts of the app? This is not something I think we can't really test this with unit tests, since it's got weird variables, and heuristics. How would this affect history, readability, speed, output quality, token spendage?
+The idea is with these changes to improve in one axis without negatively impacting other.
+Also, what can we do for the orchestrator context size? Maybe I misinterpreted your suggestion, and the idea to cut data is only what gets passed from a subagent to the orchestrator.
+I want to do this in a good and measured way, if possible.
+#115 2026-11-25T22:55 40e67f0c | C:\Users\ferch\Downloads\2503.13657v3.pdf C:\Users\ferch\Downloads\2510.04618v3.pdf
+Those are the papers you told me about.
+And from your findings, I feel weird about the proposal of returning only status. Would this fix this issue without causing another in other parts of the app? This is not something I think we can't really test this with unit tests, since it's got weird variables, and heuristics. How would this affect history, readability, speed, output quality, token spendage?
+The idea is with these changes to improve in one axis without negatively impacting other.
+Also, what can we do for the orchestrator context size? Maybe I misinterpreted your suggestion, and the idea to cut data is only what gets passed from a subagent to the orchestrator.
+I want to do this in a good and measured way, if possible.
+Also, if you plan on proceeding with further analysis, do it with subagents, you are sonnet. And now that I mention this, sometimes orchestrators are only there to do exactly that, which I would use a lower capability model such as Sonnet, and the implementer/reviewer on a higher model such as Opus.
+#116 2026-11-25T23:00 40e67f0c | /usage
+#117 2026-11-25T23:14 40e67f0c | Ask the advisor to successfully reconcile the findings.
+#118 2026-11-25T23:18 40e67f0c | /usage
+#119 2026-11-25T23:41 40e67f0c | Ok, now another agent where all the studies are taken into account, and compare it against what we currently have in the S20 step. Not only what is built, but also what's left to build.
+#120 2026-11-25T23:50 40e67f0c | /usage
+#121 2026-11-26T00:22 18179cee | /resume
+#122 2026-11-26T01:59 40e67f0c | S9 waits for all of S20.
+For the S24, my yes was it was readable, not that it was fully implemented, so yes, the question wording needs fixing.
+
+I agree with ur findings.
+Also, with lanes, wouldn't it consume less tokens since work is being advanced?
+Also, feel free to create another task under the Order step, since now we have to consider reranking.
+#123 2026-11-26T02:26 40e67f0c | /usage
+#124 2026-11-26T02:29 40e67f0c | 1. Build it last inside S20.
+2. Yes.
+#125 2026-11-26T02:30 40e67f0c | /clear
+#126 2026-11-26T02:30 6df031c4 | Let's start with /step S32
+#127 2026-11-26T03:09 6df031c4 |  /usage
+#128 2026-11-26T03:15 6df031c4 | /usage
+#129 2026-11-26T03:18 6df031c4 | Now that we're designing this, wouldn't it be better to document the findings from the reviewer from any given task, then when all the tasks from a step are completed, it does a big fix pass, or is it better small passes + reviews?
+#130 2026-11-26T04:06 6df031c4 | /usage
+#131 2026-11-26T04:07 6df031c4 | /login
+#132 2026-11-26T04:07 6df031c4 | Continue
+#133 2026-11-26T04:36 6df031c4 | /usage
+#134 2026-11-26T04:58 6df031c4 | /compact
+#135 2026-11-26T04:59 6df031c4 | What do you mean by that last question? I can see better the steps, and the tasks. What do you mean ledger page, summaries and rungs?
+#136 2026-11-26T04:59 6df031c4 | /mcp
+#137 2026-11-26T05:03 6df031c4 | This is what I can see in the current build of the project. [Image #1]
+And the task view: [Image #2] 
+I think there's a disconnect of what u told me to expect vs what I can see.
+#138 2026-11-26T05:04 6df031c4 | /clear
+#139 2026-11-26T05:05 c0291e1d | Let's proceed with /step S27
+#140 2026-11-26T05:09 c0291e1d | Do steps themselves have enough context so we stop asking Opus advise for prompts before spawning a subagent, and instead just prompt the subagent to read the step info?
+#141 2026-11-26T05:10 c0291e1d | Yes.
+#142 2026-11-26T05:30 c0291e1d | /usage
+#143 2026-11-26T05:36 c0291e1d | Reading Task 3, I honestly wasn't sure at what was I looking at: [Image #3] 
+Explain to me better S27 and the tasks.
+#144 2026-11-26T06:29 c0291e1d | Why did you leave those tasks to me instead of doing them for yourself?
+#145 2026-11-26T06:33 c0291e1d | /clear
+#146 2026-11-26T06:33 207d94aa | /usage
+#147 2026-11-26T06:33 207d94aa | Let's proceed with /step S31
+#148 2026-11-26T06:47 207d94aa | /usage
+#149 2026-11-26T06:56 207d94aa | You're close to 5-hour window limit, write a handoff so the REPL content is not lost.
+#150 2026-11-26T06:56 207d94aa | The handoff will be for this same session, but another account.
+#151 2026-11-26T07:05 207d94aa | /usage
+#152 2026-11-26T07:06 207d94aa | /login
+#153 2026-11-26T07:06 207d94aa | /usage
+#154 2026-11-26T07:21 207d94aa | Please, continue.
+#155 2026-11-26T07:40 207d94aa | /usage
+#156 2026-11-26T08:58 207d94aa | Let's pause.
+#157 2026-11-26T08:58 207d94aa | /usage
+#158 2026-11-26T08:59 207d94aa | These numbers are not accurate btw: [Image #1] 
+Took way longer than 816 seconds between al the review and implementer passes, and more tokens than that.
+#159 2026-11-26T09:02 207d94aa | Also, the view I showed u is from main.
+#160 2026-11-26T09:04 207d94aa | Just record it somewhere in S20.
+I have some feedback to analyze better in another session.
+#161 2026-11-26T09:05 207d94aa | /login
+#162 2026-11-26T09:05 207d94aa | /compact
+#163 2026-11-26T09:06 207d94aa | Continue with S31.
+#164 2026-11-26T09:13 207d94aa | /usage
+#165 2026-11-26T09:42 207d94aa | Why was the first reviewer stopped?
+#166 2026-11-26T09:54 207d94aa | Wait, since S20 is about the Web view. I do have some feedback.
+[Image #2] While the web UI design looks good, the Task view looks kinda bad. Look at the right portion of the screen. There could be better design strategies for a page like this. 
+[Image #3] between the design elements, I feel like it needs some organizing or harmony.
+[Image #4] The changed section from a step takes too much vertical space. [Image #5] The history is a bunch of cluttered boxes.
+Navegation is overall bad. No way to go back from referral parent document, and other UX problems.
+Also, I cannot see summary rows, it says: [Image #6] everywhere
+#167 2026-11-26T09:58 207d94aa | /clear
+#168 2026-11-26T09:58 3ab7388a | Let's start with /step S28
+#169 2026-11-26T15:27 c6f6048b | /resume
+#170 2026-11-26T15:28 066a3c84 | /resume
+#171 2026-11-26T15:29 def41cba | /resume
+#172 2026-11-26T15:29 d9454326 | /resume
+#173 2026-11-26T15:39 3ab7388a | /clear
+#174 2026-11-26T15:40 759760c8 | Let's proceed with /step S29
+#175 2026-11-26T16:05 759760c8 | /usage
+#176 2026-11-26T16:31 759760c8 | Are subagents successfully doing read-ahead work from S28?
+#177 2026-11-26T16:34 759760c8 | So, how is it doing? Is work now faster, or consumes less tokens?
+Don't know if it's because this step is in progress, but now I cannot see how long tasks are taking, neither how many toks.
+Above is S28, below is S29
+[Image #7] This is main.
+#178 2026-11-26T16:36 759760c8 | My question was: Do we see any significant impact from our works of S28? Did it positively or negatively affect the system?
+#179 2026-11-26T16:45 759760c8 | /clear
+#180 2026-11-26T16:45 f00a7f4d | Let's start with /step S30
+#181 2026-11-26T16:45 f00a7f4d | /usage
+#182 2026-11-26T19:36 f00a7f4d | /clear
+#183 2026-11-26T19:36 58c774a2 | Let's start with /step S26
+#184 2026-11-26T19:52 58c774a2 | /login
+#185 2026-11-26T19:53 58c774a2 | /usage
+#186 2026-11-26T19:53 58c774a2 | Let's start with /step S26
+#187 2026-11-26T19:57 58c774a2 | When S26 and is finished, do not close S20. I will be doing some QA work, and giving some feedback. Also, there are lots of deferred items, which need to be revalidated and picked to see which are going to get fixed.
+#188 2026-11-26T21:29 58c774a2 | /usage
+#189 2026-11-26T21:39 58c774a2 | /rate-limit-options
+#190 2026-11-26T21:40 58c774a2 | Continue.
+#191 2026-11-26T21:50 55e23c1c | /resume
+#192 2026-11-26T21:53 e86b3b11 | /model
+#193 2026-11-26T21:57 e86b3b11 | I finished my changes for S20, which is am umbrella step for all of the changes we've discussed so far for the AI dev pipeline/backlog.
+
+This is how it looks today on main: [Image #1]
+
+Compared it agains what we've discussed so far.
+I haven't done the deferred work, which I think is important to close S20.
+
+I know this conversation has been compacted multiple times, and some context has been lost, but I do have some interesting things I've chatted in this session, that I want present in the backlog. We've discussed such interesting ideas, also based on research papers to not reinvent the wheel.
+#194 2026-11-26T21:57 e86b3b11 | /usage
+#195 2026-11-26T22:02 e86b3b11 | Oh my god bruh, what did you do 🤦🏿‍♂️
+
+Ok, at least we have our @docs/studies/ folder. Those are the outputs of the studies and where I passed the papers.
+Do what you can through a subagent, and use what survives and what's available
