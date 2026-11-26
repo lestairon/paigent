@@ -56,8 +56,25 @@ function contextOf(usage) {
   return num(usage.input_tokens) + num(usage.cache_read_input_tokens) + num(usage.cache_creation_input_tokens)
 }
 
+const PASS_FIGURES = ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']
+
+// A turn with an advisor call runs several passes, listed in usage.iterations, and its top-level
+// input figures sum the turn's own passes. Its context is that of the last pass that is the turn's
+// own message (type 'message', not 'advisor_message') and carries all three input figures. Any
+// other usage is returned as it is.
+function ownUsage(usage) {
+  const own = objects(usage.iterations)
+    .filter((pass) => pass.type === 'message' && PASS_FIGURES.every((k) => Number.isFinite(pass[k])))
+  const last = own[own.length - 1]
+  if (!last) return usage
+  const out = { ...usage }
+  for (const k of PASS_FIGURES) out[k] = last[k]
+  return out
+}
+
 // Adds one assistant entry to its turn. Entries of one message id accumulate their blocks; usage,
-// model and time come from the last entry that has usage.
+// model and time come from the last entry that has usage (its own pass, see ownUsage); ctx and
+// re-writes read that usage.
 function addAssistant(o, turns, scriptIds, out) {
   const message = o.message
   if (!isObject(message) || o.isVirtual || message.model === '<synthetic>') return
@@ -75,8 +92,8 @@ function addAssistant(o, turns, scriptIds, out) {
   if (isObject(message.usage)) {
     t.ts = ts
     t.model = message.model ?? null
-    t.usage = message.usage
-    t.ctx = contextOf(message.usage)
+    t.usage = ownUsage(message.usage)
+    t.ctx = contextOf(t.usage)
     t.thinking = num(message.usage.output_tokens_details?.thinking_tokens)
   } else if (t.usage === null) {
     t.ts = ts

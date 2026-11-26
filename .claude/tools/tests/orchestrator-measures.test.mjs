@@ -311,3 +311,54 @@ test('the result carries no transcript text and no code', () => {
     assert.ok(!out.includes(secret), secret + ' is absent from the result')
   }
 })
+
+// A turn with an advisor call, as recorded in S25: usage.iterations holds the turn's own passes
+// (type 'message') and the advisor's pass (type 'advisor_message'), and the top-level input
+// figures sum the own passes: read 1,000 + 109,000 = 110,000, write 500 + 1,000 = 1,500.
+const passes = (...list) => list.map(([type, read, write]) => ({
+  type,
+  input_tokens: 2,
+  cache_read_input_tokens: read,
+  cache_creation_input_tokens: write,
+  ...(type === 'advisor_message' ? { model: 'claude-opus-5-5' } : {}),
+}))
+const advised = (id, time, iterations) => ({
+  type: 'assistant',
+  uuid: 'u-' + id,
+  timestamp: `2026-11-20T${time}:00Z`,
+  message: {
+    id,
+    model: 'm',
+    usage: { input_tokens: 4, cache_read_input_tokens: 110000, cache_creation_input_tokens: 1500, iterations },
+    content: [{ type: 'text', text: 'CANARY-7f3a' }, { type: 'server_tool_use', id: 's-' + id, name: 'advisor', input: {} }],
+  },
+})
+
+test('a turn with iterations takes its context from its last own pass, for ctx and re-writes', () => {
+  const three = passes(['message', 1000, 500], ['advisor_message', 0, 0], ['message', 109000, 1000])
+  const raw = lines(at('p-0', '09:00', 100000), advised('p-1', '09:01', three), at('p-2', '09:02', 110002, 1000))
+  const m = orchestratorMeasures(over(parseSession(raw)))
+  assert.deepEqual([m.advisor.calls, m.advisor.ctxMin, m.advisor.ctxMax], [1, 110002, 110002])
+  assert.deepEqual(m.rewrites, noRewrites)
+  assert.deepEqual([m.contextStart, m.contextClose, m.growth], [100000, 111002, 11002])
+  assert.ok(raw.includes('CANARY-7f3a'))
+  assert.ok(!JSON.stringify(m).includes('CANARY-7f3a'), 'the canary is absent from the result')
+  // The same turn read from its top level only (no iterations), where two passes of 110,000 each
+  // sum to a read of 220,000: the next turn's read of 110,002 falls 111,502 short, a re-write.
+  const summed = { ...advised('p-1', '09:01', []) }
+  summed.message = { ...summed.message, usage: { ...summed.message.usage, cache_read_input_tokens: 220000 } }
+  const top = orchestratorMeasures(over(parseSession(lines(at('p-0', '09:00', 100000), summed, at('p-2', '09:02', 110002, 1000)))))
+  assert.deepEqual([top.advisor.ctxMax, top.rewrites['prefix changed'].events], [221504, 1])
+})
+
+test('the last own pass with all three figures is used; with none, the top level', () => {
+  const ctxOf = (iterations) => parseSession(lines(advised('q', '09:00', iterations))).turns[0].ctx
+  const lastAdvisor = passes(['message', 1000, 500], ['advisor_message', 90000, 0])
+  assert.equal(ctxOf(lastAdvisor), 1502)
+  const lastIncomplete = [...passes(['message', 1000, 500]), { type: 'message', input_tokens: 2, cache_read_input_tokens: 9 }]
+  assert.equal(ctxOf(lastIncomplete), 1502)
+  const textFigure = [{ type: 'message', input_tokens: 2, cache_read_input_tokens: '9', cache_creation_input_tokens: 1 }]
+  for (const none of [[], passes(['advisor_message', 5, 5]), textFigure, [null, 5, 'x'], 'x', { type: 'message' }, null]) {
+    assert.equal(ctxOf(none), 111504)
+  }
+})
