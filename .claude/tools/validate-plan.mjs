@@ -7,6 +7,10 @@
 // The rules live in lib/plan-rules.mjs.
 // The plan's ## Deferred records section is checked by lib/plan-deferred.mjs.
 // --split checks a split proposal against its spec instead (lib/split-rules.mjs).
+//   validate-plan.mjs --rules <spec.md>
+// checks a spec's #### Rules blocks and **Stages:** line instead (rule-format,
+// rule-stage, rule-id, rule-quote; lib/spec-rules.mjs); the path is read as
+// given, and --rules with --split or a plan argument is a usage error.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
@@ -15,19 +19,22 @@ import { loadItems, loadRecords } from './lib/backlog-load.mjs'
 import { parseItem } from './lib/backlog-parse.mjs'
 import { checkPlanDeferred } from './lib/plan-deferred.mjs'
 import { checkPlan } from './lib/plan-rules.mjs'
+import { checkSpecRules } from './lib/spec-rules.mjs'
 import { checkSplit, parseProposal } from './lib/split-rules.mjs'
 
-const USAGE = 'usage: validate-plan.mjs <plan.md> [--root <dir>]\n'
+const USAGE = 'usage: validate-plan.mjs <plan.md> [--split] [--root <dir>] | validate-plan.mjs --rules <spec.md>\n'
 
 function parseArgs(argv) {
-  const opts = { file: null, split: false, root: join(dirname(fileURLToPath(import.meta.url)), '..', '..') }
+  const opts = { file: null, split: false, rules: null, root: join(dirname(fileURLToPath(import.meta.url)), '..', '..') }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--split' && !opts.split) opts.split = true
     else if (a === '--root' && argv[i + 1] !== undefined) opts.root = argv[++i]
+    else if (a === '--rules' && opts.rules === null && argv[i + 1] !== undefined && !argv[i + 1].startsWith('--')) opts.rules = argv[++i]
     else if (!a.startsWith('--') && opts.file === null) opts.file = a
     else return null
   }
+  if (opts.rules !== null) return opts.split || opts.file !== null ? null : opts
   return opts.file === null ? null : opts
 }
 
@@ -63,12 +70,27 @@ function deferredFindings(text, root) {
   return checkPlanDeferred(text, { item, records })
 }
 
+// --rules: the spec's rules findings; exit 0 (none), 1 (findings), 2 (unreadable).
+function rulesMain(path) {
+  let text
+  try {
+    text = readFileSync(path, 'utf8')
+  } catch (e) {
+    process.stderr.write(`validate-plan: cannot read ${path}: ${e instanceof Error ? e.message : String(e)}\n`)
+    return 2
+  }
+  const findings = checkSpecRules(text)
+  for (const f of findings) process.stdout.write(`- ✗ ${f.rule} — ${f.message}\n`)
+  return findings.length === 0 ? 0 : 1
+}
+
 function main() {
   const opts = parseArgs(process.argv.slice(2))
   if (!opts) {
     process.stderr.write(USAGE)
     return 2
   }
+  if (opts.rules !== null) return rulesMain(opts.rules)
   let text
   try {
     text = readFileSync(opts.file, 'utf8')

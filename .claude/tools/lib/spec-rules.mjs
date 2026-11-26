@@ -164,3 +164,78 @@ export function parseSpecRules(specText) {
     return empty()
   }
 }
+
+// → [{ rule, message }] for a spec's rules (spec §6.6): rule-format (block and
+// rule problems, Group, one block per numbered section, name of two to five
+// words, a Must or Never, exactly one Says), rule-stage (a header Stages line
+// with names; a live rule's stage listed or always), rule-id (unique and
+// R1..R<max> without gaps, live and retired), rule-quote (a live rule's Says in
+// the prose outside fences and blocks, whitespace collapsed). [] when the spec
+// has no rules block; non-string input reads as empty text.
+export function checkSpecRules(specText) {
+  const { stages, blocks, rules, prose } = parseSpecRules(specText)
+  if (blocks.length === 0) return []
+  const format = []
+  const stage = []
+  const id = []
+  const quote = []
+  const sections = new Map()
+  for (const b of blocks) {
+    if (b.section === null) {
+      format.push({ rule: 'rule-format', message: `line ${b.line}: a rules block must sit under a numbered section (## N. or ### N.M)` })
+    } else if (sections.has(b.section)) {
+      format.push({ rule: 'rule-format', message: `line ${b.line}: a second rules block in §${b.section} (the first is at line ${sections.get(b.section)}); one block per section` })
+    } else {
+      sections.set(b.section, b.line)
+    }
+    for (const p of b.problems) format.push({ rule: 'rule-format', message: `line ${p.line}: ${p.message}` })
+  }
+  for (const r of rules) {
+    for (const p of r.problems) format.push({ rule: 'rule-format', message: `line ${p.line}: ${p.message}` })
+    if (r.retired !== null) continue
+    const words = r.name.split(/\s+/).filter((w) => w !== '').length
+    if (words < 2 || words > 5) {
+      format.push({ rule: 'rule-format', message: `${r.id} (line ${r.line}): the name "${r.name}" has ${words} words; a name has two to five` })
+    }
+    if (!r.clauses.some((c) => c.kind === 'Must' || c.kind === 'Never')) {
+      format.push({ rule: 'rule-format', message: `${r.id} (line ${r.line}): a live rule needs at least one Must or Never clause` })
+    }
+    if (r.says.length !== 1) {
+      format.push({ rule: 'rule-format', message: `${r.id} (line ${r.line}): a live rule has exactly one Says line, found ${r.says.length}` })
+    }
+  }
+  if (stages === null) {
+    stage.push({ rule: 'rule-stage', message: 'a spec with rules needs a **Stages:** line in its header, before the first ## heading' })
+  } else if (stages.length === 0) {
+    stage.push({ rule: 'rule-stage', message: 'the **Stages:** line lists no stage names' })
+  }
+  // Each live rule's stage is checked only against a Stages line with names.
+  const listed = new Set(stages ?? [])
+  for (const r of listed.size === 0 ? [] : rules) {
+    if (r.retired !== null || r.stage === 'always' || listed.has(r.stage)) continue
+    stage.push({ rule: 'rule-stage', message: `${r.id} (line ${r.line}): stage "${r.stage}" is not on the **Stages:** line or always` })
+  }
+  const seen = new Map()
+  for (const r of rules) {
+    if (seen.has(r.n)) {
+      id.push({ rule: 'rule-id', message: `${r.id} (line ${r.line}): the id is already used at line ${seen.get(r.n)}; ids are unique, retired ones included` })
+    } else {
+      seen.set(r.n, r.line)
+    }
+  }
+  const max = Math.max(0, ...seen.keys())
+  const missing = []
+  for (let k = 1; k <= max; k++) if (!seen.has(k)) missing.push('R' + k)
+  if (missing.length > 0) {
+    id.push({ rule: 'rule-id', message: `ids must run R1..R${max} without gaps; missing ${missing.join(', ')} (rules are retired, never deleted)` })
+  }
+  for (const r of rules) {
+    if (r.retired !== null) continue
+    for (const s of r.says) {
+      if (!prose.includes(collapse(s))) {
+        quote.push({ rule: 'rule-quote', message: `${r.id} (line ${r.line}): Says "${s}" is not in the spec's prose (outside fences and rules blocks)` })
+      }
+    }
+  }
+  return [...format, ...stage, ...id, ...quote]
+}
