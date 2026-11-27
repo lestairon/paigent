@@ -85,13 +85,14 @@ only what you print. Side questions about measures go to another session.
    root, so a child inherits its parent's place and 75.3 is above 90) is not
    `closed` and this item gives no `parallel:` reason (the item's ancestors,
    found by following `parent:`, do not count: they are the umbrellas it belongs
-   to; a second lane is admitted by its `parallel:` line, as here, and its
-   scope check comes in 2.5, after its plan exists); if a plan already claims it (an item `plan:`
-   field, or a file in `docs/superpowers/plans/` whose `**Backlog item:**` is this
-   id; a split proposal, a file ending in `-split.md`, is not a plan); or if
+   to); if a plan already claims it (an item `plan:` field, or a file in
+   `docs/superpowers/plans/` whose `**Backlog item:**` is this id; a split
+   proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
-   unless item 3 applies. A second session on the same id is still refused by
-   that branch or worktree check, `parallel:` or not.
+   unless item 3 applies. A second lane is admitted by its `parallel:` line, as
+   above; its scope check comes in 2.5, after its plan exists. A second session
+   on the same id is still refused by that branch or worktree check,
+   `parallel:` or not.
 3. **A split under review.** If `git worktree list` shows a worktree on
    `step/<id>-*` and that worktree's copy of the item has `split:` set and
    `status: planned`, the step is a split proposal waiting for the owner (it may
@@ -109,7 +110,9 @@ only what you print. Side questions about measures go to another session.
 1. Create the worktree: `git worktree add .worktrees/<id>-<slug> -b step/<id>-<slug> main`
    from the repo root. Everything from here on (plan, ledger, backlog edits,
    commits) happens in that worktree, on that branch, and merges together.
-   Every agent is told the worktree's absolute path and works only there.
+   Every agent is told the worktree's absolute path and works only there. The one
+   exception is a lane's build-measurement `implementer`, which also runs in the
+   throwaway worktree `.worktrees/<id>-measure` (**Lanes.**).
    A lane's worktree is cut only from a `main` on which every item its part
    depends on (the proposal's `**Depends on:**`, mapped through `**Becomes:**`)
    is `closed`; otherwise stop and report.
@@ -209,9 +212,11 @@ seconds and keeps the lowest `MemAvailable`. The measurement never runs in the
 sibling lane's checkout. One run is in the second lane's worktree, with its default
 target directory. The second run is in a detached throwaway worktree of the sibling
 lane's branch, with that worktree's own default target directory: from the repo
-root, run `git worktree add .worktrees/lanes-measure <sibling lane branch> --detach`
-before the spawn and `git worktree remove .worktrees/lanes-measure` after its
-report. The `implementer` writes `lanes-build-measure.md` in the second lane's
+root, run `git worktree add .worktrees/<id>-measure <sibling lane branch> --detach`
+(`<id>` the second lane's id) before the spawn and
+`git worktree remove .worktrees/<id>-measure` after its report. Its spawn prompt
+names both worktrees' absolute paths, the second lane's and
+`.worktrees/<id>-measure`'s, as the only two places it works. The `implementer` writes `lanes-build-measure.md` in the second lane's
 ledger: each run's wall time and result, `MemTotal`, the lowest `MemAvailable`,
 and whether either run failed for lack of memory, ending with a `## Summary` block. The runs fit when both pass and
 the lowest `MemAvailable` stays at or above 20% of `MemTotal`. Add one
