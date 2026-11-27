@@ -646,7 +646,7 @@ the old commit a minute after the merge, re-index.
 
 To the owner, briefly: what changed (commit range), the rulings and their cost
 if wrong, the minors deferred, and the ledger path.
-Ask the owner: "could you follow this step from the backlog view as it is now (its ledger page, summaries and rungs)?" Section 8 runs after the merge, so record the
+Ask the owner: "could you follow this step from the backlog view as it is now (its ladder, changes, safe line and history)?" Section 8 runs after the merge, so record the
 answer on `main`: set the `- owner:` line under the ledger's `## Measures` block, add the
 answer to this step's `## Evidence` line on the item, run
 `backlog-check.mjs --root <repo root>` (write mode), and commit the ledger, the item and

@@ -23,19 +23,21 @@ test('flags exist in CLI usage', () => {
   const out = r.stdout + r.stderr;
   for (const f of new Set(para.replace(/git log[^`]*/g, '').match(/--[a-z]+/g))) assert.ok(out.includes(f), f);
 });
-const Q = 'could you follow this step from the backlog view as it is now (its ledger page, summaries and rungs)?';
+const Q = 'could you follow this step from the backlog view as it is now (its ladder, changes, safe line and history)?';
 test('section 8 question', () => {
   const at = skill.indexOf('## 8. Report');
   assert.ok(at >= 0, 'section 8 found');
   const s8 = skill.slice(at);
   assert.ok(s8.includes(Q));
   assert.ok(!s8.includes('unit pane'));
-  for (const w of ['main', '- owner:', '## Evidence', 'backlog-check.mjs']) assert.ok(s8.includes(w), w);
+  assert.ok(!s8.includes('ledger page'));
+  for (const w of ['`main`', '- owner:', '## Evidence', 'backlog-check.mjs']) assert.ok(s8.includes(w), w);
 });
 test('spec measures text', () => {
   const spec = readFileSync(here + '../../../docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md', 'utf8');
   assert.ok(spec.includes(Q));
   assert.ok(!spec.includes('could you follow this step from its unit pane'));
+  assert.ok(!spec.includes('ledger page'));
   const a = spec.indexOf('### 10.1');
   assert.ok(a >= 0);
   const s101 = spec.slice(a, spec.indexOf('### 10.2'));
