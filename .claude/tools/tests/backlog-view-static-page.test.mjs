@@ -326,3 +326,51 @@ test("on load the entry's position is kept, so the next view counts on from it",
   assert.equal(nav.bar().disabled, false)
   assert.deepEqual(nav.bar().views, ['S5', 'S6'])
 })
+
+// S47 Task 2 (S44 walk): small text is readable. --label 12px, one muted grey at 8.13:1.
+const hexOf = (s) => {
+  const m = /#([0-9a-fA-F]{6})\b/.exec(s)
+  assert.ok(m, 'a six-digit hex in: ' + s)
+  return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16))
+}
+const luminance = ([r, g, b]) => {
+  const lin = (c8) => {
+    const c = c8 / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+}
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+test('small text is 12px and muted is #a9aeb7', () => {
+  const root = rule(':root')
+  assert.match(root, /--label:\s*12px;/)
+  assert.match(root, /--muted:\s*#a9aeb7;/)
+})
+
+test('muted text has at least 7:1 contrast on the page background', () => {
+  const muted = /--muted:\s*(#[0-9a-fA-F]{6})/.exec(rule(':root'))
+  const bg = /background:\s*(#[0-9a-fA-F]{6})/.exec(rule('html, body'))
+  assert.ok(muted, '--muted in :root')
+  assert.ok(bg, 'background in html, body')
+  const ratio = contrast(hexOf(muted[1]), hexOf(bg[1]))
+  assert.ok(ratio >= 7, 'contrast ' + ratio)
+  assert.equal(ratio.toFixed(2), '8.13')
+})
+
+test('one muted grey', () => {
+  assert.ok(!css.includes('#8a8f98'), 'the old muted literal is gone')
+  assert.ok(!css.includes('#aab0b9'), 'the second grey literal is gone')
+  assert.match(rule('blockquote'), /color:\s*var\(--muted\)/)
+  assert.match(rule('.unit-files'), /color:\s*var\(--muted\)/)
+})
+
+test('no font size below 12px', () => {
+  const sizes = [...css.matchAll(/(?:font-size|--label):\s*(\d+)px/g)].map((m) => Number(m[1]))
+  assert.ok(sizes.length > 0, 'font sizes found')
+  assert.ok(sizes.some((n) => n === 12), '--label is among them')
+  for (const n of sizes) assert.ok(n >= 12, n + 'px is below 12px')
+})

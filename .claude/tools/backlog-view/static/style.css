@@ -1,9 +1,9 @@
 :root {
   --s1: 2px; --s2: 4px; --s3: 8px; --s4: 16px;
-  --label: 11px;
+  --label: 12px;
   --rule: #262a31;
   --box: #2f343c;
-  --muted: #8a8f98;
+  --muted: #a9aeb7;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #14161a; color: #d6d9de;
@@ -31,7 +31,7 @@ th { font-weight: normal; color: var(--muted); }
 pre { background: #0e1013; padding: var(--s3); overflow: auto; }
 code { color: #c9d1a8; }
 a { color: #6cb0ff; }
-blockquote { margin: var(--s3) 0; padding-left: var(--s3); border-left: 3px solid #3a414b; color: #aab0b9; }
+blockquote { margin: var(--s3) 0; padding-left: var(--s3); border-left: 3px solid #3a414b; color: var(--muted); }
 button { background: #232830; color: #d6d9de; border: 1px solid #3a414b; padding: var(--s1) var(--s3); margin: var(--s1) var(--s2) var(--s1) 0; font: inherit; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 .errors li, .note { color: #e5534b; }
@@ -53,7 +53,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .muted { color: var(--muted); }
 button.unit-line { display: block; text-align: left; margin: var(--s1) 0; }
 details.unit-line summary { cursor: pointer; }
-.unit-files { margin: var(--s1) 0 var(--s1) var(--s4); padding: 0; list-style: none; color: #aab0b9; }
+.unit-files { margin: var(--s1) 0 var(--s1) var(--s4); padding: 0; list-style: none; color: var(--muted); }
 /* Changed (S20-D5): the list behind one summary; History (S20-D6): a plain dated list. */
 details.unit-more { margin: var(--s1) 0; }
 details.unit-more > summary { cursor: pointer; color: var(--muted); }
