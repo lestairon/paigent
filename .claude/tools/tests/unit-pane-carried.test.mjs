@@ -93,7 +93,8 @@ test('(d) a task: null minor is never settled by a fix wave, only by its record'
   assert.deepEqual(over(closed), [])
 })
 
-const rowOf = (summary) => paneRows({ root: 'main', itemPath: ITEM, ledgerDir: LEDGER, summary }, SHOW).find((r) => r.row === 'summary')
+const WRITTEN = { did: 'd', found: 'none', differs: 'none', open: 'none', safe: 'none' }
+const rowOf = (summary) => paneRows({ root: 'main', itemPath: ITEM, ledgerDir: LEDGER, summary: { summary: summary.kind === 'task' ? { lines: WRITTEN, reviewed: true, file: 'task-' + summary.n + '-review.md' } : WRITTEN, ...summary } }, SHOW).find((r) => r.row === 'summary')
 
 test('(e) settled minors print after the findings, muted, with their evidence and link', () => {
   const fixesByTask = new Map([

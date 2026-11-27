@@ -317,6 +317,22 @@ export function summaryOf(arg, opts) {
   }
 }
 
+// Whether a unit has a written summary (S48, spec 7.2), by kind: a task's own summary.lines; a step's own
+// summary, else a child's; an idea or criterion, a child's only (a child: c.summary.lines, else c.summary).
+export function hasWrittenSummary(input) {
+  try {
+    const hasLine = (o) => isObj(o) && FIVE.some((k) => typeof o[k] === 'string' && o[k].trim() !== '')
+    const { kind, summary, childSummaries } = isObj(input) ? input : {}
+    if (kind === 'task') return isObj(summary) && hasLine(summary.lines)
+    if (kind !== 'step' && kind !== 'idea' && kind !== 'criterion') return false
+    if (kind === 'step' && hasLine(summary)) return true
+    return (Array.isArray(childSummaries) ? childSummaries : [])
+      .some((c) => isObj(c) && hasLine(isObj(c.summary) && isObj(c.summary.lines) ? c.summary.lines : c.summary))
+  } catch {
+    return false
+  }
+}
+
 // One History entry per fix wave (S31 Task 6, spec §5.11): fixes is fixRanges's list, files a Map
 // of ledger file name → text (as taskSummary reads), commits the step log newest first (optional).
 // text is "corrected after branch review: <what>", <what> the did line of the report's last
@@ -364,7 +380,9 @@ export function fixLines(arg) {
 // { row, label, lines: [{ text, muted, link, files }] }; link is { root, path } or null, files a
 // list of strings or null. A row with nothing to show has the one line 'not recorded' (deferred
 // lists the unit's own deferred records, and is empty when it has none; a hidden summary row is
-// empty on every kind but step). The record (assembled by routes.mjs's unitOf) is
+// empty on every kind but step; a shown summary row has no lines when the unit has no written
+// summary (hasWrittenSummary: a task's own block, a step's own block or a child's, an idea's or
+// criterion's child's)). The record (assembled by routes.mjs's unitOf) is
 // { id, kind, key, alias, title, why, root, itemPath, ledgerDir, summary (summaryOf's input),
 // ladder (ladderOf's result), safe (safeOf's result), changed (changedOf's result or null),
 // history (historyOf's result, source paths repo-relative), links (repo-relative paths that
@@ -411,6 +429,7 @@ function summaryRow(r, show) {
     const notice = () => lineOf('summary row hidden: acceptance re-run failed', { link: linkTo('main', HIDDEN_RESULTS) })
     return { row: 'summary', label: 'summary', lines: r.kind === 'step' ? [notice()] : [] }
   }
+  if (!hasWrittenSummary(r.summary)) return { row: 'summary', label: 'summary', lines: [] }
   const lines = []
   for (const f of s.five) {
     let text = f.key + ': ' + f.text

@@ -137,16 +137,11 @@ test('paneRows: a new-shape step', () => {
   assert.deepEqual(texts(rowOf(rows, 'links')), ['docs/plan.md', LEDGER + '/progress.md'])
 })
 
-test('paneRows: an old-shape step shows not recorded where data is missing', () => {
+test('paneRows: an old-shape step has no summary lines and shows not recorded where data is missing', () => {
   const rows = paneRows(oldStep(), ON)
   assert.deepEqual(rows.map((r) => r.row), ORDER)
   const summary = rowOf(rows, 'summary').lines
-  assert.deepEqual(summary.map((l) => l.text), [
-    'did: not recorded', 'found: not recorded', 'differs: not recorded',
-    'open: not recorded (overridden by the findings below)', 'safe: not recorded (overridden by the findings below)',
-    'minor (carried): re-review input list at SKILL.md:149-150 should say "plus item 2\'s inputs"',
-    'minor (carried): orphan wrap line in SKILL.md; reviewer.md "big output" bullet relies on its scope sentence for the no-scratchpad fallback; cbm-code-discovery-gate may refuse tools.Grep/Glob (already covered by "check every inner result").',
-  ])
+  assert.deepEqual(summary, [])
   assert.deepEqual(texts(rowOf(rows, 'name')), ['Batching', 'why: not recorded'])
   assert.deepEqual(texts(rowOf(rows, 'safe')), ['hard: not run · findings: not recorded · world code: not recorded · pinned: not recorded'])
   assert.deepEqual(texts(rowOf(rows, 'changed')), ['not recorded'])
