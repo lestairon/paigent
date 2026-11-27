@@ -1,6 +1,6 @@
 # Measuring a pipeline change — design
 
-**Date:** 2026-11-27 · **Status:** draft, for the owner to approve or change · **Item:** S35 (parent S34) · **Builds on:** `docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md` (section 6 rules, section 10 measures) · **Evidence:** `docs/studies/2026-11-27-pipeline-measures/study.md` and its `data/` and `scripts/` · **Marks:** [owner] said by the owner; (proposal) the spec author's or the orchestrator's reading, not decided; [study] a study finding
+**Date:** 2026-11-27 · **Status:** approved by the owner 2026-11-27 with the answers at the top of section 8 (question 2, the pilot, still open) · **Item:** S35 (parent S34) · **Builds on:** `docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md` (section 6 rules, section 10 measures) · **Evidence:** `docs/studies/2026-11-27-pipeline-measures/study.md` and its `data/` and `scripts/` · **Marks:** [owner] said by the owner; (proposal) the spec author's or the orchestrator's reading, not decided; [study] a study finding
 **Stages:** close-out, read, verdict
 
 Every number here comes from the study (section numbers given as "study §N") or from a file named beside it. Prices are list prices.
@@ -172,7 +172,7 @@ Group: the baseline is frozen, and numbers are saved before transcripts go.
 - **B. Hold.** After each change, run four more steps with no pipeline change before the next. Cost: S36 to S39 stretch to about 20 steps.
 - **C. Side-by-side.** Re-run some of a finished plan's tasks under old and new text (study §7). Only this design might name one change from one step. Whether it can depends on run-to-run noise, never measured. Cost: about 8 dollars per arm at list price for a median step's tasks.
 
-**Recommendation (proposal):** A now, which line 5 allows. Add C only if the owner approves the pilot and it shows low run-to-run noise.
+**Owner ruling, 2026-11-27:** both A and C are possible, with the priority on A (grouped). C is added for a change only when the owner approves it, and only after the pilot shows low run-to-run noise.
 
 The papers' methods (study §7) are ablations on fixed task sets, run once. They support C. They give no method for reading a change from a history of different steps; the nested bootstrap is the study's own choice.
 
@@ -211,6 +211,8 @@ Group: three answers per mark, and can't tell while a side has fewer than five s
 - Tests run with `node --test '.claude/tools/tests/*.test.mjs'`.
 
 ## 8. Open questions only the owner can answer
+
+**Owner answers, 2026-11-27.** Questions 1, 4, 5, 6 and 7: the recommendations are approved. Question 3: both grouped (A) and side-by-side (C) are possible, with the priority on grouped. Question 2: asked what the pilot tests; answer given: it re-runs the same finished tasks under the same text twice, to measure run-to-run noise, and tests neither the framework nor two versions. Still open until the owner approves or declines it.
 
 Each has a recommendation (proposal) and what it costs if wrong.
 
