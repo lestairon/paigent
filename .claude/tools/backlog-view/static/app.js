@@ -147,15 +147,14 @@ function markSelected() {
   }
 }
 
-// Visited views (S20-D7): a view is { type: 'node', id } or { type: 'file', root, path, from }.
-// Each select or openFile the user starts pushes it (unless it is the one shown) onto the
-// visited list and, through history.pushState, the URL hash, so the browser's back and
-// forward work; popstate, polling and the load from a hash show a view without pushing.
-// Each view appears once in the list (same viewHash, same view): a view the user opens moves
-// to the end; back and forward do not reorder the list, they only move the current marker.
-const VISITED_MAX = 8
+// Navigation (S20-D7): a view is { type: 'node', id } or { type: 'file', root, path, from, via },
+// via the node whose pane the file was opened from. Each select or openFile the user starts
+// pushes its view (unless it is the one shown) through history.pushState onto the URL hash, so
+// the browser's back and forward work; popstate, polling and the load from a hash show a view
+// without pushing. The bar at the top of the pane is the path to the shown view: the nodes from
+// the top of the tree down to it (or to the node a file was opened from), then the file.
 const BACK = String.fromCharCode(0x2190) + ' back'
-let visited = []
+const SEP = String.fromCharCode(0x203a)
 let current = null
 let lastAt = 0 // the position of the last entry this page wrote or came back to
 
@@ -176,7 +175,7 @@ function parseHash(hash) {
       const at = rest.indexOf(':')
       if (at <= 0) return null
       const path = decodeURIComponent(rest.slice(at + 1))
-      return path ? { type: 'file', root: decodeURIComponent(rest.slice(0, at)), path, from: '' } : null
+      return path ? { type: 'file', root: decodeURIComponent(rest.slice(0, at)), path, from: '', via: null } : null
     }
   } catch (e) {
     return null
@@ -191,43 +190,61 @@ function navAt() {
   return s && typeof s.at === 'number' ? s.at : lastAt
 }
 
-function rememberView(v) {
-  const h = viewHash(v)
-  visited = visited.filter((u) => viewHash(u) !== h)
-  visited.push(v)
-  if (visited.length > VISITED_MAX) visited = visited.slice(-VISITED_MAX)
-}
-
 function pushView(v) {
   if (current && viewHash(current) === viewHash(v)) return
   lastAt = current ? navAt() + 1 : 0
   if (current) history.pushState({ view: v, at: lastAt }, '', viewHash(v))
   else history.replaceState({ view: v, at: 0 }, '', viewHash(v))
   current = v
-  rememberView(v)
 }
 
 // A file opened through a relative link: the server's resolved path replaces the requested
-// one in the shown view, its visited entry and the hash, so the hash reopens it with no from.
+// one in the shown view and the hash, so the hash reopens it with no from.
 function settleFile(root, asked, resolved) {
   if (!current || current.type !== 'file' || current.root !== root || current.path !== asked) return
   if (typeof resolved !== 'string' || resolved === asked) return
-  const v = { type: 'file', root, path: resolved, from: '' }
-  if (visited.length && visited[visited.length - 1] === current) {
-    visited.pop()
-    rememberView(v)
-  }
+  const v = { type: 'file', root, path: resolved, from: '', via: current.via }
   current = v
   history.replaceState({ view: v, at: navAt() }, '', viewHash(v))
 }
 
 function showView(v, opts) {
   if (v.type === 'node') select(v.id, opts)
-  else openFile(v.root, v.path, v.from || '', opts)
+  else openFile(v.root, v.path, v.from || '', Object.assign({}, opts, { via: v.via }))
 }
 
 function viewLabel(v) {
   return v.type === 'node' ? v.id : v.path.split('/').pop()
+}
+
+// The ids from a top-level node down to the one named, in the tree as last polled (empty when
+// it is not there or the tree has not loaded). A node listed under itself is skipped.
+function pathTo(id) {
+  const walk = (nodes, trail) => {
+    for (const n of nodes || []) {
+      if (trail.includes(n.id)) continue
+      const next = trail.concat(n.id)
+      if (n.id === id) return next
+      const found = walk(n.children, next)
+      if (found) return found
+    }
+    return null
+  }
+  return walk(treeData, []) || []
+}
+
+// A task's id repeats its step's (S44/T3 under S44): below its parent a node shows the rest.
+function crumbLabel(id, parentId) {
+  return parentId && id.startsWith(parentId + '/') ? id.slice(parentId.length + 1) : id
+}
+
+function crumbsOf(v) {
+  const nodeId = v.type === 'node' ? v.id : v.via
+  const ids = nodeId ? pathTo(nodeId) : []
+  if (nodeId && ids.length === 0) ids.push(nodeId)
+  const crumbs = ids.map((id, i) => ({ id, label: crumbLabel(id, ids[i - 1]), title: id }))
+  if (v.type === 'file') crumbs.push({ id: null, label: viewLabel(v), title: v.root + ':' + v.path })
+  return crumbs
 }
 
 function navBarEl() {
@@ -236,25 +253,25 @@ function navBarEl() {
   back.disabled = !(current && navAt() > 0)
   back.addEventListener('click', () => history.back())
   bar.appendChild(back)
-  const shown = current ? viewHash(current) : null
-  for (const v of visited) {
-    const btn = el('button', 'nav-view' + (viewHash(v) === shown ? ' current' : ''), viewLabel(v))
-    btn.title = v.type === 'node' ? v.id : v.root + ':' + v.path
-    btn.addEventListener('click', () => showView(v, {}))
+  const crumbs = current ? crumbsOf(current) : []
+  crumbs.forEach((c, i) => {
+    const last = i === crumbs.length - 1
+    if (i > 0) bar.appendChild(el('span', 'nav-sep', SEP))
+    const btn = el('button', 'nav-view' + (last ? ' current' : ''), c.label)
+    btn.title = c.title
+    if (!last) btn.addEventListener('click', () => select(c.id))
     bar.appendChild(btn)
-  }
+  })
   return bar
 }
 
 // A hand-edited hash that names a view: its entry has no state yet. It takes the next position
-// (the same one when the browser replaced the shown view's own entry) and, like any view the
-// user opens, joins the visited list unless it is the one shown. Returns the view to show.
+// (the same one when the browser replaced the shown view's own entry). Returns the view to show.
 function adoptView(v) {
   if (!current) lastAt = 0
   else if (location.hash !== viewHash(current)) lastAt += 1
   const shown = current && viewHash(current) === viewHash(v) ? current : v
   history.replaceState({ view: shown, at: lastAt }, '', viewHash(shown))
-  if (shown !== current) rememberView(shown)
   return shown
 }
 
@@ -278,7 +295,6 @@ function openFromLocation() {
   if (!(s && s.view)) history.replaceState({ view: v, at: 0 }, '', viewHash(v))
   lastAt = navAt()
   current = v
-  rememberView(v)
   showView(v, { push: false })
 }
 
@@ -616,7 +632,8 @@ function wireLinks(container) {
 }
 
 async function openFile(root, path, from, opts = {}) {
-  if (opts.push !== false) pushView({ type: 'file', root, path, from })
+  const via = opts.via !== undefined ? opts.via : (current && current.type === 'file' ? current.via : selectedId)
+  if (opts.push !== false) pushView({ type: 'file', root, path, from, via })
   const seq = ++requestSeq
   const view = el('div', 'file')
   view.appendChild(el('h3', null, path))

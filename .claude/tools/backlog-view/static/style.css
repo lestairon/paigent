@@ -107,3 +107,4 @@ button.link-path:disabled { color: var(--muted); }
   margin: 0 0 var(--s3); padding: var(--s2) 0; background: #14161a; border-bottom: 1px solid var(--rule); }
 .nav button { margin: 0; padding: 0 var(--s2); font-size: var(--label); }
 .nav button.current { border-color: #4c9be8; color: #9fb4d4; }
+.nav .nav-sep { color: var(--muted); font-size: var(--label); }

@@ -104,33 +104,35 @@ test('the history list and its open button have rules', () => {
   assert.ok(rule('button.unit-open').length > 0, 'button.unit-open')
 })
 
-// S44 Task 7 (S20-D7): a back control and the visited views, with browser back through the URL hash.
+// S44 Task 7 (S20-D7): a back control and a path breadcrumb (S47 walk: no visited list), with browser back through the URL hash.
 const fnJs = (sig) => {
   const at = js.indexOf(sig)
   return at < 0 ? '' : js.slice(at, js.indexOf('\n}\n', at))
 }
 const navJs = () => {
-  const at = js.indexOf('// Visited views (S20-D7)')
+  const at = js.indexOf('// Navigation (S20-D7)')
   return at < 0 ? '' : js.slice(at, js.indexOf('async function select(', at))
 }
 
 test('a view goes to the URL hash with pushState, and a popstate listener shows it', () => {
   const nav = navJs()
-  assert.ok(nav.length > 0, 'the visited-views block')
+  assert.ok(nav.length > 0, 'the navigation block')
   assert.match(nav, /history\.pushState\(/)
   assert.match(nav, /addEventListener\('popstate'/)
   assert.ok(nav.includes("'#node='") && nav.includes("'#file='"), 'the two hash forms')
   assert.match(fnJs('function onPopState('), /push: false/, 'popstate shows without pushing')
 })
 
-test('the bar at the top of the pane has a back button and the visited views as buttons', () => {
+test('the bar at the top of the pane has a back button and the path to the shown view as buttons', () => {
   const bar = fnJs('function navBarEl(')
   assert.ok(bar.length > 0, 'navBarEl')
   assert.match(bar, /el\('button', 'nav-back'/)
   assert.ok(bar.includes('back'), 'the back label')
   assert.match(bar, /\.disabled = /)
   assert.ok(bar.includes('history.back()'), 'back goes through the browser history')
-  assert.match(bar, /for \(const v of visited\)/)
+  assert.match(bar, /crumbsOf\(current\)/)
+  assert.ok(!js.includes('visited') && !js.includes('rememberView'), 'no visited list')
+  assert.ok(rule('.nav .nav-sep').length > 0, '.nav .nav-sep rule')
   assert.match(fnJs('function renderPane('), /paneEl\.replaceChildren\(navBarEl\(\)\)/)
   assert.match(fnJs('async function openFile('), /paneEl\.replaceChildren\(navBarEl\(\), view\)/)
   assert.match(fnJs('async function select('), /paneEl\.replaceChildren\(navBarEl\(\), /)
@@ -145,12 +147,6 @@ test('select and openFile take one optional push flag; refreshPane passes push: 
   assert.match(fnJs('function refreshPane('), /push: false/)
 })
 
-test('the visited list is capped at 8', () => {
-  const nav = navJs()
-  assert.match(nav, /VISITED_MAX = 8\b/)
-  assert.match(nav, /slice\(-VISITED_MAX\)/)
-})
-
 test('a hash in the URL opens its view on load, and the nav code inserts no HTML', () => {
   const nav = navJs()
   assert.ok(nav.includes('location.hash'), 'reads the hash')
@@ -160,10 +156,11 @@ test('a hash in the URL opens its view on load, and the nav code inserts no HTML
   assert.equal(js.split('innerHTML').length - 1, 1)
 })
 
-// The visited-views block run on a stand-in history, location and el(), to check the bar after
-// a hand-edited hash: the browser adds (or replaces) an entry with no state and fires popstate.
+// The navigation block run on a stand-in history, location, el() and tree, to check the bar and
+// the history positions: a hand-edited hash makes the browser add (or replace) an entry with no state.
 const BACK_LABEL = String.fromCharCode(0x2190) + ' back'
-const runNav = () => {
+const SEP_LABEL = String.fromCharCode(0x203a)
+const runNav = (treeData = null) => {
   const location = { hash: '' }
   const history = {
     state: null,
@@ -180,48 +177,148 @@ const runNav = () => {
     addEventListener(name, fn) { if (name === 'click') this.onclick = fn },
   })
   let nav = null
+  const opened = []
   const select = (id, opts = {}) => { if (opts.push !== false) nav.pushView({ type: 'node', id }) }
   const openFile = (root, path, from, opts = {}) => {
-    if (opts.push !== false) nav.pushView({ type: 'file', root, path, from })
+    opened.push(opts)
+    if (opts.push !== false) nav.pushView({ type: 'file', root, path, from, via: opts.via })
   }
-  nav = new Function('history', 'location', 'window', 'el', 'select', 'openFile',
+  nav = new Function('history', 'location', 'window', 'el', 'select', 'openFile', 'treeData',
     navJs() + 'return { pushView, navBarEl, settleFile, openFromLocation }')(
-    history, location, window, el, select, openFile)
+    history, location, window, el, select, openFile, treeData)
+  const hashOf = (v) => (v.type === 'node' ? '#node=' + v.id
+    : '#file=' + encodeURIComponent(v.root) + ':' + encodeURIComponent(v.path))
   return {
     open: (id) => select(id),
-    file: (root, path, from = '') => openFile(root, path, from),
+    file: (root, path, from = '', via = null) => openFile(root, path, from, { via }),
     settle: (root, asked, resolved) => nav.settleFile(root, asked, resolved),
     click: (label) => {
-      const btn = nav.navBarEl().children.slice(1).find((b) => b.textContent === label)
+      const btn = nav.navBarEl().children.find((b) => b.cls.startsWith('nav-view') && b.textContent === label)
       assert.ok(btn, 'a bar button labelled ' + label)
       btn.onclick()
     },
     pushes: () => history.pushes,
+    opened: () => opened,
     load: (state, hash) => { history.state = state; location.hash = hash; nav.openFromLocation() },
     edit: (hash) => { location.hash = hash; history.state = null; on.popstate({ state: null }) },
     pop: (state) => {
       history.state = state
-      location.hash = '#node=' + state.view.id
+      location.hash = hashOf(state.view)
       on.popstate({ state })
     },
     state: () => history.state,
     bar: () => {
-      const [back, ...views] = nav.navBarEl().children
+      const [back, ...rest] = nav.navBarEl().children
+      const views = rest.filter((b) => b.cls.startsWith('nav-view'))
       return {
         label: back.textContent,
         disabled: back.disabled,
         views: views.map((b) => b.textContent),
         current: views.filter((b) => b.cls.endsWith(' current')).map((b) => b.textContent),
+        seps: rest.filter((b) => b.cls === 'nav-sep').map((b) => b.textContent),
       }
     },
   }
 }
 
-test('a hand-edited hash takes the next position: back stays usable and the view is visited', () => {
+const TREE = [
+  { id: 'S44', children: [{ id: 'S44/T3', children: [] }, { id: 'S44/T4', children: [] }, { id: 'S44/T6', children: [] }, { id: 'S44/T9', children: [] }] },
+  { id: 'S9', children: [{ id: 'S9/P1', children: [{ id: 'S9/P1/2', children: [] }] }] },
+]
+
+test('a task shows the path to it: its step, then the task without the step prefix', () => {
+  const nav = runNav(TREE)
+  nav.open('S44/T3')
+  assert.deepEqual(nav.bar(), { label: BACK_LABEL, disabled: true, views: ['S44', 'T3'], current: ['T3'], seps: [SEP_LABEL] })
+})
+
+test('a top-level node is the whole path; a deeper node lists every ancestor', () => {
+  const nav = runNav(TREE)
+  nav.open('S9')
+  assert.deepEqual(nav.bar().views, ['S9'])
+  nav.open('S9/P1/2')
+  assert.deepEqual(nav.bar().views, ['S9', 'P1', '2'])
+  assert.deepEqual(nav.bar().current, ['2'])
+})
+
+test('moving between tasks does not pile entries up: the bar is the path to the shown task only', () => {
+  const nav = runNav(TREE)
+  for (const id of ['S44/T9', 'S44/T6', 'S44/T4', 'S44/T3']) nav.open(id)
+  assert.deepEqual(nav.bar().views, ['S44', 'T3'])
+  assert.equal(nav.pushes(), 3, 'every click is still a history entry')
+})
+
+test('a node the tree does not list (or a tree not loaded yet) shows its own id', () => {
+  const nav = runNav(TREE)
+  nav.open('S77/T1')
+  assert.deepEqual(nav.bar().views, ['S77/T1'])
+  const early = runNav(null)
+  early.open('S44/T3')
+  assert.deepEqual(early.bar().views, ['S44/T3'])
+})
+
+test('a node listed under itself ends the walk instead of looping', () => {
+  const loop = { id: 'A', children: [] }
+  loop.children.push(loop, { id: 'A/B', children: [] })
+  const nav = runNav([loop])
+  nav.open('A/B')
+  assert.deepEqual(nav.bar().views, ['A', 'B'])
+})
+
+test('a file shows the path to the node it was opened from, then the file; the node crumb opens it', () => {
+  const nav = runNav(TREE)
+  nav.open('S44/T4')
+  nav.file('repo', '.superpowers/sdd/x/task-4-report.md', '', 'S44/T4')
+  assert.deepEqual(nav.bar().views, ['S44', 'T4', 'task-4-report.md'])
+  assert.deepEqual(nav.bar().current, ['task-4-report.md'])
+  const before = nav.pushes()
+  nav.click('T4')
+  assert.equal(nav.state().view.id, 'S44/T4')
+  assert.equal(nav.pushes(), before + 1)
+  assert.deepEqual(nav.bar().views, ['S44', 'T4'])
+  nav.click('S44')
+  assert.equal(nav.state().view.id, 'S44')
+})
+
+test('a file with no known node shows only its name', () => {
+  const nav = runNav(TREE)
+  nav.file('repo', 'docs/a.md')
+  assert.deepEqual(nav.bar().views, ['a.md'])
+})
+
+test('back to a file view keeps the node it was opened from, not the last node opened', () => {
+  const nav = runNav(TREE)
+  nav.open('S44/T4')
+  nav.file('repo', 'x/report.md', '', 'S44/T4')
+  const fileState = nav.state()
+  nav.open('S9')
+  nav.pop(fileState)
+  assert.deepEqual(nav.bar().views, ['S44', 'T4', 'report.md'])
+  const last = nav.opened().at(-1)
+  assert.equal(last.via, 'S44/T4', 'showView hands via to openFile')
+  assert.equal(last.push, false)
+})
+
+test('a file whose path is settled keeps its node', () => {
+  const nav = runNav(TREE)
+  nav.open('S44/T4')
+  nav.file('repo', 'a.md', 'x/b.md', 'S44/T4')
+  nav.settle('repo', 'a.md', 'x/a.md')
+  assert.equal(nav.state().view.path, 'x/a.md')
+  assert.deepEqual(nav.bar().views, ['S44', 'T4', 'a.md'])
+})
+
+test('openFile takes its node from the opts, else the shown file, else the selected node', () => {
+  const fn = fnJs('async function openFile(')
+  assert.match(fn, /opts\.via !== undefined \? opts\.via : \(current && current\.type === 'file' \? current\.via : selectedId\)/)
+  assert.match(fn, /pushView\(\{ type: 'file', root, path, from, via \}\)/)
+})
+
+test('a hand-edited hash takes the next position: back stays usable', () => {
   const nav = runNav()
   nav.open('S1')
   nav.edit('#node=S9')
-  assert.deepEqual(nav.bar(), { label: BACK_LABEL, disabled: false, views: ['S1', 'S9'], current: ['S9'] })
+  assert.deepEqual(nav.bar(), { label: BACK_LABEL, disabled: false, views: ['S9'], current: ['S9'], seps: [] })
   assert.equal(nav.state().at, 1)
   const s9 = nav.state()
   nav.open('S2')
@@ -235,96 +332,61 @@ test('a hand-edited hash takes the next position: back stays usable and the view
 test('back stays disabled with no previous view after a hand-edited hash', () => {
   const nav = runNav()
   nav.edit('#node=S1')
-  assert.deepEqual(nav.bar(), { label: BACK_LABEL, disabled: true, views: ['S1'], current: ['S1'] })
+  assert.deepEqual(nav.bar().views, ['S1'])
+  assert.equal(nav.bar().disabled, true)
   nav.edit('#node=S1')
   assert.equal(nav.bar().disabled, true, 'the shown hash entered again replaces its entry')
-  assert.deepEqual(nav.bar().views, ['S1'])
   assert.equal(nav.state().at, 0)
 })
 
-test('a hand-edited hash that names no view leaves back as it was', () => {
+test('a hand-edited hash that names no view leaves back and the bar as they were', () => {
   const nav = runNav()
   nav.open('S1')
   nav.open('S2')
   nav.edit('#nothing')
   assert.equal(nav.bar().disabled, false)
-  assert.deepEqual(nav.bar().views, ['S1', 'S2'])
+  assert.deepEqual(nav.bar().views, ['S2'])
 })
 
-test('a view revisited from the bar appears once and moves to the end', () => {
-  const nav = runNav()
+test('a hand-edited hash to a file shows only the file name', () => {
+  const nav = runNav(TREE)
   nav.open('S44/T4')
-  nav.file('repo', '.superpowers/sdd/x/task-4-report.md')
-  nav.click('S44/T4')
-  nav.click('task-4-report.md')
-  nav.click('S44/T4')
-  assert.deepEqual(nav.bar().views, ['task-4-report.md', 'S44/T4'])
-  assert.deepEqual(nav.bar().current, ['S44/T4'])
+  nav.edit('#file=repo:docs%2Fa.md')
+  assert.deepEqual(nav.bar().views, ['a.md'])
 })
 
 test('history entries still grow on every click', () => {
-  const nav = runNav()
+  const nav = runNav(TREE)
   nav.open('S44/T4')
   assert.equal(nav.pushes(), 0)
-  nav.file('repo', '.superpowers/sdd/x/task-4-report.md')
+  nav.file('repo', '.superpowers/sdd/x/task-4-report.md', '', 'S44/T4')
   assert.equal(nav.pushes(), 1)
-  nav.click('S44/T4')
+  nav.click('T4')
   assert.equal(nav.pushes(), 2)
-  nav.click('task-4-report.md')
+  nav.click('S44')
   assert.equal(nav.pushes(), 3)
-  nav.click('S44/T4')
-  assert.equal(nav.pushes(), 4)
-  assert.equal(nav.state().at, 4)
+  assert.equal(nav.state().at, 3)
   assert.equal(nav.bar().disabled, false)
 })
 
-test('the cap of 8 holds with no duplicate', () => {
-  const nav = runNav()
-  for (let i = 1; i <= 9; i++) nav.open('S' + i)
-  nav.open('S3')
-  const views = nav.bar().views
-  assert.deepEqual(views, ['S2', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S3'])
-  assert.equal(views.length, 8)
-  assert.equal(new Set(views).size, views.length)
-})
-
-test('a file whose resolved path is already listed is listed once', () => {
-  const nav = runNav()
-  nav.file('repo', 'x/a.md')
-  nav.open('S1')
-  nav.file('repo', 'a.md', 'x/b.md')
-  nav.settle('repo', 'a.md', 'x/a.md')
-  const bar = nav.bar()
-  assert.deepEqual(bar.views, ['S1', 'a.md'])
-  assert.equal(bar.views.filter((l) => l === 'a.md').length, 1)
-  assert.deepEqual(bar.current, ['a.md'])
-  assert.equal(nav.state().view.path, 'x/a.md')
-})
-
-test('back and forward do not reorder the list', () => {
-  const nav = runNav()
-  nav.open('S1')
-  nav.open('S2')
-  nav.pop({ view: { type: 'node', id: 'S1' }, at: 0 })
-  assert.deepEqual(nav.bar().views, ['S1', 'S2'])
-  assert.deepEqual(nav.bar().current, ['S1'])
-})
-
-test('a hand-edited hash naming a listed view moves it to the end', () => {
-  const nav = runNav()
-  nav.open('S1')
-  nav.open('S2')
-  nav.edit('#node=S1')
-  assert.deepEqual(nav.bar().views, ['S2', 'S1'])
+test('back and forward move the shown path and push nothing', () => {
+  const nav = runNav(TREE)
+  nav.open('S44/T3')
+  const t3 = nav.state()
+  nav.open('S9')
+  const before = nav.pushes()
+  nav.pop(t3)
+  assert.deepEqual(nav.bar().views, ['S44', 'T3'])
+  assert.equal(nav.pushes(), before)
 })
 
 test("on load the entry's position is kept, so the next view counts on from it", () => {
-  const nav = runNav()
-  nav.load({ view: { type: 'node', id: 'S5' }, at: 3 }, '#node=S5')
-  nav.open('S6')
+  const nav = runNav(TREE)
+  nav.load({ view: { type: 'node', id: 'S9' }, at: 3 }, '#node=S9')
+  nav.open('S44')
   assert.equal(nav.state().at, 4)
   assert.equal(nav.bar().disabled, false)
-  assert.deepEqual(nav.bar().views, ['S5', 'S6'])
+  assert.deepEqual(nav.bar().views, ['S44'])
 })
 
 // S47 Task 2 (S44 walk): small text is readable. --label 12px, one muted grey at 8.13:1.
