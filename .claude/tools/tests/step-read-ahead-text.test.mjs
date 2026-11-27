@@ -205,6 +205,8 @@ test('planner.md receives an amendment and Plan revision names Amend', () => {
 const sec2 = section(skill, '## 2. Plan', '## 3.')
 const item3 = flat(section(sec2, '3. Spawn `planner`', '4. If `premise`'))
 const item6 = flat(section(sec2, '6. Set the item', '7. **Split proposal.**'))
+const item4 = flat(section(sec2, '4. If `premise`', '5. Run'))
+const item7 = flat(section(sec2, '7. **Split proposal.**', '8. **Revision.**'))
 
 test('the /step allowed-tools line lets it run context-pack.mjs', () => {
   const line = skill.split('\n').find((l) => l.startsWith('allowed-tools:'))
@@ -229,4 +231,16 @@ test('planner.md reads the context pack first', () => {
   for (const w of ['context pack', 'read it first', 'before the proposal', 'open the spec or a sibling plan only for what the pack does not carry']) {
     assert.ok(recv.includes(w), w)
   }
+})
+
+test('section 2 item 4 names the context pack among the uncommitted files a stale premise leaves', () => {
+  assert.ok(item4, 'item 4')
+  assert.ok(item4.includes('.superpowers/sdd/context-packs/<id>.md'))
+  assert.ok(item4.includes('uncommitted'))
+})
+
+test('section 2 item 7 commits the context pack with the split proposal', () => {
+  assert.ok(item7, 'item 7')
+  assert.ok(item7.includes('.superpowers/sdd/context-packs/<id>.md'))
+  assert.ok(item7.includes('if 2.3 wrote it'))
 })

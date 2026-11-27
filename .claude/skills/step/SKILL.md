@@ -132,7 +132,9 @@ only what you print. Side questions about measures go to another session.
    spawn the planner without a pack and say why in one line (the printed
    reason); on exit 2, stop and report.
 4. If `premise` is `stale: <why>`, the planner wrote a plan with no tasks (or
-   none at all). Stop, report why and the worktree left behind, and set nothing.
+   none at all). Stop, report why, the worktree left behind and its uncommitted
+   files (the plan, if any, and `.superpowers/sdd/context-packs/<id>.md`,
+   if 2.3 wrote it), and set nothing.
    If `premise` is `split: <proposal path>`, the planner wrote a split proposal
    and no plan: skip 5 and 6 and go to 7.
 5. Run `validate-plan.mjs <plan> --root <worktree>`. Exit 1: send the findings
@@ -151,7 +153,8 @@ only what you print. Side questions about measures go to another session.
    Exit 1: send the findings back to the planner once; still failing, stop and
    report. Exit 2: stop. Set the item's `split: <proposal path>` (status stays
    `planned`; no `plan:`), run `backlog-check.mjs --root <worktree>` (write mode),
-   and commit the proposal, the item and `.claude/backlog.md`. Then stop and
+   and commit the proposal, the item, `.claude/backlog.md` and
+   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it. Then stop and
    present to the owner: the version; per part its title, covers, depends on,
    estimate and rule check; the worktree path; and that the backlog view shows
    the parts under the step. The worktree stays. The owner answers with
