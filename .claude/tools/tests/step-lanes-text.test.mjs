@@ -373,3 +373,36 @@ test('no backticked .worktrees path in SKILL.md is reported missing', () => {
   const bad = findings.filter((f) => f.rule === 'missing-path' && f.message.includes('.worktrees/'))
   assert.deepEqual(bad, [])
 })
+
+test('a run that fails for another reason writes no builds: line', () => {
+  for (const w of [
+    'They do not fit when either run failed for lack of memory',
+    'measures nothing: write no `builds:` line',
+    'measure again with the next `<try>`',
+  ]) {
+    assert.ok(lanesPara.includes(w), w)
+  }
+})
+
+test('section 4 points a lane to the measurement and the builds: line', () => {
+  const sec4 = flat(section(skill, '## 4. Tasks', 'For each task, in order:'))
+  for (const w of ['**Lanes.**', 'build measurement', 'the `builds:` line']) {
+    assert.ok(sec4.includes(w), w)
+  }
+})
+
+test('a catch-up fix loop has at most 3 rounds, the third a tier up', () => {
+  for (const w of ['fix rounds number at most 3, then the step stops', 'the third round moves up a tier']) {
+    assert.ok(spawnWait.includes(w), w)
+  }
+})
+
+test('the catch-up merge commit has its own message', () => {
+  const msg = 'Merge main <short sha> into step/<id>-<slug> (catch-up <k>)'
+  assert.ok(catchUp.includes(msg), 'the message')
+  assert.ok(catchUp.indexOf(msg) > catchUp.indexOf('commit the merge'), 'after commit the merge')
+})
+
+test("a stopped lane reads the sibling's progress.md in the sibling's worktree until it merges", () => {
+  assert.ok(lanesPara.includes("in the sibling's worktree until the sibling merges, at the repo root after"), 'where')
+})

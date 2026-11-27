@@ -219,7 +219,12 @@ names both worktrees' absolute paths, the second lane's and
 `.worktrees/<id>-measure`'s, as the only two places it works. The `implementer` writes `lanes-build-measure.md` in the second lane's
 ledger: each run's wall time and result, `MemTotal`, the lowest `MemAvailable`,
 and whether either run failed for lack of memory, ending with a `## Summary` block. The runs fit when both pass and
-the lowest `MemAvailable` stays at or above 20% of `MemTotal`. Add one
+the lowest `MemAvailable` stays at or above 20% of `MemTotal`. They do not fit
+when either run failed for lack of memory or the lowest `MemAvailable` fell below
+20% of `MemTotal`; only then is the line `builds: serialized`. A run that failed
+for any other reason (a failing test, a build error) measures nothing: write no
+`builds:` line, and once the lane's own full check passes again, measure again
+with the next `<try>`. Add one
 `## Evidence` line to the umbrella item in the repo root: the date, `builds: concurrent` when they fit or `builds: serialized`
 when they do not, and the path of `lanes-build-measure.md` in backticks, not as a
 link: the file is on the second lane's branch, and `backlog-check.mjs` fails an
@@ -247,7 +252,8 @@ names any persona or context cap rise it needs (`.claude/rules/prompts.md`: a ca
 may rise only when the plan names it). A named cap rise is normal (spec §8.6,
 owner); an overrun no plan named, found at catch-up, stops the step. Stops that
 need the owner are presented together: a lane that stops for the owner reads the
-sibling lane's `progress.md` and names any `owner stop` line in its `## History`
+sibling lane's `progress.md` (in the sibling's worktree until the sibling merges,
+at the repo root after) and names any `owner stop` line in its `## History`
 with no later line, in the same report, so the owner answers both lanes at once. The pilot is the
 first eligible pair: S9's P1 Places ∥ P2 Homes and lodging when its approved split
 has that pair, with P2 (economy) merged first; otherwise the first approved pair
@@ -281,7 +287,12 @@ overrides: this skill's sequencing and caps win; the agents spawned are the
 project's `implementer` and `reviewer`, with that skill's prompt templates as
 the prompt. Its scripts `sdd-workspace`, `task-brief` and `review-package` are in
 `ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts | sort -V | tail -1`.
-Run them with `-C <worktree>`.
+Run them with `-C <worktree>`. For a lane, two steps of **Lanes.** come before
+and during these tasks: when this lane is the second of the first pair that builds
+Rust and no `builds:` line exists yet, the build measurement runs before its first
+task; and before every spawn that runs a full check, read the `builds:` line from
+the repo root's copy of the umbrella item, and under `builds: serialized` give the
+spawn prompt the lock form.
 
 **Ledger blocks.** In `progress.md` the cost table and the `Task N:` lines stay
 where they are. After them come `## Attempts`, `## Summary`, `## History`,
@@ -424,8 +435,9 @@ follow this paragraph too: `impl-measure-<try>.done` (report `lanes-build-measur
 `impl-catchup-<k>-<try>.done` (report `catch-up-<k>-report.md`) and
 `rev-catchup-<k>-<try>.done` (report `catch-up-<k>-review.md`). Each of those files
 ends with a `## Summary` block, and a fix round or re-review appends a new one to the
-same file; a fix round takes the next `<try>`, at most 3, then the step stops
-(**At the cap.** does not apply). Their report lost line has unit `branch`, and each
+same file; a fix round takes the next `<try>`; fix rounds number at most 3, then the step
+stops (**At the cap.** does not apply), and the third round moves up a tier, as
+**Model, on every spawn.** says. Their report lost line has unit `branch`, and each
 spawn gets a cost row (`lanes measure`, `catch-up <k>`, `catch-up <k> review`,
 `catch-up <k> fix <try>`). Never
 name a marker that already exists under `<ledger>/.markers/`: a spawn whose name
@@ -546,7 +558,8 @@ with `backlog-check` exit 0 after (3); on any other conflict,
 the plan names (golden hash, schema version, bindings, prompt caps) and
 regenerate generated files; (3) regenerate `.claude/backlog.md` with
 `backlog-check.mjs --root <worktree>` (write mode, exit 0), then commit the merge
-with the regenerated files and the index in it (the catch-up commit); (4) run the full check (under `builds: serialized`, in the lock form
+with the regenerated files and the index in it (the catch-up commit), with the
+message `Merge main <short sha> into step/<id>-<slug> (catch-up <k>)`; (4) run the full check (under `builds: serialized`, in the lock form
 of **Lanes.**) and write `catch-up-<k>-report.md` in the ledger, ending with a `## Summary` block.
 Then (5) spawn `reviewer` (marker `rev-catchup-<k>-<try>.done`) on the catch-up diff (the merge commit against the
 lane's previous tip), `sonnet` unless the catch-up diff touches economy or saboteur scope, then `opus`,
