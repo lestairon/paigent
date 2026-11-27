@@ -170,12 +170,26 @@ test('the Amendment ruling form fills to a Decisions line', () => {
 })
 
 test('the Amendment History line form parses with readHistory', () => {
-  const m = /`(- <YYYY-MM-DD> <HH:MM> plan rev <n> plan revision: amended T<K> after T<n>'s summary \(task-<n>-review\.md\))`/.exec(amendPara)
+  const m = /`(- <YYYY-MM-DD> <HH:MM> plan rev <r> plan revision: amended T<K> after T<n>'s summary \(task-<n>-review\.md\))`/.exec(amendPara)
   assert.ok(m, 'backticked History form')
   const h = readHistory('## History\n' + fill(m[1]) + '\n')
   assert.equal(h.lines.length, 1)
   assert.equal(h.unreadable, 0)
   assert.ok(h.lines[0].text.includes('amended T5 after T3'), h.lines[0].text)
+})
+
+test('Amendment checks for a complete task before it spawns the planner, and names <r>', () => {
+  assert.ok(amendPara.indexOf('never amended') >= 0, 'never amended')
+  assert.ok(amendPara.indexOf('never amended') < amendPara.indexOf('spawn `planner`'), 'the complete-task check comes first')
+  assert.ok(amendPara.includes('with no planner spawn'), 'stops with no planner spawn')
+  assert.ok(amendPara.includes("(`<r>` the plan's revision number)"), '<r> defined')
+})
+
+test('the History paragraph names the plan revision unit as plan rev <r>', () => {
+  const para = skill.split('\n\n').find((p) => p.includes('The events: plan revision'))
+  assert.ok(para, 'History paragraph')
+  assert.ok(para.includes('`plan rev <r>`'), 'plan rev <r>')
+  assert.ok(!para.includes('`plan rev <n>`'), 'no plan rev <n>')
 })
 
 test('planner.md receives an amendment and Plan revision names Amend', () => {
@@ -191,6 +205,8 @@ test('planner.md receives an amendment and Plan revision names Amend', () => {
 const sec2 = section(skill, '## 2. Plan', '## 3.')
 const item3 = flat(section(sec2, '3. Spawn `planner`', '4. If `premise`'))
 const item6 = flat(section(sec2, '6. Set the item', '7. **Split proposal.**'))
+const item4 = flat(section(sec2, '4. If `premise`', '5. Run'))
+const item7 = flat(section(sec2, '7. **Split proposal.**', '8. **Revision.**'))
 
 test('the /step allowed-tools line lets it run context-pack.mjs', () => {
   const line = skill.split('\n').find((l) => l.startsWith('allowed-tools:'))
@@ -215,4 +231,16 @@ test('planner.md reads the context pack first', () => {
   for (const w of ['context pack', 'read it first', 'before the proposal', 'open the spec or a sibling plan only for what the pack does not carry']) {
     assert.ok(recv.includes(w), w)
   }
+})
+
+test('section 2 item 4 names the context pack among the uncommitted files a stale premise leaves', () => {
+  assert.ok(item4, 'item 4')
+  assert.ok(item4.includes('.superpowers/sdd/context-packs/<id>.md'))
+  assert.ok(item4.includes('uncommitted'))
+})
+
+test('section 2 item 7 commits the context pack with the split proposal', () => {
+  assert.ok(item7, 'item 7')
+  assert.ok(item7.includes('.superpowers/sdd/context-packs/<id>.md'))
+  assert.ok(item7.includes('if 2.3 wrote it'))
 })

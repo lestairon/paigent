@@ -776,7 +776,7 @@ The guesses are tested by the steps that use them. [owner] From the first
   - agent quality (the owner's constraint): `concerns` naming missing
     context and `fault: context` rows per task, against earlier ledgers;
   - attempts per task by kind, with fault sources;
-  - the owner's yes or no, asked in the `/step` report: "could you follow this step from the backlog view as it is now (its ledger page, summaries and rungs)?"
+  - the owner's yes or no, asked in the `/step` report: "could you follow this step from the backlog view as it is now (its ladder, changes, safe line and history)?"
 - **Read ahead:** first-pass clean per task; implementer N+1's time to its
   first commit against past rates; waste (tokens of stale or discarded notes,
   as a share of step tokens; the study's bar was 10%).

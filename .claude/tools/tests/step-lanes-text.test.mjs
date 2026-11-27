@@ -4,8 +4,10 @@
 // the behaviour of /step is checked by the first runs (spec §10.1).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { cargoDecision } from '../lib/cargo-gate.mjs'
+import { checkConfig } from '../lib/preflight-rules.mjs'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 const skill = read('../../skills/step/SKILL.md')
@@ -102,8 +104,8 @@ test('the builds: line goes on main in its own commit and each lane reads the re
 test('the measurement uses a detached throwaway worktree of the sibling lane branch, never its checkout', () => {
   for (const w of [
     "never runs in the sibling lane's checkout",
-    'git worktree add .worktrees/lanes-measure <sibling lane branch> --detach',
-    'git worktree remove .worktrees/lanes-measure',
+    'git worktree add .worktrees/<id>-measure <sibling lane branch> --detach',
+    'git worktree remove .worktrees/<id>-measure',
     "that worktree's own default target directory",
   ]) {
     assert.ok(lanes.includes(w), w)
@@ -340,4 +342,67 @@ test('the merge order breaks a tie by the lower order, and main commits name the
   assert.ok(approval.includes('then the economy lane first (spec §8.7), then the lower `order`'), '2.10')
   assert.ok(sectionSeven.includes('then the economy lane first, then the lower `order`'), 'section 7')
   assert.ok(lanesPara.includes('names each path it records'), 'commits on main')
+})
+
+test("section 1 item 2 keeps the second-lane sentence outside the ancestors parenthesis", () => {
+  const a = item2.indexOf("(the item's ancestors")
+  assert.ok(a >= 0, 'the ancestors parenthesis')
+  const paren = item2.slice(a, item2.indexOf(')', a))
+  assert.ok(!paren.includes('second lane'), 'no second lane inside the parenthesis')
+  assert.ok(item2.includes('A second lane is admitted by its `parallel:` line'), 'the sentence')
+  assert.ok(item2.includes('its scope check comes in 2.5, after its plan exists'), 'the scope check')
+})
+
+test('2.1 names the measurement worktree as the one exception', () => {
+  for (const w of ['works only there', 'build-measurement', '.worktrees/<id>-measure']) {
+    assert.ok(worktreeItem.includes(w), w)
+  }
+})
+
+test('the measurement spawn prompt names both worktrees', () => {
+  assert.ok(lanesPara.includes("spawn prompt names both worktrees' absolute paths"), 'both paths')
+  assert.ok(!lanesPara.includes('.worktrees/lanes-measure'), 'no fixed name')
+})
+
+test('no backticked .worktrees path in SKILL.md is reported missing', () => {
+  const findings = checkConfig({
+    files: [{ path: '.claude/skills/step/SKILL.md', text: skill }],
+    exists: (p) => p === '.worktrees' || existsSync(fileURLToPath(new URL('../../../' + p, import.meta.url))),
+    isExecutable: () => true,
+  })
+  const bad = findings.filter((f) => f.rule === 'missing-path' && f.message.includes('.worktrees/'))
+  assert.deepEqual(bad, [])
+})
+
+test('a run that fails for another reason writes no builds: line', () => {
+  for (const w of [
+    'They do not fit when either run failed for lack of memory',
+    'measures nothing: write no `builds:` line',
+    'measure again with the next `<try>`',
+  ]) {
+    assert.ok(lanesPara.includes(w), w)
+  }
+})
+
+test('section 4 points a lane to the measurement and the builds: line', () => {
+  const sec4 = flat(section(skill, '## 4. Tasks', 'For each task, in order:'))
+  for (const w of ['**Lanes.**', 'build measurement', 'the `builds:` line']) {
+    assert.ok(sec4.includes(w), w)
+  }
+})
+
+test('a catch-up fix loop has at most 3 rounds, the third a tier up', () => {
+  for (const w of ['fix rounds number at most 3, then the step stops', 'the third round moves up a tier']) {
+    assert.ok(spawnWait.includes(w), w)
+  }
+})
+
+test('the catch-up merge commit has its own message', () => {
+  const msg = 'Merge main <short sha> into step/<id>-<slug> (catch-up <k>)'
+  assert.ok(catchUp.includes(msg), 'the message')
+  assert.ok(catchUp.indexOf(msg) > catchUp.indexOf('commit the merge'), 'after commit the merge')
+})
+
+test("a stopped lane reads the sibling's progress.md in the sibling's worktree until it merges", () => {
+  assert.ok(lanesPara.includes("in the sibling's worktree until the sibling merges, at the repo root after"), 'where')
 })

@@ -44,7 +44,7 @@ missing), directly under its last line; keep every cost row inside the cost tabl
 every `Task N:` line where it is today, because a cost row placed after a later heading
 is not read as cost and a stray line inside the History block is counted unreadable:
 `- <YYYY-MM-DD> <HH:MM> <unit> <event>: <why> (<source file>)`, leaving out HH:MM when
-the time is unknown, the unit a task (`T3`), `plan rev <n>` or `branch`. The events: plan revision, fix
+the time is unknown, the unit a task (`T3`), `plan rev <r>` or `branch`. The events: plan revision, fix
 round, escalation (a model tier up), re-specify or split, prep discarded, catch-up,
 owner stop, report lost (section 4's spawn-and-wait paragraph); one line each, written when you act (no hook writes history). Commit each
 plan revision on its own, the plan file only, with a message saying why; the ledger
@@ -63,11 +63,16 @@ or `rev-catchup-` marker either. If one is there, act on it as **Spawn and wait.
 instead of spawning again. For any marker found this way or shown by the digest, pass
 spawn-wait as `--since` the mtime of the newest earlier marker for the
 same task or wave (a marker with the same `-T<n>-`, `-branch-`, `-measure-` or `-catchup-<k>-` stem and a lower try or
-wave number), or 0 when there is none: read an mtime with `stat -c %Y <marker>` (whole seconds) and
-multiply by 1000, which gives `--since` in whole epoch ms. Never print into your context a memory file, a directory listing
+wave number), or 0 when there is none: read an mtime with `stat -c %Y <marker>` (whole seconds),
+multiply by 1000 and add 1000, which gives `--since` in whole epoch ms no earlier than
+that marker's write (the whole seconds drop up to 999 ms, and spawn-wait reads a report
+as fresh only when its mtime is at or after `--since`). Never print into your context a memory file, a directory listing
 (that one listing excepted), a whole report or review, a diff, or a prompt template or skill
 section you have already read: keep such text in a script variable, fill a template inside
-the script, and return only a path, a count or the one line you need. Read a report or review
+the script, and return only a path, a count or the one line you need. Reading counts as printing when
+the text comes back into your context: a `Read` call, or a script that returns or logs
+the text; reading a file into a script variable and returning only a path, a count or
+one line does not. Read a report or review
 when a ruling, a concern or close-out needs it; agents keep their full context, so this limits
 only what you print. Side questions about measures go to another session.
 
@@ -85,13 +90,14 @@ only what you print. Side questions about measures go to another session.
    root, so a child inherits its parent's place and 75.3 is above 90) is not
    `closed` and this item gives no `parallel:` reason (the item's ancestors,
    found by following `parent:`, do not count: they are the umbrellas it belongs
-   to; a second lane is admitted by its `parallel:` line, as here, and its
-   scope check comes in 2.5, after its plan exists); if a plan already claims it (an item `plan:`
-   field, or a file in `docs/superpowers/plans/` whose `**Backlog item:**` is this
-   id; a split proposal, a file ending in `-split.md`, is not a plan); or if
+   to); if a plan already claims it (an item `plan:` field, or a file in
+   `docs/superpowers/plans/` whose `**Backlog item:**` is this id; a split
+   proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
-   unless item 3 applies. A second session on the same id is still refused by
-   that branch or worktree check, `parallel:` or not.
+   unless item 3 applies. A second lane is admitted by its `parallel:` line, as
+   above; its scope check comes in 2.5, after its plan exists. A second session
+   on the same id is still refused by that branch or worktree check,
+   `parallel:` or not.
 3. **A split under review.** If `git worktree list` shows a worktree on
    `step/<id>-*` and that worktree's copy of the item has `split:` set and
    `status: planned`, the step is a split proposal waiting for the owner (it may
@@ -109,7 +115,9 @@ only what you print. Side questions about measures go to another session.
 1. Create the worktree: `git worktree add .worktrees/<id>-<slug> -b step/<id>-<slug> main`
    from the repo root. Everything from here on (plan, ledger, backlog edits,
    commits) happens in that worktree, on that branch, and merges together.
-   Every agent is told the worktree's absolute path and works only there.
+   Every agent is told the worktree's absolute path and works only there. The one
+   exception is a lane's build-measurement `implementer`, which also runs in the
+   throwaway worktree `.worktrees/<id>-measure` (**Lanes.**).
    A lane's worktree is cut only from a `main` on which every item its part
    depends on (the proposal's `**Depends on:**`, mapped through `**Becomes:**`)
    is `closed`; otherwise stop and report.
@@ -124,7 +132,9 @@ only what you print. Side questions about measures go to another session.
    spawn the planner without a pack and say why in one line (the printed
    reason); on exit 2, stop and report.
 4. If `premise` is `stale: <why>`, the planner wrote a plan with no tasks (or
-   none at all). Stop, report why and the worktree left behind, and set nothing.
+   none at all). Stop, report why, the worktree left behind and its uncommitted
+   files (the plan, if any, and `.superpowers/sdd/context-packs/<id>.md`,
+   if 2.3 wrote it), and set nothing.
    If `premise` is `split: <proposal path>`, the planner wrote a split proposal
    and no plan: skip 5 and 6 and go to 7.
 5. Run `validate-plan.mjs <plan> --root <worktree>`. Exit 1: send the findings
@@ -143,7 +153,8 @@ only what you print. Side questions about measures go to another session.
    Exit 1: send the findings back to the planner once; still failing, stop and
    report. Exit 2: stop. Set the item's `split: <proposal path>` (status stays
    `planned`; no `plan:`), run `backlog-check.mjs --root <worktree>` (write mode),
-   and commit the proposal, the item and `.claude/backlog.md`. Then stop and
+   and commit the proposal, the item, `.claude/backlog.md` and
+   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it. Then stop and
    present to the owner: the version; per part its title, covers, depends on,
    estimate and rule check; the worktree path; and that the backlog view shows
    the parts under the step. The worktree stays. The owner answers with
@@ -209,12 +220,19 @@ seconds and keeps the lowest `MemAvailable`. The measurement never runs in the
 sibling lane's checkout. One run is in the second lane's worktree, with its default
 target directory. The second run is in a detached throwaway worktree of the sibling
 lane's branch, with that worktree's own default target directory: from the repo
-root, run `git worktree add .worktrees/lanes-measure <sibling lane branch> --detach`
-before the spawn and `git worktree remove .worktrees/lanes-measure` after its
-report. The `implementer` writes `lanes-build-measure.md` in the second lane's
+root, run `git worktree add .worktrees/<id>-measure <sibling lane branch> --detach`
+(`<id>` the second lane's id) before the spawn and
+`git worktree remove .worktrees/<id>-measure` after its report. Its spawn prompt
+names both worktrees' absolute paths, the second lane's and
+`.worktrees/<id>-measure`'s, as the only two places it works. The `implementer` writes `lanes-build-measure.md` in the second lane's
 ledger: each run's wall time and result, `MemTotal`, the lowest `MemAvailable`,
 and whether either run failed for lack of memory, ending with a `## Summary` block. The runs fit when both pass and
-the lowest `MemAvailable` stays at or above 20% of `MemTotal`. Add one
+the lowest `MemAvailable` stays at or above 20% of `MemTotal`. They do not fit
+when either run failed for lack of memory or the lowest `MemAvailable` fell below
+20% of `MemTotal`; only then is the line `builds: serialized`. A run that failed
+for any other reason (a failing test, a build error) measures nothing: write no
+`builds:` line, and once the lane's own full check passes again, measure again
+with the next `<try>`. Add one
 `## Evidence` line to the umbrella item in the repo root: the date, `builds: concurrent` when they fit or `builds: serialized`
 when they do not, and the path of `lanes-build-measure.md` in backticks, not as a
 link: the file is on the second lane's branch, and `backlog-check.mjs` fails an
@@ -242,7 +260,8 @@ names any persona or context cap rise it needs (`.claude/rules/prompts.md`: a ca
 may rise only when the plan names it). A named cap rise is normal (spec §8.6,
 owner); an overrun no plan named, found at catch-up, stops the step. Stops that
 need the owner are presented together: a lane that stops for the owner reads the
-sibling lane's `progress.md` and names any `owner stop` line in its `## History`
+sibling lane's `progress.md` (in the sibling's worktree until the sibling merges,
+at the repo root after) and names any `owner stop` line in its `## History`
 with no later line, in the same report, so the owner answers both lanes at once. The pilot is the
 first eligible pair: S9's P1 Places ∥ P2 Homes and lodging when its approved split
 has that pair, with P2 (economy) merged first; otherwise the first approved pair
@@ -276,7 +295,12 @@ overrides: this skill's sequencing and caps win; the agents spawned are the
 project's `implementer` and `reviewer`, with that skill's prompt templates as
 the prompt. Its scripts `sdd-workspace`, `task-brief` and `review-package` are in
 `ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts | sort -V | tail -1`.
-Run them with `-C <worktree>`.
+Run them with `-C <worktree>`. For a lane, two steps of **Lanes.** come before
+and during these tasks: when this lane is the second of the first pair that builds
+Rust and no `builds:` line exists yet, the build measurement runs before its first
+task; and before every spawn that runs a full check, read the `builds:` line from
+the repo root's copy of the umbrella item, and under `builds: serialized` give the
+spawn prompt the lock form.
 
 **Ledger blocks.** In `progress.md` the cost table and the `Task N:` lines stay
 where they are. After them come `## Attempts`, `## Summary`, `## History`,
@@ -323,7 +347,8 @@ For each task, in order:
    what it re-reads; `/step`'s allowed tools leave out `SendMessage`
    in any case.
 4. One commit per task. Record each spawn in the ledger's `progress.md` cost
-   table: `step | agent | model | tokens | duration`, the tokens the spawn's final context size as the
+   table: `step | agent | model | tokens | duration`,
+   where the tokens cell is the spawn's final context size as the
    harness reports it (not usage: cache reads and writes are not in it), the step cell `T<n>` for
    the task's first implementer and `T<n> <pass>` for its other passes
    (`T<n> review`, `T<n> fix 2`), the duration in whole seconds as `<n> s` (a
@@ -381,19 +406,21 @@ reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-spe
 cap stops the step. A block only the owner can clear still stops the step.
 
 **Amendment.** When a review of task N returns `approved` (after the hard
-checks) and its `amend` is not `none`, act before task N+1 starts: spawn
-`planner` (`opus`) with the plan path, the task numbers `amend` names, the
-review path and the digest, told to amend those tasks; run
-`validate-plan.mjs <plan> --root <worktree>` on the result (exit 1: back to the
-planner once; still failing, stop the step); commit the plan file on its own with
-a message saying which tasks and why; write the ruling on the item's `## Decisions`
+checks) and its `amend` is not `none`, act before task N+1 starts. First check the
+tasks `amend` names against the `Task K: complete` lines of `progress.md`: a task
+already complete is never amended, so if `amend` names one, write a History line
+saying so and stop for the owner, with no planner spawn. Otherwise spawn `planner`
+(`opus`) with the plan path, the task numbers `amend` names, the review path and the
+digest, told to amend those tasks; run `validate-plan.mjs <plan> --root <worktree>` on
+the result (exit 1: back to the planner once; still failing, stop the step); commit
+the plan file on its own with a message saying which tasks and why; write the ruling
+on the item's `## Decisions`
 `- <YYYY-MM-DD> — ruling — T<K> amended after T<n>'s summary; why: <reason>; cost if wrong: <cost>`
 and the History line
-`- <YYYY-MM-DD> <HH:MM> plan rev <n> plan revision: amended T<K> after T<n>'s summary (task-<n>-review.md)`.
-A waiting note for task N+1 becomes `discarded` (the plan was revised before it
-started). A task already complete is never amended: if `amend` names one, write
-a History line saying so and stop for the owner. Record the planner spawn in the
-cost table with step `T<n> amend`.
+`- <YYYY-MM-DD> <HH:MM> plan rev <r> plan revision: amended T<K> after T<n>'s summary (task-<n>-review.md)`
+(`<r>` the plan's revision number). A waiting note for task N+1 becomes `discarded`
+(the plan was revised before it started). Record the planner spawn in the cost table
+with step `T<n> amend`.
 
 **Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader). That summary stands alone: it restates the task's own end state in full, what the task's commits made the text or code do and what the fix changed, and never points at the block it replaces ("as in …"). The re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
 
@@ -419,14 +446,18 @@ follow this paragraph too: `impl-measure-<try>.done` (report `lanes-build-measur
 `impl-catchup-<k>-<try>.done` (report `catch-up-<k>-report.md`) and
 `rev-catchup-<k>-<try>.done` (report `catch-up-<k>-review.md`). Each of those files
 ends with a `## Summary` block, and a fix round or re-review appends a new one to the
-same file; a fix round takes the next `<try>`, at most 3, then the step stops
-(**At the cap.** does not apply). Their report lost line has unit `branch`, and each
+same file; a fix round takes the next `<try>`; fix rounds number at most 3, then the step
+stops (**At the cap.** does not apply), and the third round moves up a tier, as
+**Model, on every spawn.** says. Their report lost line has unit `branch`, and each
 spawn gets a cost row (`lanes measure`, `catch-up <k>`, `catch-up <k> review`,
 `catch-up <k> fix <try>`). Never
-name a marker that already exists under `<ledger>/.markers/`: a spawn whose name
-is taken (a re-spawn after `LOST`, a re-review after one) takes the next
-`<try>` or `<w>` that is not there yet. In the same script as the Agent call, take
-`Date.now()` before it, keep the Agent call's result in a variable, then await
+name a marker this step has already named, whether or not its file exists under
+`<ledger>/.markers/`: a spawn that never wrote its marker still used its name. A spawn
+whose name is taken (a re-spawn after `LOST`, a re-review after one) takes the next
+`<try>` or `<w>` above every one this step has named (the marker files there, and the
+tries in `## Attempts`, the cost rows and the History lines for that task or wave). In
+the same script as the Agent call, take `Date.now()` before it into a variable, keep
+the Agent call's result in a variable, then await
 `node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs --marker <path> --report <report or review path> --since <that time>`
 with `.nothrow()` and `.timeout(600000)`, so that exit 1 or 3 does not throw the
 Agent call's result away, and return only its line, plus that result when it is
@@ -437,8 +468,8 @@ when it names none. For a `rev-branch-<w>` spawn with w >= 1 the `--report` is t
 `task-<N>-review.md` of that same task, the file its re-review appends to (see **Fix waves.**). Act on that line with the return (the notification's or the
 hand-back's), whichever comes first; a notification for a spawn you have already
 acted on is not acted on again and needs no `Poll`. On exit 3 (still waiting),
-run spawn-wait again with the same `--since`, not `Poll`: that time is already in
-the first script's code. On exit 2 (usage error) the call is wrong: fix the call
+run spawn-wait again with the same `--since`, read from that variable, not `Poll`: that
+time is already in the first script's code. On exit 2 (usage error) the call is wrong: fix the call
 and run it again; it is not `LOST` and never gets a report lost line. On
 `exitCode` null (the shell moved it to the background) or a refused command, one
 `Poll`. On `LOST` (the marker came but the report or review file has no
@@ -488,13 +519,24 @@ branch-review minor and any carried bullets have identical text after their
 `MINOR:`, `branch:`, `branch-fix-<n>:`, `task-<n>:` or `fix-<n>:` prefix; its
 `from:` is the first such ledger line. Carried bullets with identical text after
 those prefixes make one record the same way when no review minor matches them.
+Compare the text after the prefix with a leading list marker (`- ` or `* `) and
+a trailing ` — check: hard` or ` — check: soft` tag removed, so a minor written
+without a `MINOR:` line still matches its carried bullet.
 Every other minor and bullet gets its own record. Ids continue from the item's
 highest `D<n>` and are never reused. The fields are:
 
 - `from:` the review or ledger file, with `:<line>` after the closing backtick
   for a ledger line;
 - `touches:` the backticked paths and this spec's `§` sections the finding
-  concerns, at least one (`unknown` is for back-fill records only);
+  concerns, at least one (`unknown` is for back-fill records only). Paths are
+  repo-relative (`.claude/tools/lib/deferred-match.mjs`, never
+  `deferred-match.mjs`): a bare file name parses but never meets a plan's
+  `**Files:**`. Write `§` sections only when the item has `spec:`: they are read
+  as that spec's sections, and `backlog-check` rejects them on an item without
+  one ("touches: §N needs the item's spec:"). A finding that names no path or
+  section touches the `**Files:**` paths of the task it was found in; a
+  branch-review finding tied to no task touches the sections on the plan's
+  `**Spec:**` line when the item has `spec:`, else the plan file's own path;
 - `rule:` when one applies;
 - `state: <YYYY-MM-DD> — open`.
 
@@ -541,7 +583,8 @@ with `backlog-check` exit 0 after (3); on any other conflict,
 the plan names (golden hash, schema version, bindings, prompt caps) and
 regenerate generated files; (3) regenerate `.claude/backlog.md` with
 `backlog-check.mjs --root <worktree>` (write mode, exit 0), then commit the merge
-with the regenerated files and the index in it (the catch-up commit); (4) run the full check (under `builds: serialized`, in the lock form
+with the regenerated files and the index in it (the catch-up commit), with the
+message `Merge main <short sha> into step/<id>-<slug> (catch-up <k>)`; (4) run the full check (under `builds: serialized`, in the lock form
 of **Lanes.**) and write `catch-up-<k>-report.md` in the ledger, ending with a `## Summary` block.
 Then (5) spawn `reviewer` (marker `rev-catchup-<k>-<try>.done`) on the catch-up diff (the merge commit against the
 lane's previous tip), `sonnet` unless the catch-up diff touches economy or saboteur scope, then `opus`,
@@ -603,7 +646,7 @@ the old commit a minute after the merge, re-index.
 
 To the owner, briefly: what changed (commit range), the rulings and their cost
 if wrong, the minors deferred, and the ledger path.
-Ask the owner: "could you follow this step from the backlog view as it is now (its ledger page, summaries and rungs)?" Section 8 runs after the merge, so record the
+Ask the owner: "could you follow this step from the backlog view as it is now (its ladder, changes, safe line and history)?" Section 8 runs after the merge, so record the
 answer on `main`: set the `- owner:` line under the ledger's `## Measures` block, add the
 answer to this step's `## Evidence` line on the item, run
 `backlog-check.mjs --root <repo root>` (write mode), and commit the ledger, the item and

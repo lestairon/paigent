@@ -183,6 +183,21 @@ test("a branch fix wave's re-review passes the review file of the same task as -
   for (const t of ['w >= 1', 'task-<N>-review.md', 'same task', 'appends to', '--report']) assert.ok(sentence.includes(t), t)
 })
 
+test('a marker name this step has named is never reused, whether or not its file exists', () => {
+  assert.ok(spawnPara.includes('whether or not its file exists'), 'a marker whose file was never written still counts')
+  assert.ok(spawnPara.includes('above every one this step has named'), 'the next try is above every named one')
+})
+
+test('the --since time is kept in a variable and read from it on a re-run', () => {
+  assert.ok(spawnPara.includes('into a variable'), 'Date.now() into a variable')
+  assert.ok(spawnPara.includes('read from that variable'), 're-run reads that variable')
+})
+
+test('a resume sets --since 1 s past the whole-second mtime, and reading counts as printing', () => {
+  assert.ok(resumePara.includes('multiply by 1000 and add 1000'), 'mtime times 1000 plus 1000')
+  assert.ok(resumePara.includes('Reading counts as printing when the text comes back into your context'), 'reading is printing')
+})
+
 test('line 5 allows stat -c %Y, and the Resume paragraph reads a marker with it in whole seconds times 1000', () => {
   const line = skill.split('\n')[4]
   assert.ok(line.startsWith('allowed-tools:'))
