@@ -519,13 +519,24 @@ branch-review minor and any carried bullets have identical text after their
 `MINOR:`, `branch:`, `branch-fix-<n>:`, `task-<n>:` or `fix-<n>:` prefix; its
 `from:` is the first such ledger line. Carried bullets with identical text after
 those prefixes make one record the same way when no review minor matches them.
+Compare the text after the prefix with a leading list marker (`- ` or `* `) and
+a trailing ` — check: hard` or ` — check: soft` tag removed, so a minor written
+without a `MINOR:` line still matches its carried bullet.
 Every other minor and bullet gets its own record. Ids continue from the item's
 highest `D<n>` and are never reused. The fields are:
 
 - `from:` the review or ledger file, with `:<line>` after the closing backtick
   for a ledger line;
 - `touches:` the backticked paths and this spec's `§` sections the finding
-  concerns, at least one (`unknown` is for back-fill records only);
+  concerns, at least one (`unknown` is for back-fill records only). Paths are
+  repo-relative (`.claude/tools/lib/deferred-match.mjs`, never
+  `deferred-match.mjs`): a bare file name parses but never meets a plan's
+  `**Files:**`. Write `§` sections only when the item has `spec:`: they are read
+  as that spec's sections, and `backlog-check` rejects them on an item without
+  one ("touches: §N needs the item's spec:"). A finding that names no path or
+  section touches the `**Files:**` paths of the task it was found in; a
+  branch-review finding tied to no task touches the sections on the plan's
+  `**Spec:**` line when the item has `spec:`, else the plan file's own path;
 - `rule:` when one applies;
 - `state: <YYYY-MM-DD> — open`.
 

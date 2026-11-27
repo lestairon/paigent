@@ -89,6 +89,19 @@ test('the paragraph names the sources, the plan lines and the checker', () => {
   assert.match(para, /`unknown` is for back-fill records only/)
 })
 
+test('the touches rules say how to write paths and sections and what to fall back on', () => {
+  for (const s of [
+    'Paths are repo-relative',
+    'a bare file name parses but never meets',
+    'only when the item has `spec:`',
+    "needs the item's spec:",
+    'A finding that names no path or section touches the `**Files:**` paths of the task it was found in',
+    'a trailing ` — check: hard` or ` — check: soft` tag',
+  ]) {
+    assert.ok(para.includes(s), s)
+  }
+})
+
 test('close-out merges only identical findings, across the review and the carried prefixes', () => {
   for (const s of [
     'Close-out writes one record where a branch-review minor and any carried bullets have identical text after their `MINOR:`, `branch:`, `branch-fix-<n>:`, `task-<n>:` or `fix-<n>:` prefix; its `from:` is the first such ledger line',
