@@ -63,6 +63,7 @@ test('section 4 step 4 says the tokens cell is final context, not usage', () => 
   const sentence = skill.slice(from, skill.indexOf('\n\n', at))
   assert.ok(sentence.includes('final context'), sentence)
   assert.ok(sentence.includes('not usage'), sentence)
+  assert.ok(sentence.includes("where the tokens cell is the spawn's final context size"), sentence)
 })
 
 test('render prints unreadable cost rows on the summaries line', async () => {

@@ -44,7 +44,7 @@ missing), directly under its last line; keep every cost row inside the cost tabl
 every `Task N:` line where it is today, because a cost row placed after a later heading
 is not read as cost and a stray line inside the History block is counted unreadable:
 `- <YYYY-MM-DD> <HH:MM> <unit> <event>: <why> (<source file>)`, leaving out HH:MM when
-the time is unknown, the unit a task (`T3`), `plan rev <n>` or `branch`. The events: plan revision, fix
+the time is unknown, the unit a task (`T3`), `plan rev <r>` or `branch`. The events: plan revision, fix
 round, escalation (a model tier up), re-specify or split, prep discarded, catch-up,
 owner stop, report lost (section 4's spawn-and-wait paragraph); one line each, written when you act (no hook writes history). Commit each
 plan revision on its own, the plan file only, with a message saying why; the ledger
@@ -63,11 +63,16 @@ or `rev-catchup-` marker either. If one is there, act on it as **Spawn and wait.
 instead of spawning again. For any marker found this way or shown by the digest, pass
 spawn-wait as `--since` the mtime of the newest earlier marker for the
 same task or wave (a marker with the same `-T<n>-`, `-branch-`, `-measure-` or `-catchup-<k>-` stem and a lower try or
-wave number), or 0 when there is none: read an mtime with `stat -c %Y <marker>` (whole seconds) and
-multiply by 1000, which gives `--since` in whole epoch ms. Never print into your context a memory file, a directory listing
+wave number), or 0 when there is none: read an mtime with `stat -c %Y <marker>` (whole seconds),
+multiply by 1000 and add 1000, which gives `--since` in whole epoch ms no earlier than
+that marker's write (the whole seconds drop up to 999 ms, and spawn-wait reads a report
+as fresh only when its mtime is at or after `--since`). Never print into your context a memory file, a directory listing
 (that one listing excepted), a whole report or review, a diff, or a prompt template or skill
 section you have already read: keep such text in a script variable, fill a template inside
-the script, and return only a path, a count or the one line you need. Read a report or review
+the script, and return only a path, a count or the one line you need. Reading counts as printing when
+the text comes back into your context: a `Read` call, or a script that returns or logs
+the text; reading a file into a script variable and returning only a path, a count or
+one line does not. Read a report or review
 when a ruling, a concern or close-out needs it; agents keep their full context, so this limits
 only what you print. Side questions about measures go to another session.
 
@@ -339,7 +344,8 @@ For each task, in order:
    what it re-reads; `/step`'s allowed tools leave out `SendMessage`
    in any case.
 4. One commit per task. Record each spawn in the ledger's `progress.md` cost
-   table: `step | agent | model | tokens | duration`, the tokens the spawn's final context size as the
+   table: `step | agent | model | tokens | duration`,
+   where the tokens cell is the spawn's final context size as the
    harness reports it (not usage: cache reads and writes are not in it), the step cell `T<n>` for
    the task's first implementer and `T<n> <pass>` for its other passes
    (`T<n> review`, `T<n> fix 2`), the duration in whole seconds as `<n> s` (a
@@ -397,19 +403,21 @@ reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-spe
 cap stops the step. A block only the owner can clear still stops the step.
 
 **Amendment.** When a review of task N returns `approved` (after the hard
-checks) and its `amend` is not `none`, act before task N+1 starts: spawn
-`planner` (`opus`) with the plan path, the task numbers `amend` names, the
-review path and the digest, told to amend those tasks; run
-`validate-plan.mjs <plan> --root <worktree>` on the result (exit 1: back to the
-planner once; still failing, stop the step); commit the plan file on its own with
-a message saying which tasks and why; write the ruling on the item's `## Decisions`
+checks) and its `amend` is not `none`, act before task N+1 starts. First check the
+tasks `amend` names against the `Task K: complete` lines of `progress.md`: a task
+already complete is never amended, so if `amend` names one, write a History line
+saying so and stop for the owner, with no planner spawn. Otherwise spawn `planner`
+(`opus`) with the plan path, the task numbers `amend` names, the review path and the
+digest, told to amend those tasks; run `validate-plan.mjs <plan> --root <worktree>` on
+the result (exit 1: back to the planner once; still failing, stop the step); commit
+the plan file on its own with a message saying which tasks and why; write the ruling
+on the item's `## Decisions`
 `- <YYYY-MM-DD> — ruling — T<K> amended after T<n>'s summary; why: <reason>; cost if wrong: <cost>`
 and the History line
-`- <YYYY-MM-DD> <HH:MM> plan rev <n> plan revision: amended T<K> after T<n>'s summary (task-<n>-review.md)`.
-A waiting note for task N+1 becomes `discarded` (the plan was revised before it
-started). A task already complete is never amended: if `amend` names one, write
-a History line saying so and stop for the owner. Record the planner spawn in the
-cost table with step `T<n> amend`.
+`- <YYYY-MM-DD> <HH:MM> plan rev <r> plan revision: amended T<K> after T<n>'s summary (task-<n>-review.md)`
+(`<r>` the plan's revision number). A waiting note for task N+1 becomes `discarded`
+(the plan was revised before it started). Record the planner spawn in the cost table
+with step `T<n> amend`.
 
 **Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader). That summary stands alone: it restates the task's own end state in full, what the task's commits made the text or code do and what the fix changed, and never points at the block it replaces ("as in …"). The re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
 
@@ -440,10 +448,13 @@ stops (**At the cap.** does not apply), and the third round moves up a tier, as
 **Model, on every spawn.** says. Their report lost line has unit `branch`, and each
 spawn gets a cost row (`lanes measure`, `catch-up <k>`, `catch-up <k> review`,
 `catch-up <k> fix <try>`). Never
-name a marker that already exists under `<ledger>/.markers/`: a spawn whose name
-is taken (a re-spawn after `LOST`, a re-review after one) takes the next
-`<try>` or `<w>` that is not there yet. In the same script as the Agent call, take
-`Date.now()` before it, keep the Agent call's result in a variable, then await
+name a marker this step has already named, whether or not its file exists under
+`<ledger>/.markers/`: a spawn that never wrote its marker still used its name. A spawn
+whose name is taken (a re-spawn after `LOST`, a re-review after one) takes the next
+`<try>` or `<w>` above every one this step has named (the marker files there, and the
+tries in `## Attempts`, the cost rows and the History lines for that task or wave). In
+the same script as the Agent call, take `Date.now()` before it into a variable, keep
+the Agent call's result in a variable, then await
 `node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs --marker <path> --report <report or review path> --since <that time>`
 with `.nothrow()` and `.timeout(600000)`, so that exit 1 or 3 does not throw the
 Agent call's result away, and return only its line, plus that result when it is
@@ -454,8 +465,8 @@ when it names none. For a `rev-branch-<w>` spawn with w >= 1 the `--report` is t
 `task-<N>-review.md` of that same task, the file its re-review appends to (see **Fix waves.**). Act on that line with the return (the notification's or the
 hand-back's), whichever comes first; a notification for a spawn you have already
 acted on is not acted on again and needs no `Poll`. On exit 3 (still waiting),
-run spawn-wait again with the same `--since`, not `Poll`: that time is already in
-the first script's code. On exit 2 (usage error) the call is wrong: fix the call
+run spawn-wait again with the same `--since`, read from that variable, not `Poll`: that
+time is already in the first script's code. On exit 2 (usage error) the call is wrong: fix the call
 and run it again; it is not `LOST` and never gets a report lost line. On
 `exitCode` null (the shell moved it to the background) or a refused command, one
 `Poll`. On `LOST` (the marker came but the report or review file has no
