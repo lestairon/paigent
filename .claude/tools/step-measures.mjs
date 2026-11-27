@@ -205,7 +205,7 @@ function orchestratorLine(o) {
 function summariesLine(s) {
   const pct = s.stepTokens ? (100 * s.tokens / s.stepTokens).toFixed(1) + '%' : 'n/a'
   return '- summaries: ' + s.errors + ' errors (safe ' + s.safeErrors + '); ' + k(s.tokens) + 'k tok of ' + kn(s.stepTokens) +
-    ' step tokens (' + pct + '); cost rows unreadable ' + (s.costUnreadable ?? 0)
+    ' ledger tokens, final context not usage (' + pct + '); cost rows unreadable ' + (s.costUnreadable ?? 0)
 }
 
 export function render(rollup, ledger, win, mode, transcripts = 0, orchestrator = null, reads = null) {

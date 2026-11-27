@@ -118,6 +118,15 @@ test('reads: the read log line sits before the fixed last line', () => {
   assert.ok(!r.stdout.includes('CANARY-7f3a'))
 })
 
+test('summaries line labels the ledger token figure as final context, not usage', () => {
+  const r = run(...base, '--all', '--reads', R)
+  assert.equal(r.status, 0)
+  const line = r.stdout.split('\n').find((l) => l.startsWith('- summaries:'))
+  assert.ok(line, r.stdout)
+  assert.ok(line.includes('ledger tokens, final context not usage'), line)
+  assert.ok(!line.includes(' step tokens'), line)
+})
+
 test('reads: with --match only the kept sessions count', () => {
   const r = run(...base, '--match', '.worktrees/S99-demo', '--reads', R)
   assert.equal(r.status, 0)

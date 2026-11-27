@@ -1,7 +1,8 @@
 // Counts over a step ledger's progress file, review files and reports. Pure, never throws.
 // summaries: errors are the "- summary <key>:" list lines of reviews; tokens are the characters of
 // every "## Summary" block (heading and lines, joined by newlines) in all three, / 3.6, rounded once;
-// stepTokens sums the tokens cells of the cost tables in progress, null when there is none; prose lines
+// stepTokens sums the tokens cells of the cost tables in progress (each a spawn's final context size as the
+// harness reports it, not usage: cache reads are not in it), null when there is none; prose lines
 // (not starting with "|") inside a table are skipped, and a blank line, a "#" line or the Attempts header ends it.
 // costUnreadable is readLedger(progress).unreadable.cost: the T<n> cost rows the view could not sum.
 // history: counts over the "## History" lines of progress.

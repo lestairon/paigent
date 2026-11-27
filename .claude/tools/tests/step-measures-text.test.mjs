@@ -57,6 +57,14 @@ test('section 4 step 4 pins the duration form', () => {
   assert.ok(sentence.includes('cost rows unreadable'), sentence)
 })
 
+test('section 4 step 4 says the tokens cell is final context, not usage', () => {
+  const at = skill.indexOf('step | agent | model | tokens | duration')
+  const from = skill.lastIndexOf('\n4. ', at)
+  const sentence = skill.slice(from, skill.indexOf('\n\n', at))
+  assert.ok(sentence.includes('final context'), sentence)
+  assert.ok(sentence.includes('not usage'), sentence)
+})
+
 test('render prints unreadable cost rows on the summaries line', async () => {
   const { render } = await import('../step-measures.mjs')
   const progress = '| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n| T1 | a | m | 10 | 3 min |\n'

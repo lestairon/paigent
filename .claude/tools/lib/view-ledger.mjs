@@ -14,7 +14,8 @@ export { blockSections, readSummary, readAttempts, readHistory, lastHistory, rea
 // Cost: table rows after a "| step | agent | model | tokens | duration |" header, up to the next
 //   line starting with "#". Prose lines between rows and the separator row are skipped. A step cell
 //   T<n> alone or followed by a space and more text ("T1 review", "T1 fix 2") attributes the row to
-//   task n; other step cells ("T7,T9", "Task 1") are ignored. Tokens are a comma-grouped integer,
+//   task n; other step cells ("T7,T9", "Task 1") are ignored. Tokens are a comma-grouped integer (each spawn's final context size as the harness reports it, not
+//   usage: cache reads are not in it),
 //   seconds read at the start of the duration cell, then end of cell, whitespace or "(": "<n> s" or
 //   "<n>s" (integer or decimal, or comma-grouped "1,234 s"), or "<h>h<m>m<s>s", "<m>m<s>s", "<h>h<m>m",
 //   "<m>m", "<h>h" (integers, no spaces inside); any other duration is unreadable. Rows sum per task; a row whose tokens
