@@ -20,9 +20,19 @@ export { readSummary }
 //     "Task <n>: complete (…; <k> minor(s) deferred: <text>)" from after "deferred: " to the line's
 //     last ")" (task n).
 // Review (task-<n>-review.md or branch-review.md): the last "verdict: approved|changes_requested"
-//   line, in any case ("Verdict:" too), gives verdict, lowercased (else null); the last
-//   "full check:" line gives fullCheck: "EXIT=0" pass, another "EXIT=<n>" fail, anything else or
-//   no line "not run"; the last "pinned_values_unplanned:" line gives pinned: its value has a
+//   line, in any case ("Verdict:" too), gives verdict, lowercased (else null). fullCheck is one of
+//   pass, fail, not run, not recorded (S44 Task 2, S31-D19):
+//   - strict: when any line matches /^(?:[-*]\s+)?full check:/ (lowercase), the last such line
+//     decides: "EXIT=0" pass, another "EXIT=<n>" fail, a value starting "not run" (any case)
+//     not run, anything else not recorded;
+//   - loose, only with no strict line: a mention is a line matching
+//     /^\s*(?:[-*]\s+|#{1,6}\s+)?(?:\*\*)?full[ _]check\b/i, and the last mention decides. A
+//     heading mention's scope is its line and the lines after it up to the next heading of any
+//     level; any other mention's scope is its own line. Its exit codes are the matches of
+//     /\bexit(?:\s+code)?\s*[=:]?\s*(\d+)\b/gi in the scope ("exit 0", "EXIT=0", "exit code 0";
+//     not "exitCode 1"): any non-zero fail, all 0 pass, none not recorded;
+//   - no strict line and no mention: not run.
+//   The last "pinned_values_unplanned:" line gives pinned: its value has a
 //   trailing "— check: x" removed; an empty value is "none" when the next non-blank line is
 //   neither a bullet nor indented (or there is none), and null when a bulleted or indented list
 //   follows; otherwise a leading "- " is dropped and the value is cut at the first sentence end
@@ -137,6 +147,9 @@ export function carriedMinors(progressText) {
 
 const VERDICT = /^(?:[-*]\s+)?verdict:\s*(approved|changes_requested)\b/i
 const FULL_CHECK = /^(?:[-*]\s+)?full check:\s*(.*)$/
+const LOOSE_CHECK = /^\s*(?:[-*]\s+|(#{1,6})\s+)?(?:\*\*)?full[ _]check\b/i
+const HEADING = /^\s*#{1,6}\s/
+const EXIT_CODE = /\bexit(?:\s+code)?\s*[=:]?\s*(\d+)\b/gi
 const PINNED = /^(?:[-*]\s+)?pinned_values_unplanned:(.*)$/
 const PINNED_NONE = ['empty', 'none', '[]']
 const CHECK = /\s*—\s*check:\s*(hard|soft)\s*$/
@@ -199,6 +212,34 @@ function finding(body, heading) {
   return { severity, text: text.trim(), check }
 }
 
+function strictCheck(value) {
+  const e = /^EXIT=(\d+)\b/.exec(value)
+  if (e) return e[1] === '0' ? 'pass' : 'fail'
+  return /^not run/i.test(value) ? 'not run' : 'not recorded'
+}
+
+function looseCheck(lines) {
+  let last = -1
+  let heading = false
+  lines.forEach((line, i) => {
+    const m = LOOSE_CHECK.exec(line)
+    if (m) {
+      last = i
+      heading = m[1] !== undefined
+    }
+  })
+  if (last < 0) return 'not run'
+  let scope = [lines[last]]
+  if (heading) {
+    const rest = lines.slice(last + 1)
+    const end = rest.findIndex((l) => HEADING.test(l))
+    scope = scope.concat(end < 0 ? rest : rest.slice(0, end))
+  }
+  const codes = [...scope.join('\n').matchAll(EXIT_CODE)].map((c) => Number(c[1]))
+  if (codes.length === 0) return 'not recorded'
+  return codes.some((c) => c !== 0) ? 'fail' : 'pass'
+}
+
 export function readReview(text) {
   return safe(() => {
     const out = emptyReview()
@@ -212,10 +253,7 @@ export function readReview(text) {
       const p = PINNED.exec(line)
       if (p) out.pinned = pinnedValue(p[1], all.slice(i + 1).find((l) => l.trim() !== ''))
     })
-    if (check !== null) {
-      const e = /^EXIT=(\d+)\b/.exec(check)
-      if (e) out.fullCheck = e[1] === '0' ? 'pass' : 'fail'
-    }
+    out.fullCheck = check !== null ? strictCheck(check) : looseCheck(all)
     const block = lastFindingsBlock(all)
     if (block === null) return out
     let heading = null

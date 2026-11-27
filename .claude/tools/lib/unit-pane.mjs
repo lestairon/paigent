@@ -10,8 +10,9 @@
 //   parent's own rung, and counts, live and notRecorded are rollUp's. A proposed part gives
 //   { rungs: [], current: 'proposed', counts: null }; an outline task gives null.
 //
-// Safe? (safeOf): hard is the review's fullCheck ('not run' without a review); findings counts the
-//   findings by severity (critical, important, minor; a null severity is unrated), taken from the
+// Safe? (safeOf): hard is the review's fullCheck, one of 'pass', 'fail', 'not run' or
+//   'not recorded' (a mention the review reader cannot read), and 'not run' without a review or
+//   for any other value; findings counts the findings by severity (critical, important, minor; a null severity is unrated), taken from the
 //   findings argument when it is a list, else from the review; findings is null when there is no
 //   review, or when the review has read: false and yields none; a read: false review that yields
 //   some keeps the counts and the result gains unread: true. worldFiles is the number of changed
@@ -121,7 +122,7 @@ export function safeOf(arg) {
       out.worldFiles = changed.files.filter((f) => isObj(f) && typeof f.path === 'string' && f.path.startsWith('crates/')).length
     }
     if (rev === null) return out
-    out.hard = rev.fullCheck === 'pass' || rev.fullCheck === 'fail' || rev.fullCheck === 'not run' ? rev.fullCheck : 'not run'
+    out.hard = ['pass', 'fail', 'not run', 'not recorded'].includes(rev.fullCheck) ? rev.fullCheck : 'not run'
     out.pinned = rev.pinned === null || rev.pinned === undefined ? 'not recorded' : rev.pinned
     const list = Array.isArray(findings) ? findings : Array.isArray(rev.findings) ? rev.findings : []
     if (rev.read === false) {
