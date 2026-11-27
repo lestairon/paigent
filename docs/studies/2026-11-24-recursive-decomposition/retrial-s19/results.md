@@ -1,5 +1,7 @@
 # Re-run results: S19 overview (S31 §10.1)
 
+Re-run 2 (S44, 2026-11-27): see [results-2.md](results-2.md).
+
 Date: 2026-11-26. Design: study.md §5 and the S31 spec §10.1. Step: S19 (batching and cache health), re-run on main's tip 4c0e032 with the S31 pane. Judge: the reviewer of S31 Task 11. The marks were fixed before any data.
 
 The judge's review is `.superpowers/sdd/2026-11-26-unit-pane-and-deferred-view/task-11-review.md`. It is an uncommitted ledger file (the ledger directory is not committed on this branch), so this file carries the marks it rests on.
