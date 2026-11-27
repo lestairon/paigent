@@ -1,7 +1,8 @@
 // Counts over a step ledger's progress file, review files and reports. Pure, never throws.
 // summaries: errors are the "- summary <key>:" list lines of reviews; tokens are the characters of
 // every "## Summary" block (heading and lines, joined by newlines) in all three, / 3.6, rounded once;
-// stepTokens sums the tokens cells of the cost tables in progress, null when there is none.
+// stepTokens sums the tokens cells of the cost tables in progress, null when there is none; prose lines
+// (not starting with "|") inside a table are skipped, and a blank line, a "#" line or the Attempts header ends it.
 // history: counts over the "## History" lines of progress.
 import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER, COST_HEADER } from './ledger-blocks.mjs'
 
@@ -70,8 +71,12 @@ function stepTokensOf(progress) {
       inTable = true
       continue
     }
-    if (!line.startsWith('|')) inTable = false
     if (!inTable) continue
+    if (line.trim() === '' || line.startsWith('#') || ATTEMPTS_HEADER.test(line)) {
+      inTable = false
+      continue
+    }
+    if (!line.startsWith('|')) continue
     const cell = (line.split('|')[4] ?? '').trim().replaceAll(',', '')
     if (/^\d+$/.test(cell)) total += Number(cell)
   }
