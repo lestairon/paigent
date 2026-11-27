@@ -52,3 +52,54 @@ test('HTML still goes in only through the two setRendered calls', () => {
   assert.equal(js.split('setRendered(').length - 1 - 1, 2)
   assert.equal(js.split('innerHTML').length - 1, 1)
 })
+
+// S44 Task 6 (S20-D5, S20-D6): Changed shows its totals with the list collapsed; History is a
+// plain dated list with long lines cut. The pane data (paneRows, paneText) keeps every line.
+const unitJs = () => js.slice(js.indexOf('function unitLineEl('), js.indexOf('function renderPane('))
+const renderUnitJs = () => {
+  const at = js.indexOf('function renderUnit(')
+  return at < 0 ? '' : js.slice(at, js.indexOf('\n}\n', at))
+}
+
+test('renderUnit special-cases the changed and history rows', () => {
+  const ru = renderUnitJs()
+  assert.ok(ru.length > 0, 'renderUnit')
+  assert.match(ru, /row\.row === 'changed'/)
+  assert.match(ru, /row\.row === 'history'/)
+})
+
+test('the Changed list after its totals line goes in one details counted in files or commits', () => {
+  const u = unitJs()
+  const at = u.indexOf('function changedEls(')
+  assert.ok(at >= 0, 'changedEls')
+  const ch = u.slice(at, u.indexOf('\n}\n', at))
+  assert.match(ch, /el\('details'/)
+  assert.match(ch, /el\('summary'/)
+  assert.ok(ch.includes("' commits'") && ch.includes("' files'"), 'counted in commits or files')
+  assert.match(ch, /slice\(1\)/, 'the lines after the totals')
+})
+
+test('History lines are li items with a muted date, long text cut at 140 with the full text in title', () => {
+  const u = unitJs()
+  assert.match(u, /HISTORY_CUT = 140\b/)
+  const at = u.indexOf('function historyListEl(')
+  assert.ok(at >= 0, 'historyListEl')
+  const hi = u.slice(at, u.indexOf('\n}\n', at))
+  assert.match(hi, /el\('ul'/)
+  assert.match(hi, /el\('li'/)
+  assert.match(hi, /\.title = /)
+  assert.match(hi, /muted/)
+  assert.ok(u.includes("'…'"), 'a cut text ends in an ellipsis')
+  assert.ok(u.includes("lastIndexOf(' ', HISTORY_CUT)"), 'cut at the last space before 140')
+  assert.match(hi, /openFile\(l\.link\.root, l\.link\.path, ''\)/, 'the open button')
+  assert.ok(!hi.includes("el('button', cls, l.text)"), 'not a boxed button per line')
+})
+
+test('a link line still opens with openFile(root, path, empty)', () => {
+  assert.match(js, /openFile\(l\.link\.root, l\.link\.path, ''\)/)
+})
+
+test('the history list and its open button have rules', () => {
+  assert.ok(rule('.unit-history').length > 0, '.unit-history')
+  assert.ok(rule('button.unit-open').length > 0, 'button.unit-open')
+})

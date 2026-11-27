@@ -185,14 +185,62 @@ function unitLineEl(l) {
   return el('div', cls, l.text)
 }
 
-function renderUnit(unit) {
+// Changed (S20-D5): the totals line as text; every further line collapsed under one details
+// whose summary counts them, files for a step or commits for a task. A commit line keeps
+// its own nested details of files (unitLineEl).
+function changedEls(lines, kind) {
+  const out = [unitLineEl(lines[0])]
+  const rest = lines.slice(1)
+  if (rest.length === 0) return out
+  const details = el('details', 'unit-more')
+  details.appendChild(el('summary', null, rest.length + (kind === 'task' ? ' commits' : ' files')))
+  for (const l of rest) details.appendChild(unitLineEl(l))
+  out.push(details)
+  return out
+}
+
+// History (S20-D6): a plain list; the date (and time) muted, then the text, a text longer
+// than HISTORY_CUT cut at its last space before it with the whole line in title; a line
+// with a link ends in a small open button. paneText keeps every line whole.
+const HISTORY_CUT = 140
+const HISTORY_DATE = /^(undated|\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?) /
+function cutText(t) {
+  if (t.length <= HISTORY_CUT) return t
+  const at = t.lastIndexOf(' ', HISTORY_CUT)
+  return t.slice(0, at > 0 ? at : HISTORY_CUT) + '…'
+}
+
+function historyListEl(lines) {
+  const ul = el('ul', 'unit-history')
+  for (const l of lines) {
+    const full = String(l.text ?? '')
+    const m = HISTORY_DATE.exec(full)
+    const text = m ? full.slice(m[0].length) : full
+    const shown = cutText(text)
+    const li = el('li', l.muted ? 'muted' : null)
+    if (shown !== text) li.title = full
+    if (m) li.appendChild(el('span', 'unit-date muted', m[1]))
+    li.appendChild(el('span', 'unit-text', shown))
+    if (l.link && typeof l.link.path === 'string') {
+      const btn = el('button', 'unit-open', 'open')
+      btn.addEventListener('click', () => openFile(l.link.root, l.link.path, ''))
+      li.appendChild(btn)
+    }
+    ul.appendChild(li)
+  }
+  return ul
+}
+
+function renderUnit(unit, kind) {
   const box = el('div', 'unit')
   for (const row of unit.rows || []) {
     const lines = row.lines || []
     if (lines.length === 0) continue
     const sec = el('section', 'unit-row unit-' + row.row)
     sec.appendChild(el('h4', 'unit-label', row.label))
-    for (const l of lines) sec.appendChild(unitLineEl(l))
+    if (row.row === 'changed') for (const e of changedEls(lines, kind)) sec.appendChild(e)
+    else if (row.row === 'history') sec.appendChild(historyListEl(lines))
+    else for (const l of lines) sec.appendChild(unitLineEl(l))
     box.appendChild(sec)
   }
   return box
@@ -372,7 +420,7 @@ function renderPane(pane) {
   paneEl.replaceChildren()
   currentFile = pane.file
   currentRoot = pane.root
-  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit))
+  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit, pane.kind))
   if (pane.rules) {
     if (pane.id !== rulesTabNode) {
       rulesTabNode = pane.id

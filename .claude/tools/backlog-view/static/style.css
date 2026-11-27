@@ -54,6 +54,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.unit-line { display: block; text-align: left; margin: var(--s1) 0; }
 details.unit-line summary { cursor: pointer; }
 .unit-files { margin: var(--s1) 0 var(--s1) var(--s4); padding: 0; list-style: none; color: #aab0b9; }
+/* Changed (S20-D5): the list behind one summary; History (S20-D6): a plain dated list. */
+details.unit-more { margin: var(--s1) 0; }
+details.unit-more > summary { cursor: pointer; color: var(--muted); }
+.unit-history { margin: 0; padding: 0; list-style: none; }
+.unit-history li { margin: var(--s1) 0; }
+.unit-date { margin-right: var(--s3); }
+button.unit-open { margin: 0 0 0 var(--s3); padding: 0 var(--s2); font-size: var(--label); color: var(--muted); }
 .rules-tabs { margin: 0 0 var(--s3); }
 .rules-tab { margin: 0 var(--s2) 0 0; }
 .rules-tab.active { background: #26324a; border-color: #4c9be8; }
