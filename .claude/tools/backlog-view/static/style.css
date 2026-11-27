@@ -100,3 +100,9 @@ button.link-path:disabled { color: var(--muted); }
 .body pre { max-width: 100%; overflow-x: auto; line-height: 1.4; font-size: 12px; }
 .body pre, .body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .file h3 { margin: 0 0 var(--s3); }
+
+/* The back control and the visited views (S20-D7): a bar kept at the top of the pane. */
+.nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2);
+  margin: 0 0 var(--s3); padding: var(--s2) 0; background: #14161a; border-bottom: 1px solid var(--rule); }
+.nav button { margin: 0; padding: 0 var(--s2); font-size: var(--label); }
+.nav button.current { border-color: #4c9be8; color: #9fb4d4; }

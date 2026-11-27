@@ -74,8 +74,9 @@ async function poll() {
 }
 
 function refreshPane() {
-  if (shownFile) openFile(shownFile.root, shownFile.path, shownFile.from)
-  else if (selectedId !== null) select(selectedId)
+  if (current) showView(current, { push: false })
+  else if (shownFile) openFile(shownFile.root, shownFile.path, shownFile.from, { push: false })
+  else if (selectedId !== null) select(selectedId, { push: false })
 }
 
 function seedExpansion(node) {
@@ -146,7 +147,118 @@ function markSelected() {
   }
 }
 
-async function select(id) {
+// Visited views (S20-D7): a view is { type: 'node', id } or { type: 'file', root, path, from }.
+// Each select or openFile the user starts pushes it (unless it is the one shown) onto the
+// visited list and, through history.pushState, the URL hash, so the browser's back and
+// forward work; popstate, polling and the load from a hash show a view without pushing.
+const VISITED_MAX = 8
+const BACK = String.fromCharCode(0x2190) + ' back'
+let visited = []
+let current = null
+
+function viewHash(v) {
+  if (v.type === 'node') return '#node=' + encodeURIComponent(v.id)
+  return '#file=' + encodeURIComponent(v.root) + ':' + encodeURIComponent(v.path)
+}
+
+function parseHash(hash) {
+  const s = String(hash || '')
+  try {
+    if (s.startsWith('#node=')) {
+      const id = decodeURIComponent(s.slice('#node='.length))
+      return id ? { type: 'node', id } : null
+    }
+    if (s.startsWith('#file=')) {
+      const rest = s.slice('#file='.length)
+      const at = rest.indexOf(':')
+      if (at <= 0) return null
+      const path = decodeURIComponent(rest.slice(at + 1))
+      return path ? { type: 'file', root: decodeURIComponent(rest.slice(0, at)), path, from: '' } : null
+    }
+  } catch (e) {
+    return null
+  }
+  return null
+}
+
+// The position of the shown entry among this page's history entries (0: nothing before it).
+function navAt() {
+  const s = history.state
+  return s && typeof s.at === 'number' ? s.at : 0
+}
+
+function rememberView(v) {
+  visited.push(v)
+  if (visited.length > VISITED_MAX) visited = visited.slice(-VISITED_MAX)
+}
+
+function pushView(v) {
+  if (current && viewHash(current) === viewHash(v)) return
+  if (current) history.pushState({ view: v, at: navAt() + 1 }, '', viewHash(v))
+  else history.replaceState({ view: v, at: 0 }, '', viewHash(v))
+  current = v
+  rememberView(v)
+}
+
+// A file opened through a relative link: the server's resolved path replaces the requested
+// one in the shown view, its visited entry and the hash, so the hash reopens it with no from.
+function settleFile(root, asked, resolved) {
+  if (!current || current.type !== 'file' || current.root !== root || current.path !== asked) return
+  if (typeof resolved !== 'string' || resolved === asked) return
+  const v = { type: 'file', root, path: resolved, from: '' }
+  if (visited.length && visited[visited.length - 1] === current) visited[visited.length - 1] = v
+  current = v
+  history.replaceState({ view: v, at: navAt() }, '', viewHash(v))
+}
+
+function showView(v, opts) {
+  if (v.type === 'node') select(v.id, opts)
+  else openFile(v.root, v.path, v.from || '', opts)
+}
+
+function viewLabel(v) {
+  return v.type === 'node' ? v.id : v.path.split('/').pop()
+}
+
+function navBarEl() {
+  const bar = el('div', 'nav')
+  const back = el('button', 'nav-back', BACK)
+  back.disabled = !(current && navAt() > 0)
+  back.addEventListener('click', () => history.back())
+  bar.appendChild(back)
+  const shown = current ? viewHash(current) : null
+  for (const v of visited) {
+    const btn = el('button', 'nav-view' + (viewHash(v) === shown ? ' current' : ''), viewLabel(v))
+    btn.title = v.type === 'node' ? v.id : v.root + ':' + v.path
+    btn.addEventListener('click', () => showView(v, {}))
+    bar.appendChild(btn)
+  }
+  return bar
+}
+
+function onPopState(ev) {
+  const s = ev.state
+  const v = s && s.view ? s.view : parseHash(location.hash)
+  if (!v) return
+  current = v
+  showView(v, { push: false })
+}
+
+window.addEventListener('popstate', onPopState)
+
+// On load: the history entry's view (a reload keeps it), else the view the hash names.
+function openFromLocation() {
+  const s = history.state
+  const v = s && s.view ? s.view : parseHash(location.hash)
+  if (!v) return
+  if (!(s && s.view)) history.replaceState({ view: v, at: 0 }, '', viewHash(v))
+  current = v
+  rememberView(v)
+  showView(v, { push: false })
+}
+
+async function select(id, opts = {}) {
+  if (opts.push !== false) pushView({ type: 'node', id })
   if (id !== selectedId) shownFile = null
   selectedId = id
   const seq = ++requestSeq
@@ -160,7 +272,7 @@ async function select(id) {
     renderPane(data)
   } catch (e) {
     if (seq !== requestSeq) return
-    paneEl.replaceChildren(el('p', 'note', String(e.message || e)))
+    paneEl.replaceChildren(navBarEl(), el('p', 'note', String(e.message || e)))
   }
 }
 
@@ -417,7 +529,7 @@ function groupPaneEl(g) {
 // end of the rules pane code
 
 function renderPane(pane) {
-  paneEl.replaceChildren()
+  paneEl.replaceChildren(navBarEl())
   currentFile = pane.file
   currentRoot = pane.root
   if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit, pane.kind))
@@ -478,7 +590,8 @@ function wireLinks(container) {
   }
 }
 
-async function openFile(root, path, from) {
+async function openFile(root, path, from, opts = {}) {
+  if (opts.push !== false) pushView({ type: 'file', root, path, from })
   const seq = ++requestSeq
   const view = el('div', 'file')
   view.appendChild(el('h3', null, path))
@@ -493,6 +606,7 @@ async function openFile(root, path, from) {
       currentFile = path
       currentRoot = root
       shownFile = { root, path, from }
+      settleFile(root, path, data.path)
       const body = el('div', 'body')
       setRendered(body, data.html || '')
       wireLinks(body)
@@ -503,8 +617,9 @@ async function openFile(root, path, from) {
     view.appendChild(el('p', 'note', 'server unreachable'))
   }
   if (seq !== requestSeq) return
-  paneEl.replaceChildren(view)
+  paneEl.replaceChildren(navBarEl(), view)
 }
 
+openFromLocation()
 poll()
 setInterval(poll, POLL_MS)

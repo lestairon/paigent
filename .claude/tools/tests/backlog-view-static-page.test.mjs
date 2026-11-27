@@ -103,3 +103,59 @@ test('the history list and its open button have rules', () => {
   assert.ok(rule('.unit-history').length > 0, '.unit-history')
   assert.ok(rule('button.unit-open').length > 0, 'button.unit-open')
 })
+
+// S44 Task 7 (S20-D7): a back control and the visited views, with browser back through the URL hash.
+const fnJs = (sig) => {
+  const at = js.indexOf(sig)
+  return at < 0 ? '' : js.slice(at, js.indexOf('\n}\n', at))
+}
+const navJs = () => {
+  const at = js.indexOf('// Visited views (S20-D7)')
+  return at < 0 ? '' : js.slice(at, js.indexOf('async function select(', at))
+}
+
+test('a view goes to the URL hash with pushState, and a popstate listener shows it', () => {
+  const nav = navJs()
+  assert.ok(nav.length > 0, 'the visited-views block')
+  assert.match(nav, /history\.pushState\(/)
+  assert.match(nav, /addEventListener\('popstate'/)
+  assert.ok(nav.includes("'#node='") && nav.includes("'#file='"), 'the two hash forms')
+  assert.match(fnJs('function onPopState('), /push: false/, 'popstate shows without pushing')
+})
+
+test('the bar at the top of the pane has a back button and the visited views as buttons', () => {
+  const bar = fnJs('function navBarEl(')
+  assert.ok(bar.length > 0, 'navBarEl')
+  assert.match(bar, /el\('button', 'nav-back'/)
+  assert.ok(bar.includes('back'), 'the back label')
+  assert.match(bar, /\.disabled = /)
+  assert.ok(bar.includes('history.back()'), 'back goes through the browser history')
+  assert.match(bar, /for \(const v of visited\)/)
+  assert.match(fnJs('function renderPane('), /paneEl\.replaceChildren\(navBarEl\(\)\)/)
+  assert.match(fnJs('async function openFile('), /paneEl\.replaceChildren\(navBarEl\(\), view\)/)
+  assert.match(fnJs('async function select('), /paneEl\.replaceChildren\(navBarEl\(\), /)
+  assert.ok(rule('.nav').length > 0, '.nav rule')
+})
+
+test('select and openFile take one optional push flag; refreshPane passes push: false', () => {
+  assert.match(js, /async function select\(id, opts = \{\}\)/)
+  assert.match(js, /async function openFile\(root, path, from, opts = \{\}\)/)
+  assert.match(fnJs('async function select('), /opts\.push !== false/)
+  assert.match(fnJs('async function openFile('), /opts\.push !== false/)
+  assert.match(fnJs('function refreshPane('), /push: false/)
+})
+
+test('the visited list is capped at 8', () => {
+  const nav = navJs()
+  assert.match(nav, /VISITED_MAX = 8\b/)
+  assert.match(nav, /slice\(-VISITED_MAX\)/)
+})
+
+test('a hash in the URL opens its view on load, and the nav code inserts no HTML', () => {
+  const nav = navJs()
+  assert.ok(nav.includes('location.hash'), 'reads the hash')
+  assert.match(js, /openFromLocation\(\)\s*\npoll\(\)/, 'before the first poll')
+  assert.ok(!nav.includes('innerHTML') && !nav.includes('setRendered'), 'labels through el()')
+  assert.equal(js.split('setRendered(').length - 1 - 1, 2)
+  assert.equal(js.split('innerHTML').length - 1, 1)
+})
