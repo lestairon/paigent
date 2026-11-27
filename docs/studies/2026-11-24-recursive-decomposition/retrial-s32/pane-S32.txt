@@ -1,0 +1,571 @@
+Dump of the ten S32 panes with --show-summary at worktree commit c4f8f68; it reads S32's committed ledger unchanged.
+
+## S32
+
+S32 · 74.6
+  Orchestrator cost and review gaps
+  why: Measure the orchestrator (wait-only turns, returns, printed tokens, advisor calls with their context, context at close, unattributed growth), per-type actions per turn, summary errors and summary cost; cut the orchestrator's wait-only turns with a spawn-and-wait helper that handles both report shapes; make a task review's `found:` gap in its own deliverable a finding and have the branch review judge every task's reviewed `found:` and `open:` lines; give the branch-review prompt `full_check`, `fault` and `summary`; add a short resume digest and print hygiene; and stop the section 8 question naming a unit pane that is not built.
+summary
+  did: /step now measures its own orchestrator beside the subagents (wait-only turns, returns, printed tokens, advisor calls and context, growth) with summary errors, summary cost and History counts and an S25 baseline; every implementer and reviewer spawn names a marker the agent writes last and the orchestrator awaits spawn-wait in the same script as the Agent call; a found: gap in a task's own deliverable is a finding; the branch review judges every task's found: and open: lines and returns the full contract; a resume digest and print hygiene exist; section 8 asks about the backlog view as built.
+  found: S25's study figures reproduce only in part (wait-only 10 against 14, returns 14 against 15, advisor calls 6 against 5, unattributed growth 115k against 135k) and s25-baseline.md gives each gap a cause; an advisor turn's top-level usage sums its passes and read about twice the real context; the branch review found --since had no source on a re-run or a resume.
+  differs: the plan went through three revisions (per-session windows; the counted predecessor of a resumed chain; a turn's own last pass, and the turns-per-return trigger) and one branch fix wave in two commits; the step-window start is shared by all selected files; the unique-marker rule and the stat entry on line 5 go beyond the brief.
+  ~ open: returns miss a notification that arrives as a user entry and advisor calls count a block that never ran (an orchestrator ruling is wanted); the D2 trigger compares each step's whole figure with S25's; the carried minors wait as deferred records; S31 reconciles the spec's pane text. (overridden by the findings below)
+  ~ safe: no economy code and no saboteur scope; no pinned value changed beyond the two the plan names (the old "not recorded yet" line, the section 8 question); nothing under ~/.claude, settings.json or hooks touched. (overridden by the findings below)
+  decision 2026-11-25: owner — on following a step from its unit pane: "my yes was it was readable, not that it was fully implemented, so yes, the question wording needs fixing"
+  decision 2026-11-25: ruling — the orchestrator measures take each session with its own window and combine them by summing, growth and unattributed included (plan rev 1, T1 fix round); why: one shared window over disjoint sessions gives negative unattributed growth, and clipping outside the lib loses a re-write; cost if wrong: two descriptive figures that no reversal trigger reads
+  decision 2026-11-25: ruling — over a resumed chain a later session's growth starts at the predecessor an earlier session counted, entries are ordered by the lib, and a session with no new turn with usage makes growth null (plan rev 2, T1 fix round 2); why: the jump between sessions was dropped while its items were subtracted; cost if wrong: two descriptive figures that no reversal trigger reads
+  decision 2026-11-25: ruling — a turn with several passes (an advisor call) takes its context from the last pass that is its own message, fixed in the T3 fix round (plan rev 3); why: summed passes read about twice the real context (up to 495k against 248k on S25); cost if wrong: advisor context size and context growth misread
+  decision 2026-11-25: ruling — the D2 turns-per-return trigger compares each step's whole-step figure with S25's whole-step baseline, not with the study's 2.0 and 2.5 (plan rev 3); why: those are for a task-loop sub-window and S25's whole step already reads 4.93; cost if wrong: a person reading the trigger judges a different comparison
+  decision 2026-11-25: ruling — spawn-wait's --since: a re-run after exit 3 keeps the first call's value, and a session that resumes and finds a marker passes the mtime of the newest earlier marker for the same task or wave, or 0 when there is none (branch fix wave 1); why: a later --since reads a report already written as LOST, which writes a false `report lost` line and pays a re-spawn; cost if wrong: a stale report accepted for a spawn whose agent wrote nothing, caught by the reviewer reading the report
+  decision 2026-11-25: ruling — the plan's dated planner rulings (plan whole; the note for task N+1 stays in S28; markers written by the agent and named by the orchestrator; a bounded wait in a shell command; a lost report read from the ledger; the branch reviewer reads each task's reviewed summary; descriptive measures; the section 8 wording; what is left to S27, S31, S28) stand: [plan](docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md) `## Owner decisions`; no entry was OPEN
+  important: The `--since` of a spawn-wait call has no source outside the first call. The rule in `.claude/skills/step/SKILL.md` section 4 **Spawn and wait.** says to take `Date.now()` before the Agent call. Two later paths call spawn-wait again and do not say which `--since` to pass: "On exit 3 (still waiting), run spawn-wait again", and the **Resume and printing.** paragraph, which tells a resuming session to act on a found `rev-branch-<w>`/`impl-branch-<w>` marker "as the spawn-and-wait paragraph says". The resume digest (Task 7) also lists the markers of unfinished tasks for the same purpose. A new session never saw the spawn, so it can only pass a later time. `spawn-wait.mjs` marks a report fresh only when its mtime is at or after `--since`. A report written before that time therefore reads `LOST`, and the text then writes a `report lost` History line and spawns a fresh agent. That costs about 100k tokens, and it fires the D2 reversal trigger "a report is lost" (`- history:` reports lost above 0) when no report was lost. Fix: say that a re-run keeps the first call's `--since`. For a resume, name a source that needs no memory of the spawn. One option is the mtime of the newest earlier marker of the same unit (the previous try's or wave's), or 0 when there is none. Another is to have the orchestrator write the spawn time where step-resume can show it. The plan never defines `--since` for a resume, although Task 7 lists markers for one, so fault is `input`.
+  minor: `SKILL.md` section 4 says to await spawn-wait "with `.timeout(600000)`" but not with `.nothrow()`. Under the REPL harness, `$` throws a ShellError on exit 1 (`LOST`) and exit 3 (`WAITING`). The line and exit code survive on the error (`stdout`, `exitCode`), so the actions in the text can still be taken. Two things are lost, though. First, "return only its line, plus the Agent call's result" is replaced by a thrown error. Second, in the hand-back shape the Agent result (A2: possibly the only full copy of the return) is not returned unless the script held it in a variable. The plan's Task 5 text dictated this wording. Add `.nothrow()` in the same fix wave.
+  minor: `SKILL.md` section 4 has no action for spawn-wait exit 2 (usage error), for example a missing `--since`. One clause is enough: fix the call and re-run; it is not `LOST`.
+  minor: `SKILL.md` section 4 passes one `--report`. A branch fix wave's implementer (`impl-branch-<w>`) and its re-review (`rev-branch-<w>`, w ≥ 1) append to several `task-<N>-report.md`/`task-<N>-review.md` files (section 4 **Fix waves.**), and the text does not say which one to pass. Name one, for example the last task the wave corrects. Any file the wave writes passes the mtime check; one it does not write reads `LOST`.
+  minor: Unstated harness assumptions in section 4. The text relies on A4 (a 1-hour orchestrator cache, so a wait of up to 560 s inside a script does not cool it). It also relies on A1 for the cost claim (a notification grouped with the script's result), though not for correctness: "whichever comes first" holds either way. The text states A2 (`async_launched`) and A3 (a refused command means one `Poll`). The plan records A1 to A4 in Context, so this is wording, not a defect. Also unstated: in the hand-back shape the Agent call itself blocks the same script for the agent's whole run. That was already true before this step.
+  minor: In the plan's Review Focus, the D2 trigger quotes "S25: about 14 of 15" for wait-only turns per return. That is the study's definition. On this tool's definition the baseline is 10 of 14 = 0.71 (`s25-baseline.md`, "Reversal baselines"). The baseline says so. The item's rulings record only the turns-per-return comparison (4.93), so when close-out writes the evidence, name 0.71 as the comparator for wait-only turns per return.
+  minor (carried): MINOR: untested definition clauses in `.claude/tools/lib/orchestrator-measures.mjs`: the synthetic-model exclusion, owner text parts and the tool_result exclusion, compaction times reaching rewrites(), usage taken from a turn's last entry, ctxMin differing from ctxMax
+  minor (carried): MINOR: `.claude/tools/lib/orchestrator-measures.mjs` turns carry serverTool and ownChars beyond the plan's interface
+  minor (carried): MINOR: entries tied on first and last in-window turn keep the passed order, against the Interfaces' "does not depend on the order passed" (`.claude/tools/lib/orchestrator-measures.mjs`)
+  minor (carried): MINOR: after a counted predecessor, a compaction or items between it and the entry's window start are neither flagged nor subtracted; reached only if two files of one chain get different window starts (`.claude/tools/lib/orchestrator-measures.mjs`)
+  minor (carried): MINOR: the returns definition misses a notification that arrives as a `user` entry (counted as owner text; 1 of 15 on S25), and advisor calls count a block that never ran (6 against the study's 5); both are in `s25-baseline.md` and wait for a ruling (`.claude/tools/lib/orchestrator-measures.mjs`)
+  minor (carried): MINOR: `.claude/tools/spawn-wait.mjs` treats a marker as present by name and existence only, so a reused marker name ends a wait at once (Task 5 names a fresh marker per spawn)
+  minor (carried): MINOR: `.claude/tools/lib/spawn-wait.mjs` gives an empty first word for a marker read while still empty
+  minor (carried): MINOR: `.claude/tools/tests/step-orchestrator-text.test.mjs` copies `fill` from step-unit-text.test.mjs instead of importing it
+  minor (carried): MINOR: no test that a `-T1-` marker does not match `-T10-`; `parseArgs` in `.claude/tools/step-resume.mjs` takes a following flag as a value (exit 2 comes later)
+  ~ minor (carried, closed: S32-D5 taken by S43): MINOR: `stepTokens` undercounts the two 2026-11-23 ledgers, whose cost tables hold prose between rows (`.claude/tools/lib/ledger-measures.mjs`)
+  ~ minor (carried, closed: S32-D6 taken by S43): MINOR: `COST_HEADER` in `.claude/tools/lib/ledger-measures.mjs` duplicates `HEADER` in `.claude/tools/lib/view-ledger.mjs`
+  ~ minor (carried, closed: S32-D8 taken by S27): MINOR: `.claude/tools/step-measures.mjs` uses `Math.min(...array)` in firstTurn and orchestratorOf, which could exceed the argument limit on a very large session; collect parses each kept subagent file twice
+  ~ minor (carried, closed: S32-D9 dismissed (a ledger document on a closed step; owner-approved dismissal, S33 Scope 2026-11-26)): MINOR: `s25-baseline.md` omits a sixth advisor pass in a turn the window drops at --to
+  ~ minor (carried, closed: S32-D12 taken by S45): MINOR: `.claude/skills/step/SKILL.md` Spawn and wait rule stops only a marker name whose file exists; a spawn that never wrote its marker leaves its name free (stricter: never reuse a name used in this step)
+  ~ minor (carried, closed: S32-D14 dismissed (the branch review answered it: commit them; close-out commits the ledger directory, and S25's markers are already tracked)): OPEN QUESTION for the branch review: whether the files under `<ledger>/.markers/` are committed at close-out (section 6 commits the ledger directory)
+  ~ minor (carried, closed: S32-D15 taken by S28): MINOR: `.claude/tools/tests/step-review-text.test.mjs` asserts only `branch review` and `full_check` for spec 5.3, not `fault` or `summary`
+  ~ minor (carried, closed: S32-D16 taken by S28): MINOR: spec 5.5's new bullet leaves out "unless the plan defers it by name"; spec 5.3 reflow leaves "`summary`. Mostly" on a short line
+  ~ minor (carried, closed: S32-D17 dismissed (ruled in Task 8: the Resume and printing paragraph lists the markers directory before re-spawning a branch review or fix wave)): MINOR: the resume digest shows "next: branch review" or "next: close-out" with no sign of an in-flight `rev-branch-<w>` or `impl-branch-<w>` marker (brief-mandated); Ruling: Task 8's text tells the resuming orchestrator to list the markers directory before re-spawning a branch review or fix wave (`.claude/tools/lib/resume-digest.mjs`)
+  ~ minor (carried, closed: S32-D19 taken by S45): MINOR: whether reading a file counts as printing it is left to judgement in the Resume and printing paragraph (`.claude/skills/step/SKILL.md`)
+  ~ minor (carried, closed: S32-D20 taken by S45): MINOR: the section 8 test in `.claude/tools/tests/step-measures-text.test.mjs` pins `main` as a bare substring; pin `on \`main\``
+  ~ minor (carried, closed: S32-D21 dismissed (fixed in 0691181: S31 built the unit pane (merge a69c30c) and S44's 0691181 edited spec §7.2 so its row list matches the pane as built; the spec text on the pane, at the lines that were 491, 679 and 858 when the record was written at 2ffe80b, now states it in plain present terms, and no further spec edit is open)): MINOR: the spec still calls the pane a design at lines 491, 679, 858 and under the 7.2 heading; S31 reconciles them (`docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md`)
+ladder
+    briefed 9 of 9
+    committed 9 of 9
+    check passes 9 of 9
+    review clean 9 of 9
+  ▶ merged 9 of 9
+  own: merged
+changed
+  61 files, +4209 −150
+  .claude/agents/implementer.md +2 −0
+  .claude/agents/reviewer.md +5 −1
+  .claude/backlog.md +2 −2
+  .claude/backlog/items/S18-split-during-planning.md +1 −0
+  .claude/backlog/items/S19-batching-and-cache-health.md +1 −0
+  .claude/backlog/items/S22-ledger-blocks-and-their-readers.md +1 −0
+  .claude/backlog/items/S23-step-measures.md +3 −3
+  .claude/backlog/items/S24-the-unit-in-agent-text.md +5 −3
+  .claude/backlog/items/S25-deferred-records.md +24 −0
+  .claude/backlog/items/S32-orchestrator-cost-and-review-gaps.md +111 −2
+  .claude/skills/step/SKILL.md +86 −23
+  .claude/tools/lib/ledger-measures.mjs +64 −2
+  .claude/tools/lib/orchestrator-measures.mjs +409 −55
+  .claude/tools/lib/resume-digest.mjs +85 −0
+  .claude/tools/lib/spawn-wait.mjs +29 −0
+  .claude/tools/spawn-wait.mjs +84 −0
+  .claude/tools/step-measures.mjs +83 −14
+  .claude/tools/step-resume.mjs +77 −0
+  .claude/tools/tests/fixtures/orchestrator/sess-o.jsonl +27 −0
+  .claude/tools/tests/fixtures/transcripts/sess-a.jsonl +7 −0
+  .claude/tools/tests/ledger-measures.test.mjs +102 −0
+  .claude/tools/tests/orchestrator-measures.test.mjs +381 −17
+  .claude/tools/tests/spawn-wait.test.mjs +139 −0
+  .claude/tools/tests/step-measures-cli.test.mjs +30 −1
+  .claude/tools/tests/step-measures-text.test.mjs +20 −1
+  .claude/tools/tests/step-orchestrator-text.test.mjs +196 −4
+  .claude/tools/tests/step-resume.test.mjs +162 −0
+  .claude/tools/tests/step-review-text.test.mjs +63 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/branch-review.md +103 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/plan-path +1 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/progress.md +141 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/s25-baseline.md +46 −10
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-1-brief.md +18 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-1-report.md +142 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-1-review.md +138 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-2-brief.md +20 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-2-report.md +40 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-2-review.md +38 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-3-brief.md +20 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-3-report.md +86 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-3-review.md +73 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-4-brief.md +17 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-4-report.md +29 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-4-review.md +22 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-5-brief.md +23 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-5-report.md +75 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-5-review.md +43 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-6-brief.md +23 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-6-report.md +37 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-6-review.md +38 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-7-brief.md +25 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-7-report.md +29 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-7-review.md +32 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-8-brief.md +16 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-8-report.md +61 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-8-review.md +24 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-9-brief.md +16 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-9-report.md +24 −0
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-9-review.md +38 −0
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md +552 −6
+  docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md +20 −6
+safe
+  hard: pass · findings: 0 critical, 1 important, 5 minor · world code: none · pinned: none
+history
+  2026-11-25 23:50 branch fix wave 1: corrected after branch review: spawn-wait --since on a re-run and a resume, .nothrow(), exit 2, which report a branch fix wave passes, the cache assumption stated (task-5-report.md, task-8-report.md, branch-review.md)
+  2026-11-25 23:06 T3 owner stop: the owner interrupted a tool call while the T3 re-review ran; the session resumed and the re-review was spawned again (task-3-review.md)
+  2026-11-25 22:58 T3 fix round: unexplained S25 gaps; advisor context inflated (task-3-review.md)
+  2026-11-25 22:58 plan rev 3 plan revision: multi-pass turn context and the turns-per-return trigger (task-3-review.md)
+  2026-11-25 22:58 T3 try 2 fix: approved, 3 minors (task-3-review.md)
+  2026-11-25 22:58 T3 try 1 first: changes requested: three S25 gaps in the baseline have no cause, though Step 6 requires one (task-3-review.md)
+  2026-11-25 22:28 T1 fix round: resumed-chain growth drops the jump between sessions (task-1-review.md)
+  2026-11-25 22:28 plan rev 2 plan revision: growth over a resumed chain starts at the counted predecessor (task-1-review.md)
+  2026-11-25 22:16 T1 fix round: multi-session growth and unattributed wrong (task-1-review.md)
+  2026-11-25 22:16 T1 try 3 fix: approved, 3 minors (task-1-review.md)
+  2026-11-25 22:16 T1 try 2 fix: changes requested: resumed-chain growth drops the jump between sessions, summary open: omitted it (task-1-review.md)
+  2026-11-25 22:16 T1 try 1 first: changes requested: multi-session growth and unattributed wrong, no per-session window (task-1-review.md)
+  2026-11-25 22:15 plan rev 1 plan revision: per-session windows for the orchestrator measures (task-1-review.md)
+  2026-11-25 ruling — the plan's dated planner rulings (plan whole; the note for task N+1 stays in S28; markers written by the agent and named by the orchestrator; a bounded wait in a shell command; a lost report read from the ledger; the branch reviewer reads each task's reviewed summary; descriptive measures; the section 8 wording; what is left to S27, S31, S28) stand: [plan](docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md) `## Owner decisions`; no entry was OPEN
+  2026-11-25 ruling — spawn-wait's --since: a re-run after exit 3 keeps the first call's value, and a session that resumes and finds a marker passes the mtime of the newest earlier marker for the same task or wave, or 0 when there is none (branch fix wave 1); why: a later --since reads a report already written as LOST, which writes a false `report lost` line and pays a re-spawn; cost if wrong: a stale report accepted for a spawn whose agent wrote nothing, caught by the reviewer reading the report
+  2026-11-25 ruling — the D2 turns-per-return trigger compares each step's whole-step figure with S25's whole-step baseline, not with the study's 2.0 and 2.5 (plan rev 3); why: those are for a task-loop sub-window and S25's whole step already reads 4.93; cost if wrong: a person reading the trigger judges a different comparison
+  2026-11-25 ruling — a turn with several passes (an advisor call) takes its context from the last pass that is its own message, fixed in the T3 fix round (plan rev 3); why: summed passes read about twice the real context (up to 495k against 248k on S25); cost if wrong: advisor context size and context growth misread
+  2026-11-25 ruling — over a resumed chain a later session's growth starts at the predecessor an earlier session counted, entries are ordered by the lib, and a session with no new turn with usage makes growth null (plan rev 2, T1 fix round 2); why: the jump between sessions was dropped while its items were subtracted; cost if wrong: two descriptive figures that no reversal trigger reads
+  2026-11-25 ruling — the orchestrator measures take each session with its own window and combine them by summing, growth and unattributed included (plan rev 1, T1 fix round); why: one shared window over disjoint sessions gives negative unattributed growth, and clipping outside the lib loses a re-write; cost if wrong: two descriptive figures that no reversal trigger reads
+  2026-11-25 owner — on following a step from its unit pane: "my yes was it was readable, not that it was fully implemented, so yes, the question wording needs fixing"
+  2026-11-25 merged to main as 9f1c53c
+  2026-11-25 S25 baseline for the reversal triggers: [s25-baseline.md](.superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/s25-baseline.md) (4.93 turns per return, 0.71 wait-only per return, 2 task fix rounds, 1 branch fix wave, 0 reports lost)
+  2026-11-25 measures: 30 agents, actions/turn implementer 3.23, reviewer 2.38, planner 3.38, 27 re-writes, attempts 14, orchestrator 21 wait-only of 81 turns; [progress.md](.superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/progress.md)
+  2026-11-25 built: commits e739366..9d0898f (9 tasks, 3 plan revisions, 1 branch fix wave), all reviews approved after fixes; ledger `.superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/progress.md`
+  2026-11-25 added to S20 at the owner's request after the review [docs/studies/2026-11-25-s20-review/study.md](docs/studies/2026-11-25-s20-review/study.md); not a part of the split proposal
+  2026-11-25 plan(S32): rev 3, ctx of a multi-pass turn comes from its last own iteration; the turns-per-return trigger compares whole step with whole step
+  2026-11-25 plan(S32): rev 2, growth over a resumed chain starts at the counted predecessor (T1 re-review probe: unattributed -98000)
+  2026-11-25 plan(S32): rev 1, per-session windows for the orchestrator measures (T1 review found negative growth over disjoint sessions)
+  2026-11-25 plan(S32): orchestrator cost and review gaps, 9 tasks
+  undated T2 try 1 first: approved, 3 minors (task-2-review.md)
+  undated T4 try 1 first: approved, 2 minors (task-4-review.md)
+  undated T5 try 1 first: approved, 3 minors (task-5-review.md)
+  undated T6 try 1 first: approved, 4 minors (task-6-review.md)
+  undated T7 try 1 first: approved, 4 minors (task-7-review.md)
+  undated T8 try 1 first: approved, 1 minor (task-8-review.md)
+  undated T9 try 1 first: approved, 3 minors (task-9-review.md)
+  undated T5 try 2 fix: branch fix wave 1: spawn-wait --since on a re-run and a resume, .nothrow(), exit 2, fix-wave report (branch-review.md)
+  undated T8 try 2 fix: branch fix wave 1: the resume paragraph passes a --since for a found marker (branch-review.md)
+deferred
+  S32-D1 — open — untested definition clauses in the orchestrator measures: the synthetic-model exclusion, owner text parts and the tool_result exclusion, compaction times reaching rewrites(), usage taken from a turn's last entry, ctxMin differing from ctxMax
+  S32-D2 — open — orchestrator turns carry serverTool and ownChars beyond the plan's interface
+  S32-D3 — open — entries tied on first and last in-window turn keep the passed order, against the Interfaces' "does not depend on the order passed"
+  S32-D4 — open — after a counted predecessor, a compaction or items between it and the entry's window start are neither flagged nor subtracted; reached only if two files of one chain get different window starts
+  S32-D5 — taken by S43 — stepTokens undercounts the two 2026-11-23 ledgers, whose cost tables hold prose between rows
+  S32-D6 — taken by S43 — COST_HEADER in ledger-measures duplicates HEADER in view-ledger
+  S32-D7 — open — the returns definition misses a notification that arrives as a user entry (counted as owner text; 1 of 15 on S25), and advisor calls count a block that never ran (6 against the study's 5); both are in s25-baseline.md and wait for an orchestrator ruling
+  S32-D8 — taken by S27 — step-measures uses Math.min(...array) in firstTurn and orchestratorOf, which could exceed the argument limit on a very large session; collect parses each kept subagent file twice
+  S32-D9 — dismissed (a ledger document on a closed step; owner-approved dismissal, S33 Scope 2026-11-26) — s25-baseline.md omits a sixth advisor pass in a turn the window drops at --to
+  S32-D10 — open — spawn-wait treats a marker as present by name and existence only, so a reused marker name ends a wait at once (Task 5 names a fresh marker per spawn)
+  S32-D11 — open — spawn-wait gives an empty first word for a marker read while still empty
+  S32-D12 — taken by S45 — the Spawn and wait rule stops only a marker name whose file exists; a spawn that never wrote its marker leaves its name free (stricter: never reuse a name used in this step)
+  S32-D13 — open — step-orchestrator-text.test.mjs copies fill from step-unit-text.test.mjs instead of importing it
+  S32-D14 — dismissed (the branch review answered it: commit them; close-out commits the ledger directory, and S25's markers are already tracked) — whether the files under <ledger>/.markers/ are committed at close-out (open question from Task 5)
+  S32-D15 — taken by S28 — the step-review-text test asserts only branch review and full_check for spec 5.3, not fault or summary
+  S32-D16 — taken by S28 — spec 5.5's new bullet leaves out "unless the plan defers it by name"; the 5.3 reflow leaves a short line
+  S32-D17 — dismissed (ruled in Task 8: the Resume and printing paragraph lists the markers directory before re-spawning a branch review or fix wave) — the resume digest shows next: branch review or next: close-out with no sign of an in-flight rev-branch or impl-branch marker
+  S32-D18 — open — no test that a -T1- marker does not match -T10-; parseArgs in step-resume takes a following flag as a value (exit 2 comes later)
+  S32-D19 — taken by S45 — whether reading a file counts as printing it is left to judgement in the Resume and printing paragraph
+  S32-D20 — taken by S45 — the section 8 test pins main as a bare substring; pin on `main`
+  S32-D21 — dismissed (fixed in 0691181: S31 built the unit pane (merge a69c30c) and S44's 0691181 edited spec §7.2 so its row list matches the pane as built; the spec text on the pane, at the lines that were 491, 679 and 858 when the record was written at 2ffe80b, now states it in plain present terms, and no further spec edit is open) — the spec still calls the pane a design at lines 491, 679, 858 and under the 7.2 heading; S31 reconciles them
+  S32-D22 — taken by S45 — branch fix wave 1 re-review: the exit-3 re-run keeps the first --since only if the orchestrator keeps it in a variable; the text asks for the Agent result in a variable but not the --since
+  S32-D23 — taken by S45 — branch fix wave 1 re-review: stat -c %Y truncates to whole seconds, so --since can sit up to 1 s before the earlier marker (adding 1000 ms would avoid it)
+  S32-D24 — dismissed (done at close-out: the evidence line and s25-baseline.md name 0.71) — branch review minor 5: the D2 trigger quotes the study's "about 14 of 15" wait-only turns; the comparator on this tool's definition is 10 of 14 = 0.71
+links
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/progress.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/branch-review.md
+  docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md
+
+## S32/T1
+
+S32/T1
+  Orchestrator transcript measures
+  why: `parseSession(text)` → `{ turns: [{ id, ts, model, usage, ctx, tools: [{ name, code }], hasText, advisor, thinking }], toolResults: [{ ts, toolUseId, chars }], notifications: [{ ts, taskId, chars }], owner: [{ ts, chars }], advisorResults: [{ ts, chars }], compacts: [ts] }` (code kept in-process only); `stepStart(session, match)` → the `ts` of the parsed session's first turn whose own `REPL` code contains `match`, else `null`; `orchestratorMeasures(entries)`, where `entries` is `[{ session, window }]` (a parsed session and its own `{ from, to }` window), → `{ sessions, turns, waitOnly, waitReads, returns, returnTokens, printedTokens, advisor: { calls, ctxMin, ctxMax, resultTokens }, ownTokens, ownerTokens, thinking, contextStart, contextClose, growth, unattributed, rewrites }` (integers; `null` where Context says).
+summary
+  did: orchestratorMeasures takes entries by first, then last, in-window turn, and starts a session's growth at a predecessor an earlier entry counted (resumed probe: 102000 / 2000, both orders); commit 880333d
+  found: the sort also moves the "turn left outside an earlier window" case, whose growth now spans the gap between the two windows (145000); the plan did not name that re-pin
+  differs: entries tied on both turn keys keep the passed order, so the Interfaces' "does not depend on the order passed" does not hold for them; turns still carry serverTool and ownChars, advisor is a count
+  ~ open: Minor, ruling or Task 3 note: ties (probe: growth 110000 or null by order); compaction and items before an entry's window start are not flagged or subtracted after a counted predecessor, reached from Task 3 only if two files of one chain get different from values; whether resumed files repeat entries is unrecorded; carried: untested synthetic, owner text parts, compaction re-write cause, last-entry usage, ctxMin below ctxMax (overridden by the findings below)
+  ~ safe: pinned: resumed growth 20000 -> 21000, unattributed 16300 -> 17300; left-outside growth 120000 -> 145000, unattributed 20000 -> 45000; no real transcript read (overridden by the findings below)
+  decision 2026-11-25: ruling — the orchestrator measures take each session with its own window and combine them by summing, growth and unattributed included (plan rev 1, T1 fix round); why: one shared window over disjoint sessions gives negative unattributed growth, and clipping outside the lib loses a re-write; cost if wrong: two descriptive figures that no reversal trigger reads
+  decision 2026-11-25: ruling — over a resumed chain a later session's growth starts at the predecessor an earlier session counted, entries are ordered by the lib, and a session with no new turn with usage makes growth null (plan rev 2, T1 fix round 2); why: the jump between sessions was dropped while its items were subtracted; cost if wrong: two descriptive figures that no reversal trigger reads
+  important: .claude/tools/lib/orchestrator-measures.mjs:217-252 and :258: for a list of disjoint sessions, contextStart is the earliest turn of all, contextClose the latest, and unattributed subtracts every session's attributed tokens from that cross-session difference. Probe: session A alone growth 160000, unattributed 60000; B alone 120000, 20000; [A, B] growth 110000, unattributed -90000. Context "Orchestrator measures" (plan lines 143-154) is defined "over one session transcript and a window"; Task 3 (line 416) passes every session with a kept subagent file and says "each session's orchestrator window is clipped", but this function takes one window, and the report's workaround (filter each session's lists by ts) loses the first kept turn's re-write. Needs a ruling on how a list combines (per session, or null) and how the per-session clip is passed, before Task 3 renders these numbers. Plan gap, disclosed by the implementer.
+  minor: .claude/tools/tests/orchestrator-measures.test.mjs:96-100, .claude/tools/lib/orchestrator-measures.mjs:201: Step 2 says a session passed twice "expects the same counts"; the test asserts sessions: 2. Counting a session only when it adds an in-window turn no earlier one had would meet the text and keep a resumed chain at 2.
+  minor: .claude/tools/tests/orchestrator-measures.test.mjs: definition clauses no test exercises (read of fixture and tests): the <synthetic> exclusion (.claude/tools/lib/orchestrator-measures.mjs:62); owner from a user entry with text parts, and its tool_result exclusion (:105-106); compaction times reaching rewrites() (:182; the compaction test at :86-94 does not assert re-writes, and its boundary sits where no context is lost, so the compaction cause is never reached); usage taken from the last entry of a turn (:74-80, every fixture entry of an id repeats one usage); ctxMin differing from ctxMax (:240-241, one advisor call).
+  minor: .claude/tools/lib/orchestrator-measures.mjs:68-71: turns carry serverTool and ownChars beyond the interface, and orchestratorMeasures depends on them (a turn built to the stated interface would give ownTokens 0 and let a non-advisor server tool count as a wait). Harmless while parseSession is the only producer.
+  minor (carried): MINOR: untested definition clauses in `.claude/tools/lib/orchestrator-measures.mjs`: the synthetic-model exclusion, owner text parts and the tool_result exclusion, compaction times reaching rewrites(), usage taken from a turn's last entry, ctxMin differing from ctxMax
+  minor (carried): MINOR: `.claude/tools/lib/orchestrator-measures.mjs` turns carry serverTool and ownChars beyond the plan's interface
+  minor (carried): MINOR: entries tied on first and last in-window turn keep the passed order, against the Interfaces' "does not depend on the order passed" (`.claude/tools/lib/orchestrator-measures.mjs`)
+  minor (carried): MINOR: after a counted predecessor, a compaction or items between it and the entry's window start are neither flagged nor subtracted; reached only if two files of one chain get different window starts (`.claude/tools/lib/orchestrator-measures.mjs`)
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  5 files, +753 −73
+  880333d fix(measures): growth over a resumed chain starts at the counted predecessor (S32)
+    .claude/tools/lib/orchestrator-measures.mjs +34 −9
+    .claude/tools/tests/orchestrator-measures.test.mjs +50 −4
+  614b5e3 backlog(S32): ruling on growth over a resumed chain
+    .claude/backlog/items/S32-orchestrator-cost-and-review-gaps.md +1 −0
+  27340ba plan(S32): rev 2, growth over a resumed chain starts at the counted predecessor (T1 re-review probe: unattributed -98000)
+    docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md +2 −2
+  dbdce30 backlog(S32): ruling on measuring several orchestrator sessions
+    .claude/backlog/items/S32-orchestrator-cost-and-review-gaps.md +1 −0
+  2fdd7ae fix(measures): per-session windows for the orchestrator measures (S32)
+    .claude/tools/lib/orchestrator-measures.mjs +91 −43
+    .claude/tools/tests/orchestrator-measures.test.mjs +111 −13
+  c001116 plan(S32): rev 1, per-session windows for the orchestrator measures (T1 review found negative growth over disjoint sessions)
+    docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md +3 −2
+  daa7600 feat(measures): orchestrator transcript measures (S32)
+    .claude/tools/lib/orchestrator-measures.mjs +264 −0
+    .claude/tools/tests/fixtures/orchestrator/sess-o.jsonl +27 −0
+    .claude/tools/tests/orchestrator-measures.test.mjs +169 −0
+safe
+  hard: pass · findings: 0 critical, 1 important, 3 minor · world code: none · pinned: none
+history
+  2026-11-25 22:28 T1 fix round: resumed-chain growth drops the jump between sessions (task-1-review.md)
+  2026-11-25 22:16 T1 fix round: multi-session growth and unattributed wrong (task-1-review.md)
+  2026-11-25 22:16 T1 try 3 fix: approved, 3 minors (task-1-review.md)
+  2026-11-25 22:16 T1 try 2 fix: changes requested: resumed-chain growth drops the jump between sessions, summary open: omitted it (task-1-review.md)
+  2026-11-25 22:16 T1 try 1 first: changes requested: multi-session growth and unattributed wrong, no per-session window (task-1-review.md)
+  2026-11-25 ruling — over a resumed chain a later session's growth starts at the predecessor an earlier session counted, entries are ordered by the lib, and a session with no new turn with usage makes growth null (plan rev 2, T1 fix round 2); why: the jump between sessions was dropped while its items were subtracted; cost if wrong: two descriptive figures that no reversal trigger reads
+  2026-11-25 ruling — the orchestrator measures take each session with its own window and combine them by summing, growth and unattributed included (plan rev 1, T1 fix round); why: one shared window over disjoint sessions gives negative unattributed growth, and clipping outside the lib loses a re-write; cost if wrong: two descriptive figures that no reversal trigger reads
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-1-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-1-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-1-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+
+## S32/T2
+
+S32/T2
+  Summary and History counts in the ledger measures
+  why: `ledgerMeasures(input)` keeps every existing key unchanged (`summary` stays `{ present }`) and adds `summaries: { errors, safeErrors, tokens, stepTokens }` and `history: { taskFixRounds, branchFixWaves, reportsLost, unreadable }`; the catch-all result gains the same keys with zeros (`stepTokens` is `null` when there is no cost table).
+summary
+  did: ledgerMeasures adds summaries (errors, safeErrors, tokens, stepTokens) and history (taskFixRounds, branchFixWaves, reportsLost, unreadable), zeros in the catch-all, old keys unchanged; commit 647945e
+  found: S25 task-7-review.md:70 holds two findings on one line, counted once by its first key; waves match SKILL.md's "branch fix wave <n>:" form; lost reports also accept branch, branch fix wave <n> (no text writes it) and plan rev <n> units beyond Task 5's T<n>; summary characters include the heading and joining newlines; stepTokens ends a cost table at the first non-table line (the plan's rule), unlike readLedger, so the two 2026-11-23 ledgers with prose between rows are undercounted
+  differs: none
+  open: none
+  safe: no pinned value changed; step-measures text output unchanged (rendering is Task 3), its --json ledger object already carries the two new keys; the new keys hold only numbers and null
+  ~ minor (carried, closed: S32-D5 taken by S43): MINOR: `stepTokens` undercounts the two 2026-11-23 ledgers, whose cost tables hold prose between rows (`.claude/tools/lib/ledger-measures.mjs`)
+  ~ minor (carried, closed: S32-D6 taken by S43): MINOR: `COST_HEADER` in `.claude/tools/lib/ledger-measures.mjs` duplicates `HEADER` in `.claude/tools/lib/view-ledger.mjs`
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  2 files, +166 −2
+  647945e feat(measures): summary errors, summary cost and History counts (S32)
+    .claude/tools/lib/ledger-measures.mjs +64 −2
+    .claude/tools/tests/ledger-measures.test.mjs +102 −0
+safe
+  hard: pass · findings: 0 critical, 0 important, 3 minor · world code: none · pinned: none
+history
+  undated T2 try 1 first: approved, 3 minors (task-2-review.md)
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-2-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-2-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-2-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+
+## S32/T3
+
+S32/T3
+  step-measures reads the orchestrator; per-type evidence; the S25 baseline
+  why: `collect(opts)` → `{ files, sessions }`, where `sessions` are the existing paths `<transcripts>/<session>.jsonl` of every session directory with at least one kept subagent file (with `--all`: every `<session>.jsonl` at the root with a turn in the window); `main` keeps exit 1 when no subagent file matched.
+summary
+  did: a turn with usage.iterations now takes ctx and re-write figures from its last own message pass (tested, canary absent); S25 baseline rerun (advisor ctx 107.3k-248.0k, orchestrator re-writes 0) with a cause for every gap and rev 3's reversal baselines; commit d059364
+  found: advisor turns are [message, advisor_message, message] and the top level sums the message passes; the study's 5 advisor calls are the 5 advisor_message passes in the window (input sum 0.864M); the 16:27:48 advisor block never ran; a 15th return arrived as a user entry, not an attachment; the study's 135k is not reproduced even by its own table C rows (126.5k); a sixth advisor pass sits in a turn the window drops at --to
+  differs: none
+  ~ open: returns miss a notification that arrives as a user entry and advisor calls count a block that never ran (both documented, plan input for a ruling); one bullet in s25-baseline.md is glued to the next (overridden by the findings below)
+  ~ safe: no pinned value changed; real transcripts read for key names and numbers only; no fixture edited; files are those plan rev 3 names (overridden by the findings below)
+  decision 2026-11-25: ruling — a turn with several passes (an advisor call) takes its context from the last pass that is its own message, fixed in the T3 fix round (plan rev 3); why: summed passes read about twice the real context (up to 495k against 248k on S25); cost if wrong: advisor context size and context growth misread
+  important: s25-baseline.md "Gaps and causes": returns 14 against the study's 15, advisor calls 6 against 5, and unattributed 115.4k against about 135k are written as "not explained by this read". Step 6 asks for "one line naming any gap and its cause", and Review Focus says "any gap is explained in `s25-baseline.md`, not tuned away". The numbers are honestly recorded and not tuned, but these causes are missing. Fix: compare the timestamps of the tool's 14 returns and 6 advisor calls with the study's per-call lists to find the one that differs in each. Leads: 16 notifications, 2 of them after --to; one advisor turn straddling --to is dropped whole (see above). If the study's figures cannot be reproduced from the plan's definitions, write that as the cause.
+  important: summary open: it presents the unexplained S25 gaps as an acceptable leftover, but Step 6 and Review Focus require them explained, so this is unfinished plan work, not an open doubt. The reviewed line also adds the D2-trigger mismatch (below).
+  minor: s25-baseline.md: the reversal baseline gives 4.93 turns per return over the whole step, while the plan's D2 trigger reads "reverse above 2.5" from the study's T6-T8 figure of 2.0, and "about 14 of 15" wait-only per return against the recorded 0.71 (definition gap explained). As written the trigger would fire on a step like S25; the controller should restate the trigger against this baseline (plan input, not this unit's work).
+  minor: Task 1 / Context ctx definition overstates ctx on turns with usage.iterations (advisor turns), confirmed above; outside Task 3's files; ruling needed before the advisor ctx figure is used as a baseline.
+  minor: step-measures.mjs firstTurn and orchestratorOf use Math.min(...array); a session with a very large number of turns could exceed the argument limit and throw, against the no-throw spirit of the tool. A reduce would avoid it.
+  minor: step-measures.mjs collect parses each kept subagent file twice (measureFile, then parseSession for firstTurn); cost only, acceptable.
+  minor (carried): MINOR: the returns definition misses a notification that arrives as a `user` entry (counted as owner text; 1 of 15 on S25), and advisor calls count a block that never ran (6 against the study's 5); both are in `s25-baseline.md` and wait for a ruling (`.claude/tools/lib/orchestrator-measures.mjs`)
+  ~ minor (carried, closed: S32-D8 taken by S27): MINOR: `.claude/tools/step-measures.mjs` uses `Math.min(...array)` in firstTurn and orchestratorOf, which could exceed the argument limit on a very large session; collect parses each kept subagent file twice
+  ~ minor (carried, closed: S32-D9 dismissed (a ledger document on a closed step; owner-approved dismissal, S33 Scope 2026-11-26)): MINOR: `s25-baseline.md` omits a sixth advisor pass in a turn the window drops at --to
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  8 files, +239 −29
+  d059364 fix(measures): multi-pass turns take their own last pass; S25 gaps explained (S32)
+    .claude/tools/lib/orchestrator-measures.mjs +20 −3
+    .claude/tools/tests/orchestrator-measures.test.mjs +51 −0
+    .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/s25-baseline.md +9 −9
+  687dbd4 backlog(S32): rulings on multi-pass context and the turns-per-return trigger
+    .claude/backlog/items/S32-orchestrator-cost-and-review-gaps.md +2 −0
+  100add3 plan(S32): rev 3, ctx of a multi-pass turn comes from its last own iteration; the turns-per-return trigger compares whole step with whole step
+    docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md +2 −2
+  5f2a796 feat(measures): step-measures reads the orchestrator session (S32)
+    .claude/tools/step-measures.mjs +83 −14
+    .claude/tools/tests/fixtures/transcripts/sess-a.jsonl +7 −0
+    .claude/tools/tests/step-measures-cli.test.mjs +30 −1
+    .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/s25-baseline.md +35 −0
+safe
+  hard: pass · findings: 0 critical, 2 important, 4 minor · world code: none · pinned: none
+history
+  2026-11-25 23:06 T3 owner stop: the owner interrupted a tool call while the T3 re-review ran; the session resumed and the re-review was spawned again (task-3-review.md)
+  2026-11-25 22:58 T3 fix round: unexplained S25 gaps; advisor context inflated (task-3-review.md)
+  2026-11-25 22:58 T3 try 2 fix: approved, 3 minors (task-3-review.md)
+  2026-11-25 22:58 T3 try 1 first: changes requested: three S25 gaps in the baseline have no cause, though Step 6 requires one (task-3-review.md)
+  2026-11-25 ruling — a turn with several passes (an advisor call) takes its context from the last pass that is its own message, fixed in the T3 fix round (plan rev 3); why: summed passes read about twice the real context (up to 495k against 248k on S25); cost if wrong: advisor context size and context growth misread
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-3-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-3-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-3-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+
+## S32/T4
+
+S32/T4
+  The spawn-wait helper
+  why: pure `waitLine({ marker, markerText, report, reportText, reportFresh, waitedMs })` → `{ code, line }`: `markerText` null gives `{ code: 3, line: 'WAITING <marker basename> after <s> s' }`; marker present and a fresh report with a summary gives `{ code: 0, line: '<first word of markerText> <marker basename> <report>' }`; marker present and the report missing, without a summary, or not fresh gives `{ code: 1, line: 'LOST <marker basename> <report>' }`.
+summary
+  did: Added the spawn-wait helper: pure waitLine/hasSummary lib plus a CLI that polls a marker, then reports DONE-word, LOST (no fresh summary) or WAITING with exit codes 0, 1, 3 and usage exit 2.
+  found: nothing the plan did not say
+  differs: none (--report is required too; waited seconds print with one decimal)
+  ~ open: none (overridden by the findings below)
+  ~ safe: none (overridden by the findings below)
+  minor (carried): MINOR: `.claude/tools/spawn-wait.mjs` treats a marker as present by name and existence only, so a reused marker name ends a wait at once (Task 5 names a fresh marker per spawn)
+  minor (carried): MINOR: `.claude/tools/lib/spawn-wait.mjs` gives an empty first word for a marker read while still empty
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  3 files, +252 −0
+  eee4bf2 feat(step): spawn-wait helper for both report shapes (S32)
+    .claude/tools/lib/spawn-wait.mjs +29 −0
+    .claude/tools/spawn-wait.mjs +84 −0
+    .claude/tools/tests/spawn-wait.test.mjs +139 −0
+safe
+  hard: pass · findings: 0 critical, 0 important, 2 minor · world code: none · pinned: not recorded
+history
+  undated T4 try 1 first: approved, 2 minors (task-4-review.md)
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-4-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-4-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-4-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+
+## S32/T5
+
+S32/T5
+  Agents write their marker; /step spawns and waits in one script
+  why: text.
+summary
+  did: The implementer and reviewer now write the marker the spawn prompt names as their very last act, one line holding their status or verdict; /step names a unique marker per implementer and reviewer spawn, awaits spawn-wait in the same script as the Agent call, and acts on its line (exit 3 re-runs it, null or refusal one Poll, LOST a report lost History line and a fresh spawn).
+  found: step-unit-text's implementer Summary slice and reviewer Checks and Summary check slices run to **Run safety.**, so both Marker paragraphs fall inside them; their pinned words and first examples still hold.
+  differs: added the rule "never name a marker that already exists under <ledger>/.markers/; a taken name takes the next <try> or <w>" (re-spawns after LOST would otherwise reuse a name), and "unit branch for a branch spawn" on the LOST History line.
+  ~ open: none (overridden by the findings below)
+  ~ safe: none; no pinned value changed; text and one new test file only (overridden by the findings below)
+  minor (carried): MINOR: `.claude/tools/tests/step-orchestrator-text.test.mjs` copies `fill` from step-unit-text.test.mjs instead of importing it
+  ~ minor (carried, closed: S32-D12 taken by S45): MINOR: `.claude/skills/step/SKILL.md` Spawn and wait rule stops only a marker name whose file exists; a spawn that never wrote its marker leaves its name free (stricter: never reuse a name used in this step)
+  ~ minor (carried, closed: S32-D14 dismissed (the branch review answered it: commit them; close-out commits the ledger directory, and S25's markers are already tracked)): OPEN QUESTION for the branch review: whether the files under `<ledger>/.markers/` are committed at close-out (section 6 commits the ledger directory)
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  5 files, +125 −3
+  b01802c feat(step): agents write their marker; spawn and wait in one script (S32)
+    .claude/agents/implementer.md +2 −0
+    .claude/agents/reviewer.md +2 −0
+    .claude/skills/step/SKILL.md +26 −2
+    .claude/tools/tests/step-orchestrator-text.test.mjs +94 −0
+    docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md +1 −1
+safe
+  hard: pass · findings: 0 critical, 0 important, 4 minor · world code: none · pinned: none
+history
+  undated T5 try 1 first: approved, 3 minors (task-5-review.md)
+  undated T5 try 2 fix: branch fix wave 1: spawn-wait --since on a re-run and a resume, .nothrow(), exit 2, fix-wave report (branch-review.md)
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-5-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-5-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-5-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+
+## S32/T6
+
+S32/T6
+  Found gaps are findings; the branch review judges the summaries and returns the full contract
+  why: text.
+summary
+  did: A reviewer now files a found: line naming a gap in the task's own deliverable as a finding at the gap's severity (unless the plan defers it by name). On the whole range it reads every task-<N>-review.md summary, judges each found:/open: line resolved, deferred or a finding, writes branch-review.md with a branch-wide Summary and returns the full eight-field contract. /step passes the implementer's Summary to the task reviewer, and the branch-review spawn names the ledger directory and the full contract. Spec §5.3 and §5.5 record both rules.
+  found: step-unit-text's Checks and Summary check slices run to **Run safety.**, so the new Branch review paragraph falls inside them. It carries no backticked finding example or fence, so their first examples hold.
+  differs: the section 5 branch-review spawn also names the marker <ledger>/.markers/rev-branch-0.done (next free <w>) and **Spawn and wait.**, per Task 5's marker ruling; the Task 6 brief does not list it.
+  open: none
+  safe: none; no pinned value changed; text and one new test file only
+  ~ minor (carried, closed: S32-D15 taken by S28): MINOR: `.claude/tools/tests/step-review-text.test.mjs` asserts only `branch review` and `full_check` for spec 5.3, not `fault` or `summary`
+  ~ minor (carried, closed: S32-D16 taken by S28): MINOR: spec 5.5's new bullet leaves out "unless the plan defers it by name"; spec 5.3 reflow leaves "`summary`. Mostly" on a short line
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  4 files, +83 −4
+  d7afcc8 feat(step): found gaps are findings; branch review returns the full contract (S32)
+    .claude/agents/reviewer.md +3 −1
+    .claude/skills/step/SKILL.md +9 −2
+    .claude/tools/tests/step-review-text.test.mjs +63 −0
+    docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md +8 −1
+safe
+  hard: pass · findings: 0 critical, 0 important, 5 minor · world code: none · pinned: none
+history
+  undated T6 try 1 first: approved, 4 minors (task-6-review.md)
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-6-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-6-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-6-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+
+## S32/T7
+
+S32/T7
+  The resume digest tool
+  why: pure `resumeDigest({ planPath, planText, progress, reviews, branchReview, markers })` (`reviews` maps a task number to its review text; `markers` is `[{ name, text }]`) → at most 30 lines, each at most 200 chars:
+summary
+  did: Added a pure resume digest lib and a step-resume.mjs CLI that turn a ledger into at most 30 short lines: plan and complete/superseded tasks, the next task with tries and last attempt (or branch review / close-out), markers of unfinished tasks, last three History lines, and open: values of complete tasks' reviews.
+  found: Reviews carry the reviewed open: in their Summary block, so readSummary gives it; marker names carry the task as -T<n>-, which is how unfinished-task markers are picked; Attempts rows are written after each review, so row count is completed tries.
+  differs: none beyond "next: unknown" when the plan names no tasks (the brief is silent)
+  ~ open: branch markers are not listed, so an in-flight branch review or fix wave is not visible in the digest (brief-mandated) (overridden by the findings below)
+  ~ safe: none; no pinned value changed; three new files (lib, CLI, test), no existing file edited (overridden by the findings below)
+  minor: a resume during a branch review or fix wave shows "next: branch review" / "next: close-out" with no sign of an in-flight rev-branch-<w> / impl-branch-<w> marker (lib/resume-digest.mjs markersLine skips names without -T<n>-). Brief-mandated; consider listing branch markers when every live task is complete.
+  minor: no test that marker -T1- does not match T10, or that a done task's marker is hidden beyond the INPUT case (impl-T1-1.done is hidden there, so that part is covered); T10 case is not.
+  minor: parseArgs takes the next argv as a value even when it is another flag (--ledger --plan). Harmless, exits 2 later.
+  minor: RED was shown by moving the lib aside after writing both, not before.
+  important: summary open: says none, but minor 1 is a known limit; corrected below. summary safe: says one new test file, but all three files are new; corrected.
+  minor (carried): MINOR: no test that a `-T1-` marker does not match `-T10-`; `parseArgs` in `.claude/tools/step-resume.mjs` takes a following flag as a value (exit 2 comes later)
+  ~ minor (carried, closed: S32-D17 dismissed (ruled in Task 8: the Resume and printing paragraph lists the markers directory before re-spawning a branch review or fix wave)): MINOR: the resume digest shows "next: branch review" or "next: close-out" with no sign of an in-flight `rev-branch-<w>` or `impl-branch-<w>` marker (brief-mandated); Ruling: Task 8's text tells the resuming orchestrator to list the markers directory before re-spawning a branch review or fix wave (`.claude/tools/lib/resume-digest.mjs`)
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  4 files, +353 −0
+  acf0cc1 feat(step): resume digest tool (S32)
+    .claude/tools/lib/resume-digest.mjs +85 −0
+    .claude/tools/step-resume.mjs +77 −0
+    .claude/tools/tests/step-resume.test.mjs +162 −0
+    .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-7-report.md +29 −0
+safe
+  hard: pass · findings: 0 critical, 1 important, 4 minor · world code: none · pinned: none
+history
+  undated T7 try 1 first: approved, 4 minors (task-7-review.md)
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-7-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-7-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-7-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+
+## S32/T8
+
+S32/T8
+  Resume and print hygiene in /step
+  why: text.
+summary
+  did: /step now has a Resume and printing paragraph: a resuming session runs step-resume.mjs --ledger and acts on its lines, lists <ledger>/.markers/ (names only) at next: branch review or close-out before re-spawning a branch review or fix wave, and prints no memory file, listing, whole report, diff or already-read template, returning only a path, count or one line; line 5 allows step-resume.
+  found: the existing History test's slice ends at ## 1. Premise, so it now also spans the new paragraph; harmless. Digest next-line wording matches resume-digest.mjs.
+  differs: added the markers-directory instruction beyond the brief text (resolves Task 7's open gap).
+  open: none
+  safe: none; no pinned value changed; text and tests only
+  ~ minor (carried, closed: S32-D19 taken by S45): MINOR: whether reading a file counts as printing it is left to judgement in the Resume and printing paragraph (`.claude/skills/step/SKILL.md`)
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  2 files, +48 −1
+  7907028 feat(step): resume digest and print hygiene (S32)
+    .claude/skills/step/SKILL.md +15 −1
+    .claude/tools/tests/step-orchestrator-text.test.mjs +33 −0
+safe
+  hard: pass · findings: 0 critical, 0 important, 2 minor · world code: none · pinned: none
+history
+  undated T8 try 1 first: approved, 1 minor (task-8-review.md)
+  undated T8 try 2 fix: branch fix wave 1: the resume paragraph passes a --since for a found marker (branch-review.md)
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-8-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-8-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-8-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md
+
+## S32/T9
+
+S32/T9
+  The section 8 question, and the spec's measures text
+  why: section 8's question becomes "could you follow this step from the backlog view as it is now (its ledger page, summaries and rungs)?", followed by: section 8 runs after the merge, so record the answer on `main`: set the `- owner:` line under the ledger's `## Measures` block and add the answer to this step's `## Evidence` line on the item, then run `backlog-check.mjs --root <repo root>` (write mode) and commit the ledger, the item and `.claude/backlog.md` together on `main` with the message `backlog(<id>): owner answer` (S23-D2).
+summary
+  did: /step section 8 asks whether the owner could follow the step from the backlog view as it is now, and tells the orchestrator to record the answer on main (ledger owner line, item Evidence line, backlog-check write mode, one commit); the spec's header, 10.1 (orchestrator measures with the two limits) and 10.3 record what Tasks 1 to 8 built
+  found: spec 5.3, 5.5 and 5.8 were already edited by Tasks 5 and 6, so only line 3, 10.1 and 10.3 needed edits
+  differs: none
+  open: none
+  safe: none; no pinned value changed; text and tests only
+  ~ minor (carried, closed: S32-D20 taken by S45): MINOR: the section 8 test in `.claude/tools/tests/step-measures-text.test.mjs` pins `main` as a bare substring; pin `on \`main\``
+  ~ minor (carried, closed: S32-D21 dismissed (fixed in 0691181: S31 built the unit pane (merge a69c30c) and S44's 0691181 edited spec §7.2 so its row list matches the pane as built; the spec text on the pane, at the lines that were 491, 679 and 858 when the record was written at 2ffe80b, now states it in plain present terms, and no further spec edit is open)): MINOR: the spec still calls the pane a design at lines 491, 679, 858 and under the 7.2 heading; S31 reconciles them (`docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md`)
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  4 files, +60 −6
+  2ffe80b docs(step): section 8 asks about the view as built; spec measures text (S32)
+    .claude/skills/step/SKILL.md +5 −1
+    .claude/tools/tests/step-measures-text.test.mjs +20 −1
+    .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-9-report.md +24 −0
+    docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md +11 −4
+safe
+  hard: pass · findings: 0 critical, 0 important, 3 minor · world code: none · pinned: none
+history
+  undated T9 try 1 first: approved, 3 minors (task-9-review.md)
+deferred
+links
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-9-brief.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-9-report.md
+  .superpowers/sdd/2026-11-25-orchestrator-cost-and-review-gaps/task-9-review.md
+  docs/superpowers/plans/2026-11-25-orchestrator-cost-and-review-gaps.md

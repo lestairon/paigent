@@ -64,16 +64,16 @@ test('a strict line wins over a later loose mention', () => {
   assert.equal(check('full check: EXIT=1\n\n- Full check rerun: tests exit 0\n'), 'fail')
 })
 
-test('the fix-wave fixture without its Full check line reads not run', () => {
+test('the fix-wave fixture without its Full check line reads not recorded', () => {
   const text = read('real/s19-fix-wave-1-review.md')
   const without = text.split('\n').filter((l) => !/^- Full check from WT:/.test(l)).join('\n')
   assert.notEqual(without, text)
   assert.match(without, /exitCode 1/)
-  assert.equal(check(without), 'not run')
+  assert.equal(check(without), 'not recorded')
 })
 
-test('no mention reads not run', () => {
-  assert.equal(check('# Review\nverdict: approved\n'), 'not run')
+test('no mention reads not recorded; no review reads not run', () => {
+  assert.equal(check('# Review\nverdict: approved\n'), 'not recorded')
   assert.equal(check(null), 'not run')
 })
 

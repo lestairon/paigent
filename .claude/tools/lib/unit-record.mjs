@@ -30,8 +30,9 @@ export { readSummary }
 //     heading mention's scope is its line and the lines after it up to the next heading of any
 //     level; any other mention's scope is its own line. Its exit codes are the matches of
 //     /\bexit(?:\s+code)?\s*[=:]?\s*(\d+)\b/gi in the scope ("exit 0", "EXIT=0", "exit code 0";
-//     not "exitCode 1"): any non-zero fail, all 0 pass, none not recorded;
-//   - no strict line and no mention: not run.
+//     not "exitCode 1"): any non-zero fail, all 0 pass; none: not run when the scope matches
+//     /\bnot run\b/i (S48 Task 2, S44-D14), else not recorded;
+//   - no strict line and no mention: not recorded; no review text (not a string, or blank): not run.
 //   The last "pinned_values_unplanned:" line gives pinned: its value has a
 //   trailing "— check: x" removed; an empty value is "none" when the next non-blank line is
 //   neither a bullet nor indented (or there is none), and null when a bulleted or indented list
@@ -228,7 +229,7 @@ function looseCheck(lines) {
       heading = m[1] !== undefined
     }
   })
-  if (last < 0) return 'not run'
+  if (last < 0) return 'not recorded'
   let scope = [lines[last]]
   if (heading) {
     const rest = lines.slice(last + 1)
@@ -236,6 +237,7 @@ function looseCheck(lines) {
     scope = scope.concat(end < 0 ? rest : rest.slice(0, end))
   }
   const codes = [...scope.join('\n').matchAll(EXIT_CODE)].map((c) => Number(c[1]))
+  if (codes.length === 0 && /\bnot run\b/i.test(scope.join('\n'))) return 'not run'
   if (codes.length === 0) return 'not recorded'
   return codes.some((c) => c !== 0) ? 'fail' : 'pass'
 }
@@ -253,7 +255,8 @@ export function readReview(text) {
       const p = PINNED.exec(line)
       if (p) out.pinned = pinnedValue(p[1], all.slice(i + 1).find((l) => l.trim() !== ''))
     })
-    out.fullCheck = check !== null ? strictCheck(check) : looseCheck(all)
+    const blank = typeof text !== 'string' || text.trim() === ''
+    out.fullCheck = check !== null ? strictCheck(check) : blank ? 'not run' : looseCheck(all)
     const block = lastFindingsBlock(all)
     if (block === null) return out
     let heading = null
