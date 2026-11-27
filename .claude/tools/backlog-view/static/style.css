@@ -60,7 +60,7 @@ details.unit-more > summary { cursor: pointer; color: var(--muted); }
 .unit-history { margin: 0; padding: 0; list-style: none; }
 .unit-history li { margin: var(--s1) 0; }
 .unit-date { margin-right: var(--s3); }
-button.unit-open { margin: 0 0 0 var(--s3); padding: 0 var(--s2); font-size: var(--label); color: var(--muted); }
+button.unit-open { margin: 0 0 0 var(--s3); padding: 0 var(--s2); border: 0; background: none; font-size: var(--label); color: #6cb0ff; }
 .rules-tabs { margin: 0 0 var(--s3); }
 .rules-tab { margin: 0 var(--s2) 0 0; }
 .rules-tab.active { background: #26324a; border-color: #4c9be8; }
@@ -89,11 +89,12 @@ button.link-path:disabled { color: var(--muted); }
 /* The brief and files (S20-D3): a reading measure, proportional text, spaced headings and lists. */
 .body { max-width: 80ch; margin: var(--s4) 0 0; line-height: 1.55;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
-.body h1, .body h2, .body h3, .body h4 { margin: var(--s4) 0 var(--s3); padding-bottom: var(--s2);
+.body h1, .body h2, .body h3, .body h4, .body h5, .body h6 { margin: var(--s4) 0 var(--s3); padding-bottom: var(--s2);
   line-height: 1.25; border-bottom: 1px solid var(--rule); }
 .body h1 { font-size: 1.4em; }
 .body h2 { font-size: 1.2em; }
 .body h3, .body h4 { font-size: 1.05em; border-bottom: 0; }
+.body h5, .body h6 { font-size: 1em; border-bottom: 0; }
 .body p { margin: 0 0 var(--s3); }
 .body ul, .body ol { margin: 0 0 var(--s3); padding-left: 2.5ch; }
 .body li { margin: 0 0 var(--s2); }

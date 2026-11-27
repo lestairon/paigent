@@ -374,3 +374,30 @@ test('no font size below 12px', () => {
   assert.ok(sizes.some((n) => n === 12), '--label is among them')
   for (const n of sizes) assert.ok(n >= 12, n + 'px is below 12px')
 })
+
+// S47 Task 3 (S44-D8, S44-D10, S44-D5): the records the two fixes reach.
+test('h5 and h6 in the body are sized like body text and styled like h3/h4', () => {
+  const all = rule('.body h1, .body h2, .body h3, .body h4, .body h5, .body h6')
+  assert.ok(all, 'the shared heading rule lists h5 and h6')
+  assert.match(all, /border-bottom:\s*1px solid var\(--rule\)/)
+  const small = rule('.body h5, .body h6')
+  assert.match(small, /font-size:\s*1em/)
+  assert.match(small, /border-bottom:\s*0/)
+})
+
+test('the History open button has no box and the link colour', () => {
+  const r = rule('button.unit-open')
+  assert.match(r, /border:\s*0/)
+  assert.match(r, /background:\s*none/)
+  assert.match(r, /color:\s*#6cb0ff/)
+  assert.match(r, /var\(--label\)/)
+})
+
+test('renderPane appends the links list only when there is a link', () => {
+  const fn = fnJs('function renderPane(')
+  assert.ok(
+    fn.includes('if ((pane.links || []).length > 0) paneEl.appendChild(links)'),
+    'the guarded append'
+  )
+  assert.equal(fn.split('paneEl.appendChild(links)').length - 1, 1, 'the list is appended once')
+})

@@ -599,7 +599,7 @@ function renderPane(pane) {
     }
     links.appendChild(li)
   }
-  paneEl.appendChild(links)
+  if ((pane.links || []).length > 0) paneEl.appendChild(links)
 }
 
 function wireLinks(container) {
