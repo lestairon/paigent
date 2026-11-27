@@ -11,13 +11,14 @@
 //   { rungs: [], current: 'proposed', counts: null }; an outline task gives null.
 //
 // Safe? (safeOf): hard is the review's fullCheck, one of 'pass', 'fail', 'not run' or
-//   'not recorded' (a mention the review reader cannot read), and 'not run' without a review or
-//   for any other value; findings counts the findings by severity (critical, important, minor; a null severity is unrated), taken from the
-//   findings argument when it is a list, else from the review; findings is null when there is no
-//   review, or when the review has read: false and yields none; a read: false review that yields
-//   some keeps the counts and the result gains unread: true. worldFiles is the number of changed
-//   paths under crates/ (null when changed is null); pinned is the review's pinned or
-//   'not recorded'.
+//   'not recorded' (a mention the review reader cannot read, or a review that never mentions the
+//   full check), and 'not run' without a review, for a review that says it was not run, or for any
+//   other value (S44-D1); findings counts the findings by severity (critical, important, minor; a
+//   null severity is unrated), taken from the findings argument when it is a list, else from the
+//   review; findings is null when there is no review, or when the review has read: false and
+//   yields none; a read: false review that yields some keeps the counts and the result gains
+//   unread: true. worldFiles is the number of changed paths under crates/ (null when changed is
+//   null); pinned is the review's pinned or 'not recorded'.
 //
 // History (historyOf): ledger "## History" lines (kind history), item Decisions (decision) and
 //   Evidence (evidence), commits whose files include planPath (plan commit, date from the commit,
