@@ -167,7 +167,8 @@ const runNav = () => {
   const location = { hash: '' }
   const history = {
     state: null,
-    pushState(state, title, hash) { this.state = state; location.hash = hash },
+    pushes: 0,
+    pushState(state, title, hash) { this.pushes += 1; this.state = state; location.hash = hash },
     replaceState(state, title, hash) { this.state = state; location.hash = hash },
     back() {},
   }
@@ -176,14 +177,27 @@ const runNav = () => {
   const el = (tag, cls, text) => ({
     cls, textContent: text, children: [],
     appendChild(c) { this.children.push(c) },
-    addEventListener() {},
+    addEventListener(name, fn) { if (name === 'click') this.onclick = fn },
   })
   let nav = null
   const select = (id, opts = {}) => { if (opts.push !== false) nav.pushView({ type: 'node', id }) }
+  const openFile = (root, path, from, opts = {}) => {
+    if (opts.push !== false) nav.pushView({ type: 'file', root, path, from })
+  }
   nav = new Function('history', 'location', 'window', 'el', 'select', 'openFile',
-    navJs() + 'return { pushView, navBarEl }')(history, location, window, el, select, () => {})
+    navJs() + 'return { pushView, navBarEl, settleFile, openFromLocation }')(
+    history, location, window, el, select, openFile)
   return {
     open: (id) => select(id),
+    file: (root, path, from = '') => openFile(root, path, from),
+    settle: (root, asked, resolved) => nav.settleFile(root, asked, resolved),
+    click: (label) => {
+      const btn = nav.navBarEl().children.slice(1).find((b) => b.textContent === label)
+      assert.ok(btn, 'a bar button labelled ' + label)
+      btn.onclick()
+    },
+    pushes: () => history.pushes,
+    load: (state, hash) => { history.state = state; location.hash = hash; nav.openFromLocation() },
     edit: (hash) => { location.hash = hash; history.state = null; on.popstate({ state: null }) },
     pop: (state) => {
       history.state = state
@@ -235,4 +249,80 @@ test('a hand-edited hash that names no view leaves back as it was', () => {
   nav.edit('#nothing')
   assert.equal(nav.bar().disabled, false)
   assert.deepEqual(nav.bar().views, ['S1', 'S2'])
+})
+
+test('a view revisited from the bar appears once and moves to the end', () => {
+  const nav = runNav()
+  nav.open('S44/T4')
+  nav.file('repo', '.superpowers/sdd/x/task-4-report.md')
+  nav.click('S44/T4')
+  nav.click('task-4-report.md')
+  nav.click('S44/T4')
+  assert.deepEqual(nav.bar().views, ['task-4-report.md', 'S44/T4'])
+  assert.deepEqual(nav.bar().current, ['S44/T4'])
+})
+
+test('history entries still grow on every click', () => {
+  const nav = runNav()
+  nav.open('S44/T4')
+  assert.equal(nav.pushes(), 0)
+  nav.file('repo', '.superpowers/sdd/x/task-4-report.md')
+  assert.equal(nav.pushes(), 1)
+  nav.click('S44/T4')
+  assert.equal(nav.pushes(), 2)
+  nav.click('task-4-report.md')
+  assert.equal(nav.pushes(), 3)
+  nav.click('S44/T4')
+  assert.equal(nav.pushes(), 4)
+  assert.equal(nav.state().at, 4)
+  assert.equal(nav.bar().disabled, false)
+})
+
+test('the cap of 8 holds with no duplicate', () => {
+  const nav = runNav()
+  for (let i = 1; i <= 9; i++) nav.open('S' + i)
+  nav.open('S3')
+  const views = nav.bar().views
+  assert.deepEqual(views, ['S2', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S3'])
+  assert.equal(views.length, 8)
+  assert.equal(new Set(views).size, views.length)
+})
+
+test('a file whose resolved path is already listed is listed once', () => {
+  const nav = runNav()
+  nav.file('repo', 'x/a.md')
+  nav.open('S1')
+  nav.file('repo', 'a.md', 'x/b.md')
+  nav.settle('repo', 'a.md', 'x/a.md')
+  const bar = nav.bar()
+  assert.deepEqual(bar.views, ['S1', 'a.md'])
+  assert.equal(bar.views.filter((l) => l === 'a.md').length, 1)
+  assert.deepEqual(bar.current, ['a.md'])
+  assert.equal(nav.state().view.path, 'x/a.md')
+})
+
+test('back and forward do not reorder the list', () => {
+  const nav = runNav()
+  nav.open('S1')
+  nav.open('S2')
+  nav.pop({ view: { type: 'node', id: 'S1' }, at: 0 })
+  assert.deepEqual(nav.bar().views, ['S1', 'S2'])
+  assert.deepEqual(nav.bar().current, ['S1'])
+})
+
+test('a hand-edited hash naming a listed view moves it to the end', () => {
+  const nav = runNav()
+  nav.open('S1')
+  nav.open('S2')
+  nav.edit('#node=S1')
+  assert.deepEqual(nav.bar().views, ['S2', 'S1'])
+})
+
+test("on load the entry's position is kept, so the next view counts on from it", () => {
+  const nav = runNav()
+  nav.load({ view: { type: 'node', id: 'S5' }, at: 3 }, '#node=S5')
+  nav.open('S6')
+  assert.equal(nav.state().at, 4)
+  assert.equal(nav.bar().disabled, false)
+  assert.deepEqual(nav.bar().views, ['S5', 'S6'])
 })
