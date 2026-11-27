@@ -380,7 +380,9 @@ function renderPane(pane) {
     }
     paneEl.appendChild(renderRules(pane.rules))
   }
+  // The header pairs as a compact key/value list (style.css .pairs).
   const table = el('table')
+  table.className = 'pairs'
   for (const pair of pane.header || []) {
     const tr = el('tr')
     tr.append(el('th', null, pair[0]), el('td', null, pair[1]))
@@ -397,16 +399,20 @@ function renderPane(pane) {
   setRendered(body, pane.bodyHtml || '')
   wireLinks(body)
   paneEl.appendChild(body)
-  const links = el('div', 'links')
+  // One link per line: the label, then the path (a button that opens it).
+  const links = el('ul', 'links')
   for (const l of pane.links || []) {
-    const btn = el('button', null, l.label + ': ' + l.path)
+    const li = el('li')
+    li.appendChild(el('span', 'link-label', l.label))
+    const btn = el('button', 'link-path', l.path)
     if (l.servable === false) {
       btn.disabled = true
-      links.append(btn, el('span', 'note', 'not servable'))
+      li.append(btn, el('span', 'note', 'not servable'))
     } else {
       btn.addEventListener('click', () => openFile(l.root, l.path, ''))
-      links.appendChild(btn)
+      li.appendChild(btn)
     }
+    links.appendChild(li)
   }
   paneEl.appendChild(links)
 }
