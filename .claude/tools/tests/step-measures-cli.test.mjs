@@ -11,7 +11,7 @@ const cli = fileURLToPath(new URL('../step-measures.mjs', import.meta.url))
 const T = fileURLToPath(new URL('./fixtures/transcripts', import.meta.url))
 const L = fileURLToPath(new URL('./fixtures/step-ledger', import.meta.url))
 const R = fileURLToPath(new URL('./fixtures/reads/reads.jsonl', import.meta.url))
-const NOT_YET = '- not recorded yet: read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)'
+const NOT_YET = "- not measured here: read-ahead time to first commit and waste (prep fates are on the attempts line); lanes (the umbrella's lanes marks line); untraced rules (validate-plan trace-untraced) and rulings (the item's Decisions)"
 const base = ['--from', '2026-11-20', '--to', '2026-11-20', '--transcripts', T, '--ledger', L]
 
 function run(...a) {
@@ -29,7 +29,7 @@ test('match selects only the named worktree; the S990 planner is not selected', 
   assert.match(r.stdout, /^- reviewer: /m)
   assert.doesNotMatch(r.stdout, /planner/)
   assert.match(r.stdout, /transcripts: 2/)
-  assert.equal(lines.filter(Boolean).at(-1), '- not recorded yet: read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)')
+  assert.equal(lines.filter(Boolean).at(-1), NOT_YET)
   assert.match(r.stdout, /^- orchestrator: 1 sessions, 2 turns, 1 wait-only /m)
   assert.match(r.stdout, /^- summaries: \d+ errors \(safe \d+\); /m)
   assert.match(r.stdout, /^- history: \d+ task fix rounds, \d+ branch fix waves, \d+ reports lost$/m)
@@ -125,6 +125,13 @@ test('summaries line labels the ledger token figure as final context, not usage'
   assert.ok(line, r.stdout)
   assert.ok(line.includes('ledger tokens, final context not usage'), line)
   assert.ok(!line.includes(' step tokens'), line)
+})
+
+test('the last line names no plan part number and no "not recorded yet"', () => {
+  const r = run(...base, '--all', '--reads', R)
+  assert.equal(r.status, 0)
+  const last = r.stdout.split('\n').filter(Boolean).at(-1)
+  for (const bad of ['P6', 'P8', 'P9', 'not recorded yet']) assert.ok(!last.includes(bad), last)
 })
 
 test('reads: with --match only the kept sessions count', () => {
