@@ -323,7 +323,12 @@ For each task, in order:
    what it re-reads; `/step`'s allowed tools leave out `SendMessage`
    in any case.
 4. One commit per task. Record each spawn in the ledger's `progress.md` cost
-   table: `step | agent | model | tokens | duration`.
+   table: `step | agent | model | tokens | duration`, the tokens the spawn's final context size as the
+   harness reports it (not usage: cache reads and writes are not in it), the step cell `T<n>` for
+   the task's first implementer and `T<n> <pass>` for its other passes
+   (`T<n> review`, `T<n> fix 2`), the duration in whole seconds as `<n> s` (a
+   row the readers cannot read is counted as `cost rows unreadable` in
+   `## Measures`).
 
 **Hard checks.** Before you accept a review, read its `full_check`: missing,
 `not run` or anything but `EXIT=0` makes the verdict `changes_requested`

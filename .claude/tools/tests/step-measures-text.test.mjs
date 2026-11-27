@@ -45,3 +45,30 @@ test('spec measures text', () => {
   assert.ok(spec.slice(b, spec.indexOf('## 11.')).includes('orchestrator'));
   assert.ok(spec.split('\n')[2].includes('**Revised:** 2026-11-25 by S32'));
 });
+
+test('section 4 step 4 pins the duration form', () => {
+  const at = skill.indexOf('step | agent | model | tokens | duration')
+  assert.ok(at >= 0)
+  const from = skill.lastIndexOf('\n4. ', at)
+  const end = skill.indexOf('\n\n', at)
+  const sentence = skill.slice(from, end)
+  assert.ok(sentence.includes('One commit per task'), sentence)
+  assert.ok(sentence.includes('`<n> s`'), sentence)
+  assert.ok(sentence.includes('cost rows unreadable'), sentence)
+})
+
+test('section 4 step 4 says the tokens cell is final context, not usage', () => {
+  const at = skill.indexOf('step | agent | model | tokens | duration')
+  const from = skill.lastIndexOf('\n4. ', at)
+  const sentence = skill.slice(from, skill.indexOf('\n\n', at))
+  assert.ok(sentence.includes('final context'), sentence)
+  assert.ok(sentence.includes('not usage'), sentence)
+})
+
+test('render prints unreadable cost rows on the summaries line', async () => {
+  const { render } = await import('../step-measures.mjs')
+  const progress = '| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n| T1 | a | m | 10 | 3 min |\n'
+  const out = render({ byType: {}, zeroByVersion: {} }, { progress }, { from: 0, to: 1 }, 'text')
+  const line = out.split('\n').find((l) => l.startsWith('- summaries:'))
+  assert.ok(line && line.endsWith('; cost rows unreadable 1'), line)
+})

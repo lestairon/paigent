@@ -1,14 +1,17 @@
 // Counts over a step ledger's progress file, review files and reports. Pure, never throws.
 // summaries: errors are the "- summary <key>:" list lines of reviews; tokens are the characters of
 // every "## Summary" block (heading and lines, joined by newlines) in all three, / 3.6, rounded once;
-// stepTokens sums the tokens cells of the cost tables in progress, null when there is none.
+// stepTokens sums the tokens cells of the cost tables in progress (each a spawn's final context size as the
+// harness reports it, not usage: cache reads are not in it), null when there is none; prose lines
+// (not starting with "|") inside a table are skipped, and a blank line, a "#" line or the Attempts header ends it.
+// costUnreadable is readLedger(progress).unreadable.cost: the T<n> cost rows the view could not sum.
 // history: counts over the "## History" lines of progress.
-import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER } from './ledger-blocks.mjs'
+import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER, COST_HEADER } from './ledger-blocks.mjs'
+import { readLedger } from './view-ledger.mjs'
 
 const RULE = /\brule:\s*(R\d+|none)\b/
 const CHECK = /\bcheck:\s*(hard|soft)\b/
 const SUMMARY_ERROR = /^\s*[-*]\s+summary (did|found|differs|open|safe):/
-const COST_HEADER = /^\|\s*step\s*\|\s*agent\s*\|\s*model\s*\|\s*tokens\s*\|\s*duration\s*\|\s*$/i
 const TASK_FIX = /^T\d+ fix(?: round| \d+)?\b/
 const BRANCH_FIX_WAVE = /^branch fix wave \d+:/
 const REPORT_LOST = /^(?:T\d+|plan rev \d+|branch(?: fix wave \d+)?) report lost\b/
@@ -71,8 +74,12 @@ function stepTokensOf(progress) {
       inTable = true
       continue
     }
-    if (!line.startsWith('|')) inTable = false
     if (!inTable) continue
+    if (line.trim() === '' || line.startsWith('#') || ATTEMPTS_HEADER.test(line)) {
+      inTable = false
+      continue
+    }
+    if (!line.startsWith('|')) continue
     const cell = (line.split('|')[4] ?? '').trim().replaceAll(',', '')
     if (/^\d+$/.test(cell)) total += Number(cell)
   }
@@ -104,6 +111,7 @@ export function ledgerMeasures(input) {
         ...summaryErrorsOf(reviews),
         tokens: summaryTokensOf([progress, ...reports, ...reviews]),
         stepTokens: stepTokensOf(progress),
+        costUnreadable: readLedger(progress).unreadable.cost,
       },
       history: historyOf(progress),
     }
@@ -113,7 +121,7 @@ export function ledgerMeasures(input) {
       findings: null,
       concerns: { reports: 0, withConcerns: 0 },
       summary: { present: false },
-      summaries: { errors: 0, safeErrors: 0, tokens: 0, stepTokens: null },
+      summaries: { errors: 0, safeErrors: 0, tokens: 0, stepTokens: null, costUnreadable: 0 },
       history: { taskFixRounds: 0, branchFixWaves: 0, reportsLost: 0, unreadable: 0 },
     }
   }

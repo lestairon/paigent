@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded } from '../lib/ledger-blocks.mjs'
+import { blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded, COST_HEADER } from '../lib/ledger-blocks.mjs'
 import { readLedger } from '../lib/view-ledger.mjs'
+import { readFileSync } from 'node:fs'
 
 const FULL = ['## Summary', 'did: built it', 'found: a thing', 'differs: none', 'open: nothing', 'safe: yes'].join('\n')
 
@@ -113,4 +114,17 @@ test('readLedger carries history and superseded', () => {
   assert.deepEqual(r.history, [{ date: '2026-11-24', time: null, text: 'a' }])
   assert.equal(r.unreadable.history, 2)
   assert.deepEqual([...r.superseded], [[2, [3]]])
+})
+
+test('COST_HEADER matches the cost header and nothing near it', () => {
+  assert.ok(COST_HEADER.test('| step | agent | model | tokens | duration |'))
+  assert.ok(COST_HEADER.test('|Step|Agent|Model|Tokens|Duration|'))
+  assert.ok(!COST_HEADER.test('| step | agent | model | tokens | duration | extra |'))
+  assert.ok(!COST_HEADER.test('| task | try | kind | fault | prep | why |'))
+})
+test('no second copy of the cost header regex in the readers', () => {
+  for (const f of ['view-ledger', 'ledger-measures']) {
+    const src = readFileSync(new URL(`../lib/${f}.mjs`, import.meta.url), 'utf8')
+    assert.ok(!src.includes('tokens\\s*\\|\\s*duration'), f)
+  }
 })

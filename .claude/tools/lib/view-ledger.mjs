@@ -1,6 +1,6 @@
 import { posix } from 'node:path'
 import {
-  blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded, ATTEMPTS_HEADER,
+  blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded, ATTEMPTS_HEADER, COST_HEADER,
 } from './ledger-blocks.mjs'
 
 const { basename } = posix
@@ -13,10 +13,16 @@ export { blockSections, readSummary, readAttempts, readHistory, lastHistory, rea
 //   Nothing else counts (DONE_WITH_CONCERNS, "Task 1+2", "Task 6a").
 // Cost: table rows after a "| step | agent | model | tokens | duration |" header, up to the next
 //   line starting with "#". Prose lines between rows and the separator row are skipped. A step cell
-//   exactly T<n> attributes the row to task n; other step cells are ignored. Tokens are a
-//   comma-grouped integer, seconds read as "<n> s" at the start of the duration cell. Rows sum per
-//   task; one unreadable row makes that task's entry null (unknown). An Attempts header also ends
-//   a cost table, so an Attempts row can never count as cost.
+//   T<n> alone or followed by a space and more text ("T1 review", "T1 fix 2") attributes the row to
+//   task n; other step cells ("T7,T9", "Task 1") are ignored. Tokens are a comma-grouped integer (each spawn's final context size as the harness reports it, not
+//   usage: cache reads are not in it),
+//   seconds read at the start of the duration cell, then end of cell, whitespace or "(": "<n> s" or
+//   "<n>s" (integer or decimal, or comma-grouped "1,234 s"), or "<h>h<m>m<s>s", "<m>m<s>s", "<h>h<m>m",
+//   "<m>m", "<h>h" (integers, no spaces inside); any other duration is unreadable. Rows sum per task; a row whose tokens
+//   and duration cells are both a dash is skipped; any other unreadable row makes that task's entry
+//   null (unknown). unreadable.cost counts the T<n> rows not summed: dash rows, unreadable rows and
+//   later rows of a task already null. An Attempts header also ends a cost table, so an Attempts
+//   row can never count as cost.
 // Summary: a "## Summary" block, ended by the next line starting with "#". The last block in the
 //   file wins; the first line per key did, found, differs, open, safe (optional "- " or "* "
 //   bullet, then "key: value") gives its value; a missing key is null; no block gives null.
@@ -30,17 +36,31 @@ export { blockSections, readSummary, readAttempts, readHistory, lastHistory, rea
 //   done-like and never also counts as live. When a task is superseded twice, the later line wins.
 
 const DONE = /^(?:[-*]\s+)?Task (\d+): complete\b/
-const HEADER = /^\|\s*step\s*\|\s*agent\s*\|\s*model\s*\|\s*tokens\s*\|\s*duration\s*\|\s*$/i
-const SECONDS = /^(\d+(?:\.\d+)?)\s*s\b/
+const END = '(?=$|[\\s(])'
+const PLAIN = new RegExp('^(\\d+(?:\\.\\d+)?|\\d{1,3}(?:,\\d{3})+)\\s*s' + END)
+const CLOCK = new RegExp('^(?:(\\d+)h(?:(\\d+)m(?:(\\d+)s)?)?|(\\d+)m(?:(\\d+)s)?)' + END)
+
+// Seconds in a duration cell, or null when it is not one of the forms above.
+function secondsOf(cell) {
+  const p = PLAIN.exec(cell)
+  if (p) return Number(p[1].replace(/,/g, ''))
+  const c = CLOCK.exec(cell)
+  if (!c) return null
+  const [h, m, s] = c[4] === undefined ? [c[1], c[2], c[3]] : [0, c[4], c[5]]
+  return 3600 * Number(h ?? 0) + 60 * Number(m ?? 0) + Number(s ?? 0)
+}
+const STEP = /^T(\d+)(?:\s|$)/
+const DASH = /^[—–-]$/
 
 export function readLedger(text) {
   const done = new Set()
   const cost = new Map()
+  let costUnreadable = 0
   let inTable = false
   for (const line of String(text).split(/\r?\n/)) {
     const m = DONE.exec(line)
     if (m) done.add(Number(m[1]))
-    if (HEADER.test(line)) {
+    if (COST_HEADER.test(line)) {
       inTable = true
       continue
     }
@@ -50,28 +70,37 @@ export function readLedger(text) {
     }
     if (!inTable || !line.startsWith('|')) continue
     const cells = line.split('|').slice(1, -1).map((c) => c.trim())
-    const t = /^T(\d+)$/.exec(cells[0])
+    const t = STEP.exec(cells[0])
     if (!t) continue
     const n = Number(t[1])
-    if (cost.get(n) === null) continue
+    if (cost.get(n) === null) {
+      costUnreadable++
+      continue
+    }
     if (cells.length < 5) {
       cost.set(n, null)
+      costUnreadable++
+      continue
+    }
+    if (DASH.test(cells[3]) && DASH.test(cells[4])) {
+      costUnreadable++
       continue
     }
     const tokenText = cells[3].replace(/,/g, '')
-    const s = SECONDS.exec(cells[4])
-    if (!/^\d+$/.test(tokenText) || !s) {
+    const s = secondsOf(cells[4])
+    if (!/^\d+$/.test(tokenText) || s === null) {
       cost.set(n, null)
+      costUnreadable++
       continue
     }
     const prev = cost.get(n) ?? { tokens: 0, seconds: 0 }
-    cost.set(n, { tokens: prev.tokens + Number(tokenText), seconds: prev.seconds + Number(s[1]) })
+    cost.set(n, { tokens: prev.tokens + Number(tokenText), seconds: prev.seconds + s })
   }
   const a = readAttempts(text)
   const h = readHistory(text)
   return {
     done, cost, summary: readSummary(text), attempts: a.rows, history: h.lines, superseded: readSuperseded(text),
-    unreadable: { attempts: a.unreadable, history: h.unreadable },
+    unreadable: { attempts: a.unreadable, history: h.unreadable, cost: costUnreadable },
   }
 }
 

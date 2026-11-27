@@ -33,15 +33,15 @@ test('old split-during-planning ledger', () => {
   assert.deepEqual([...r.done].sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9])
   assert.equal(r.cost.size, 9)
   assert.deepEqual([...r.cost].sort((a, b) => a[0] - b[0]), [
-  [1, { tokens: 44309, seconds: 83 }],
-  [2, { tokens: 58975, seconds: 161 }],
-  [3, { tokens: 38485, seconds: 39 }],
-  [4, { tokens: 30973, seconds: 28 }],
-  [5, { tokens: 56063, seconds: 119 }],
-  [6, { tokens: 57266, seconds: 88 }],
-  [7, { tokens: 26075, seconds: 21 }],
-  [8, { tokens: 30014, seconds: 21 }],
-  [9, { tokens: 33711, seconds: 33 }],
+  [1, { tokens: 97845, seconds: 177 }],
+  [2, { tokens: 115484, seconds: 223 }],
+  [3, { tokens: 68978, seconds: 51 }],
+  [4, { tokens: 61931, seconds: 39 }],
+  [5, { tokens: 106421, seconds: 178 }],
+  [6, { tokens: 102217, seconds: 139 }],
+  [7, { tokens: 56871, seconds: 37 }],
+  [8, { tokens: 76808, seconds: 84 }],
+  [9, { tokens: 77310, seconds: 104 }],
   ])
 })
 

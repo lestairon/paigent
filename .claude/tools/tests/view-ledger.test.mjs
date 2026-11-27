@@ -94,3 +94,66 @@ test('ledgerCandidates: absolute plan-path; none', () => {
   assert.deepEqual(ledgerCandidates('docs/superpowers/plans/2026-11-23-k3-shock-rerun.md', dirs), { candidates: ['k3'], progress: 'k3' })
   assert.deepEqual(ledgerCandidates('docs/superpowers/plans/none.md', dirs), { candidates: [], progress: null })
 })
+
+
+const COST = "| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n"
+
+test('cost: every T<n> row counts for task n (S31 T7, six passes)', () => {
+  const rows = [
+    '| T7 | implementer | opus | 184551 | 816s |',
+    '| T7 review | reviewer | opus | 89012 | 441s |',
+    '| T7 fix | implementer | sonnet | 85672 | 166s |',
+    '| T7 re-review | reviewer | sonnet | 100917 | 392s |',
+    '| T7 fix 2 (report only) | implementer | sonnet | 59658 | 79s |',
+    '| T7 re-review 2 | reviewer | sonnet | 47869 | 106s |',
+  ]
+  const r = readLedger(COST + rows.join('\n'))
+  assert.deepEqual(r.cost.get(7), { tokens: 567679, seconds: 2000 })
+  assert.equal(r.unreadable.cost, 0)
+})
+
+test('cost: a dash row is skipped and counted, never making the task unknown', () => {
+  const r = readLedger(COST + '| T1 | a | m | 10 | 1 s |\n| T1 fix (cut off) | a | m | — | — |\n| T1 fix | a | m | 5 | 2 s |\n')
+  assert.deepEqual(r.cost.get(1), { tokens: 15, seconds: 3 })
+  assert.equal(r.unreadable.cost, 1)
+  const only = readLedger(COST + '| T8 (stopped) | a | m | – | - |\n')
+  assert.equal(only.cost.has(8), false)
+  assert.equal(only.unreadable.cost, 1)
+})
+
+test('cost: an unreadable row makes the task unknown; later rows of it are counted', () => {
+  const one = readLedger(COST + '| T2 review | a | m | ? | 1 s |\n')
+  assert.equal(one.cost.get(2), null)
+  assert.equal(one.unreadable.cost, 1)
+  const two = readLedger(COST + '| T2 review | a | m | ? | 1 s |\n| T2 fix | a | m | 5 | 1 s |\n')
+  assert.equal(two.cost.get(2), null)
+  assert.equal(two.unreadable.cost, 2)
+})
+
+test('cost: other step cells are not counted', () => {
+  const rows = ['| T7,T9 | a | m | 1 | 1 s |', '| Task 1 review | a | m | 1 | 1 s |', '| task 1 | a | m | 1 | 1 s |', '| T1x | a | m | 1 | 1 s |']
+  const r = readLedger(COST + rows.join('\n'))
+  assert.equal(r.cost.size, 0)
+  assert.equal(r.unreadable.cost, 0)
+})
+
+test('cost: an empty ledger has no unreadable cost rows', () => {
+  assert.equal(readLedger('').unreadable.cost, 0)
+})
+
+test('cost: duration forms read as seconds', () => {
+  const cases = [['3m56s', 236], ['1h2m3s', 3723], ['2m', 120], ['1,234 s', 1234], ['773 s (resumed once)', 773], ['56s', 56], ['1h', 3600], ['1h5m', 3900], ['12,345s', 12345], ['1.5 s', 1.5]]
+  for (const [d, s] of cases) {
+    const r = readLedger(COST + '| T1 | a | m | 10 | ' + d + ' |\n')
+    assert.deepEqual(r.cost.get(1), { tokens: 10, seconds: s }, d)
+    assert.equal(r.unreadable.cost, 0, d)
+  }
+})
+
+test('cost: other duration forms make the task unknown and are counted', () => {
+  for (const d of ['3 min', '3:56', '236', 'm56s', '1h3s', '1,23 s', 's']) {
+    const r = readLedger(COST + '| T1 | a | m | 10 | ' + d + ' |\n')
+    assert.equal(r.cost.get(1), null, d)
+    assert.equal(r.unreadable.cost, 1, d)
+  }
+})

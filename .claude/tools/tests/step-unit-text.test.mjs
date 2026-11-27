@@ -241,5 +241,5 @@ test('the documented ledger forms read end to end', () => {
   for (const k of ['did', 'found', 'differs', 'open', 'safe']) assert.notEqual(r.summary[k], null, k)
   assert.equal(r.history.length, 2)
   assert.deepEqual(r.superseded.get(3), [4, 5])
-  assert.deepEqual(r.unreadable, { attempts: 0, history: 0 })
+  assert.deepEqual(r.unreadable, { attempts: 0, history: 0, cost: 0 })
 })

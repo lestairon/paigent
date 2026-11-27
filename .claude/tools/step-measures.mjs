@@ -205,7 +205,7 @@ function orchestratorLine(o) {
 function summariesLine(s) {
   const pct = s.stepTokens ? (100 * s.tokens / s.stepTokens).toFixed(1) + '%' : 'n/a'
   return '- summaries: ' + s.errors + ' errors (safe ' + s.safeErrors + '); ' + k(s.tokens) + 'k tok of ' + kn(s.stepTokens) +
-    ' step tokens (' + pct + ')'
+    ' ledger tokens, final context not usage (' + pct + '); cost rows unreadable ' + (s.costUnreadable ?? 0)
 }
 
 export function render(rollup, ledger, win, mode, transcripts = 0, orchestrator = null, reads = null) {
@@ -256,7 +256,7 @@ export function render(rollup, ledger, win, mode, transcripts = 0, orchestrator 
   const h = lm.history
   out.push('- history: ' + h.taskFixRounds + ' task fix rounds, ' + h.branchFixWaves + ' branch fix waves, ' + h.reportsLost + ' reports lost')
   out.push(readsLine(reads))
-  out.push('- not recorded yet: read-ahead time and waste (P8), lanes (P6), untraced rules and rulings (P9)')
+  out.push('- not measured here: read-ahead time to first commit and waste (prep fates are on the attempts line); lanes (the umbrella\'s lanes marks line); untraced rules (validate-plan trace-untraced) and rulings (the item\'s Decisions)')
   return out.join('\n')
 }
 
