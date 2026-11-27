@@ -211,6 +211,7 @@ S28 changed the text that later steps run under (the prep note). So its effect s
 
 - **Ledger "tokens" is not usage.** Per task, the transcript total (advisor passes left out) is 3.5 to 16.3 times the ledger's sum (median 7.8, 110 tasks). The ratio varies, so it cannot be rescaled.
 - **Advisor passes are missing from every usage count that reads only top-level usage,** including this study's first build. In this population they are a third of task dollars. S43 labelled the figure "final context" and made the readers count every T<n> row. It did not change the figure.
+- **step-measures over-counts subagent re-writes after advisor turns** (found by the orchestrator after the study, 2026-11-27). transcript-measures.mjs reads top-level usage, which on such a turn adds up both message passes, so the next turn looks as if it lost half its context. orchestrator-measures.mjs already corrects this (ownUsage). Replicating the re-write rule on 467 subagent transcripts of the latest 8 sessions: all 220 pairs after an advisor turn are flagged with top-level usage, 97 with the last message pass; flagged pairs fall from 1702 to 1580. The tool itself was not run for this check. step-measures reports no task cost, so it has no cost figure to be wrong.
 - **Orchestrator transcripts are lost or truncated** (S17 to S25), well before the 30-day prune. Nothing copies the numbers out while they exist.
 - **No per-task cost or wall time is stored in numbers.** tasks.csv here is the first.
 - **The spawn-to-task link lives only in the spawn's free-text label.** The labels name step and task in about 20 different word orders. A fixed form, or a task id field, would make the join exact.
@@ -232,7 +233,7 @@ S28 changed the text that later steps run under (the prep note). So its effect s
 
 ### Open questions only the owner can answer
 
-- How much may measurement cost per change? A side-by-side pair that re-runs a median step's tasks costs about 17 dollars at list price (about 8 per arm).
+- How much may measurement cost per change? At list price a median step's tasks cost about 8 dollars per arm: about 8 more if the step's own run is one arm, about 17 if both arms are re-run fresh, which also removes drift.
 - Is five steps per change acceptable, or should changes be grouped and tested together, losing which one it was?
 - Which mark is the main one when they disagree: cost, fix rounds, or escaped findings? Prompt #115 asks that one axis improves without another getting worse. That needs a margin for "not worse" on each mark, which only the owner can set.
 - What follow-up window makes M3 fair: a fixed number of later steps, or a fixed time?
