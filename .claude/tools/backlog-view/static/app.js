@@ -74,8 +74,9 @@ async function poll() {
 }
 
 function refreshPane() {
-  if (shownFile) openFile(shownFile.root, shownFile.path, shownFile.from)
-  else if (selectedId !== null) select(selectedId)
+  if (current) showView(current, { push: false })
+  else if (shownFile) openFile(shownFile.root, shownFile.path, shownFile.from, { push: false })
+  else if (selectedId !== null) select(selectedId, { push: false })
 }
 
 function seedExpansion(node) {
@@ -146,7 +147,136 @@ function markSelected() {
   }
 }
 
-async function select(id) {
+// Visited views (S20-D7): a view is { type: 'node', id } or { type: 'file', root, path, from }.
+// Each select or openFile the user starts pushes it (unless it is the one shown) onto the
+// visited list and, through history.pushState, the URL hash, so the browser's back and
+// forward work; popstate, polling and the load from a hash show a view without pushing.
+const VISITED_MAX = 8
+const BACK = String.fromCharCode(0x2190) + ' back'
+let visited = []
+let current = null
+let lastAt = 0 // the position of the last entry this page wrote or came back to
+
+function viewHash(v) {
+  if (v.type === 'node') return '#node=' + encodeURIComponent(v.id)
+  return '#file=' + encodeURIComponent(v.root) + ':' + encodeURIComponent(v.path)
+}
+
+function parseHash(hash) {
+  const s = String(hash || '')
+  try {
+    if (s.startsWith('#node=')) {
+      const id = decodeURIComponent(s.slice('#node='.length))
+      return id ? { type: 'node', id } : null
+    }
+    if (s.startsWith('#file=')) {
+      const rest = s.slice('#file='.length)
+      const at = rest.indexOf(':')
+      if (at <= 0) return null
+      const path = decodeURIComponent(rest.slice(at + 1))
+      return path ? { type: 'file', root: decodeURIComponent(rest.slice(0, at)), path, from: '' } : null
+    }
+  } catch (e) {
+    return null
+  }
+  return null
+}
+
+// The position of the shown entry among this page's history entries (0: nothing before it).
+// An entry with no state (a hand-edited hash) has the last known position.
+function navAt() {
+  const s = history.state
+  return s && typeof s.at === 'number' ? s.at : lastAt
+}
+
+function rememberView(v) {
+  visited.push(v)
+  if (visited.length > VISITED_MAX) visited = visited.slice(-VISITED_MAX)
+}
+
+function pushView(v) {
+  if (current && viewHash(current) === viewHash(v)) return
+  lastAt = current ? navAt() + 1 : 0
+  if (current) history.pushState({ view: v, at: lastAt }, '', viewHash(v))
+  else history.replaceState({ view: v, at: 0 }, '', viewHash(v))
+  current = v
+  rememberView(v)
+}
+
+// A file opened through a relative link: the server's resolved path replaces the requested
+// one in the shown view, its visited entry and the hash, so the hash reopens it with no from.
+function settleFile(root, asked, resolved) {
+  if (!current || current.type !== 'file' || current.root !== root || current.path !== asked) return
+  if (typeof resolved !== 'string' || resolved === asked) return
+  const v = { type: 'file', root, path: resolved, from: '' }
+  if (visited.length && visited[visited.length - 1] === current) visited[visited.length - 1] = v
+  current = v
+  history.replaceState({ view: v, at: navAt() }, '', viewHash(v))
+}
+
+function showView(v, opts) {
+  if (v.type === 'node') select(v.id, opts)
+  else openFile(v.root, v.path, v.from || '', opts)
+}
+
+function viewLabel(v) {
+  return v.type === 'node' ? v.id : v.path.split('/').pop()
+}
+
+function navBarEl() {
+  const bar = el('div', 'nav')
+  const back = el('button', 'nav-back', BACK)
+  back.disabled = !(current && navAt() > 0)
+  back.addEventListener('click', () => history.back())
+  bar.appendChild(back)
+  const shown = current ? viewHash(current) : null
+  for (const v of visited) {
+    const btn = el('button', 'nav-view' + (viewHash(v) === shown ? ' current' : ''), viewLabel(v))
+    btn.title = v.type === 'node' ? v.id : v.root + ':' + v.path
+    btn.addEventListener('click', () => showView(v, {}))
+    bar.appendChild(btn)
+  }
+  return bar
+}
+
+// A hand-edited hash that names a view: its entry has no state yet. It takes the next position
+// (the same one when the browser replaced the shown view's own entry) and, like any view the
+// user opens, joins the visited list unless it is the one shown. Returns the view to show.
+function adoptView(v) {
+  if (!current) lastAt = 0
+  else if (location.hash !== viewHash(current)) lastAt += 1
+  const shown = current && viewHash(current) === viewHash(v) ? current : v
+  history.replaceState({ view: shown, at: lastAt }, '', viewHash(shown))
+  if (shown !== current) rememberView(shown)
+  return shown
+}
+
+function onPopState(ev) {
+  const s = ev.state
+  let v = s && s.view ? s.view : parseHash(location.hash)
+  if (!v) return
+  if (s && s.view) lastAt = s.at
+  else v = adoptView(v)
+  current = v
+  showView(v, { push: false })
+}
+
+window.addEventListener('popstate', onPopState)
+
+// On load: the history entry's view (a reload keeps it), else the view the hash names.
+function openFromLocation() {
+  const s = history.state
+  const v = s && s.view ? s.view : parseHash(location.hash)
+  if (!v) return
+  if (!(s && s.view)) history.replaceState({ view: v, at: 0 }, '', viewHash(v))
+  lastAt = navAt()
+  current = v
+  rememberView(v)
+  showView(v, { push: false })
+}
+
+async function select(id, opts = {}) {
+  if (opts.push !== false) pushView({ type: 'node', id })
   if (id !== selectedId) shownFile = null
   selectedId = id
   const seq = ++requestSeq
@@ -160,12 +290,12 @@ async function select(id) {
     renderPane(data)
   } catch (e) {
     if (seq !== requestSeq) return
-    paneEl.replaceChildren(el('p', 'note', String(e.message || e)))
+    paneEl.replaceChildren(navBarEl(), el('p', 'note', String(e.message || e)))
   }
 }
 
-// One section per row of the unit pane (pane.unit.rows): the label as a small
-// heading, each line as text. Every string goes through textContent (el()).
+// One section per row of the unit pane (pane.unit.rows) that has lines: the label as
+// a small heading, each line as text. Every string goes through textContent (el()).
 function unitLineEl(l) {
   const files = Array.isArray(l.files) ? l.files : []
   const cls = 'unit-line' + (l.muted ? ' muted' : '')
@@ -185,12 +315,62 @@ function unitLineEl(l) {
   return el('div', cls, l.text)
 }
 
-function renderUnit(unit) {
+// Changed (S20-D5): the totals line as text; every further line collapsed under one details
+// whose summary counts them, files for a step or commits for a task. A commit line keeps
+// its own nested details of files (unitLineEl).
+function changedEls(lines, kind) {
+  const out = [unitLineEl(lines[0])]
+  const rest = lines.slice(1)
+  if (rest.length === 0) return out
+  const details = el('details', 'unit-more')
+  details.appendChild(el('summary', null, rest.length + (kind === 'task' ? ' commits' : ' files')))
+  for (const l of rest) details.appendChild(unitLineEl(l))
+  out.push(details)
+  return out
+}
+
+// History (S20-D6): a plain list; the date (and time) muted, then the text, a text longer
+// than HISTORY_CUT cut at its last space before it with the whole line in title; a line
+// with a link ends in a small open button. paneText keeps every line whole.
+const HISTORY_CUT = 140
+const HISTORY_DATE = /^(undated|\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?) /
+function cutText(t) {
+  if (t.length <= HISTORY_CUT) return t
+  const at = t.lastIndexOf(' ', HISTORY_CUT)
+  return t.slice(0, at > 0 ? at : HISTORY_CUT) + '…'
+}
+
+function historyListEl(lines) {
+  const ul = el('ul', 'unit-history')
+  for (const l of lines) {
+    const full = String(l.text ?? '')
+    const m = HISTORY_DATE.exec(full)
+    const text = m ? full.slice(m[0].length) : full
+    const shown = cutText(text)
+    const li = el('li', l.muted ? 'muted' : null)
+    if (shown !== text) li.title = full
+    if (m) li.appendChild(el('span', 'unit-date muted', m[1]))
+    li.appendChild(el('span', 'unit-text', shown))
+    if (l.link && typeof l.link.path === 'string') {
+      const btn = el('button', 'unit-open', 'open')
+      btn.addEventListener('click', () => openFile(l.link.root, l.link.path, ''))
+      li.appendChild(btn)
+    }
+    ul.appendChild(li)
+  }
+  return ul
+}
+
+function renderUnit(unit, kind) {
   const box = el('div', 'unit')
   for (const row of unit.rows || []) {
+    const lines = row.lines || []
+    if (lines.length === 0) continue
     const sec = el('section', 'unit-row unit-' + row.row)
     sec.appendChild(el('h4', 'unit-label', row.label))
-    for (const l of row.lines || []) sec.appendChild(unitLineEl(l))
+    if (row.row === 'changed') for (const e of changedEls(lines, kind)) sec.appendChild(e)
+    else if (row.row === 'history') sec.appendChild(historyListEl(lines))
+    else for (const l of lines) sec.appendChild(unitLineEl(l))
     box.appendChild(sec)
   }
   return box
@@ -367,10 +547,10 @@ function groupPaneEl(g) {
 // end of the rules pane code
 
 function renderPane(pane) {
-  paneEl.replaceChildren()
+  paneEl.replaceChildren(navBarEl())
   currentFile = pane.file
   currentRoot = pane.root
-  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit))
+  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit, pane.kind))
   if (pane.rules) {
     if (pane.id !== rulesTabNode) {
       rulesTabNode = pane.id
@@ -378,7 +558,9 @@ function renderPane(pane) {
     }
     paneEl.appendChild(renderRules(pane.rules))
   }
+  // The header pairs as a compact key/value list (style.css .pairs).
   const table = el('table')
+  table.className = 'pairs'
   for (const pair of pane.header || []) {
     const tr = el('tr')
     tr.append(el('th', null, pair[0]), el('td', null, pair[1]))
@@ -395,16 +577,20 @@ function renderPane(pane) {
   setRendered(body, pane.bodyHtml || '')
   wireLinks(body)
   paneEl.appendChild(body)
-  const links = el('div', 'links')
+  // One link per line: the label, then the path (a button that opens it).
+  const links = el('ul', 'links')
   for (const l of pane.links || []) {
-    const btn = el('button', null, l.label + ': ' + l.path)
+    const li = el('li')
+    li.appendChild(el('span', 'link-label', l.label))
+    const btn = el('button', 'link-path', l.path)
     if (l.servable === false) {
       btn.disabled = true
-      links.append(btn, el('span', 'note', 'not servable'))
+      li.append(btn, el('span', 'note', 'not servable'))
     } else {
       btn.addEventListener('click', () => openFile(l.root, l.path, ''))
-      links.appendChild(btn)
+      li.appendChild(btn)
     }
+    links.appendChild(li)
   }
   paneEl.appendChild(links)
 }
@@ -422,7 +608,8 @@ function wireLinks(container) {
   }
 }
 
-async function openFile(root, path, from) {
+async function openFile(root, path, from, opts = {}) {
+  if (opts.push !== false) pushView({ type: 'file', root, path, from })
   const seq = ++requestSeq
   const view = el('div', 'file')
   view.appendChild(el('h3', null, path))
@@ -437,6 +624,7 @@ async function openFile(root, path, from) {
       currentFile = path
       currentRoot = root
       shownFile = { root, path, from }
+      settleFile(root, path, data.path)
       const body = el('div', 'body')
       setRendered(body, data.html || '')
       wireLinks(body)
@@ -447,8 +635,9 @@ async function openFile(root, path, from) {
     view.appendChild(el('p', 'note', 'server unreachable'))
   }
   if (seq !== requestSeq) return
-  paneEl.replaceChildren(view)
+  paneEl.replaceChildren(navBarEl(), view)
 }
 
+openFromLocation()
 poll()
 setInterval(poll, POLL_MS)

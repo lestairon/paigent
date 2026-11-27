@@ -135,7 +135,7 @@ test('server: unit pane in /api/node, the alias on its item, --pane, no writes',
     assert.equal(s7.unit.key, '10')
     assert.equal(s7.unit.alias, 'S9/P1')
     assert.deepEqual(s7.unit.rows.map((r) => r.row).filter((r) => r !== 'summary'),
-      ['name', 'ladder', 'safe', 'changed', 'history', 'deferred', 'links'])
+      ['name', 'ladder', 'changed', 'safe', 'history', 'deferred', 'links'])
     assert.equal(s7.unit.rows[0].row, 'name')
     assert.equal(rowOf(s7.unit, 'name').label, 'S7 · 10')
     assert.deepEqual(texts(rowOf(s7.unit, 'name')), ['step S7', 'why: Build the unit.', 'also S9/P1'])

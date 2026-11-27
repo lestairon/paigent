@@ -18,7 +18,7 @@ const LEDGER = '.superpowers/sdd/x'
 const ON = { show: true }
 const rowOf = (rows, name) => rows.find((r) => r.row === name)
 const texts = (row) => row.lines.map((l) => l.text)
-const ORDER = ['name', 'summary', 'ladder', 'safe', 'changed', 'history', 'deferred', 'links']
+const ORDER = ['name', 'summary', 'ladder', 'changed', 'safe', 'history', 'deferred', 'links']
 
 const commits = [
   { sha: 'bbbbbbb2222222', date: '2026-11-26', subject: 'fix two', files: [{ path: 'a.mjs', added: 2, deleted: 1 }] },

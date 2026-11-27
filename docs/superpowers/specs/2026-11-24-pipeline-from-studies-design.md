@@ -517,10 +517,10 @@ Selecting any unit (idea, step, part, task) shows, top to bottom:
    spec sections they point to. [trial]
 3. **Ladder**: the rungs of 5.4, the current one marked; for a parent, the
    count per rung.
-4. **Safe?** one line: hard checks (pass / fail / not run), open findings by
-   severity, economy or saboteur scope touched, unplanned pinned values.
-5. **Changed**: files and lines, rolled up from children; for a task, its
+4. **Changed**: files and lines, rolled up from children; for a task, its
    commit(s); each line opens the commit's file list.
+5. **Safe?** one line: hard checks (pass / fail / not run), open findings by
+   severity, economy or saboteur scope touched, unplanned pinned values.
 6. **History**: dated lines, newest first, merged from `## History`,
    `## Attempts`, plan commits, item `## Decisions` and `## Evidence`;
    each opens its source file.

@@ -449,6 +449,25 @@ function taskTaskRung(ctx, n) {
   return taskRung(n, { ledger: ctx.ledger, files: ctx.names, stepStatus: ctx.meta.status })
 }
 
+// Per task, the fix waves whose commits attributeCommits put under it (S31-D20), lowest wave first:
+// [{ n, review, report }], review and report the wave's ledger file names when present, else null.
+// No log (attributed null) gives an empty Map.
+function fixesByTaskOf(ctx, attributed) {
+  const out = new Map()
+  if (!attributed) return out
+  for (const [n, list] of attributed.byTask) {
+    const waves = [...new Set(list.map((c) => attributed.fixOf.get(c.sha)).filter((w) => w !== undefined))].sort((a, b) => a - b)
+    out.set(n, waves.map((w) => {
+      const name = (k) => `fix-wave-${w}-${k}.md`
+      return { n: w, review: ctx.names.includes(name('review')) ? name('review') : null, report: ctx.names.includes(name('report')) ? name('report') : null }
+    }))
+  }
+  return out
+}
+
+const attributedOf = (ctx, fixList) =>
+  ctx.log === null ? null : attributeCommits({ commits: ctx.log, tasks: taskRanges(ctx.progress), fixes: fixList })
+
 function stepRecord(snap, ctx) {
   const { meta, sections, ledger } = ctx
   const progressPath = ledgerPath(ctx, 'progress.md')
@@ -476,6 +495,8 @@ function stepRecord(snap, ctx) {
       kind: 'step', summary: ledger?.summary ?? null, childSummaries: childSummaries(snap, ctx.id),
       decisions: sections.decisions, findings: [{ file: 'branch-review.md', review }],
       carried: carriedMinors(ctx.progress), questions: sections.questions,
+      records: itemRecords(snap, ctx.info), progressPath,
+      fixesByTask: fixesByTaskOf(ctx, attributedOf(ctx, fixRanges(ctx.progress))),
     },
     ladder: ladderOf({ kind: 'step', rung: own, children: kids }),
     safe: safeOf({ review, changed }),
@@ -498,7 +519,7 @@ function taskRecord(snap, ctx, info) {
   const reviewName = `task-${n}-review.md`
   const review = reviewOf(ctx, reviewName)
   const fixList = fixRanges(ctx.progress)
-  const attributed = ctx.log === null ? null : attributeCommits({ commits: ctx.log, tasks: taskRanges(ctx.progress), fixes: fixList })
+  const attributed = attributedOf(ctx, fixList)
   const own = attributed?.byTask.get(n)
   const changed = Array.isArray(own) ? changedOf(own) : null
   const waves = new Set((own ?? []).map((c) => attributed.fixOf.get(c.sha)).filter((w) => w !== undefined))
@@ -520,6 +541,7 @@ function taskRecord(snap, ctx, info) {
     summary: {
       kind: 'task', n, summary: taskSummary(n, ctx.files), decisions: sections.decisions,
       findings: [{ file: reviewName, review }], carried: carriedMinors(ctx.progress), questions: sections.questions,
+      records: itemRecords(snap, snap.nodes.get(info.stepId)), progressPath, fixesByTask: fixesByTaskOf(ctx, attributed),
     },
     ladder: ladderOf({ kind: 'task', rung: taskTaskRung(ctx, n).rung }),
     safe: safeOf({ review, changed }),
