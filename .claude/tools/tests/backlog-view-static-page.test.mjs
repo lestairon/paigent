@@ -159,3 +159,80 @@ test('a hash in the URL opens its view on load, and the nav code inserts no HTML
   assert.equal(js.split('setRendered(').length - 1 - 1, 2)
   assert.equal(js.split('innerHTML').length - 1, 1)
 })
+
+// The visited-views block run on a stand-in history, location and el(), to check the bar after
+// a hand-edited hash: the browser adds (or replaces) an entry with no state and fires popstate.
+const BACK_LABEL = String.fromCharCode(0x2190) + ' back'
+const runNav = () => {
+  const location = { hash: '' }
+  const history = {
+    state: null,
+    pushState(state, title, hash) { this.state = state; location.hash = hash },
+    replaceState(state, title, hash) { this.state = state; location.hash = hash },
+    back() {},
+  }
+  const on = {}
+  const window = { addEventListener: (name, fn) => { on[name] = fn } }
+  const el = (tag, cls, text) => ({
+    cls, textContent: text, children: [],
+    appendChild(c) { this.children.push(c) },
+    addEventListener() {},
+  })
+  let nav = null
+  const select = (id, opts = {}) => { if (opts.push !== false) nav.pushView({ type: 'node', id }) }
+  nav = new Function('history', 'location', 'window', 'el', 'select', 'openFile',
+    navJs() + 'return { pushView, navBarEl }')(history, location, window, el, select, () => {})
+  return {
+    open: (id) => select(id),
+    edit: (hash) => { location.hash = hash; history.state = null; on.popstate({ state: null }) },
+    pop: (state) => {
+      history.state = state
+      location.hash = '#node=' + state.view.id
+      on.popstate({ state })
+    },
+    state: () => history.state,
+    bar: () => {
+      const [back, ...views] = nav.navBarEl().children
+      return {
+        label: back.textContent,
+        disabled: back.disabled,
+        views: views.map((b) => b.textContent),
+        current: views.filter((b) => b.cls.endsWith(' current')).map((b) => b.textContent),
+      }
+    },
+  }
+}
+
+test('a hand-edited hash takes the next position: back stays usable and the view is visited', () => {
+  const nav = runNav()
+  nav.open('S1')
+  nav.edit('#node=S9')
+  assert.deepEqual(nav.bar(), { label: BACK_LABEL, disabled: false, views: ['S1', 'S9'], current: ['S9'] })
+  assert.equal(nav.state().at, 1)
+  const s9 = nav.state()
+  nav.open('S2')
+  assert.equal(nav.state().at, 2, 'a push after the edit counts on')
+  nav.pop(s9)
+  nav.edit('#node=S3')
+  assert.equal(nav.state().at, 2, 'an edit after going back counts from the entry gone back to')
+  assert.equal(nav.bar().disabled, false)
+})
+
+test('back stays disabled with no previous view after a hand-edited hash', () => {
+  const nav = runNav()
+  nav.edit('#node=S1')
+  assert.deepEqual(nav.bar(), { label: BACK_LABEL, disabled: true, views: ['S1'], current: ['S1'] })
+  nav.edit('#node=S1')
+  assert.equal(nav.bar().disabled, true, 'the shown hash entered again replaces its entry')
+  assert.deepEqual(nav.bar().views, ['S1'])
+  assert.equal(nav.state().at, 0)
+})
+
+test('a hand-edited hash that names no view leaves back as it was', () => {
+  const nav = runNav()
+  nav.open('S1')
+  nav.open('S2')
+  nav.edit('#nothing')
+  assert.equal(nav.bar().disabled, false)
+  assert.deepEqual(nav.bar().views, ['S1', 'S2'])
+})

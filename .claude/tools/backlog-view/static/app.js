@@ -155,6 +155,7 @@ const VISITED_MAX = 8
 const BACK = String.fromCharCode(0x2190) + ' back'
 let visited = []
 let current = null
+let lastAt = 0 // the position of the last entry this page wrote or came back to
 
 function viewHash(v) {
   if (v.type === 'node') return '#node=' + encodeURIComponent(v.id)
@@ -182,9 +183,10 @@ function parseHash(hash) {
 }
 
 // The position of the shown entry among this page's history entries (0: nothing before it).
+// An entry with no state (a hand-edited hash) has the last known position.
 function navAt() {
   const s = history.state
-  return s && typeof s.at === 'number' ? s.at : 0
+  return s && typeof s.at === 'number' ? s.at : lastAt
 }
 
 function rememberView(v) {
@@ -194,7 +196,8 @@ function rememberView(v) {
 
 function pushView(v) {
   if (current && viewHash(current) === viewHash(v)) return
-  if (current) history.pushState({ view: v, at: navAt() + 1 }, '', viewHash(v))
+  lastAt = current ? navAt() + 1 : 0
+  if (current) history.pushState({ view: v, at: lastAt }, '', viewHash(v))
   else history.replaceState({ view: v, at: 0 }, '', viewHash(v))
   current = v
   rememberView(v)
@@ -236,10 +239,24 @@ function navBarEl() {
   return bar
 }
 
+// A hand-edited hash that names a view: its entry has no state yet. It takes the next position
+// (the same one when the browser replaced the shown view's own entry) and, like any view the
+// user opens, joins the visited list unless it is the one shown. Returns the view to show.
+function adoptView(v) {
+  if (!current) lastAt = 0
+  else if (location.hash !== viewHash(current)) lastAt += 1
+  const shown = current && viewHash(current) === viewHash(v) ? current : v
+  history.replaceState({ view: shown, at: lastAt }, '', viewHash(shown))
+  if (shown !== current) rememberView(shown)
+  return shown
+}
+
 function onPopState(ev) {
   const s = ev.state
-  const v = s && s.view ? s.view : parseHash(location.hash)
+  let v = s && s.view ? s.view : parseHash(location.hash)
   if (!v) return
+  if (s && s.view) lastAt = s.at
+  else v = adoptView(v)
   current = v
   showView(v, { push: false })
 }
@@ -252,6 +269,7 @@ function openFromLocation() {
   const v = s && s.view ? s.view : parseHash(location.hash)
   if (!v) return
   if (!(s && s.view)) history.replaceState({ view: v, at: 0 }, '', viewHash(v))
+  lastAt = navAt()
   current = v
   rememberView(v)
   showView(v, { push: false })
