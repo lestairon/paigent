@@ -36,6 +36,8 @@ export function readSummary(text) {
   return out
 }
 
+// Cost-table header; both cost readers (view-ledger, ledger-measures) use this one.
+export const COST_HEADER = /^\|\s*step\s*\|\s*agent\s*\|\s*model\s*\|\s*tokens\s*\|\s*duration\s*\|\s*$/i
 export const ATTEMPTS_HEADER = /^\|\s*task\s*\|\s*try\s*\|\s*kind\s*\|\s*fault\s*\|\s*prep\s*\|\s*why\s*\|\s*$/i
 const KINDS = ['first', 'fix', 'escalate', 're-specify', 'split']
 const FAULTS = ['input', 'context', 'unit']

@@ -3,12 +3,11 @@
 // every "## Summary" block (heading and lines, joined by newlines) in all three, / 3.6, rounded once;
 // stepTokens sums the tokens cells of the cost tables in progress, null when there is none.
 // history: counts over the "## History" lines of progress.
-import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER } from './ledger-blocks.mjs'
+import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER, COST_HEADER } from './ledger-blocks.mjs'
 
 const RULE = /\brule:\s*(R\d+|none)\b/
 const CHECK = /\bcheck:\s*(hard|soft)\b/
 const SUMMARY_ERROR = /^\s*[-*]\s+summary (did|found|differs|open|safe):/
-const COST_HEADER = /^\|\s*step\s*\|\s*agent\s*\|\s*model\s*\|\s*tokens\s*\|\s*duration\s*\|\s*$/i
 const TASK_FIX = /^T\d+ fix(?: round| \d+)?\b/
 const BRANCH_FIX_WAVE = /^branch fix wave \d+:/
 const REPORT_LOST = /^(?:T\d+|plan rev \d+|branch(?: fix wave \d+)?) report lost\b/

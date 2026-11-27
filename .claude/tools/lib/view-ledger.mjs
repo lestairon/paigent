@@ -1,6 +1,6 @@
 import { posix } from 'node:path'
 import {
-  blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded, ATTEMPTS_HEADER,
+  blockSections, readSummary, readAttempts, readHistory, lastHistory, readSuperseded, ATTEMPTS_HEADER, COST_HEADER,
 } from './ledger-blocks.mjs'
 
 const { basename } = posix
@@ -30,7 +30,6 @@ export { blockSections, readSummary, readAttempts, readHistory, lastHistory, rea
 //   done-like and never also counts as live. When a task is superseded twice, the later line wins.
 
 const DONE = /^(?:[-*]\s+)?Task (\d+): complete\b/
-const HEADER = /^\|\s*step\s*\|\s*agent\s*\|\s*model\s*\|\s*tokens\s*\|\s*duration\s*\|\s*$/i
 const SECONDS = /^(\d+(?:\.\d+)?)\s*s\b/
 
 export function readLedger(text) {
@@ -40,7 +39,7 @@ export function readLedger(text) {
   for (const line of String(text).split(/\r?\n/)) {
     const m = DONE.exec(line)
     if (m) done.add(Number(m[1]))
-    if (HEADER.test(line)) {
+    if (COST_HEADER.test(line)) {
       inTable = true
       continue
     }
