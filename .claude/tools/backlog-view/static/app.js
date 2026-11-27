@@ -151,6 +151,8 @@ function markSelected() {
 // Each select or openFile the user starts pushes it (unless it is the one shown) onto the
 // visited list and, through history.pushState, the URL hash, so the browser's back and
 // forward work; popstate, polling and the load from a hash show a view without pushing.
+// Each view appears once in the list (same viewHash, same view): a view the user opens moves
+// to the end; back and forward do not reorder the list, they only move the current marker.
 const VISITED_MAX = 8
 const BACK = String.fromCharCode(0x2190) + ' back'
 let visited = []
@@ -190,6 +192,8 @@ function navAt() {
 }
 
 function rememberView(v) {
+  const h = viewHash(v)
+  visited = visited.filter((u) => viewHash(u) !== h)
   visited.push(v)
   if (visited.length > VISITED_MAX) visited = visited.slice(-VISITED_MAX)
 }
@@ -209,7 +213,10 @@ function settleFile(root, asked, resolved) {
   if (!current || current.type !== 'file' || current.root !== root || current.path !== asked) return
   if (typeof resolved !== 'string' || resolved === asked) return
   const v = { type: 'file', root, path: resolved, from: '' }
-  if (visited.length && visited[visited.length - 1] === current) visited[visited.length - 1] = v
+  if (visited.length && visited[visited.length - 1] === current) {
+    visited.pop()
+    rememberView(v)
+  }
   current = v
   history.replaceState({ view: v, at: navAt() }, '', viewHash(v))
 }
@@ -592,7 +599,7 @@ function renderPane(pane) {
     }
     links.appendChild(li)
   }
-  paneEl.appendChild(links)
+  if ((pane.links || []).length > 0) paneEl.appendChild(links)
 }
 
 function wireLinks(container) {

@@ -167,7 +167,8 @@ const runNav = () => {
   const location = { hash: '' }
   const history = {
     state: null,
-    pushState(state, title, hash) { this.state = state; location.hash = hash },
+    pushes: 0,
+    pushState(state, title, hash) { this.pushes += 1; this.state = state; location.hash = hash },
     replaceState(state, title, hash) { this.state = state; location.hash = hash },
     back() {},
   }
@@ -176,14 +177,27 @@ const runNav = () => {
   const el = (tag, cls, text) => ({
     cls, textContent: text, children: [],
     appendChild(c) { this.children.push(c) },
-    addEventListener() {},
+    addEventListener(name, fn) { if (name === 'click') this.onclick = fn },
   })
   let nav = null
   const select = (id, opts = {}) => { if (opts.push !== false) nav.pushView({ type: 'node', id }) }
+  const openFile = (root, path, from, opts = {}) => {
+    if (opts.push !== false) nav.pushView({ type: 'file', root, path, from })
+  }
   nav = new Function('history', 'location', 'window', 'el', 'select', 'openFile',
-    navJs() + 'return { pushView, navBarEl }')(history, location, window, el, select, () => {})
+    navJs() + 'return { pushView, navBarEl, settleFile, openFromLocation }')(
+    history, location, window, el, select, openFile)
   return {
     open: (id) => select(id),
+    file: (root, path, from = '') => openFile(root, path, from),
+    settle: (root, asked, resolved) => nav.settleFile(root, asked, resolved),
+    click: (label) => {
+      const btn = nav.navBarEl().children.slice(1).find((b) => b.textContent === label)
+      assert.ok(btn, 'a bar button labelled ' + label)
+      btn.onclick()
+    },
+    pushes: () => history.pushes,
+    load: (state, hash) => { history.state = state; location.hash = hash; nav.openFromLocation() },
     edit: (hash) => { location.hash = hash; history.state = null; on.popstate({ state: null }) },
     pop: (state) => {
       history.state = state
@@ -235,4 +249,155 @@ test('a hand-edited hash that names no view leaves back as it was', () => {
   nav.edit('#nothing')
   assert.equal(nav.bar().disabled, false)
   assert.deepEqual(nav.bar().views, ['S1', 'S2'])
+})
+
+test('a view revisited from the bar appears once and moves to the end', () => {
+  const nav = runNav()
+  nav.open('S44/T4')
+  nav.file('repo', '.superpowers/sdd/x/task-4-report.md')
+  nav.click('S44/T4')
+  nav.click('task-4-report.md')
+  nav.click('S44/T4')
+  assert.deepEqual(nav.bar().views, ['task-4-report.md', 'S44/T4'])
+  assert.deepEqual(nav.bar().current, ['S44/T4'])
+})
+
+test('history entries still grow on every click', () => {
+  const nav = runNav()
+  nav.open('S44/T4')
+  assert.equal(nav.pushes(), 0)
+  nav.file('repo', '.superpowers/sdd/x/task-4-report.md')
+  assert.equal(nav.pushes(), 1)
+  nav.click('S44/T4')
+  assert.equal(nav.pushes(), 2)
+  nav.click('task-4-report.md')
+  assert.equal(nav.pushes(), 3)
+  nav.click('S44/T4')
+  assert.equal(nav.pushes(), 4)
+  assert.equal(nav.state().at, 4)
+  assert.equal(nav.bar().disabled, false)
+})
+
+test('the cap of 8 holds with no duplicate', () => {
+  const nav = runNav()
+  for (let i = 1; i <= 9; i++) nav.open('S' + i)
+  nav.open('S3')
+  const views = nav.bar().views
+  assert.deepEqual(views, ['S2', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S3'])
+  assert.equal(views.length, 8)
+  assert.equal(new Set(views).size, views.length)
+})
+
+test('a file whose resolved path is already listed is listed once', () => {
+  const nav = runNav()
+  nav.file('repo', 'x/a.md')
+  nav.open('S1')
+  nav.file('repo', 'a.md', 'x/b.md')
+  nav.settle('repo', 'a.md', 'x/a.md')
+  const bar = nav.bar()
+  assert.deepEqual(bar.views, ['S1', 'a.md'])
+  assert.equal(bar.views.filter((l) => l === 'a.md').length, 1)
+  assert.deepEqual(bar.current, ['a.md'])
+  assert.equal(nav.state().view.path, 'x/a.md')
+})
+
+test('back and forward do not reorder the list', () => {
+  const nav = runNav()
+  nav.open('S1')
+  nav.open('S2')
+  nav.pop({ view: { type: 'node', id: 'S1' }, at: 0 })
+  assert.deepEqual(nav.bar().views, ['S1', 'S2'])
+  assert.deepEqual(nav.bar().current, ['S1'])
+})
+
+test('a hand-edited hash naming a listed view moves it to the end', () => {
+  const nav = runNav()
+  nav.open('S1')
+  nav.open('S2')
+  nav.edit('#node=S1')
+  assert.deepEqual(nav.bar().views, ['S2', 'S1'])
+})
+
+test("on load the entry's position is kept, so the next view counts on from it", () => {
+  const nav = runNav()
+  nav.load({ view: { type: 'node', id: 'S5' }, at: 3 }, '#node=S5')
+  nav.open('S6')
+  assert.equal(nav.state().at, 4)
+  assert.equal(nav.bar().disabled, false)
+  assert.deepEqual(nav.bar().views, ['S5', 'S6'])
+})
+
+// S47 Task 2 (S44 walk): small text is readable. --label 12px, one muted grey at 8.13:1.
+const hexOf = (s) => {
+  const m = /#([0-9a-fA-F]{6})\b/.exec(s)
+  assert.ok(m, 'a six-digit hex in: ' + s)
+  return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16))
+}
+const luminance = ([r, g, b]) => {
+  const lin = (c8) => {
+    const c = c8 / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+}
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+test('small text is 12px and muted is #a9aeb7', () => {
+  const root = rule(':root')
+  assert.match(root, /--label:\s*12px;/)
+  assert.match(root, /--muted:\s*#a9aeb7;/)
+})
+
+test('muted text has at least 7:1 contrast on the page background', () => {
+  const muted = /--muted:\s*(#[0-9a-fA-F]{6})/.exec(rule(':root'))
+  const bg = /background:\s*(#[0-9a-fA-F]{6})/.exec(rule('html, body'))
+  assert.ok(muted, '--muted in :root')
+  assert.ok(bg, 'background in html, body')
+  const ratio = contrast(hexOf(muted[1]), hexOf(bg[1]))
+  assert.ok(ratio >= 7, 'contrast ' + ratio)
+  assert.equal(ratio.toFixed(2), '8.13')
+})
+
+test('one muted grey', () => {
+  assert.ok(!css.includes('#8a8f98'), 'the old muted literal is gone')
+  assert.ok(!css.includes('#aab0b9'), 'the second grey literal is gone')
+  assert.match(rule('blockquote'), /color:\s*var\(--muted\)/)
+  assert.match(rule('.unit-files'), /color:\s*var\(--muted\)/)
+})
+
+test('no font size below 12px', () => {
+  const sizes = [...css.matchAll(/(?:font-size|--label):\s*(\d+)px/g)].map((m) => Number(m[1]))
+  assert.ok(sizes.length > 0, 'font sizes found')
+  assert.ok(sizes.some((n) => n === 12), '--label is among them')
+  for (const n of sizes) assert.ok(n >= 12, n + 'px is below 12px')
+})
+
+// S47 Task 3 (S44-D8, S44-D10, S44-D5): the records the two fixes reach.
+test('h5 and h6 in the body are sized like body text and styled like h3/h4', () => {
+  const all = rule('.body h1, .body h2, .body h3, .body h4, .body h5, .body h6')
+  assert.ok(all, 'the shared heading rule lists h5 and h6')
+  assert.match(all, /border-bottom:\s*1px solid var\(--rule\)/)
+  const small = rule('.body h5, .body h6')
+  assert.match(small, /font-size:\s*1em/)
+  assert.match(small, /border-bottom:\s*0/)
+})
+
+test('the History open button has no box and the link colour', () => {
+  const r = rule('button.unit-open')
+  assert.match(r, /border:\s*0/)
+  assert.match(r, /background:\s*none/)
+  assert.match(r, /color:\s*#6cb0ff/)
+  assert.match(r, /var\(--label\)/)
+})
+
+test('renderPane appends the links list only when there is a link', () => {
+  const fn = fnJs('function renderPane(')
+  assert.ok(
+    fn.includes('if ((pane.links || []).length > 0) paneEl.appendChild(links)'),
+    'the guarded append'
+  )
+  assert.equal(fn.split('paneEl.appendChild(links)').length - 1, 1, 'the list is appended once')
 })
