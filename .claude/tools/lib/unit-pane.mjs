@@ -320,7 +320,7 @@ export function fixLines(arg) {
 
 
 // The pane's rows (S31 Task 7, spec 7.2): paneRows turns one unit's record into the rows of 7.2,
-// in order: name, summary, ladder, safe, changed, history, deferred, links. Each row is
+// in order: name, summary, ladder, changed, safe, history, deferred, links. Each row is
 // { row, label, lines: [{ text, muted, link, files }] }; link is { root, path } or null, files a
 // list of strings or null. A row with nothing to show has the one line 'not recorded' (deferred
 // lists the unit's own deferred records, and is empty when it has none). The record (assembled by routes.mjs's unitOf) is
@@ -471,8 +471,8 @@ export function paneRows(record, opts) {
   add(() => nameRow(r), 'name')
   add(() => summaryRow(r, show), 'summary')
   add(() => ladderRow(r), 'ladder')
-  add(() => safeRow(r), 'safe')
   add(() => changedRow(r), 'changed')
+  add(() => safeRow(r), 'safe')
   add(() => historyRow(r), 'history')
   add(() => deferredRow(r), 'deferred')
   add(() => linksRow(r), 'links')
