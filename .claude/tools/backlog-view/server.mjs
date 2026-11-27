@@ -1,5 +1,7 @@
 // The backlog view's CLI: serves the page and the read-only API on 127.0.0.1.
-//   node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump] [--pane <id>]
+//   node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump] [--pane <id>] [--show-summary]
+// --show-summary (with --pane only) prints the unit pane with the summary row shown, whatever
+// SUMMARY_ROW says, for the acceptance re-run; the served page is not affected.
 // --pane <id> prints that node's unit pane as plain text (paneText) and exits 0; a rules node prints
 // rulesText, a rule ruleText and a rule group its heading and each rule's ruleText (exit 0); an
 // unknown id, or a node with no unit or rules pane, exits 2 with a message.
@@ -16,7 +18,7 @@ import { createState } from './snapshot.mjs'
 
 const HERE = import.meta.dirname
 const SCHEMA = join(HERE, 'schema.json')
-const USAGE = 'usage: node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump] [--pane <id>]'
+const USAGE = 'usage: node .claude/tools/backlog-view/server.mjs [--port N] [--root <repo>] [--dump] [--pane <id>] [--show-summary]'
 
 function usage(why) {
   process.stderr.write(`backlog-view: ${why}\n${USAGE}\n`)
@@ -24,10 +26,11 @@ function usage(why) {
 }
 
 function parseArgs(argv) {
-  const opts = { port: 8790, root: join(HERE, '..', '..', '..'), dump: false, pane: null }
+  const opts = { port: 8790, root: join(HERE, '..', '..', '..'), dump: false, pane: null, showSummary: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dump') opts.dump = true
+    else if (a === '--show-summary') opts.showSummary = true
     else if (a === '--port') {
       const v = argv[++i]
       if (v === undefined || !/^\d+$/.test(v) || Number(v) > 65535) usage(`bad port: ${v ?? '(missing)'}`)
@@ -42,6 +45,7 @@ function parseArgs(argv) {
       opts.root = v
     } else usage(`unknown argument: ${a}`)
   }
+  if (opts.showSummary && opts.pane === null) usage('--show-summary needs --pane')
   opts.root = resolve(opts.root)
   return opts
 }
@@ -88,7 +92,7 @@ if (opts.pane !== null) {
     process.stdout.write(rulesPaneText(rules))
     process.exit(0)
   }
-  const unit = unitOf(snap, schema, opts.pane, found.info)
+  const unit = unitOf(snap, schema, opts.pane, found.info, undefined, opts.showSummary ? { show: true } : {})
   if (unit === null) usage(`no unit pane for ${opts.pane} (kind ${found.info.kind})`)
   process.stdout.write(paneText(unit.rows))
   process.exit(0)

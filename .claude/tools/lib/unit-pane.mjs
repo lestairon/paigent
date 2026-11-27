@@ -362,13 +362,15 @@ export function fixLines(arg) {
 // in order: name, summary, ladder, changed, safe, history, deferred, links. Each row is
 // { row, label, lines: [{ text, muted, link, files }] }; link is { root, path } or null, files a
 // list of strings or null. A row with nothing to show has the one line 'not recorded' (deferred
-// lists the unit's own deferred records, and is empty when it has none). The record (assembled by routes.mjs's unitOf) is
+// lists the unit's own deferred records, and is empty when it has none; a hidden summary row is
+// empty on every kind but step). The record (assembled by routes.mjs's unitOf) is
 // { id, kind, key, alias, title, why, root, itemPath, ledgerDir, summary (summaryOf's input),
 // ladder (ladderOf's result), safe (safeOf's result), changed (changedOf's result or null),
 // history (historyOf's result, source paths repo-relative), links (repo-relative paths that
 // exist), deferred (the item's own parsed deferred records, every state; absent for tasks and
 // parts) }. deferred: one line per record "<id> — <state> — <what>", state 'open', 'taken by <id>'
-// or 'dismissed (<reason>)', linked to the item file. show is passed to summaryOf; hidden gives the one line naming the re-run results.
+// or 'dismissed (<reason>)', linked to the item file. show is passed to summaryOf; hidden gives, on
+// a unit of kind step, the one line naming the re-run results, and no lines on every other kind.
 // summary: the five lines (overridden ones muted), children, decisions, findings ("minor (carried): "
 //   for an unsettled carried minor), then each settled minor, muted: "minor (carried, closed: <id>
 //   <state>): <text>" linked to the item, or "minor (carried; fix wave <w> later changed T<n>'s
@@ -404,7 +406,9 @@ function nameRow(r) {
 function summaryRow(r, show) {
   const s = summaryOf(r.summary, { show })
   if (s.hidden) {
-    return { row: 'summary', label: 'summary', lines: [lineOf('summary row hidden: acceptance re-run failed', { link: linkTo('main', HIDDEN_RESULTS) })] }
+    // The notice shows once, on the step pane (S20-D8); the row object stays on every kind.
+    const notice = () => lineOf('summary row hidden: acceptance re-run failed', { link: linkTo('main', HIDDEN_RESULTS) })
+    return { row: 'summary', label: 'summary', lines: r.kind === 'step' ? [notice()] : [] }
   }
   const lines = []
   for (const f of s.five) {

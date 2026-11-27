@@ -164,8 +164,8 @@ async function select(id) {
   }
 }
 
-// One section per row of the unit pane (pane.unit.rows): the label as a small
-// heading, each line as text. Every string goes through textContent (el()).
+// One section per row of the unit pane (pane.unit.rows) that has lines: the label as
+// a small heading, each line as text. Every string goes through textContent (el()).
 function unitLineEl(l) {
   const files = Array.isArray(l.files) ? l.files : []
   const cls = 'unit-line' + (l.muted ? ' muted' : '')
@@ -188,9 +188,11 @@ function unitLineEl(l) {
 function renderUnit(unit) {
   const box = el('div', 'unit')
   for (const row of unit.rows || []) {
+    const lines = row.lines || []
+    if (lines.length === 0) continue
     const sec = el('section', 'unit-row unit-' + row.row)
     sec.appendChild(el('h4', 'unit-label', row.label))
-    for (const l of row.lines || []) sec.appendChild(unitLineEl(l))
+    for (const l of lines) sec.appendChild(unitLineEl(l))
     box.appendChild(sec)
   }
   return box
