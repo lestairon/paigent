@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/close-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -25,6 +25,14 @@ the next decision needs, and comes back only when a result changes it.
 A trivial change (a typo, a comment, a run-note wording fix) skips this command.
 Tools run as `node ${CLAUDE_PROJECT_DIR}/.claude/tools/<tool> … --root <worktree>`
 once the worktree exists, so they act on the branch's files.
+
+**Spawn labels.** Every Agent spawn's `description` is `S<id> T<n> <kind>`,
+kind one of `implement`, `review`, `fix <k>`, `re-review <k>`, `saboteur`. A spawn
+of no task is `S<id> plan`, `S<id> branch review`, `S<id> branch fix <w>` or
+`S<id> branch re-review <w>`; a lane's measure and catch-up spawns use
+`S<id> lanes measure`, `S<id> catch-up <k>` and `S<id> catch-up <k> review`. The
+label is how `close-measures.mjs` joins a spawn to its task, so it is never free
+text.
 
 **Measures.** At close-out (section 6), before its commit, run
 `node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs --from <the date the worktree was created> --to <now> --match .worktrees/<id>-<slug> --ledger <ledger dir>`
@@ -507,6 +515,19 @@ the form of `.claude/agents/implementer.md`'s **Summary**, under its writer rule
 drawn from the reviewed task summaries (the last `## Summary` of each
 `task-<N>-review.md`) and the branch review. There is one step summary: a later
 fix edits that block in place.
+
+**Measures file.** Before the close-out commit, after `## Measures` is written, run
+`node ${CLAUDE_PROJECT_DIR}/.claude/tools/close-measures.mjs --from <the date the worktree was created> --to <now> --match .worktrees/<id>-<slug> --ledger <ledger dir> --root <worktree>`.
+It writes `<ledger>/measures.csv`, which goes into the close-out commit with the
+ledger. Its exit 1 is recorded as a History line `branch measures not recorded: no transcripts matched`,
+never as zeros; exit 3 stops close-out for the owner (the saved file holds more
+than the transcripts now do). Numbers only: never paste transcript text.
+
+**Change under test.** A child step of S34 (`parent: S34`) changes one thing in
+pipeline text or tools, and close-out makes sure its item's `## Scope` holds one
+line `Change under test: <what>`, or `Change under test: none` for a step that
+changes no pipeline text or tool, before `close-measures.mjs` runs (it copies the
+line into each row).
 
 For the lane that merges second, the close-out writes nothing on the umbrella
 item; its lanes marks are written on `main` in section 8 (see **Lanes.**).

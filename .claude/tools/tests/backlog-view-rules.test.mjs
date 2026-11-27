@@ -259,10 +259,19 @@ test('--pane prints the rules text and a rule; exit 0; no writes', () => {
   assert.deepEqual(listing(repo), before)
 })
 
-test('the real repository: the rules source adds nothing to the tree', () => {
+// A real spec may carry a rules block, so the rules source may add nodes: only
+// nodes under "<item id>/rules" (the pane node and everything below it).
+const isRulesNode = (n) => n.id.split('/')[1] === 'rules'
+const pruneRules = (nodes, removed) =>
+  nodes.filter((n) => !isRulesNode(n) || (removed.push(n.id), false)).map((n) => (n.children ? { ...n, children: pruneRules(n.children, removed) } : n))
+
+test('the real repository: the rules source adds only rules nodes', () => {
   const root = join(HERE, '..', '..', '..')
   const bare = structuredClone(SCHEMA)
   delete bare.rules
   for (const k of ['rules', 'rule-group', 'rule']) delete bare.kinds[k]
-  assert.deepEqual(createState(root, SCHEMA).current().tree, createState(root, bare).current().tree)
+  const removed = []
+  const pruned = pruneRules(createState(root, SCHEMA).current().tree, removed)
+  assert.deepEqual(pruned, createState(root, bare).current().tree)
+  for (const id of removed) assert.match(id, /^[^/]+\/rules(\/|$)/, id)
 })

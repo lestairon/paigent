@@ -23,7 +23,8 @@
 //   cacheWrite; for each pair (prev, t), lost = max(0, prev.ctx - t.cacheRead), counted when
 //   lost > 2000, with tokens min(lost, t.cacheWrite). Cause, first that applies: compaction (a
 //   compact_boundary in (prev.ts, t.ts]), model switch, gap>1h (> 3600 s), gap 5m-1h (> 300 s),
-//   prefix changed. A pair counts when its later turn lies in the window.
+//   prefix changed. A pair counts when its later turn lies in the window. The figures read are
+//   the turn's last own pass (ownUsage), not the top-level usage, which sums an advisor turn's passes.
 
 const EXCLUDED = new Set(['REPL', 'Poll'])
 
@@ -126,6 +127,24 @@ function num(x) {
   return Number.isFinite(n) ? n : 0
 }
 
+const PASS_FIGURES = ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']
+
+const objects = (x) => (Array.isArray(x) ? x.filter((o) => o !== null && typeof o === 'object') : [])
+
+// A turn with an advisor call runs several passes, listed in usage.iterations, and its top-level
+// input figures sum the turn's own passes. Its context is that of the last pass that is the turn's
+// own message (type 'message', not 'advisor_message') and carries all three input figures. Any
+// other usage is returned as it is.
+export function ownUsage(usage) {
+  const own = objects(usage.iterations)
+    .filter((pass) => pass.type === 'message' && PASS_FIGURES.every((k) => Number.isFinite(pass[k])))
+  const last = own[own.length - 1]
+  if (!last) return usage
+  const out = { ...usage }
+  for (const k of PASS_FIGURES) out[k] = last[k]
+  return out
+}
+
 export function rewrites(parsed, window = {}) {
   try {
     const out = emptyRewrites()
@@ -138,7 +157,7 @@ export function rewrites(parsed, window = {}) {
       .sort((a, b) => a.ts - b.ts)
     let prev = null
     for (const t of list) {
-      const u = t.usage
+      const u = ownUsage(t.usage)
       const read = num(u.cache_read_input_tokens)
       const write = num(u.cache_creation_input_tokens)
       const ctx = num(u.input_tokens) + read + write

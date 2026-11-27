@@ -12,7 +12,7 @@
 // and size).
 // Timestamps are epoch ms. Token estimates are chars / 3.6, summed first and then rounded.
 
-import { rewrites, inWindow, REWRITE_CAUSES } from './transcript-measures.mjs'
+import { rewrites, inWindow, ownUsage, REWRITE_CAUSES } from './transcript-measures.mjs'
 
 const CHARS_PER_TOKEN = 3.6
 const SCRIPT_TOOLS = new Set(['REPL', 'Poll'])
@@ -54,22 +54,6 @@ function readEntries(text) {
 
 function contextOf(usage) {
   return num(usage.input_tokens) + num(usage.cache_read_input_tokens) + num(usage.cache_creation_input_tokens)
-}
-
-const PASS_FIGURES = ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']
-
-// A turn with an advisor call runs several passes, listed in usage.iterations, and its top-level
-// input figures sum the turn's own passes. Its context is that of the last pass that is the turn's
-// own message (type 'message', not 'advisor_message') and carries all three input figures. Any
-// other usage is returned as it is.
-function ownUsage(usage) {
-  const own = objects(usage.iterations)
-    .filter((pass) => pass.type === 'message' && PASS_FIGURES.every((k) => Number.isFinite(pass[k])))
-  const last = own[own.length - 1]
-  if (!last) return usage
-  const out = { ...usage }
-  for (const k of PASS_FIGURES) out[k] = last[k]
-  return out
 }
 
 // Adds one assistant entry to its turn. Entries of one message id accumulate their blocks; usage,
