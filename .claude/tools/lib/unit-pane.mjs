@@ -40,7 +40,15 @@
 //   whose verdict is not 'approved' (null counts), its review findings (kind 'review', with file),
 //   then, when that review has read false, one entry "findings not read: <file>" (kind 'unread',
 //   severity null); then the carried minors (kind 'carried', severity 'minor'): for a task, those
-//   whose task is n; else all. open and safe are overridden when that findings list is non-empty;
+//   whose task is n; else all. A carried minor is settled, and left out of findings, when it is
+//   closed (some record of records, the step item's parsed deferred records, has from.path equal to
+//   progressPath, from.line equal to the minor's line, and state.kind 'dismissed' or 'taken') or
+//   fixed later (its task is an integer and fixesByTask, a Map n → [{ n: wave, review, report }],
+//   holds a non-empty list for it; review and report are ledger file names or null). settled lists
+//   those as { text, task, line, closedBy: { id, state } | null, fixWaves: [{ n, review, report }] }
+//   in file order (S31-D20); a task: null minor is settled only by its record. records,
+//   progressPath and fixesByTask are optional: without them nothing is settled.
+//   open and safe are overridden when that findings list is non-empty;
 //   the original text stays. decisions is decisionsFor(decisions, { kind, n }). children, for an
 //   idea, a criterion or a step with child summaries, is [{ id, did }] from each child's summary
 //   did line ('not recorded' when absent). questions passes the item's open questions through as
@@ -213,9 +221,9 @@ export const SUMMARY_ROW = false
 const FIVE = ['did', 'found', 'differs', 'open', 'safe']
 const NOT_RECORDED = 'not recorded'
 const textOf = (x) => (typeof x === 'string' && x.trim() !== '' ? x : NOT_RECORDED)
-const HIDDEN = () => ({ hidden: true, reviewed: null, five: [], children: [], decisions: [], findings: [], questions: [] })
+const HIDDEN = () => ({ hidden: true, reviewed: null, five: [], children: [], decisions: [], findings: [], settled: [], questions: [] })
 const FALLBACK = () => ({
-  hidden: false, reviewed: null, children: [], decisions: [], findings: [], questions: [],
+  hidden: false, reviewed: null, children: [], decisions: [], findings: [], settled: [], questions: [],
   five: ['did', 'found', 'differs', 'open', 'safe'].map((key) => ({ key, text: 'not recorded', overridden: false, reviewed: null })),
 })
 
@@ -246,15 +254,45 @@ function carriedFor(carried, kind, n) {
   }))
 }
 
+// The record that closed a carried minor: same ledger path and line, dismissed or taken; else null.
+function closingRecord(records, progressPath, line) {
+  if (typeof progressPath !== 'string' || progressPath === '' || !Number.isInteger(line) || !Array.isArray(records)) return null
+  const r = records.find((x) => isObj(x) && isObj(x.from) && x.from.path === progressPath && x.from.line === line &&
+    isObj(x.state) && (x.state.kind === 'dismissed' || x.state.kind === 'taken'))
+  return r === undefined ? null : { id: str(r.id) ?? NOT_RECORDED, state: r.state }
+}
+
+// The fix waves whose commits are attributed to a task (fixesByTask's list for it), well-formed only.
+function wavesFor(fixesByTask, task) {
+  if (!Number.isInteger(task) || !(fixesByTask instanceof Map)) return []
+  const list = fixesByTask.get(task)
+  return (Array.isArray(list) ? list : [])
+    .filter((w) => isObj(w) && Number.isInteger(w.n))
+    .map((w) => ({ n: w.n, review: str(w.review), report: str(w.report) }))
+}
+
+function settle(minors, records, progressPath, fixesByTask) {
+  const open = []
+  const settled = []
+  for (const m of minors) {
+    const closedBy = closingRecord(records, progressPath, m.line)
+    const fixWaves = wavesFor(fixesByTask, m.task)
+    if (closedBy === null && fixWaves.length === 0) open.push(m)
+    else settled.push({ text: m.text, task: m.task, line: m.line, closedBy, fixWaves })
+  }
+  return { open, settled }
+}
+
 export function summaryOf(arg, opts) {
   try {
     const show = isObj(opts) && Object.hasOwn(opts, 'show') && opts.show !== undefined ? opts.show : SUMMARY_ROW
     if (!show) return HIDDEN()
-    const { kind, n, summary, childSummaries, decisions, findings, carried, questions } = isObj(arg) ? arg : {}
+    const { kind, n, summary, childSummaries, decisions, findings, carried, questions, records, progressPath, fixesByTask } = isObj(arg) ? arg : {}
     const fromTask = isObj(summary) && isObj(summary.lines)
     const lines = fromTask ? summary.lines : isObj(summary) ? summary : {}
     const reviewed = fromTask && typeof summary.reviewed === 'boolean' ? summary.reviewed : null
-    const open = [...openFindings(findings), ...carriedFor(carried, kind, n)]
+    const minors = settle(carriedFor(carried, kind, n), records, progressPath, fixesByTask)
+    const open = [...openFindings(findings), ...minors.open]
     const five = FIVE.map((key) => ({
       key, text: textOf(lines[key]), overridden: (key === 'open' || key === 'safe') && open.length > 0, reviewed,
     }))
@@ -271,7 +309,7 @@ export function summaryOf(arg, opts) {
       .map((q) => ({ text: q.text, sections: Array.isArray(q.sections) ? q.sections.filter((s) => typeof s === 'string') : [] }))
     return {
       hidden: false, reviewed, five, children,
-      decisions: decisionsFor(decisions, { kind, n }), findings: open, questions: qs,
+      decisions: decisionsFor(decisions, { kind, n }), findings: open, settled: minors.settled, questions: qs,
     }
   } catch {
     return FALLBACK()
@@ -331,6 +369,10 @@ export function fixLines(arg) {
 // exist), deferred (the item's own parsed deferred records, every state; absent for tasks and
 // parts) }. deferred: one line per record "<id> — <state> — <what>", state 'open', 'taken by <id>'
 // or 'dismissed (<reason>)', linked to the item file. show is passed to summaryOf; hidden gives the one line naming the re-run results.
+// summary: the five lines (overridden ones muted), children, decisions, findings ("minor (carried): "
+//   for an unsettled carried minor), then each settled minor, muted: "minor (carried, closed: <id>
+//   <state>): <text>" linked to the item, or "minor (carried; fix wave <w> later changed T<n>'s
+//   files): <text>" linked to the wave's review, else its report; then questions.
 // name: the label is "<id> · <key>" (just "<id>" when the unit has no key), then the title, the
 //   why line and, for a part alias, "also <partId>".
 // safe: "hard: … · findings: <c> critical, <i> important, <m> minor[, <u> unrated][ (not all
@@ -377,8 +419,22 @@ function summaryRow(r, show) {
     const head = f.kind === 'unread' ? '' : f.kind === 'carried' ? 'minor (carried): ' : (f.severity ?? 'unrated') + ': '
     lines.push(lineOf(head + f.text, { link: linkTo(r.root, inDir(r.ledgerDir, f.file)) }))
   }
+  for (const m of Array.isArray(s.settled) ? s.settled : []) lines.push(settledLine(r, m))
   for (const q of s.questions) lines.push(lineOf('question: ' + q.text + (q.sections.length > 0 ? ' (' + q.sections.join(', ') + ')' : '')))
   return { row: 'summary', label: 'summary', lines: orNot(lines) }
+}
+
+// A settled carried minor (S31-D20), muted: closed by its record (linked to the item), else changed
+// by a later fix wave (the first wave listed, lowest first as routes.mjs builds them; linked to its
+// review, else its report, else no link).
+function settledLine(r, m) {
+  if (isObj(m.closedBy)) {
+    return lineOf('minor (carried, closed: ' + m.closedBy.id + ' ' + stateText(m.closedBy.state) + '): ' + m.text,
+      { muted: true, link: linkTo(r.root, str(r.itemPath)) })
+  }
+  const first = (Array.isArray(m.fixWaves) ? m.fixWaves : [])[0] ?? {}
+  return lineOf('minor (carried; fix wave ' + first.n + ' later changed T' + m.task + "'s files): " + m.text,
+    { muted: true, link: linkTo(r.root, inDir(r.ledgerDir, first.review ?? first.report ?? null)) })
 }
 
 function ladderRow(r) {
