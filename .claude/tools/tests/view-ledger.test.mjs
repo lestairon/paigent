@@ -140,3 +140,20 @@ test('cost: other step cells are not counted', () => {
 test('cost: an empty ledger has no unreadable cost rows', () => {
   assert.equal(readLedger('').unreadable.cost, 0)
 })
+
+test('cost: duration forms read as seconds', () => {
+  const cases = [['3m56s', 236], ['1h2m3s', 3723], ['2m', 120], ['1,234 s', 1234], ['773 s (resumed once)', 773], ['56s', 56], ['1h', 3600], ['1h5m', 3900], ['12,345s', 12345], ['1.5 s', 1.5]]
+  for (const [d, s] of cases) {
+    const r = readLedger(COST + '| T1 | a | m | 10 | ' + d + ' |\n')
+    assert.deepEqual(r.cost.get(1), { tokens: 10, seconds: s }, d)
+    assert.equal(r.unreadable.cost, 0, d)
+  }
+})
+
+test('cost: other duration forms make the task unknown and are counted', () => {
+  for (const d of ['3 min', '3:56', '236', 'm56s', '1h3s', '1,23 s', 's']) {
+    const r = readLedger(COST + '| T1 | a | m | 10 | ' + d + ' |\n')
+    assert.equal(r.cost.get(1), null, d)
+    assert.equal(r.unreadable.cost, 1, d)
+  }
+})

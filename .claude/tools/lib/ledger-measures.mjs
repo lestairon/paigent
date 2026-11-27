@@ -3,8 +3,10 @@
 // every "## Summary" block (heading and lines, joined by newlines) in all three, / 3.6, rounded once;
 // stepTokens sums the tokens cells of the cost tables in progress, null when there is none; prose lines
 // (not starting with "|") inside a table are skipped, and a blank line, a "#" line or the Attempts header ends it.
+// costUnreadable is readLedger(progress).unreadable.cost: the T<n> cost rows the view could not sum.
 // history: counts over the "## History" lines of progress.
 import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER, COST_HEADER } from './ledger-blocks.mjs'
+import { readLedger } from './view-ledger.mjs'
 
 const RULE = /\brule:\s*(R\d+|none)\b/
 const CHECK = /\bcheck:\s*(hard|soft)\b/
@@ -108,6 +110,7 @@ export function ledgerMeasures(input) {
         ...summaryErrorsOf(reviews),
         tokens: summaryTokensOf([progress, ...reports, ...reviews]),
         stepTokens: stepTokensOf(progress),
+        costUnreadable: readLedger(progress).unreadable.cost,
       },
       history: historyOf(progress),
     }
@@ -117,7 +120,7 @@ export function ledgerMeasures(input) {
       findings: null,
       concerns: { reports: 0, withConcerns: 0 },
       summary: { present: false },
-      summaries: { errors: 0, safeErrors: 0, tokens: 0, stepTokens: null },
+      summaries: { errors: 0, safeErrors: 0, tokens: 0, stepTokens: null, costUnreadable: 0 },
       history: { taskFixRounds: 0, branchFixWaves: 0, reportsLost: 0, unreadable: 0 },
     }
   }

@@ -15,7 +15,9 @@ export { blockSections, readSummary, readAttempts, readHistory, lastHistory, rea
 //   line starting with "#". Prose lines between rows and the separator row are skipped. A step cell
 //   T<n> alone or followed by a space and more text ("T1 review", "T1 fix 2") attributes the row to
 //   task n; other step cells ("T7,T9", "Task 1") are ignored. Tokens are a comma-grouped integer,
-//   seconds read as "<n> s" at the start of the duration cell. Rows sum per task; a row whose tokens
+//   seconds read at the start of the duration cell, then end of cell, whitespace or "(": "<n> s" or
+//   "<n>s" (integer or decimal, or comma-grouped "1,234 s"), or "<h>h<m>m<s>s", "<m>m<s>s", "<h>h<m>m",
+//   "<m>m", "<h>h" (integers, no spaces inside); any other duration is unreadable. Rows sum per task; a row whose tokens
 //   and duration cells are both a dash is skipped; any other unreadable row makes that task's entry
 //   null (unknown). unreadable.cost counts the T<n> rows not summed: dash rows, unreadable rows and
 //   later rows of a task already null. An Attempts header also ends a cost table, so an Attempts
@@ -33,7 +35,19 @@ export { blockSections, readSummary, readAttempts, readHistory, lastHistory, rea
 //   done-like and never also counts as live. When a task is superseded twice, the later line wins.
 
 const DONE = /^(?:[-*]\s+)?Task (\d+): complete\b/
-const SECONDS = /^(\d+(?:\.\d+)?)\s*s\b/
+const END = '(?=$|[\\s(])'
+const PLAIN = new RegExp('^(\\d+(?:\\.\\d+)?|\\d{1,3}(?:,\\d{3})+)\\s*s' + END)
+const CLOCK = new RegExp('^(?:(\\d+)h(?:(\\d+)m(?:(\\d+)s)?)?|(\\d+)m(?:(\\d+)s)?)' + END)
+
+// Seconds in a duration cell, or null when it is not one of the forms above.
+function secondsOf(cell) {
+  const p = PLAIN.exec(cell)
+  if (p) return Number(p[1].replace(/,/g, ''))
+  const c = CLOCK.exec(cell)
+  if (!c) return null
+  const [h, m, s] = c[4] === undefined ? [c[1], c[2], c[3]] : [0, c[4], c[5]]
+  return 3600 * Number(h ?? 0) + 60 * Number(m ?? 0) + Number(s ?? 0)
+}
 const STEP = /^T(\d+)(?:\s|$)/
 const DASH = /^[—–-]$/
 
@@ -72,14 +86,14 @@ export function readLedger(text) {
       continue
     }
     const tokenText = cells[3].replace(/,/g, '')
-    const s = SECONDS.exec(cells[4])
-    if (!/^\d+$/.test(tokenText) || !s) {
+    const s = secondsOf(cells[4])
+    if (!/^\d+$/.test(tokenText) || s === null) {
       cost.set(n, null)
       costUnreadable++
       continue
     }
     const prev = cost.get(n) ?? { tokens: 0, seconds: 0 }
-    cost.set(n, { tokens: prev.tokens + Number(tokenText), seconds: prev.seconds + Number(s[1]) })
+    cost.set(n, { tokens: prev.tokens + Number(tokenText), seconds: prev.seconds + s })
   }
   const a = readAttempts(text)
   const h = readHistory(text)

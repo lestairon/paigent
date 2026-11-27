@@ -43,7 +43,7 @@ test('never throws', () => {
   assert.doesNotThrow(() => ledgerMeasures())
 })
 
-const noSummaries = { errors: 0, safeErrors: 0, tokens: 0, stepTokens: null }
+const noSummaries = { errors: 0, safeErrors: 0, tokens: 0, stepTokens: null, costUnreadable: 0 }
 const noHistory = { taskFixRounds: 0, branchFixWaves: 0, reportsLost: 0, unreadable: 0 }
 
 test('summary errors are the list lines of reviews', () => {
@@ -183,4 +183,17 @@ test('step tokens: the two 2026-11-23 ledgers with prose between their rows are 
   const read = (name) => readFileSync(new URL(`../../../.superpowers/sdd/${name}/progress.md`, import.meta.url), 'utf8')
   assert.equal(ledgerMeasures({ progress: read('2026-11-23-backlog-view') }).summaries.stepTokens, 1272562)
   assert.equal(ledgerMeasures({ progress: read('2026-11-23-k3-shock-rerun') }).summaries.stepTokens, 794096)
+})
+
+test('cost rows unreadable: counted from the progress cost table', () => {
+  const head = '| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n'
+  assert.equal(ledgerMeasures({ progress: head + '| T1 | a | m | 10 | 3 min |\n' }).summaries.costUnreadable, 1)
+  assert.equal(ledgerMeasures({ progress: head + '| T1 | a | m | 10 | 3m56s |\n' }).summaries.costUnreadable, 0)
+})
+
+test('ledgerMeasures(null) keeps every key', () => {
+  const m = ledgerMeasures(null)
+  assert.deepEqual(Object.keys(m), ['attempts', 'findings', 'concerns', 'summary', 'summaries', 'history'])
+  assert.deepEqual(m.summaries, noSummaries)
+  assert.deepEqual(m.history, noHistory)
 })
