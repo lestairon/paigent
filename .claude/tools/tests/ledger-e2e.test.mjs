@@ -24,8 +24,8 @@ test('old ledger: closed step, every task merged, no new blocks', () => {
   assert.deepEqual(ledger.history, [])
   assert.equal(lastHistory(text), null)
   assert.equal(ledger.cost.size, 9)
-  assert.deepEqual(ledger.cost.get(1), { tokens: 44309, seconds: 83 })
-  assert.deepEqual(ledger.cost.get(9), { tokens: 33711, seconds: 33 })
+  assert.deepEqual(ledger.cost.get(1), { tokens: 97845, seconds: 177 })
+  assert.deepEqual(ledger.cost.get(9), { tokens: 77310, seconds: 104 })
   assert.equal(stepRung({ status: 'closed', tasks: roll }).rung, 'merged')
 })
 
