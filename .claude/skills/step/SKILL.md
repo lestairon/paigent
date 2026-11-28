@@ -35,7 +35,7 @@ which replaces the hand edit and the separate `backlog-check.mjs` write run and 
 - `decision <id> --ruling --what <w> --why <y> --cost <c>`, or `decision <id> --owner <text>`;
 - `close <id> --sha <sha>` (closes the item and walks up its parents);
 - `deferred <step id> --from-plan <plan path>`, `deferred <item id> --add --what <w> --from <path>[:<n>] --touches <t>,…`, `deferred <record id> --dismiss <reason>`;
-- `ledger <dir> init --plan --branch --worktree --created --written` and `preflight --scope --what --finding` (the orchestrator creates the ledger with these two), `cost --step --agent --model --tokens --seconds`, `task --n --range [--review]`, `superseded --n --by`, `attempt --task --try --kind [--fault] [--prep] --why --review`, `history --unit --event --why --source`, `measures --text --sha`, `owner <yes|no>`;
+- `ledger <dir> init --plan --branch --worktree --created --written` and `preflight --scope --what --finding` (the orchestrator creates the ledger with these two), `cost --step --agent --model --tokens --seconds`, `task --n --range [--review]`, `superseded --n --by`, `attempt --task --try --kind [--fault] [--prep] --why --review`, `rebuild`, `history --unit --event --why --source`, `measures --text --sha`, `owner <yes|no>` (`task`, `superseded` and `attempt` only for a ledger from before the reviewer's pass lines);
 - `batch --json <JSON array of argv arrays>`, several ops in one call, one check and one write.
 It is silent on success; on exit 1 it printed one JSON line and changed nothing, so read
 that line and fix the call. It re-renders `.claude/backlog.md` and checks the result, so
@@ -43,8 +43,7 @@ no separate `backlog-check.mjs` write run is needed after it. `--commit <message
 (before the op) commits exactly the files it changed, the index and the named paths.
 Make each write inside the script that is already running for the next action: the script
 that acts on a return (it spawns the next agent, or a fix round, or runs close-out) first
-writes the returned spawn's cost row and, once the review is in, the Attempts row and the
-`Task N:` line; the close-out script makes all of close-out one `batch --json` with
+writes the returned spawn's cost row and, once the review is in, runs `ledger … rebuild` (the Attempts rows and `Task N:` lines, **Attempts.**); the close-out script makes all of close-out one `batch --json` with
 `--commit`; the merge script runs `close`; a write is never in a turn of its own.
 
 **Spawn labels.** Every Agent spawn's `description` is `S<id> T<n> <kind>`,
@@ -341,7 +340,7 @@ spawn prompt the lock form.
 where they are. After them come `## Attempts`, `## Summary`, `## History`,
 `## Measures`, and any other block (carried minors) after those. Each row or
 line goes directly under the last line of its own block, never after a later
-heading: a row there is lost to its reader.
+heading: a row there is lost to its reader. The `Task N:` lines and the `## Attempts` rows are rebuilt from the review files (the Attempts paragraph below); never edit them by hand.
 
 For each task, in order:
 
@@ -401,29 +400,11 @@ returns `full_check`; for this project's `reviewer` this overrides the
 re-review template's "Do not re-run the suite" (it must re-run the suite). When
 the gate overturns an approval, the task's Attempts row (Task 5) records the
 review's `fault` if it gave one, else `unit`, with `why` saying `approved over
-EXIT=<n>`. Soft findings keep today's weight (`critical` or `important` opens a
+EXIT=<n>` (the rebuild writes it from the pass's lines). Soft findings keep today's weight (`critical` or `important` opens a
 fix round); hard and soft add a floor and lower nothing.
 
-**Attempts.** After each try's review returns, write one row per spawn that
-tried a task, under `## Attempts` (add the heading and the header row
-`| task | try | kind | fault | prep | why |` with its separator if missing):
-`try` is 1, 2, … per task; `kind` is `first` (the first implementer), `fix` (a
-fix round), `escalate` (the round moved up a model tier), `re-specify` or
-`split` (the cap fallback, below); `fault` is the review's `fault` (`—` when
-approved); `prep` is filled only on task N+1's try-1 row (kind `first`), and only
-when `task-<N+1>-prep.md` exists: `used` when review N was approved with no fix
-round and no finding against the note or the summary; `stale` when task N had a
-fix round or a review finding against the note or the summary; `discarded` when
-a fix round's report lists `pinned_values_changed` or the plan was revised before
-task N+1 started (`discarded` wins over `stale`; also write the History line
-`- <YYYY-MM-DD> <HH:MM> T<N+1> prep discarded: <why> (<source>)`); every other
-row's `prep` is empty; `why` is one line ending with the review file,
-e.g. `| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |`, and on
-task N+1's try-1 row `| T<n> | 1 | first | — | used | <why> (task-<n>-review.md) |`,
-`| T<n> | 1 | first | — | stale | <why> (task-<n>-review.md) |` or
-`| T<n> | 1 | first | — | discarded | <why> (task-<n>-review.md) |`. The cost
-table stays as it is (one row per spawn, `step | agent | model | tokens | duration`). Write each row with
-`backlog-write` `ledger … attempt` and each `Task N:` line with `ledger … task`.
+**Attempts.** The `Task N:` lines and the `## Attempts` rows are rebuilt, never written row by row. After each review returns (task review, scoped re-review, fix-wave re-review) and after each plan revision at the cap, run `backlog-write` `ledger … rebuild` in the script that acts on it, in the same `batch` as that spawn's cost row. It reads `plan-path`, the plan, each `task-<N>-review.md`, which `task-<N>-prep.md` exist, and the cost table and `## History` already in `progress.md`. It rewrites only the `Task N:` lines and the `## Attempts` table (header row `| task | try | kind | fault | prep | why |` and its separator). It refuses, changing nothing, when a review pass lacks the reviewer's `range:`, `verdict:`, `fault:`, `why:` and `full check: EXIT=` lines (reviewer.md **Pass lines.**); a ledger from before those lines keeps its hand-written rows. A task is complete from its first pass that is approved with `full check: EXIT=0`, its range running from the first pass's `range:` base to that pass's tip. Each pass of a task is one row:
+`try` is the pass number; `kind` is `first`, then `fix`. It is `escalate` when the cost table's `T<n> fix <k>` row is on a higher model tier than the try before it, and `re-specify` for try 5 when `## History` has a `T<n> re-specify:` line. A task the plan marks `**Superseded by:**` gets one more `split` row (the cap fallback, below). `fault` is the pass's `fault:` (`—` when approved); `prep` is filled only on task N+1's try-1 row (kind `first`), and only when `task-<N+1>-prep.md` exists: `used` when review N was approved with no fix round and no finding against the note or the summary; `stale` when task N's review has more than one pass outside a fix wave or a `- note` or `- summary` finding; `discarded` when `## History` has the line `T<N+1> prep discarded`, which you still write (`- <YYYY-MM-DD> <HH:MM> T<N+1> prep discarded: <why> (<source>)`) when a fix round's report lists `pinned_values_changed` or the plan was revised before task N+1 started (`discarded` wins over `stale`); every other row's `prep` is empty; `why` is the pass's `why:` line, ending with the review file, e.g. `| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |`, and on task N+1's try-1 row `| T<n> | 1 | first | — | used | <why> (task-<n>-review.md) |`, `| T<n> | 1 | first | — | stale | <why> (task-<n>-review.md) |` or `| T<n> | 1 | first | — | discarded | <why> (task-<n>-review.md) |`. The cost table stays as it is (one row per spawn, `step | agent | model | tokens | duration`). A try that left no review pass has no row: its History `report lost` line records it. When `rebuild` refuses, its batch writes nothing: write the cost row on its own, then send the review back to a fresh scoped re-review told to add its pass lines, and rebuild again.
 
 **At the cap.** When a task's third fix round leaves it failing, you may send it
 back once, instead of stopping, as one of: **re-specify** (spawn `planner`,
@@ -431,16 +412,14 @@ back once, instead of stopping, as one of: **re-specify** (spawn `planner`,
 files and its `## Attempts` rows; it rewrites the task's text in place; a fresh
 implementer starts from it, its row kind `re-specify`) or **split** (the planner
 keeps the old task's section with a `**Superseded by:**` first line and appends
-new tasks with the next unused integers; write `Task <N>: superseded by <M>, <K>`
-in `progress.md` beside the `Task N:` lines and a `split` row for the old task;
+new tasks with the next unused integers; the rebuild after the plan commit writes `Task <N>: superseded by <M>, <K>` beside the `Task N:` lines and a `split` row for the old task in `## Attempts`;
 run the new tasks next, before the task that followed the old one, each
 starting at try 1, kind `first`). Either is a plan revision, not a split
 proposal: run `validate-plan.mjs <plan> --root <worktree>` on it, commit the
 plan file on its own with a message saying why, and write the choice and its
 reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-specified or split> at the fix-round cap; why: <reason>; cost if wrong: <cost>`),
-`## Attempts` and `## History`. Write the three as one `backlog-write` `batch`
-(`decision`, `ledger … attempt`, `ledger … history`), and the superseded line
-with `ledger … superseded`. One fallback per task: a second failure at the
+`## Attempts` and `## History`. The History line is `- <YYYY-MM-DD> <HH:MM> T<n> re-specify: <reason> (<review file>)` or `- <YYYY-MM-DD> <HH:MM> T<n> split: <reason> (<review file>)`; the rebuild reads the first to mark try 5 `re-specify`. Write the three as one `backlog-write` `batch`
+(`decision`, `ledger … history`, `ledger … rebuild`). One fallback per task: a second failure at the
 cap stops the step. A block only the owner can clear still stops the step.
 
 **Amendment.** When a review of task N returns `approved` (after the hard
@@ -461,7 +440,7 @@ and the History line
 with step `T<n> amend`. Write the ruling, the History line and the cost row as one
 `backlog-write` `batch` (`decision`, `ledger … history`, `ledger … cost`).
 
-**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader). That summary stands alone: it restates the task's own end state in full, what the task's commits made the text or code do and what the fix changed, and never points at the block it replaces ("as in …"). The re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Write them with `backlog-write` `ledger … history` and `ledger … attempt`. Ledger file names stay as today: no new file names.
+**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader). That summary stands alone: it restates the task's own end state in full, what the task's commits made the text or code do and what the fix changed, and never points at the block it replaces ("as in …"). The re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. The re-review's section in each corrected task's review file, headed `## Fix wave <w> re-review`, gives one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names, through `ledger … rebuild`; a fix that names no task's files gets the History line only, no row. Write the History line with `backlog-write` `ledger … history`, then run `ledger … rebuild`. Ledger file names stay as today: no new file names.
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.

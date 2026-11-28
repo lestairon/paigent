@@ -160,3 +160,78 @@ test('the CLI exits 2 without --ledger, with a missing directory and with an unr
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+// S40 T6: the digest reads the rebuilt view; a flag is not a value (S32-D18).
+const newReview = (n) => ['# Task review ' + n, '', 'full check: EXIT=0', 'amend: none', '', 'range: aaaaaaa..bbbbbbb', 'verdict: approved', 'fault: —', 'why: approved, fine', '',
+  '## Summary', 'did: a', 'found: b', 'differs: none', 'open: none', 'safe: none', ''].join('\n')
+const COST = '## Cost\n| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n'
+const HIST = '\n## History\n- 2026-11-25 22:10 event 1\n'
+
+function newLedger({ withProgress = true } = {}) {
+  const { root, dir } = ledger()
+  rmSync(join(dir, 'task-2-review.md'))
+  rmSync(join(dir, '.markers', 'impl-T3-2.done'))
+  writeFileSync(join(dir, 'task-1-review.md'), newReview(1))
+  if (withProgress) writeFileSync(join(dir, 'progress.md'), '# SDD ledger\n\n' + COST + HIST)
+  else rmSync(join(dir, 'progress.md'))
+  return { root, dir }
+}
+
+test('new-form reviews: the digest reads the rebuilt Task lines', () => {
+  const { root, dir } = newLedger()
+  try {
+    const r = run('--ledger', dir, '--root', root)
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /- plan: docs\/plan\.md; tasks 3; complete 1; superseded none\n- next: Task 2 \(Beta\)/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('missing progress.md with new-form reviews digests from a skeleton', () => {
+  const { root, dir } = newLedger({ withProgress: false })
+  try {
+    const r = run('--ledger', dir, '--root', root)
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /complete 1;/)
+    assert.ok(!r.stdout.includes('- history:'))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('missing progress.md with an old-form review stays exit 2', () => {
+  const { root, dir } = ledger()
+  try {
+    rmSync(join(dir, 'progress.md'))
+    const r = run('--ledger', dir, '--root', root)
+    assert.equal(r.status, 2)
+    assert.match(r.stderr, /^unreadable ledger:/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('old-form reviews: the digest reads progress.md as it is', () => {
+  const { root, dir } = ledger()
+  try {
+    writeFileSync(join(dir, 'task-1-review.md'), review('none'))
+    const r = run('--ledger', dir, '--root', root)
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(r.stdout, resumeDigest({ ...INPUT, reviews: { 1: review('none'), 2: review('x') }, markers: [{ name: 'impl-T3-2.done', text: 'DONE\n' }] }).join('\n') + '\n')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a flag is not a value (S32-D18)', () => {
+  const r = run('--ledger', '--plan', 'x')
+  assert.equal(r.status, 2)
+  assert.match(r.stderr, /missing value for --ledger/)
+})
+
+test('a -T1- marker does not match -T10- (S32-D18)', () => {
+  const plan = Array.from({ length: 10 }, (_, i) => '### Task ' + (i + 1) + ': T' + (i + 1) + '\ntext\n').join('\n')
+  const out = resumeDigest({ ...INPUT, planText: plan, progress: progress({ complete: [1] }), reviews: {}, markers: [{ name: 'impl-T10-1.done', text: 'DONE\n' }] })
+  assert.ok(out.some((l) => l.startsWith('- markers:') && l.includes('impl-T10-1.done')), out.join('\n'))
+})
