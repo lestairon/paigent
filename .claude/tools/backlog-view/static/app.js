@@ -471,14 +471,78 @@ function historyListEl(lines) {
   return ul
 }
 
-function renderUnit(unit, kind) {
+// The task pane (S49 §6.4, R3, R5): the page draws a task's rows as name, summary, ladder, safe,
+// changed, then History, Deferred and Links behind closed folds. The rows and paneText keep their
+// order; this is the page's grouping only. Every string still goes in through textContent (el()).
+function taskOf(id) {
+  const m = /\/T(\d+)$/.exec(String(id ?? ''))
+  return m ? Number(m[1]) : null
+}
+
+// The title's lead with its id tags; the why line only when it carries a sentence; the rest as today.
+function nameEls(lines) {
+  const out = []
+  lines.forEach((l, i) => {
+    if (i === 0) {
+      const { lead, ids } = splitIds(l.text)
+      const d = el('div', 'unit-line unit-lead', lead)
+      if (ids.length > 0) d.appendChild(idTagsEl(ids))
+      out.push(d)
+    } else if (Object.hasOwn(l, 'sentence')) {
+      out.push(el('div', 'unit-line unit-prose', 'why: ' + l.sentence))
+    } else if (!(i === 1 && String(l.text ?? '').startsWith('why: '))) {
+      out.push(unitLineEl(l))
+    }
+  })
+  return out
+}
+
+function ladderEls(lines) {
+  return lines.map((l) => {
+    if (!Object.hasOwn(l, 'rung')) return unitLineEl(l)
+    const count = l.count ? ' · ' + l.count.n + ' of ' + l.count.of : ''
+    return el('div', 'unit-line unit-rung' + (l.reached ? ' reached' : ''), (l.reached ? '▶ ' : '') + l.plain + count)
+  })
+}
+
+function safeEls(lines) {
+  const out = []
+  for (const l of lines) {
+    if (Array.isArray(l.facts)) for (const f of l.facts) out.push(el('div', 'unit-line unit-fact', f.plain))
+    else out.push(unitLineEl(l))
+  }
+  return out
+}
+
+function foldEl(row, lines) {
+  const label = { history: 'History', deferred: 'Deferred records', links: 'Links' }
+  const details = el('details', 'unit-row unit-fold unit-' + row)
+  details.appendChild(el('summary', null, label[row] + ' (' + lines.length + ')'))
+  if (row === 'history') details.appendChild(historyListEl(lines))
+  else for (const l of lines) details.appendChild(unitLineEl(l))
+  return details
+}
+
+function renderUnit(unit, kind, id) {
   const box = el('div', 'unit')
-  for (const row of unit.rows || []) {
-    const lines = row.lines || []
+  const task = kind === 'task'
+  const TASK_PAGE = ['name', 'summary', 'ladder', 'safe', 'changed', 'history', 'deferred', 'links']
+  const rank = (r) => (TASK_PAGE.includes(r.row) ? TASK_PAGE.indexOf(r.row) : TASK_PAGE.length)
+  const rows = task ? [...(unit.rows || [])].sort((a, b) => rank(a) - rank(b)) : unit.rows || []
+  const n = task ? taskOf(id) : null
+  for (const row of rows) {
+    let lines = row.lines || []
+    if (n !== null && row.row === 'history') lines = lines.filter((l) => !Object.hasOwn(l, 'unit') || l.unit === 'T' + n)
     if (lines.length === 0) continue
-    const sec = el('section', 'unit-row unit-' + row.row)
-    sec.appendChild(el('h4', 'unit-label', row.label))
-    if (row.row === 'changed') for (const e of changedEls(lines, kind)) sec.appendChild(e)
+    const fold = task && ['history', 'deferred', 'links'].includes(row.row)
+    const sec = fold ? foldEl(row.row, lines) : el('section', 'unit-row unit-' + row.row)
+    if (!fold) sec.appendChild(el('h4', 'unit-label', row.label))
+    if (fold) {
+      // foldEl drew the lines under its summary.
+    } else if (task && row.row === 'name') for (const e of nameEls(lines)) sec.appendChild(e)
+    else if (task && row.row === 'ladder') for (const e of ladderEls(lines)) sec.appendChild(e)
+    else if (task && row.row === 'safe') for (const e of safeEls(lines)) sec.appendChild(e)
+    else if (row.row === 'changed') for (const e of changedEls(lines, kind)) sec.appendChild(e)
     else if (row.row === 'history') sec.appendChild(historyListEl(lines))
     else for (const l of lines) sec.appendChild(unitLineEl(l))
     box.appendChild(sec)
@@ -660,7 +724,7 @@ function renderPane(pane) {
   paneEl.replaceChildren(navBarEl())
   currentFile = pane.file
   currentRoot = pane.root
-  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit, pane.kind))
+  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit, pane.kind, pane.id))
   if (pane.rules) {
     if (pane.id !== rulesTabNode) {
       rulesTabNode = pane.id
@@ -686,7 +750,12 @@ function renderPane(pane) {
   const body = el('div', 'body')
   setRendered(body, pane.bodyHtml || '')
   wireLinks(body)
-  paneEl.appendChild(body)
+  if (pane.kind === 'task') {
+    // The plan's text for a task sits behind a closed fold (S49 R3); the same body element.
+    const plan = el('details', 'unit-row unit-fold unit-plan')
+    plan.append(el('summary', null, "The plan's text for this task"), body)
+    paneEl.appendChild(plan)
+  } else paneEl.appendChild(body)
   // One link per line: the label, then the path (a button that opens it).
   const links = el('ul', 'links')
   for (const l of pane.links || []) {

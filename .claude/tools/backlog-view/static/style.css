@@ -57,6 +57,15 @@ details.unit-line summary { cursor: pointer; }
 /* Changed (S20-D5): the list behind one summary; History (S20-D6): a plain dated list. */
 details.unit-more { margin: var(--s1) 0; }
 details.unit-more > summary { cursor: pointer; color: var(--muted); }
+/* The task pane (S49 Task 7): the lead and the why in the .body type setting; rungs in plain words,
+   the reached one bright; History, Deferred, Links and the plan text behind closed folds. */
+.unit-lead, .unit-prose { max-width: 80ch; line-height: 1.55; white-space: normal;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+.unit-rung.reached { color: #d6d9de; }
+.unit-rung:not(.reached) { color: var(--muted); }
+details.unit-fold > summary { cursor: pointer; color: var(--muted); font-size: var(--label); font-variant: small-caps;
+  text-transform: lowercase; letter-spacing: 0.05em; }
+details.unit-fold[open] > summary { margin-bottom: var(--s2); }
 .unit-history { margin: 0; padding: 0; list-style: none; }
 .unit-history li { margin: var(--s1) 0; }
 .unit-date { margin-right: var(--s3); }
