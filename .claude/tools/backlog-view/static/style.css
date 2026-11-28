@@ -73,7 +73,7 @@ button.unit-open { margin: 0 0 0 var(--s3); padding: 0 var(--s2); border: 0; bac
 .row.retired .title { text-decoration: line-through; }
 
 /* The header pairs: a compact key/value list, not a grid. */
-table.pairs { width: auto; border: 0; margin: 0 0 var(--s3); padding-bottom: var(--s3); }
+table.pairs { width: 100%; border: 0; border-bottom: 1px solid var(--rule); margin: 0 0 var(--s3); }
 table.pairs th, table.pairs td { border: 0; padding: 0 var(--s3) var(--s1) 0; }
 table.pairs th { font-variant: small-caps; text-transform: lowercase; font-size: var(--label); }
 
@@ -87,7 +87,7 @@ button.link-path:disabled { color: var(--muted); }
 .links .note { margin-left: var(--s3); }
 
 /* The brief and files (S20-D3): a reading measure, proportional text, spaced headings and lists. */
-.body { max-width: 80ch; margin: var(--s4) 0 0; line-height: 1.55;
+.body { max-width: 80ch; margin: var(--s3) 0 0; line-height: 1.55;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
 .body h1, .body h2, .body h3, .body h4, .body h5, .body h6 { margin: var(--s4) 0 var(--s3); padding-bottom: var(--s2);
   line-height: 1.25; border-bottom: 1px solid var(--rule); }
