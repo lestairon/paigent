@@ -4,6 +4,7 @@
 // { error }. Lines are split and joined on \n only, so every other byte stays.
 import { parseItem } from './backlog-parse.mjs'
 import { byChainThenId, itemChains } from './backlog-order.mjs'
+import { frontmatter, section, withSection } from './backlog-write-sections.mjs'
 
 const KEY = /^[a-z_]+$/
 const SHA = /^[0-9a-f]{7,40}$/
@@ -17,30 +18,6 @@ export const rulingLine = (date, what, why, cost) => `- ${date} — ruling — $
 export const ownerLine = (date, text) => `- ${date} — owner — ${text}`
 
 const oneLine = (s) => typeof s === 'string' && !/[\r\n]/.test(s)
-
-// → { end } index of the closing --- line, or { error }.
-function frontmatter(lines) {
-  if (lines[0] !== '---') return { error: 'no frontmatter: the file must start with ---' }
-  const end = lines.indexOf('---', 1)
-  if (end === -1) return { error: 'unterminated frontmatter: no closing ---' }
-  return { end }
-}
-
-// → { start, end } of a "## <heading>" section (start the heading line, end
-// the next "## " line or the line count), or null. Searched after the
-// frontmatter, matched as backlog-parse does.
-function section(lines, heading) {
-  const fm = frontmatter(lines)
-  const from = fm.error ? 0 : fm.end + 1
-  for (let i = from; i < lines.length; i++) {
-    if (lines[i].startsWith('## ') && lines[i].trim() === `## ${heading}`) {
-      let end = i + 1
-      while (end < lines.length && !lines[end].startsWith('## ')) end++
-      return { start: i, end }
-    }
-  }
-  return null
-}
 
 const keyLine = (lines, end, key) => {
   for (let i = 1; i < end; i++) {
@@ -85,12 +62,10 @@ const insertAt = (lines, at, line) => {
 }
 
 // The line directly under the last "- " line of ## Evidence (under the heading
-// when it has none).
+// when it has none; the heading is added first when the item has none).
 export function addEvidence(text, line) {
   if (!oneLine(line)) return { error: 'an evidence line must be one line' }
-  const lines = String(text).split('\n')
-  const s = section(lines, 'Evidence')
-  if (!s) return { error: 'no ## Evidence section' }
+  const { lines, s } = withSection(String(text).split('\n'), 'Evidence')
   let at = s.start
   for (let i = s.start + 1; i < s.end; i++) if (lines[i].startsWith('- ')) at = i
   return insertAt(lines, at + 1, line)
@@ -111,12 +86,10 @@ export function appendEvidence(text, tail) {
 }
 
 // The line under the last non-blank line of ## Decisions (the heading's line
-// when the section is empty).
+// when the section is empty; the heading is added first when the item has none).
 export function addDecision(text, line) {
   if (!oneLine(line)) return { error: 'a decision line must be one line' }
-  const lines = String(text).split('\n')
-  const s = section(lines, 'Decisions')
-  if (!s) return { error: 'no ## Decisions section' }
+  const { lines, s } = withSection(String(text).split('\n'), 'Decisions')
   let at = s.start
   for (let i = s.start + 1; i < s.end; i++) if (lines[i].trim() !== '') at = i
   return insertAt(lines, at + 1, line)

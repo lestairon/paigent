@@ -143,7 +143,7 @@ test('close --sha closes the child and its umbrella', () => {
 test('failures print one JSON line and change no file', () => {
   const root = repo()
   failsUntouched(root, ['item', 'S99', '--set', 'status=built'])
-  failsUntouched(root, ['decision', 'S3', '--owner', 'x'], itemPath('S3'))
+  failsUntouched(root, ['decision', 'S99', '--owner', 'x'])
   const bogus = failsUntouched(root, ['item', 'S1', '--set', 'status=bogus'], itemPath('S1'))
   assert.match(bogus.error, /bad-status/)
   failsUntouched(root, ['evidence', 'S1', '--append', 'owner: yes'], itemPath('S1'))

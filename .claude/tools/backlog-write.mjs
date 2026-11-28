@@ -10,7 +10,7 @@
 // lib/backlog-write-*.mjs; an op is one entry of OPS.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseItem } from './lib/backlog-parse.mjs'
@@ -20,6 +20,8 @@ import { repoFacts } from './lib/backlog-facts.mjs'
 import { introducedErrors } from './lib/backlog-write-check.mjs'
 import { addDecision, addEvidence, appendEvidence, closeTree, evidenceLine, ownerLine, rulingLine, setFields } from './lib/backlog-write-item.mjs'
 import { addRecord, applyPlanLines, dismissRecord } from './lib/backlog-write-deferred.mjs'
+import { initLedger, addPreflight } from './lib/backlog-write-ledger-init.mjs'
+import { ledgerDir } from './lib/backlog-write-path.mjs'
 import { addAttempt, addCost, addHistory, addMeasures, addSuperseded, addTaskLine, setOwner } from './lib/backlog-write-ledger.mjs'
 
 const ITEMS = '.claude/backlog/items'
@@ -40,6 +42,8 @@ const USAGE_OPS = [
   '  deferred <step id> --from-plan <plan path>',
   '  deferred <item id> --add --what <w> --from <path>[:<line>] --touches <t>[,<t>…] [--rule <r>]',
   '  deferred <record id> --dismiss <reason>',
+  '  ledger <dir> init --plan <path> --branch <b> --worktree <w> --created <iso> --written <date>',
+  '  ledger <dir> preflight --scope <s> --what <w> --finding <f>',
   '  ledger <dir> cost --step <s> --agent <a> --model <m> --tokens <n> --seconds <n>',
   '  ledger <dir> task --n <N> --range <a>..<b> [--review <file>]',
   '  ledger <dir> superseded --n <N> --by <M>,<K>',
@@ -47,7 +51,7 @@ const USAGE_OPS = [
   '  ledger <dir> history --unit <u> --event <e> --why <w> --source <s>',
   '  ledger <dir> measures --text <step-measures output> --sha <sha>',
   '  ledger <dir> owner <yes|no>',
-  '  (<dir>: the ledger directory, repo-relative under --root; it must hold progress.md)',
+  '  (<dir>: the ledger directory, repo-relative under --root or absolute under it; it must hold progress.md, except for init, which creates it and fails when it exists)',
   '  batch --json <JSON array of argv arrays> | batch <JSON file>',
 ]
 const USAGE_TAIL = [
@@ -198,8 +202,10 @@ const OPS = {
   },
   ledger(state, argv, ctx) {
     const [dir, sub, ...rest] = argv
-    if (dir === undefined || dir.startsWith('--') || sub === undefined) fail('ledger: takes <dir> <cost|task|superseded|attempt|history|measures|owner> …')
+    if (dir === undefined || dir.startsWith('--') || sub === undefined) fail('ledger: takes <dir> <init|preflight|cost|task|superseded|attempt|history|measures|owner> …')
     const subs = {
+      init: [{ plan: 'one', branch: 'one', worktree: 'one', created: 'one', written: 'one' }, 0, (p, f) => initLedger(f)],
+      preflight: [{ scope: 'one', what: 'one', finding: 'one' }, 0, (p, f) => addPreflight(p, f)],
       cost: [{ step: 'one', agent: 'one', model: 'one', tokens: 'one', seconds: 'one' }, 0, (p, f) => addCost(p, f)],
       task: [{ n: 'one', range: 'one', review: 'one' }, 0, (p, f) => addTaskLine(p, f)],
       superseded: [{ n: 'one', by: 'one' }, 0, (p, f) => addSuperseded(p, f)],
@@ -212,6 +218,8 @@ const OPS = {
     const [flagSpec, positional, apply] = subs[sub]
     const { pos, flags } = parseFlags(`ledger ${sub}`, rest, flagSpec, positional)
     const required = {
+      init: ['plan', 'branch', 'worktree', 'created', 'written'],
+      preflight: ['scope', 'what', 'finding'],
       cost: ['step', 'agent', 'model', 'tokens', 'seconds'],
       task: ['n', 'range'],
       superseded: ['n', 'by'],
@@ -223,9 +231,11 @@ const OPS = {
     const missing = required.filter((k) => flags[k] === undefined)
     if (missing.length > 0) fail(`ledger ${sub}: needs ${missing.map((k) => `--${k}`).join(', ')}`)
     if (sub === 'owner' && pos[0] !== 'yes' && pos[0] !== 'no') fail('ledger owner: takes yes or no')
-    const path = `${dir.replace(/\/+$/, '')}/progress.md`
+    const d = ledgerDir(ctx.root, dir)
+    if (d.error) return { error: d.error, file: dir }
+    const path = `${d.dir}/progress.md`
     const text = ctx.read(path)
-    if (text === null) return { error: `no ${path}`, file: path }
+    if (sub === 'init' ? text !== null : text === null) return { error: sub === 'init' ? `${path} already exists` : `no ${path}`, file: path }
     const r = apply(text, flags, pos)
     if (r.error) return { error: r.error, file: path }
     return put(state, path, r.text)
@@ -315,6 +325,7 @@ function writeAll(root, state) {
   try {
     for (const p of state.changed) {
       const abs = join(root, p)
+      mkdirSync(dirname(abs), { recursive: true })
       const tmp = `${abs}.backlog-write-${process.pid}.tmp`
       writeFileSync(tmp, state.files.get(p))
       temps.push([tmp, abs])
