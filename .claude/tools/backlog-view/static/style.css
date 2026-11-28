@@ -23,6 +23,7 @@ body { display: flex; flex-direction: column; }
 .badge.warning { background: #e0a82e; }
 .badge.flight { background: #4c9be8; }
 .cost { color: var(--muted); font-size: var(--label); }
+.role { color: var(--muted); font-size: var(--label); margin-left: var(--s3); }
 .children { margin-left: 16px; }
 .hidden { display: none; }
 table { width: 100%; border-collapse: collapse; margin: var(--s3) 0; border: 1px solid var(--box); }

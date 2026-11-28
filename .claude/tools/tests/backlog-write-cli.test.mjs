@@ -102,7 +102,7 @@ test('item --set re-renders the index, prints nothing and leaves backlog-check h
   const before = read(root, itemPath('S1'))
   succeeds(root, write(root, 'item', 'S1', '--set', 'status=in-progress', 'plan=a.txt', '--set', 'branch=step/S1-x'))
   assert.equal(read(root, itemPath('S1')), before.replace('status: planned\n', 'status: in-progress\n').replace('order: 1\n', 'order: 1\nplan: a.txt\nbranch: step/S1-x\n'))
-  assert.match(read(root, '.claude/backlog.md'), /\| S1 \| step \| in-progress \| step S1 \| a\.txt \|/)
+  assert.match(read(root, '.claude/backlog.md'), /\| S1 \| step \| +\| step \| in-progress \| step S1 \| a\.txt \|/)
   succeeds(root, write(root, 'item', 'S1', '--unset', 'plan'))
   assert.doesNotMatch(read(root, itemPath('S1')), /plan:/)
 })
@@ -137,7 +137,7 @@ test('close --sha closes the child and its umbrella', () => {
   succeeds(root, write(root, 'close', 'C2', '--sha', sha))
   assert.equal(read(root, itemPath('C2')), step('C2', 2, 'closed', `parent: U\ncommit: ${sha}\n`, `- 2026-11-27 — merged to main as ${sha.slice(0, 7)} (no push); status closed\n`))
   assert.equal(read(root, itemPath('U')), step('U', 4, 'closed', `commit: ${sha}\n`, '- 2026-11-27 — closed with its last child; children C1, C2\n'))
-  assert.match(read(root, '.claude/backlog.md'), /\| U \| step \| closed \|/)
+  assert.match(read(root, '.claude/backlog.md'), /\| U \| step \| +\| umbrella \| closed \|/)
 })
 
 test('failures print one JSON line and change no file', () => {

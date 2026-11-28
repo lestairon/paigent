@@ -197,7 +197,7 @@ test('introducedErrors reports a stale index the edit causes and none when the i
   const before = { items: new Map([[file('S1'), step('S1', 1, 'planned')]]), index: null }
   const after = { items: new Map([[file('S1'), step('S1', 1, 'built')]]), index: null }
   assert.deepEqual(introducedErrors(before, after, facts), [])
-  const fresh = '# Backlog\n\n<!-- backlog:index:begin -->\n| id | kind | status | title | plan |\n|---|---|---|---|---|\n| S1 | step | built | step S1 |  |\n<!-- backlog:index:end -->\n'
+  const fresh = '# Backlog\n\n<!-- backlog:index:begin -->\n| id | kind | parent | role | status | title | plan |\n|---|---|---|---|---|---|---|\n| S1 | step |  | step | built | step S1 |  |\n<!-- backlog:index:end -->\n'
   assert.deepEqual(introducedErrors({ items: before.items, index: fresh.replace('built', 'planned') }, { items: after.items, index: fresh }, facts), [])
   assert.deepEqual(
     introducedErrors({ items: before.items, index: fresh.replace('built', 'planned') }, { items: after.items, index: fresh.replace('built', 'planned') }, facts).map((f) => f.rule),

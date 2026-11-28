@@ -48,7 +48,12 @@ State, per part, which clauses apply. A child step that still holds more than on
 
 **Plan format.** The plan is `docs/superpowers/plans/<date>-<slug>.md`, in the shape the existing plans in that directory use:
 - the title `# <Name> Implementation Plan`, then the line "For agentic workers: REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans";
-- header lines `**Goal:**`, `**Architecture:**`, `**Tech Stack:**`, `**Spec:**` and `**Backlog item:** <id>`, where the id names an existing item;
+- header lines `**Goal:**`, `**Architecture:**`, `**Tech Stack:**`, `**Spec:**` and
+  `**Backlog item:** <id>`, where the id names an existing item. When the item
+  has `parent:`, the id is followed once by its path from the root in
+  parentheses, `**Backlog item:** S43 (S20 › S33 › S43)`, read from the parent
+  column of `.claude/backlog.md`. With no parent, the id stands alone. Elsewhere
+  in the plan the bare id is used;
 - `## Owner decisions` (optional; every entry starts with a date or `OPEN`), `## Global Constraints` (including the full check to run before each commit), `## Review Focus`, `## Deferred records`, when the spec has rules `### Rule trace` and `### Readings`, then `### Context`;
 - tasks as `### Task N: <title>`, numbered from 1 without gaps, each with `**Files:**` (Create, Modify, Test), `**Interfaces:**` (Consumes, Produces) and `- [ ] **Step N: …**` steps whose last step is the commit, with the commit message.
 The orchestrator runs `validate-plan.mjs` on your plan and sends the findings back once; match the plan format exactly.

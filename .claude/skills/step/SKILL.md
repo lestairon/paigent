@@ -54,6 +54,13 @@ of no task is `S<id> plan`, `S<id> branch review`, `S<id> branch fix <w>` or
 label is how `close-measures.mjs` joins a spawn to its task, so it is never free
 text.
 
+**Unit path.** When the item has `parent:`, the first line of every planner,
+implementer and reviewer spawn prompt names the step once with its path from the
+root, `S43 (S20 › S33 › S43)`. The path is read from the parent column of
+`.claude/backlog.md`, or from the plan's `**Backlog item:**` line once the plan
+exists. Later mentions use the bare id. The spawn's `description` label stays as
+given above. A step with no parent is named by its id alone.
+
 **Measures.** At close-out (section 6), before its commit, run
 `node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs --from <the date the worktree was created> --to <now> --match .worktrees/<id>-<slug> --ledger <ledger dir>`
 and paste its output as the `## Measures` block of `progress.md`, after `## History`.
@@ -120,8 +127,8 @@ only what you print. Side questions about measures go to another session.
    `closed` and this item gives no `parallel:` reason (the item's ancestors,
    found by following `parent:`, do not count: they are the umbrellas it belongs
    to); if a plan already claims it (an item `plan:` field, or a file in
-   `docs/superpowers/plans/` whose `**Backlog item:**` is this id; a split
-   proposal, a file ending in `-split.md`, is not a plan); or if
+   `docs/superpowers/plans/` whose `**Backlog item:**` names this id first; a
+   split proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
    unless item 3 applies. A second lane is admitted by its `parallel:` line, as
    above; its scope check comes in 2.5, after its plan exists. A second session

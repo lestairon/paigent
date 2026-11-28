@@ -68,5 +68,5 @@ test('summary: marker fields cannot add lines to the digest', () => {
 test('index: ordered by order whatever the input order, with the plan column', () => {
   const rows = renderIndex(ITEMS).split('\n').filter((l) => /^\| [SK]\d/.test(l))
   assert.deepEqual(rows.map((r) => r.split('|')[1].trim()), ['S1', 'S2', 'S3', 'K1', 'K2'])
-  assert.equal(rows[1], '| S2 | step | in-progress | title S2 | docs/p.md |')
+  assert.equal(rows[1], '| S2 | step |  | step | in-progress | title S2 | docs/p.md |')
 })

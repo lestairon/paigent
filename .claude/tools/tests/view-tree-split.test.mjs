@@ -233,7 +233,7 @@ test('agreement: with child steps, every renderIndex row is one tree id with exa
       .slice(2)
       .filter((row) => row.trim() !== '')
       .map((row) => row.split('|').map((c) => c.trim()))
-      .map((cells) => [cells[1], cells[3]]),
+      .map((cells) => [cells[1], cells[5]]),
   )
   assert.ok(index.size >= 5)
   const statuses = new Map()

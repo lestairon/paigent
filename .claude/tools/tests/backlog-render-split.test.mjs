@@ -18,8 +18,8 @@ test('a busy umbrella is skipped: its children are current and next', () => {
     item({ id: 'S19', order: 76, status: 'in-progress', parent: 'S9' }),
     item({ id: 'S20', order: 77, status: 'planned', parent: 'S9' }),
   ])
-  assert.equal(out[1], 'current: S19 t [in-progress]')
-  assert.equal(out[2], 'next: S20 t')
+  assert.equal(out[1], 'current: S9 › S19 t [in-progress]')
+  assert.equal(out[2], 'next: S9 › S20 t')
 })
 
 test('an umbrella whose children are all closed is current again', () => {
