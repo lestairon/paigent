@@ -22,6 +22,8 @@ import { addDecision, addEvidence, appendEvidence, closeTree, evidenceLine, owne
 import { addRecord, applyPlanLines, dismissRecord } from './lib/backlog-write-deferred.mjs'
 import { initLedger, addPreflight } from './lib/backlog-write-ledger-init.mjs'
 import { ledgerDir } from './lib/backlog-write-path.mjs'
+import { planTasks } from './lib/plan-rules.mjs'
+import { rebuildLedger } from './lib/ledger-rebuild.mjs'
 import { addAttempt, addCost, addHistory, addMeasures, addSuperseded, addTaskLine, setOwner } from './lib/backlog-write-ledger.mjs'
 
 const ITEMS = '.claude/backlog/items'
@@ -48,6 +50,7 @@ const USAGE_OPS = [
   '  ledger <dir> task --n <N> --range <a>..<b> [--review <file>]',
   '  ledger <dir> superseded --n <N> --by <M>,<K>',
   '  ledger <dir> attempt --task <N> --try <t> --kind <k> [--fault <f>] [--prep <p>] --why <w> --review <file>',
+  '  ledger <dir> rebuild   (the Task lines and ## Attempts, from plan-path, the plan and the task-<N>-review.md passes)',
   '  ledger <dir> history --unit <u> --event <e> --why <w> --source <s>',
   '  ledger <dir> measures --text <step-measures output> --sha <sha>',
   '  ledger <dir> owner <yes|no>',
@@ -202,7 +205,7 @@ const OPS = {
   },
   ledger(state, argv, ctx) {
     const [dir, sub, ...rest] = argv
-    if (dir === undefined || dir.startsWith('--') || sub === undefined) fail('ledger: takes <dir> <init|preflight|cost|task|superseded|attempt|history|measures|owner> …')
+    if (dir === undefined || dir.startsWith('--') || sub === undefined) fail('ledger: takes <dir> <init|preflight|cost|task|superseded|attempt|rebuild|history|measures|owner> …')
     const subs = {
       init: [{ plan: 'one', branch: 'one', worktree: 'one', created: 'one', written: 'one' }, 0, (p, f) => initLedger(f)],
       preflight: [{ scope: 'one', what: 'one', finding: 'one' }, 0, (p, f) => addPreflight(p, f)],
@@ -210,6 +213,7 @@ const OPS = {
       task: [{ n: 'one', range: 'one', review: 'one' }, 0, (p, f) => addTaskLine(p, f)],
       superseded: [{ n: 'one', by: 'one' }, 0, (p, f) => addSuperseded(p, f)],
       attempt: [{ task: 'one', try: 'one', kind: 'one', fault: 'one', prep: 'one', why: 'one', review: 'one' }, 0, (p, f) => addAttempt(p, f)],
+      rebuild: [{}, 0, null],
       history: [{ unit: 'one', event: 'one', why: 'one', source: 'one' }, 0, (p, f) => addHistory(p, { ...f, date: ctx.date, time: ctx.time })],
       measures: [{ text: 'one', sha: 'one' }, 0, (p, f) => addMeasures(p, f)],
       owner: [{}, 1, (p, f, pos) => setOwner(p, { owner: pos[0] })],
@@ -226,6 +230,7 @@ const OPS = {
       attempt: ['task', 'try', 'kind', 'why', 'review'],
       history: ['unit', 'event', 'why', 'source'],
       measures: ['text', 'sha'],
+      rebuild: [],
       owner: [],
     }[sub]
     const missing = required.filter((k) => flags[k] === undefined)
@@ -236,6 +241,23 @@ const OPS = {
     const path = `${d.dir}/progress.md`
     const text = ctx.read(path)
     if (sub === 'init' ? text !== null : text === null) return { error: sub === 'init' ? `${path} already exists` : `no ${path}`, file: path }
+    if (sub === 'rebuild') {
+      const pathFile = `${d.dir}/plan-path`
+      const planPath = (ctx.read(pathFile) ?? '').trim()
+      if (planPath === '') return { error: `no ${pathFile}`, file: pathFile }
+      const planText = ctx.read(planPath)
+      if (planText === null) return { error: `no plan file ${planPath}`, file: planPath }
+      const reviews = new Map()
+      const preps = new Set()
+      for (const n of new Set(planTasks(planText).map((t) => t.n))) {
+        const review = ctx.read(`${d.dir}/task-${n}-review.md`)
+        if (review !== null) reviews.set(n, review)
+        if (ctx.read(`${d.dir}/task-${n}-prep.md`) !== null) preps.add(n)
+      }
+      const rebuilt = rebuildLedger({ planText, reviews, preps, progress: text })
+      if (rebuilt.error) return { error: rebuilt.error, file: path }
+      return put(state, path, rebuilt.text)
+    }
     const r = apply(text, flags, pos)
     if (r.error) return { error: r.error, file: path }
     return put(state, path, r.text)
