@@ -55,7 +55,7 @@
 //   did line ('not recorded' when absent). questions passes the item's open questions through as
 //   { text, sections }. A missing review (null) adds nothing.
 
-import { TASK_RUNGS, STEP_RUNGS, rollUp } from './unit-ladder.mjs'
+import { TASK_RUNGS, STEP_RUNGS, rollUp, taskRung, stepRung } from './unit-ladder.mjs'
 import { decisionsFor, readSummary } from './unit-record.mjs'
 import { commitsBetween } from './unit-changed.mjs'
 
@@ -429,6 +429,94 @@ export const PLAIN = Object.freeze({
 export function plainOf(phrase) {
   if (typeof phrase !== 'string') return NOT_RECORDED
   return Object.hasOwn(PLAIN, phrase) ? PLAIN[phrase] : phrase
+}
+
+// Now (S49, spec §6.1): nowOf(steps) gives { steps: [block] }, one block per step in flight, from
+//   each step's { id, title, status, split, tasks, ledger, names }: tasks the plan's [{ n, title }]
+//   (null for no or an unreadable plan), ledger readLedger's result, names the ledger file names.
+//   A block is { id, title, task, state, progress, waiting, spent, last }; task and progress count
+//   the live tasks (superseded ones dropped), state is taskRung's rung of the first live task not
+//   done in NOW_STATE or PLAIN words, or stepRung's when every live task is done; waiting is an
+//   owner stop as the last History line, else a split under review; spent sums the readable cost
+//   entries; last is the newest History line's date and time. Every missing value is null, never a
+//   default (R4); a malformed step gives a block with every field but id and title null.
+export const NOW_STATE = Object.freeze({ briefed: 'brief written', committed: 'built, not yet review clean' })
+const OWNER_STOP = /(?<![A-Za-z0-9_])owner stop(?![A-Za-z0-9_])/
+const SPLIT_WAITS = 'a split proposal waits for your review'
+const hasIn = (set, n) => {
+  try {
+    return typeof set?.has === 'function' && set.has(n) === true
+  } catch {
+    return false
+  }
+}
+function emptyNow(s) {
+  let id = NOT_RECORDED
+  let title = NOT_RECORDED
+  try {
+    id = str(s?.id) ?? NOT_RECORDED
+    title = str(s?.title) ?? NOT_RECORDED
+  } catch {}
+  return { id, title, task: null, state: null, progress: null, waiting: null, spent: null, last: null }
+}
+const stateOf = (rung, words) => (typeof rung === 'string' ? { rung, plain: words(rung) } : null)
+function spentOf(ledger) {
+  if (ledger === null) return null
+  const entries = ledger.cost instanceof Map ? [...ledger.cost.values()] : []
+  const unreadable = Number.isInteger(ledger.unreadable?.cost) ? ledger.unreadable.cost : 0
+  if (entries.length === 0 && unreadable === 0) return null
+  const readable = entries.filter((e) => isObj(e) && Number.isFinite(e.tokens) && Number.isFinite(e.seconds))
+  if (readable.length === 0) return { tokens: null, seconds: null, unreadable }
+  let tokens = 0
+  let seconds = 0
+  for (const e of readable) {
+    tokens += e.tokens
+    seconds += e.seconds
+  }
+  return { tokens, seconds, unreadable }
+}
+function nowBlock(s) {
+  const block = emptyNow(s)
+  if (!isObj(s)) return block
+  const ledger = isObj(s.ledger) ? s.ledger : null
+  const names = Array.isArray(s.names) ? s.names : []
+  const live = (Array.isArray(s.tasks) ? s.tasks : []).filter((t) => isObj(t) && Number.isInteger(t.n) && !hasIn(ledger?.superseded, t.n))
+  if (live.length > 0) {
+    const of = live.length
+    const k = live.findIndex((t) => !hasIn(ledger?.done, t.n))
+    block.progress = live.map((t, i) => ({ n: t.n, state: hasIn(ledger?.done, t.n) ? 'done' : i === k ? 'current' : 'todo' }))
+    if (k < 0) {
+      block.task = { allDone: true, of }
+      block.state = stateOf(stepRung({ status: s.status, tasks: { live: of, counts: { 'review clean': of } } }).rung, plainOf)
+    } else {
+      const t = live[k]
+      block.task = { k: k + 1, of, n: t.n, title: str(t.title) }
+      const words = (r) => (Object.hasOwn(NOW_STATE, r) ? NOW_STATE[r] : plainOf(r))
+      block.state = stateOf(taskRung(t.n, { ledger, files: names, stepStatus: s.status }).rung, words)
+    }
+  }
+  const history = (Array.isArray(ledger?.history) ? ledger.history : []).filter(isObj)
+  const lastLine = history.length > 0 ? history[history.length - 1] : null
+  if (lastLine !== null && typeof lastLine.text === 'string' && OWNER_STOP.test(lastLine.text)) {
+    block.waiting = { kind: 'owner stop', text: lastLine.text, date: str(lastLine.date), time: str(lastLine.time) }
+  } else if (typeof s.split === 'string' && s.split !== '' && s.status === 'planned') {
+    block.waiting = { kind: 'split', text: SPLIT_WAITS }
+  }
+  block.spent = spentOf(ledger)
+  block.last = lastLine === null ? null : { date: str(lastLine.date), time: str(lastLine.time) }
+  return block
+}
+export function nowOf(steps) {
+  if (!Array.isArray(steps)) return { steps: [] }
+  return {
+    steps: steps.map((s) => {
+      try {
+        return nowBlock(s)
+      } catch {
+        return emptyNow(s)
+      }
+    }),
+  }
 }
 
 const HARD_PLAIN = Object.freeze({ pass: 'checks passed', fail: 'checks failed', 'not run': 'checks not run', 'not recorded': 'checks: not recorded' })
