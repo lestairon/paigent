@@ -14,12 +14,15 @@ committed.
 | Test alone, unchanged, debug | **458.3 s** | not recorded (before the addendum; the 15-min avg read 1.14 just after it) |
 | Same, instrumented: run(false) / run(true) / final asserts | 227.4 s / 226.1 s / 0.04 s (453.6 s total) | one mid-run reading: 1.30 |
 | Rest of the workspace tests, this test skipped (warm, run only) | 173.8 s | 16.72 → 5.03 (**under load**: 16.72 at start was my own build just finished) |
-| Cold full check, recommended fix (A), fresh CARGO_TARGET_DIR | **245.7 s** total: test 229.1 s (42.1 s of it compiling), clippy 10.3 s, fmt 0.7 s, wasm32 5.9 s | 9.73 → 5.20 (S54 active; below 16) |
+| Cold full check, recommended fix (A), fresh CARGO_TARGET_DIR | **246.0 s** total: test 229.1 s (42.1 s of it compiling), clippy 10.3 s, fmt 0.7 s, wasm32 5.9 s | 9.73 → 5.20 (S54 active; below 16) |
 | Test alone with fix A, debug | **10.9 s** (repeat: 10.7 s) | 0.91 → 0.92; 1.18 → 1.59 |
 | Slowest test in the workspace after fix A | 32.2 s (`lab` shock_samples_resume::the_baseline_is_the_same_with_the_agents_running) | 4.56 → 5.57 |
 
 Split: with the test unchanged it is 458 s of a ~632 s test phase (458 + 173.8), about **72 %** of
-the test time. The 173.8 s figure was taken under load.
+the test time. The 173.8 s figure was taken under load. The cold run repeats it under lighter load:
+its test phase of 229.1 s, less 42.1 s of compiling and 10.9 s for the fixed test, leaves about 176 s
+for the rest of the tests and doctests (loadavg 9.73 → 4.69). That corroborates 173.8 s, and the split
+stays at about 72 %.
 The cold full check with fix A ran 1,729 passed, 46 ignored and 0 failed, the same counts as the last
 full check at main. No test printed libtest's "running for over 60 seconds" warning.
 
@@ -61,7 +64,7 @@ largest cost left, at about 4 s per run.
 
 ## Q3: compile profile (test unchanged, single test)
 
-| Profile | Test run | Incremental build of the harness test graph | Load |
+| Profile | Test run | Build of the test graph at that profile (debug artifacts already in the target dir) | Load |
 |---|---|---|---|
 | debug (opt 0) | 458.3 s | n/a | see above |
 | opt 1 for harness, world-core, cognition, store-rows and every dependency (`--config profile.dev.package.<p>.opt-level`) | 157.5 s | 20.8 s | 3.95 → 1.52 |
@@ -94,8 +97,8 @@ fix A (release), and fix A in parallel (debug, loadavg 10.3 at the time).
 **Shared state.** Each `run()` builds its own `rig()`: a new `SimWorld::new(7, 3)`, `MockModel`,
 `Runner` and `AgentMind`. The only process-wide statics in harness/cognition `src` are
 `roster::UNASSIGNED`, an immutable `Models` value, and `persist::TEMP_COUNTER`, an atomic used only
-for temp-file names in `write_atomic`. Nothing in this test writes state files. This was found by grep;
-I did not check whether some call path through `Runner` reaches `persist`.
+for temp-file names in `write_atomic`. Nothing in this test writes state files. This was found by grep. `write_atomic` is called
+only from `StateDir` methods in persist.rs, and owner.rs contains 0 references to `StateDir`.
 
 ## Q5: a cheaper fixture
 
@@ -117,7 +120,7 @@ Under it the test **fails** after 1.7 s (debug, own target dir) in `check_world_
 bought an earlier Persona EventStarted wake: t1344 with the owner, t1355 without, and A's own trace
 does not explain tick 1350". The guards after that call (dividend, dream and owner-call counts) are
 never reached, so I cannot say whether they would bite. With a 1,200-tick day, tick 1350 is a game-hour
-tick (50-tick hours). The test's own comment names a gap where `held_back` has no explanation for an
+tick (`GAME_HOUR_TICKS = TICKS_PER_GAME_DAY / 24` = 50). The test's own comment names a gap where `held_back` has no explanation for an
 hour tick, and asserts "neither occurs in this fixture". At 1,200 it does occur. So the short day is
 not usable for this test. A separate design-day tier would only be needed if the fix were not
 available. It is not costed here.
@@ -126,7 +129,7 @@ available. It is not costed here.
 
 The comment above the coin-income assertion says B buys a cell at t15592 that A does not, that the
 day-2 pool is 9 coins against 8, and that the dividends are 3 against 2. The probe shows **both** runs
-buying 1,000 units (one cell) at t15592. Cell units bought in day 2 (t14400 to t28799) were A 10,000
+buying 1,000 units (one cell: `SPARK_CELL_UNITS` = 1,000) at t15592. Cell units bought in day 2 (t14400 to t28799) were A 10,000
 and B 8,000. The dividend ticks are the same in both runs (t14399 and t28799). The comment does not
 match the trace at main and should be corrected by whoever next edits this test. No assertion depends
 on it.
@@ -153,11 +156,11 @@ on it.
 |---|---|---|---|---|
 | **A** | Test-only: each tick reads only the tick it just logged (`SimWorld::log_from(n)`, an existing API) and passes that `LoggedTick` to `debits`, `uncapped_refill` and `Pool::step`. Adds the assertion that one step logs one tick. | 458.3 s → 10.9 s (42×); full check about 7.5 min shorter per run | ~35 lines in one test file; no production code | Very low: fingerprints identical; no assertion removed or loosened; clippy -D warnings and fmt pass |
 | B | A plus `std::thread::scope` for the two runs | 10.7 s → 5.5 s | ~15 lines of runtime and thread boilerplate; drops `#[tokio::test]` | Low: fingerprints identical; shared-state check by grep only |
-| C | Profile override, opt 3 for the test graph, no fix | 458.3 s → 74.5 s | +29.5 s incremental build; changes the dev profile for every build including wasm32 (effect unmeasured) | Medium: the quadratic remains and grows with the fixture |
+| C | Profile override, opt 3 for the test graph, no fix | 458.3 s → 74.5 s | +29.5 s build at the new profile; changes the dev profile for every build including wasm32 (effect unmeasured) | Medium: the quadratic remains and grows with the fixture |
 
 **Recommendation: A.** It brings the test from 458 s to 10.9 s with no production change and
 unchanged traces. The full check's slowest test is then 32.2 s, under the 2-minute target. A cold full
-check with A takes 245.7 s (4.1 min) in total, measured under S54 load (loadavg 5 to 10). The step
+check with A takes 246.0 s (4.1 min) in total, measured under S54 load (loadavg 5 to 10). The step
 costs one task: the patch below, plus the stale-comment fix if wanted. B is optional and saves another
 ~5 s. `state_hash` (about 4 s per run) is production code and is not needed for the target.
 
