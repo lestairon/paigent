@@ -91,8 +91,10 @@ part must merge before another can start; one part touches economy code
 10 tasks.
 **Do not split** when the parts edit the same files, cannot be tested apart,
 or a part would have fewer than about 4 tasks; such parts stay tasks.
-Each part should land at 5–10 tasks. The planner states, per part, which
-clauses apply.
+The planner states, per part, which clauses apply.
+(2026-11-28, S51: the numeric clauses above, "exceed about 10 tasks", "fewer
+than about 4 tasks" and "5–10 tasks" a part, are retired by the owner; size
+comes from the work and splits are for scope only. See `.claude/agents/planner.md`.)
 
 ## 6. Design
 
@@ -219,7 +221,7 @@ flags a parent still open after all its children closed.
 
 After this step merges, S9 goes through `/step`. The split is judged good
 if all hold:
-- each child step's plan has 5–10 tasks;
+- ~~each child step's plan has 5–10 tasks;~~ (retired 2026-11-28, S51: no size target)
 - no child is split again;
 - no follow-up fix step is scoped from a child after it merges;
 - no task needs more than 2 fix rounds;

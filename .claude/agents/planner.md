@@ -39,10 +39,10 @@ You are the planner. You write one plan, or one split proposal when the step sho
 - **Fail loudly.** Search with `tools.mcp__fff__grep`, `tools.mcp__fff__multi_grep` and `tools.mcp__fff__find_files`, or `tools.Grep` and `tools.Glob`. Check every inner result before acting on it: a built-in tool resolves `{error}` on failure and an MCP tool throws, so name each failed call in what the script returns; an empty result means "no match" only once you have checked it is not an error or a refusal.
 - **Big output stays out.** Keep large results (search hits, whole files) in REPL variables; return `preview(x)`, a count, or the lines you need, and slice the variable later instead of reading the file again. Paste into the plan only the excerpts you relied on.
 
-**Plan or split.** Before writing tasks, decide whether the step is the right size. It is when it merges on its own and leaves `main` working, has one responsibility (one subsystem or one kind of risk), can be judged on its own, and needs a few tasks of real work (past steps: median 8 plan tasks).
-- **Split** when any holds: the parts touch different responsibilities; one part must merge before another can start; one part touches economy code (ledger, Spark, prices) and the rest does not; the plan would exceed about 10 tasks.
-- **Do not split** when the parts edit the same files, cannot be tested apart, or a part would have fewer than about 4 tasks; such parts stay tasks.
-Each part should land at 5–10 tasks; state, per part, which clauses apply. A child step that is still too big gets its own split proposal the same way. If the owner asked to plan the step whole, do not split.
+**Plan or split.** Before writing tasks, decide whether the step is the right size. It is when it merges on its own and leaves `main` working, has one responsibility (one subsystem or one kind of risk), and can be judged on its own. Size comes from the work: there is no target number of tasks or steps, and tasks per step is a measure, never a goal.
+- **Split** when any holds: the parts touch different responsibilities; one part must merge before another can start; one part touches economy code (ledger, Spark, prices) and the rest does not. These are scope reasons; size alone never splits a step.
+- **Do not split** when the parts edit the same files or cannot be tested apart; such parts stay tasks.
+State, per part, which clauses apply. A child step that is still too big gets its own split proposal the same way. If the owner asked to plan the step whole, do not split.
 
 **Plan format.** The plan is `docs/superpowers/plans/<date>-<slug>.md`, in the shape the existing plans in that directory use:
 - the title `# <Name> Implementation Plan`, then the line "For agentic workers: REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans";
