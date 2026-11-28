@@ -1,0 +1,5077 @@
+{
+ "S32": {
+  "session": "6df031c4",
+  "start": "2026-11-26T02:31:00.618Z",
+  "end": "2026-11-26T04:58:22.000Z",
+  "turns": 92,
+  "owner_msgs": 4,
+  "compactions": 0,
+  "mech_code_chars": 14355,
+  "all_code_chars": 97994,
+  "mech_runs": 3,
+  "poll_calls": 88,
+  "wait_only_turns": 21,
+  "wait_only_usd": 0.5645,
+  "total": {
+   "n": 92,
+   "fresh": 0.0004,
+   "write": 1.6194,
+   "read": 1.6053,
+   "out": 0.8834,
+   "usd": 4.1085,
+   "tok_fresh": 190,
+   "tok_write": 402650,
+   "tok_read": 16052822,
+   "tok_out": 88341,
+   "adv_usd": 0.9354
+  },
+  "byPrimary": {
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0198,
+    "tok_fresh": 2,
+    "tok_write": 1306,
+    "tok_read": 51450,
+    "tok_out": 940
+   },
+   "MIXED": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.495,
+    "tok_fresh": 16,
+    "tok_write": 24691,
+    "tok_read": 1248361,
+    "tok_out": 26547
+   },
+   "wait": {
+    "turns": 30,
+    "calls": 30,
+    "usd": 0.7946,
+    "tok_fresh": 60,
+    "tok_write": 59509,
+    "tok_read": 5410236,
+    "tok_out": 1546
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0175,
+    "tok_fresh": 2,
+    "tok_write": 1796,
+    "tok_read": 66484,
+    "tok_out": 371
+   },
+   "read": {
+    "turns": 13,
+    "calls": 13,
+    "usd": 1.1522,
+    "tok_fresh": 32,
+    "tok_write": 204387,
+    "tok_read": 1973095,
+    "tok_out": 13443
+   },
+   "MECH": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.2752,
+    "tok_fresh": 12,
+    "tok_write": 19236,
+    "tok_read": 1361750,
+    "tok_out": 6208
+   },
+   "other": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1329,
+    "tok_fresh": 6,
+    "tok_write": 19889,
+    "tok_read": 321906,
+    "tok_out": 2119
+   },
+   "brief-package": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0965,
+    "tok_fresh": 4,
+    "tok_write": 12542,
+    "tok_read": 265656,
+    "tok_out": 1975
+   },
+   "spawn": {
+    "turns": 24,
+    "calls": 24,
+    "usd": 0.914,
+    "tok_fresh": 48,
+    "tok_write": 46031,
+    "tok_read": 4460956,
+    "tok_out": 28367
+   },
+   "text-only": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0875,
+    "tok_fresh": 4,
+    "tok_write": 4367,
+    "tok_read": 410257,
+    "tok_out": 2896
+   },
+   "measures": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.1231,
+    "tok_fresh": 4,
+    "tok_write": 8896,
+    "tok_read": 482671,
+    "tok_out": 3929
+   }
+  },
+  "byHit": {
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0198,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 49,
+    "calls": 49,
+    "usd": 2.8311,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 30,
+    "calls": 30,
+    "usd": 1.2748,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.1132,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 31,
+    "calls": 31,
+    "usd": 0.8728,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1836,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.4415,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1819,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1398,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.3801,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1329,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 28,
+    "calls": 28,
+    "usd": 1.1402,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.3668,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0875,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "resume": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.1226,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "worktree": {
+    "tok": 198.3333,
+    "usd_in_window": 0.0023,
+    "usd_to_session_end": 0.0023
+   },
+   "MIXED": {
+    "tok": 10949.7222,
+    "usd_in_window": 0.083,
+    "usd_to_session_end": 0.083
+   },
+   "wait": {
+    "tok": 232.2222,
+    "usd_in_window": 0.0016,
+    "usd_to_session_end": 0.0016
+   },
+   "validate-plan": {
+    "tok": 168.3333,
+    "usd_in_window": 0.0019,
+    "usd_to_session_end": 0.0019
+   },
+   "read": {
+    "tok": 2321.1111,
+    "usd_in_window": 0.0144,
+    "usd_to_session_end": 0.0144
+   },
+   "MECH": {
+    "tok": 1802.5,
+    "usd_in_window": 0.0081,
+    "usd_to_session_end": 0.0081
+   },
+   "other": {
+    "tok": 302.7778,
+    "usd_in_window": 0.0032,
+    "usd_to_session_end": 0.0032
+   },
+   "brief-package": {
+    "tok": 310.5556,
+    "usd_in_window": 0.0024,
+    "usd_to_session_end": 0.0024
+   },
+   "spawn": {
+    "tok": 12590,
+    "usd_in_window": 0.0817,
+    "usd_to_session_end": 0.0817
+   },
+   "measures": {
+    "tok": 414.7222,
+    "usd_in_window": 0.0015,
+    "usd_to_session_end": 0.0015
+   }
+  },
+  "callChars": {
+   "worktree": {
+    "in": 698,
+    "result": 16
+   },
+   "MIXED": {
+    "in": 39286,
+    "result": 133
+   },
+   "wait": {
+    "in": 60,
+    "result": 776
+   },
+   "validate-plan": {
+    "in": 590,
+    "result": 16
+   },
+   "read": {
+    "in": 8143,
+    "result": 213
+   },
+   "MECH": {
+    "in": 6388,
+    "result": 101
+   },
+   "other": {
+    "in": 1042,
+    "result": 48
+   },
+   "brief-package": {
+    "in": 1087,
+    "result": 31
+   },
+   "spawn": {
+    "in": 44931,
+    "result": 393
+   },
+   "measures": {
+    "in": 1459,
+    "result": 34
+   }
+  },
+  "mixedHits": {
+   "spawn": 6,
+   "backlog-check": 1,
+   "read": 8,
+   "ledger-write": 2,
+   "brief-package": 5,
+   "commit": 4,
+   "validate-plan": 3,
+   "item-edit": 4,
+   "wait": 1,
+   "measures": 1,
+   "resume": 1
+  },
+  "ctx_start": 52758,
+  "ctx_end": 270846,
+  "mixed_turns_n": 8,
+  "mech_ctx_sum": 1380998,
+  "mech_read_usd": 0.2131,
+  "mech_out_usd": 0.0621,
+  "mech_turns_n": 6
+ },
+ "S27": {
+  "session": "c0291e1d",
+  "start": "2026-11-26T05:05:32.790Z",
+  "end": "2026-11-26T06:27:36.000Z",
+  "turns": 79,
+  "owner_msgs": 1,
+  "compactions": 0,
+  "mech_code_chars": 4495,
+  "all_code_chars": 56487,
+  "mech_runs": 15,
+  "poll_calls": 74,
+  "wait_only_turns": 18,
+  "wait_only_usd": 0.3628,
+  "total": {
+   "n": 79,
+   "fresh": 0.0003,
+   "write": 0.6526,
+   "read": 1.1212,
+   "out": 0.5531,
+   "usd": 2.3273,
+   "tok_fresh": 166,
+   "tok_write": 163116,
+   "tok_read": 11212428,
+   "tok_out": 55312,
+   "adv_usd": 0.3516
+  },
+  "byPrimary": {
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0269,
+    "tok_fresh": 2,
+    "tok_write": 4433,
+    "tok_read": 52005,
+    "tok_out": 397
+   },
+   "other": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1108,
+    "tok_fresh": 14,
+    "tok_write": 5018,
+    "tok_read": 643948,
+    "tok_out": 2634
+   },
+   "read": {
+    "turns": 10,
+    "calls": 10,
+    "usd": 0.329,
+    "tok_fresh": 22,
+    "tok_write": 32626,
+    "tok_read": 1245538,
+    "tok_out": 7376
+   },
+   "spawn": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1017,
+    "tok_fresh": 6,
+    "tok_write": 7630,
+    "tok_read": 359873,
+    "tok_out": 3517
+   },
+   "wait": {
+    "turns": 21,
+    "calls": 21,
+    "usd": 0.445,
+    "tok_fresh": 42,
+    "tok_write": 27807,
+    "tok_read": 3066316,
+    "tok_out": 2709
+   },
+   "text-only": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0668,
+    "tok_fresh": 4,
+    "tok_write": 3216,
+    "tok_read": 280402,
+    "tok_out": 2587
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0232,
+    "tok_fresh": 2,
+    "tok_write": 2638,
+    "tok_read": 69493,
+    "tok_out": 571
+   },
+   "MIXED": {
+    "turns": 9,
+    "calls": 9,
+    "usd": 0.3285,
+    "tok_fresh": 20,
+    "tok_write": 20759,
+    "tok_read": 1194376,
+    "tok_out": 12603
+   },
+   "MECH": {
+    "turns": 21.5,
+    "calls": 22,
+    "usd": 0.7426,
+    "tok_fresh": 43,
+    "tok_write": 45479.5,
+    "tok_read": 3694698.5,
+    "tok_out": 19111
+   },
+   "brief-package": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0888,
+    "tok_fresh": 8,
+    "tok_write": 11031,
+    "tok_read": 322778,
+    "tok_out": 1239
+   },
+   "tool:AskUserQuestion": {
+    "turns": 0.5,
+    "calls": 1,
+    "usd": 0.0183,
+    "tok_fresh": 1,
+    "tok_write": 831.5,
+    "tok_read": 86496.5,
+    "tok_out": 636
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0456,
+    "tok_fresh": 2,
+    "tok_write": 1647,
+    "tok_read": 196504,
+    "tok_out": 1932
+   }
+  },
+  "byHit": {
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0269,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 42.5,
+    "calls": 43,
+    "usd": 1.483,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1108,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1465,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0771,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 21,
+    "calls": 21,
+    "usd": 0.445,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0668,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1041,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1709,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.2092,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1583,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 11,
+    "calls": 11,
+    "usd": 0.3742,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 23.5,
+    "calls": 24,
+    "usd": 0.8188,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1543,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "tool:AskUserQuestion": {
+    "turns": 0.5,
+    "calls": 1,
+    "usd": 0.0183,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "worktree": {
+    "tok": 119.1667,
+    "usd_in_window": 0.0012,
+    "usd_to_session_end": 0.0012
+   },
+   "other": {
+    "tok": 1241.1111,
+    "usd_in_window": 0.0114,
+    "usd_to_session_end": 0.0115
+   },
+   "read": {
+    "tok": 858.8889,
+    "usd_in_window": 0.006,
+    "usd_to_session_end": 0.0061
+   },
+   "spawn": {
+    "tok": 1861.6667,
+    "usd_in_window": 0.0142,
+    "usd_to_session_end": 0.0144
+   },
+   "wait": {
+    "tok": 1697.7778,
+    "usd_in_window": 0.0077,
+    "usd_to_session_end": 0.0079
+   },
+   "validate-plan": {
+    "tok": 120.8333,
+    "usd_in_window": 0.0011,
+    "usd_to_session_end": 0.0011
+   },
+   "MIXED": {
+    "tok": 4705,
+    "usd_in_window": 0.0352,
+    "usd_to_session_end": 0.0357
+   },
+   "MECH": {
+    "tok": 7047.5,
+    "usd_in_window": 0.0318,
+    "usd_to_session_end": 0.0325
+   },
+   "brief-package": {
+    "tok": 314.1667,
+    "usd_in_window": 0.0027,
+    "usd_to_session_end": 0.0027
+   },
+   "tool:AskUserQuestion": {
+    "tok": 620.5556,
+    "usd_in_window": 0.0029,
+    "usd_to_session_end": 0.0029
+   },
+   "measures": {
+    "tok": 173.3333,
+    "usd_in_window": 0.0006,
+    "usd_to_session_end": 0.0006
+   }
+  },
+  "callChars": {
+   "worktree": {
+    "in": 412,
+    "result": 17
+   },
+   "other": {
+    "in": 4366,
+    "result": 102
+   },
+   "read": {
+    "in": 2922,
+    "result": 170
+   },
+   "spawn": {
+    "in": 6651,
+    "result": 51
+   },
+   "wait": {
+    "in": 42,
+    "result": 6070
+   },
+   "validate-plan": {
+    "in": 418,
+    "result": 17
+   },
+   "MIXED": {
+    "in": 16785,
+    "result": 153
+   },
+   "MECH": {
+    "in": 24997,
+    "result": 374
+   },
+   "brief-package": {
+    "in": 1080,
+    "result": 51
+   },
+   "tool:AskUserQuestion": {
+    "in": 1506,
+    "result": 728
+   },
+   "measures": {
+    "in": 607,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "item-edit": 1,
+   "index-regen": 2,
+   "validate-plan": 2,
+   "read": 8,
+   "ledger-write": 7,
+   "brief-package": 7,
+   "spawn": 1,
+   "backlog-check": 1,
+   "commit": 1
+  },
+  "ctx_start": 56440,
+  "ctx_end": 216273,
+  "mixed_turns_n": 9,
+  "mech_ctx_sum": 3652892,
+  "mech_read_usd": 0.5395,
+  "mech_out_usd": 0.1847,
+  "mech_turns_n": 21
+ },
+ "S31": {
+  "session": "207d94aa",
+  "start": "2026-11-26T06:33:43.388Z",
+  "end": "2026-11-26T09:57:54.000Z",
+  "turns": 180,
+  "owner_msgs": 8,
+  "compactions": 1,
+  "mech_code_chars": 19088,
+  "all_code_chars": 117538,
+  "mech_runs": 10,
+  "poll_calls": 164,
+  "wait_only_turns": 53,
+  "wait_only_usd": 1.0138,
+  "total": {
+   "n": 180,
+   "fresh": 0.0008,
+   "write": 1.7892,
+   "read": 2.3202,
+   "out": 1.0002,
+   "usd": 5.1104,
+   "tok_fresh": 382,
+   "tok_write": 446818,
+   "tok_read": 23202105,
+   "tok_out": 100017,
+   "adv_usd": 1.2209
+  },
+  "byPrimary": {
+   "spawn": {
+    "turns": 30,
+    "calls": 30,
+    "usd": 0.7927,
+    "tok_fresh": 62,
+    "tok_write": 57604,
+    "tok_read": 3457428,
+    "tok_out": 21639
+   },
+   "other": {
+    "turns": 15,
+    "calls": 15,
+    "usd": 0.4287,
+    "tok_fresh": 32,
+    "tok_write": 40884,
+    "tok_read": 1690683,
+    "tok_out": 9599
+   },
+   "wait": {
+    "turns": 68,
+    "calls": 68,
+    "usd": 1.2897,
+    "tok_fresh": 140,
+    "tok_write": 88185,
+    "tok_read": 8586273,
+    "tok_out": 7806
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0168,
+    "tok_fresh": 2,
+    "tok_write": 2150,
+    "tok_read": 54565,
+    "tok_out": 271
+   },
+   "read": {
+    "turns": 16,
+    "calls": 16,
+    "usd": 0.4594,
+    "tok_fresh": 38,
+    "tok_write": 32204,
+    "tok_read": 2025186,
+    "tok_out": 12887
+   },
+   "MIXED": {
+    "turns": 20,
+    "calls": 20,
+    "usd": 0.6329,
+    "tok_fresh": 42,
+    "tok_write": 30508,
+    "tok_read": 2939532,
+    "tok_out": 21683
+   },
+   "brief-package": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0159,
+    "tok_fresh": 2,
+    "tok_write": 1595,
+    "tok_read": 63826,
+    "tok_out": 311
+   },
+   "MECH": {
+    "turns": 15,
+    "calls": 16,
+    "usd": 0.5142,
+    "tok_fresh": 32,
+    "tok_write": 36751,
+    "tok_read": 2222662,
+    "tok_out": 14198.5
+   },
+   "resume": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.6359,
+    "tok_fresh": 10,
+    "tok_write": 144028,
+    "tok_read": 206491,
+    "tok_out": 3907
+   },
+   "text-only": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1945,
+    "tok_fresh": 12,
+    "tok_write": 5927,
+    "tok_read": 1224306,
+    "tok_out": 4834
+   },
+   "measures": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1053,
+    "tok_fresh": 8,
+    "tok_write": 5660,
+    "tok_read": 570985,
+    "tok_out": 2552
+   },
+   "tool:mcp__codebase-memory-mcp__index_status": {
+    "turns": 1,
+    "calls": 2,
+    "usd": 0.0246,
+    "tok_fresh": 2,
+    "tok_write": 1322,
+    "tok_read": 160168,
+    "tok_out": 329.5
+   }
+  },
+  "byHit": {
+   "spawn": {
+    "turns": 42,
+    "calls": 42,
+    "usd": 1.1812,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0286,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 63.5,
+    "calls": 64,
+    "usd": 2.5278,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 15,
+    "calls": 15,
+    "usd": 0.4287,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 92,
+    "calls": 92,
+    "usd": 1.9584,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1432,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.2876,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 11,
+    "calls": 11,
+    "usd": 0.3981,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 45,
+    "calls": 45,
+    "usd": 1.2445,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 26,
+    "calls": 26,
+    "usd": 0.9061,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 11,
+    "calls": 11,
+    "usd": 0.5059,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.2174,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "resume": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.7037,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1945,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 1,
+    "calls": 2,
+    "usd": 0.0246,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "tool:mcp__codebase-memory-mcp__index_status": {
+    "turns": 1,
+    "calls": 2,
+    "usd": 0.0246,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "spawn": {
+    "tok": 10247.5,
+    "usd_in_window": 0.0863,
+    "usd_to_session_end": 0.0863
+   },
+   "other": {
+    "tok": 2388.8889,
+    "usd_in_window": 0.0184,
+    "usd_to_session_end": 0.0184
+   },
+   "wait": {
+    "tok": 17486.3889,
+    "usd_in_window": 0.1221,
+    "usd_to_session_end": 0.1221
+   },
+   "validate-plan": {
+    "tok": 71.1111,
+    "usd_in_window": 0.0008,
+    "usd_to_session_end": 0.0008
+   },
+   "read": {
+    "tok": 3277.2222,
+    "usd_in_window": 0.0216,
+    "usd_to_session_end": 0.0216
+   },
+   "MIXED": {
+    "tok": 10260.8333,
+    "usd_in_window": 0.0725,
+    "usd_to_session_end": 0.0725
+   },
+   "brief-package": {
+    "tok": 76.3889,
+    "usd_in_window": 0.0009,
+    "usd_to_session_end": 0.0009
+   },
+   "MECH": {
+    "tok": 5509.1667,
+    "usd_in_window": 0.0304,
+    "usd_to_session_end": 0.0304
+   },
+   "resume": {
+    "tok": 1237.7778,
+    "usd_in_window": 0.0121,
+    "usd_to_session_end": 0.0121
+   },
+   "measures": {
+    "tok": 498.3333,
+    "usd_in_window": 0.0018,
+    "usd_to_session_end": 0.0018
+   },
+   "tool:mcp__codebase-memory-mcp__index_status": {
+    "tok": 425.5556,
+    "usd_in_window": 0.0012,
+    "usd_to_session_end": 0.0012
+   }
+  },
+  "callChars": {
+   "spawn": {
+    "in": 36398,
+    "result": 493
+   },
+   "other": {
+    "in": 8348,
+    "result": 252
+   },
+   "wait": {
+    "in": 2190,
+    "result": 60761
+   },
+   "validate-plan": {
+    "in": 239,
+    "result": 17
+   },
+   "read": {
+    "in": 11533,
+    "result": 265
+   },
+   "MIXED": {
+    "in": 36604,
+    "result": 335
+   },
+   "brief-package": {
+    "in": 258,
+    "result": 17
+   },
+   "MECH": {
+    "in": 19563,
+    "result": 270
+   },
+   "resume": {
+    "in": 4394,
+    "result": 62
+   },
+   "measures": {
+    "in": 1743,
+    "result": 51
+   },
+   "tool:mcp__codebase-memory-mcp__index_status": {
+    "in": 51,
+    "result": 1481
+   }
+  },
+  "mixedHits": {
+   "index-regen": 3,
+   "validate-plan": 3,
+   "read": 13,
+   "commit": 4,
+   "brief-package": 16,
+   "wait": 12,
+   "item-edit": 5,
+   "ledger-write": 17,
+   "measures": 3,
+   "resume": 2,
+   "spawn": 12
+  },
+  "ctx_start": 52201,
+  "ctx_end": 178488,
+  "mixed_turns_n": 20,
+  "mech_ctx_sum": 2097953,
+  "mech_read_usd": 0.3509,
+  "mech_out_usd": 0.1387,
+  "mech_turns_n": 14
+ },
+ "S28": {
+  "session": "3ab7388a",
+  "start": "2026-11-26T09:58:58.425Z",
+  "end": "2026-11-26T10:59:58.000Z",
+  "turns": 65,
+  "owner_msgs": 0,
+  "compactions": 0,
+  "mech_code_chars": 4711,
+  "all_code_chars": 37584,
+  "mech_runs": 11,
+  "poll_calls": 64,
+  "wait_only_turns": 15,
+  "wait_only_usd": 0.3182,
+  "total": {
+   "n": 65,
+   "fresh": 0.0003,
+   "write": 0.5148,
+   "read": 0.767,
+   "out": 0.3342,
+   "usd": 1.6163,
+   "tok_fresh": 132,
+   "tok_write": 128854,
+   "tok_read": 7670182,
+   "tok_out": 33422,
+   "adv_usd": 0.7837
+  },
+  "byPrimary": {
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.019,
+    "tok_fresh": 2,
+    "tok_write": 2730,
+    "tok_read": 49095,
+    "tok_out": 319
+   },
+   "MIXED": {
+    "turns": 11,
+    "calls": 11,
+    "usd": 0.2851,
+    "tok_fresh": 22,
+    "tok_write": 16487,
+    "tok_read": 1282803,
+    "tok_out": 9087
+   },
+   "wait": {
+    "turns": 20,
+    "calls": 20,
+    "usd": 0.4215,
+    "tok_fresh": 40,
+    "tok_write": 40367,
+    "tok_read": 2377285,
+    "tok_out": 2224
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0172,
+    "tok_fresh": 2,
+    "tok_write": 2013,
+    "tok_read": 54084,
+    "tok_out": 370
+   },
+   "read": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1564,
+    "tok_fresh": 12,
+    "tok_write": 12608,
+    "tok_read": 721080,
+    "tok_out": 3447
+   },
+   "other": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.1625,
+    "tok_fresh": 14,
+    "tok_write": 13399,
+    "tok_read": 766862,
+    "tok_out": 3219
+   },
+   "MECH": {
+    "turns": 13,
+    "calls": 13,
+    "usd": 0.3534,
+    "tok_fresh": 28,
+    "tok_write": 23579,
+    "tok_read": 1703765,
+    "tok_out": 8870
+   },
+   "brief-package": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0409,
+    "tok_fresh": 2,
+    "tok_write": 7588,
+    "tok_read": 64959,
+    "tok_out": 400
+   },
+   "spawn": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0909,
+    "tok_fresh": 6,
+    "tok_write": 5456,
+    "tok_read": 315924,
+    "tok_out": 3743
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0384,
+    "tok_fresh": 2,
+    "tok_write": 3928,
+    "tok_read": 157485,
+    "tok_out": 696
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.031,
+    "tok_fresh": 2,
+    "tok_write": 699,
+    "tok_read": 176840,
+    "tok_out": 1047
+   }
+  },
+  "byHit": {
+   "worktree": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0432,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 32,
+    "calls": 32,
+    "usd": 0.8769,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.2077,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.084,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 23,
+    "calls": 23,
+    "usd": 0.5061,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0172,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.1625,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.047,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 18,
+    "calls": 18,
+    "usd": 0.4962,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0877,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 12,
+    "calls": 12,
+    "usd": 0.3507,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.102,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0384,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.031,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "worktree": {
+    "tok": 55,
+    "usd_in_window": 0.0005,
+    "usd_to_session_end": 0.0005
+   },
+   "MIXED": {
+    "tok": 4340.8333,
+    "usd_in_window": 0.0266,
+    "usd_to_session_end": 0.0266
+   },
+   "wait": {
+    "tok": 2311.6667,
+    "usd_in_window": 0.0124,
+    "usd_to_session_end": 0.0124
+   },
+   "validate-plan": {
+    "tok": 120.5556,
+    "usd_in_window": 0.001,
+    "usd_to_session_end": 0.001
+   },
+   "read": {
+    "tok": 938.6111,
+    "usd_in_window": 0.0043,
+    "usd_to_session_end": 0.0043
+   },
+   "other": {
+    "tok": 331.6667,
+    "usd_in_window": 0.0019,
+    "usd_to_session_end": 0.0019
+   },
+   "MECH": {
+    "tok": 2919.4444,
+    "usd_in_window": 0.0155,
+    "usd_to_session_end": 0.0155
+   },
+   "brief-package": {
+    "tok": 124.4444,
+    "usd_in_window": 0.001,
+    "usd_to_session_end": 0.001
+   },
+   "spawn": {
+    "tok": 1957.2222,
+    "usd_in_window": 0.013,
+    "usd_to_session_end": 0.013
+   },
+   "measures": {
+    "tok": 185,
+    "usd_in_window": 0.0006,
+    "usd_to_session_end": 0.0006
+   }
+  },
+  "callChars": {
+   "worktree": {
+    "in": 181,
+    "result": 17
+   },
+   "MIXED": {
+    "in": 15440,
+    "result": 187
+   },
+   "wait": {
+    "in": 343,
+    "result": 7979
+   },
+   "validate-plan": {
+    "in": 417,
+    "result": 17
+   },
+   "read": {
+    "in": 3277,
+    "result": 102
+   },
+   "other": {
+    "in": 1075,
+    "result": 119
+   },
+   "MECH": {
+    "in": 10289,
+    "result": 221
+   },
+   "brief-package": {
+    "in": 431,
+    "result": 17
+   },
+   "spawn": {
+    "in": 6995,
+    "result": 51
+   },
+   "measures": {
+    "in": 649,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "spawn": 5,
+   "backlog-check": 2,
+   "item-edit": 1,
+   "ledger-write": 9,
+   "index-regen": 1,
+   "brief-package": 8,
+   "read": 8,
+   "wait": 1,
+   "commit": 1,
+   "worktree": 1
+  },
+  "ctx_start": 51827,
+  "ctx_end": 177541,
+  "mixed_turns_n": 11,
+  "mech_ctx_sum": 1727372,
+  "mech_read_usd": 0.2647,
+  "mech_out_usd": 0.0887,
+  "mech_turns_n": 13
+ },
+ "S29": {
+  "session": "759760c8",
+  "start": "2026-11-26T15:40:19.274Z",
+  "end": "2026-11-26T16:47:44.000Z",
+  "turns": 70,
+  "owner_msgs": 2,
+  "compactions": 0,
+  "mech_code_chars": 2593,
+  "all_code_chars": 34716,
+  "mech_runs": 4,
+  "poll_calls": 64,
+  "wait_only_turns": 19,
+  "wait_only_usd": 0.4061,
+  "total": {
+   "n": 70,
+   "fresh": 0.0003,
+   "write": 0.5794,
+   "read": 0.754,
+   "out": 0.3475,
+   "usd": 1.6811,
+   "tok_fresh": 150,
+   "tok_write": 144838,
+   "tok_read": 7539756,
+   "tok_out": 34747,
+   "adv_usd": 0
+  },
+  "byPrimary": {
+   "brief-package": {
+    "turns": 12,
+    "calls": 12,
+    "usd": 0.2379,
+    "tok_fresh": 24,
+    "tok_write": 16371,
+    "tok_read": 1155323,
+    "tok_out": 5682
+   },
+   "spawn": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1274,
+    "tok_fresh": 10,
+    "tok_write": 7080,
+    "tok_read": 450916,
+    "tok_out": 5401
+   },
+   "other": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.2336,
+    "tok_fresh": 16,
+    "tok_write": 30542,
+    "tok_read": 842360,
+    "tok_out": 2716
+   },
+   "wait": {
+    "turns": 22,
+    "calls": 22,
+    "usd": 0.4521,
+    "tok_fresh": 44,
+    "tok_write": 39436,
+    "tok_read": 2410655,
+    "tok_out": 5321
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0161,
+    "tok_fresh": 2,
+    "tok_write": 1905,
+    "tok_read": 61002,
+    "tok_out": 238
+   },
+   "MECH": {
+    "turns": 10,
+    "calls": 10,
+    "usd": 0.2347,
+    "tok_fresh": 22,
+    "tok_write": 14567,
+    "tok_read": 1105272,
+    "tok_out": 6583
+   },
+   "read": {
+    "turns": 9,
+    "calls": 9,
+    "usd": 0.2936,
+    "tok_fresh": 26,
+    "tok_write": 32571,
+    "tok_read": 1045106,
+    "tok_out": 5878
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0342,
+    "tok_fresh": 2,
+    "tok_write": 1064,
+    "tok_read": 149115,
+    "tok_out": 1498
+   },
+   "MIXED": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0227,
+    "tok_fresh": 2,
+    "tok_write": 655,
+    "tok_read": 159215,
+    "tok_out": 414
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0288,
+    "tok_fresh": 2,
+    "tok_write": 647,
+    "tok_read": 160792,
+    "tok_out": 1016
+   }
+  },
+  "byHit": {
+   "brief-package": {
+    "turns": 15,
+    "calls": 15,
+    "usd": 0.3155,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0597,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 30,
+    "calls": 30,
+    "usd": 0.7883,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1274,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0338,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.2336,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 22,
+    "calls": 22,
+    "usd": 0.4521,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0764,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.092,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0817,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.0823,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0342,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0438,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0288,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "brief-package": {
+    "tok": 2234.1667,
+    "usd_in_window": 0.0143,
+    "usd_to_session_end": 0.0143
+   },
+   "spawn": {
+    "tok": 2714.7222,
+    "usd_in_window": 0.0192,
+    "usd_to_session_end": 0.0192
+   },
+   "other": {
+    "tok": 673.3333,
+    "usd_in_window": 0.0033,
+    "usd_to_session_end": 0.0034
+   },
+   "wait": {
+    "tok": 2476.9444,
+    "usd_in_window": 0.0136,
+    "usd_to_session_end": 0.0136
+   },
+   "validate-plan": {
+    "tok": 71.6667,
+    "usd_in_window": 0.0006,
+    "usd_to_session_end": 0.0006
+   },
+   "MECH": {
+    "tok": 2328.0556,
+    "usd_in_window": 0.0113,
+    "usd_to_session_end": 0.0118
+   },
+   "read": {
+    "tok": 1862.2222,
+    "usd_in_window": 0.008,
+    "usd_to_session_end": 0.0091
+   },
+   "measures": {
+    "tok": 170.2778,
+    "usd_in_window": 0.0006,
+    "usd_to_session_end": 0.0006
+   },
+   "MIXED": {
+    "tok": 169.4444,
+    "usd_in_window": 0.0005,
+    "usd_to_session_end": 0.0005
+   }
+  },
+  "callChars": {
+   "brief-package": {
+    "in": 7839,
+    "result": 204
+   },
+   "spawn": {
+    "in": 9688,
+    "result": 85
+   },
+   "other": {
+    "in": 2288,
+    "result": 136
+   },
+   "wait": {
+    "in": 44,
+    "result": 8873
+   },
+   "validate-plan": {
+    "in": 241,
+    "result": 17
+   },
+   "MECH": {
+    "in": 8211,
+    "result": 170
+   },
+   "read": {
+    "in": 6551,
+    "result": 153
+   },
+   "measures": {
+    "in": 596,
+    "result": 17
+   },
+   "MIXED": {
+    "in": 593,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "commit": 1,
+   "worktree": 1,
+   "read": 1
+  },
+  "ctx_start": 58201,
+  "ctx_end": 50937,
+  "mech_ctx_sum": 1119861,
+  "mech_read_usd": 0.1688,
+  "mech_out_usd": 0.0658,
+  "mech_turns_n": 10,
+  "mixed_turns_n": 1
+ },
+ "S30": {
+  "session": "f00a7f4d",
+  "start": "2026-11-26T16:45:57.336Z",
+  "end": "2026-11-26T17:38:31.000Z",
+  "turns": 63,
+  "owner_msgs": 0,
+  "compactions": 0,
+  "mech_code_chars": 4841,
+  "all_code_chars": 42951,
+  "mech_runs": 4,
+  "poll_calls": 61,
+  "wait_only_turns": 14,
+  "wait_only_usd": 0.2884,
+  "total": {
+   "n": 63,
+   "fresh": 0.0003,
+   "write": 0.5479,
+   "read": 0.7838,
+   "out": 0.4044,
+   "usd": 1.7364,
+   "tok_fresh": 130,
+   "tok_write": 136972,
+   "tok_read": 7838296,
+   "tok_out": 40444,
+   "adv_usd": 0
+  },
+  "byPrimary": {
+   "MIXED": {
+    "turns": 12,
+    "calls": 12,
+    "usd": 0.3949,
+    "tok_fresh": 24,
+    "tok_write": 29868,
+    "tok_read": 1470694,
+    "tok_out": 12836
+   },
+   "spawn": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1268,
+    "tok_fresh": 10,
+    "tok_write": 7792,
+    "tok_read": 470914,
+    "tok_out": 4849
+   },
+   "other": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1353,
+    "tok_fresh": 12,
+    "tok_write": 7613,
+    "tok_read": 794162,
+    "tok_out": 2544
+   },
+   "wait": {
+    "turns": 18,
+    "calls": 18,
+    "usd": 0.3556,
+    "tok_fresh": 36,
+    "tok_write": 27528,
+    "tok_read": 2250685,
+    "tok_out": 2031
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0153,
+    "tok_fresh": 2,
+    "tok_write": 1766,
+    "tok_read": 58010,
+    "tok_out": 239
+   },
+   "read": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.2417,
+    "tok_fresh": 18,
+    "tok_write": 23305,
+    "tok_read": 934085,
+    "tok_out": 5506
+   },
+   "MECH": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.3069,
+    "tok_fresh": 16,
+    "tok_write": 26319,
+    "tok_read": 1221377,
+    "tok_out": 7945
+   },
+   "brief-package": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0863,
+    "tok_fresh": 8,
+    "tok_write": 10553,
+    "tok_read": 280965,
+    "tok_out": 1593
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0401,
+    "tok_fresh": 2,
+    "tok_write": 1338,
+    "tok_read": 170387,
+    "tok_out": 1767
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0336,
+    "tok_fresh": 2,
+    "tok_write": 890,
+    "tok_read": 187017,
+    "tok_out": 1134
+   }
+  },
+  "byHit": {
+   "backlog-check": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0965,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 16,
+    "calls": 16,
+    "usd": 0.5098,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0564,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 33,
+    "calls": 33,
+    "usd": 1.0828,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.2311,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1353,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 18,
+    "calls": 18,
+    "usd": 0.3556,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0153,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0953,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 14,
+    "calls": 14,
+    "usd": 0.516,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.088,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.109,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0401,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0336,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "MIXED": {
+    "tok": 5412.5,
+    "usd_in_window": 0.0335,
+    "usd_to_session_end": 0.0335
+   },
+   "spawn": {
+    "tok": 2217.5,
+    "usd_in_window": 0.0162,
+    "usd_to_session_end": 0.0162
+   },
+   "other": {
+    "tok": 294.7222,
+    "usd_in_window": 0.0014,
+    "usd_to_session_end": 0.0014
+   },
+   "wait": {
+    "tok": 1229.7222,
+    "usd_in_window": 0.0072,
+    "usd_to_session_end": 0.0072
+   },
+   "validate-plan": {
+    "tok": 78.3333,
+    "usd_in_window": 0.0007,
+    "usd_to_session_end": 0.0007
+   },
+   "read": {
+    "tok": 1169.4444,
+    "usd_in_window": 0.0053,
+    "usd_to_session_end": 0.0053
+   },
+   "MECH": {
+    "tok": 2688.0556,
+    "usd_in_window": 0.0109,
+    "usd_to_session_end": 0.0109
+   },
+   "brief-package": {
+    "tok": 339.7222,
+    "usd_in_window": 0.0025,
+    "usd_to_session_end": 0.0025
+   },
+   "measures": {
+    "tok": 355.2778,
+    "usd_in_window": 0.0012,
+    "usd_to_session_end": 0.0012
+   }
+  },
+  "callChars": {
+   "MIXED": {
+    "in": 19281,
+    "result": 204
+   },
+   "spawn": {
+    "in": 7898,
+    "result": 85
+   },
+   "other": {
+    "in": 959,
+    "result": 102
+   },
+   "wait": {
+    "in": 36,
+    "result": 4391
+   },
+   "validate-plan": {
+    "in": 265,
+    "result": 17
+   },
+   "read": {
+    "in": 4074,
+    "result": 136
+   },
+   "MECH": {
+    "in": 9541,
+    "result": 136
+   },
+   "brief-package": {
+    "in": 1172,
+    "result": 51
+   },
+   "measures": {
+    "in": 1262,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "backlog-check": 1,
+   "brief-package": 10,
+   "worktree": 2,
+   "read": 7,
+   "ledger-write": 10,
+   "spawn": 3,
+   "commit": 1
+  },
+  "ctx_start": 54883,
+  "ctx_end": 187909,
+  "mixed_turns_n": 12,
+  "mech_ctx_sum": 1247712,
+  "mech_read_usd": 0.2274,
+  "mech_out_usd": 0.0794,
+  "mech_turns_n": 8
+ },
+ "S26": {
+  "session": "58c774a2",
+  "start": "2026-11-26T19:54:32.662Z",
+  "end": "2026-11-26T21:51:55.000Z",
+  "turns": 86,
+  "owner_msgs": 1,
+  "compactions": 0,
+  "mech_code_chars": 9480,
+  "all_code_chars": 77274,
+  "mech_runs": 9,
+  "poll_calls": 85,
+  "wait_only_turns": 19,
+  "wait_only_usd": 0.5251,
+  "total": {
+   "n": 86,
+   "fresh": 0.0004,
+   "write": 1.6319,
+   "read": 1.4581,
+   "out": 0.738,
+   "usd": 3.8284,
+   "tok_fresh": 178,
+   "tok_write": 406622,
+   "tok_read": 14581359,
+   "tok_out": 73801,
+   "adv_usd": 0.391
+  },
+  "byPrimary": {
+   "MIXED": {
+    "turns": 15,
+    "calls": 15,
+    "usd": 0.6116,
+    "tok_fresh": 34,
+    "tok_write": 25862,
+    "tok_read": 2427764,
+    "tok_out": 25990
+   },
+   "wait": {
+    "turns": 21,
+    "calls": 21,
+    "usd": 0.5869,
+    "tok_fresh": 42,
+    "tok_write": 49406,
+    "tok_read": 3541843,
+    "tok_out": 3498
+   },
+   "other": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0612,
+    "tok_fresh": 6,
+    "tok_write": 5295,
+    "tok_read": 250601,
+    "tok_out": 1494
+   },
+   "read": {
+    "turns": 22,
+    "calls": 22,
+    "usd": 1.6881,
+    "tok_fresh": 46,
+    "tok_write": 275979,
+    "tok_read": 3761080,
+    "tok_out": 20800
+   },
+   "MECH": {
+    "turns": 13,
+    "calls": 13,
+    "usd": 0.4557,
+    "tok_fresh": 26,
+    "tok_write": 17787,
+    "tok_read": 2783892,
+    "tok_out": 10616
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0263,
+    "tok_fresh": 2,
+    "tok_write": 2323,
+    "tok_read": 85301,
+    "tok_out": 846
+   },
+   "spawn": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.2264,
+    "tok_fresh": 14,
+    "tok_write": 14970,
+    "tok_read": 963265,
+    "tok_out": 7013
+   },
+   "brief-package": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0758,
+    "tok_fresh": 4,
+    "tok_write": 8917,
+    "tok_read": 292157,
+    "tok_out": 1090
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.053,
+    "tok_fresh": 2,
+    "tok_write": 4592,
+    "tok_read": 225470,
+    "tok_out": 1205
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0435,
+    "tok_fresh": 2,
+    "tok_write": 1491,
+    "tok_read": 249986,
+    "tok_out": 1249
+   }
+  },
+  "byHit": {
+   "backlog-check": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1459,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 14,
+    "calls": 14,
+    "usd": 0.4909,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0937,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 55,
+    "calls": 55,
+    "usd": 2.9585,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 15,
+    "calls": 15,
+    "usd": 0.6123,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 22,
+    "calls": 22,
+    "usd": 0.6595,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0612,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.2317,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1128,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 20,
+    "calls": 20,
+    "usd": 0.7974,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.2196,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.306,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "resume": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0726,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.053,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0435,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "MIXED": {
+    "tok": 10775,
+    "usd_in_window": 0.0749,
+    "usd_to_session_end": 0.0749
+   },
+   "wait": {
+    "tok": 9665.5556,
+    "usd_in_window": 0.0663,
+    "usd_to_session_end": 0.0663
+   },
+   "other": {
+    "tok": 138.3333,
+    "usd_in_window": 0.0014,
+    "usd_to_session_end": 0.0014
+   },
+   "read": {
+    "tok": 2775,
+    "usd_in_window": 0.016,
+    "usd_to_session_end": 0.016
+   },
+   "MECH": {
+    "tok": 4681.3889,
+    "usd_in_window": 0.0183,
+    "usd_to_session_end": 0.0183
+   },
+   "validate-plan": {
+    "tok": 220,
+    "usd_in_window": 0.0022,
+    "usd_to_session_end": 0.0022
+   },
+   "spawn": {
+    "tok": 3279.1667,
+    "usd_in_window": 0.0282,
+    "usd_to_session_end": 0.0282
+   },
+   "brief-package": {
+    "tok": 319.4444,
+    "usd_in_window": 0.0024,
+    "usd_to_session_end": 0.0024
+   },
+   "measures": {
+    "tok": 153.3333,
+    "usd_in_window": 0.0006,
+    "usd_to_session_end": 0.0006
+   }
+  },
+  "callChars": {
+   "MIXED": {
+    "in": 38544,
+    "result": 246
+   },
+   "wait": {
+    "in": 42,
+    "result": 34754
+   },
+   "other": {
+    "in": 450,
+    "result": 48
+   },
+   "read": {
+    "in": 9623,
+    "result": 367
+   },
+   "MECH": {
+    "in": 16633,
+    "result": 220
+   },
+   "validate-plan": {
+    "in": 776,
+    "result": 16
+   },
+   "spawn": {
+    "in": 11692,
+    "result": 113
+   },
+   "brief-package": {
+    "in": 1117,
+    "result": 33
+   },
+   "measures": {
+    "in": 535,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "backlog-check": 3,
+   "brief-package": 8,
+   "worktree": 2,
+   "read": 14,
+   "spawn": 8,
+   "item-edit": 3,
+   "ledger-write": 13,
+   "index-regen": 2,
+   "commit": 3,
+   "validate-plan": 2,
+   "wait": 1,
+   "resume": 1
+  },
+  "ctx_start": 74536,
+  "ctx_end": 251479,
+  "mixed_turns_n": 15,
+  "mech_ctx_sum": 2801705,
+  "mech_read_usd": 0.3496,
+  "mech_out_usd": 0.1062,
+  "mech_turns_n": 13
+ },
+ "S43": {
+  "session": "281ee48e",
+  "start": "2026-11-27T00:18:06.951Z",
+  "end": "2026-11-27T01:03:43.000Z",
+  "turns": 58,
+  "owner_msgs": 0,
+  "compactions": 0,
+  "mech_code_chars": 6611,
+  "all_code_chars": 35306,
+  "mech_runs": 7,
+  "poll_calls": 56,
+  "wait_only_turns": 12,
+  "wait_only_usd": 0.1721,
+  "total": {
+   "n": 58,
+   "fresh": 0.0002,
+   "write": 0.3396,
+   "read": 0.577,
+   "out": 0.2935,
+   "usd": 1.2103,
+   "tok_fresh": 118,
+   "tok_write": 85071,
+   "tok_read": 5769592,
+   "tok_out": 29345,
+   "adv_usd": 0.7551
+  },
+  "byPrimary": {
+   "brief-package": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.0833,
+    "tok_fresh": 8,
+    "tok_write": 8726,
+    "tok_read": 272042,
+    "tok_out": 2114
+   },
+   "spawn": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1242,
+    "tok_fresh": 12,
+    "tok_write": 6394,
+    "tok_read": 500020,
+    "tok_out": 4857
+   },
+   "other": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0327,
+    "tok_fresh": 4,
+    "tok_write": 2969,
+    "tok_read": 180665,
+    "tok_out": 276
+   },
+   "wait": {
+    "turns": 14,
+    "calls": 14,
+    "usd": 0.1972,
+    "tok_fresh": 28,
+    "tok_write": 14694,
+    "tok_read": 1341537,
+    "tok_out": 424
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0169,
+    "tok_fresh": 2,
+    "tok_write": 1859,
+    "tok_read": 65225,
+    "tok_out": 296
+   },
+   "MECH": {
+    "turns": 9,
+    "calls": 9,
+    "usd": 0.2202,
+    "tok_fresh": 20,
+    "tok_write": 15460,
+    "tok_read": 951614,
+    "tok_out": 6317
+   },
+   "read": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.1349,
+    "tok_fresh": 14,
+    "tok_write": 6729,
+    "tok_read": 791515,
+    "tok_out": 2945
+   },
+   "MIXED": {
+    "turns": 13,
+    "calls": 13,
+    "usd": 0.3283,
+    "tok_fresh": 26,
+    "tok_write": 24189,
+    "tok_read": 1392499,
+    "tok_out": 9229
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0401,
+    "tok_fresh": 2,
+    "tok_write": 2693,
+    "tok_read": 133206,
+    "tok_out": 1598
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0325,
+    "tok_fresh": 2,
+    "tok_write": 1358,
+    "tok_read": 141269,
+    "tok_out": 1289
+   }
+  },
+  "byHit": {
+   "brief-package": {
+    "turns": 10,
+    "calls": 10,
+    "usd": 0.2275,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0552,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 32,
+    "calls": 32,
+    "usd": 0.7726,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 15,
+    "calls": 15,
+    "usd": 0.3213,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0327,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 14,
+    "calls": 14,
+    "usd": 0.1972,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0449,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0673,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1075,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1271,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 16,
+    "calls": 16,
+    "usd": 0.4016,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "resume": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0311,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.117,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0325,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "brief-package": {
+    "tok": 596.1111,
+    "usd_in_window": 0.0045,
+    "usd_to_session_end": 0.0045
+   },
+   "spawn": {
+    "tok": 2288.0556,
+    "usd_in_window": 0.016,
+    "usd_to_session_end": 0.016
+   },
+   "other": {
+    "tok": 42.7778,
+    "usd_in_window": 0.0002,
+    "usd_to_session_end": 0.0002
+   },
+   "wait": {
+    "tok": 935.5556,
+    "usd_in_window": 0.0053,
+    "usd_to_session_end": 0.0053
+   },
+   "validate-plan": {
+    "tok": 105.8333,
+    "usd_in_window": 0.0008,
+    "usd_to_session_end": 0.0008
+   },
+   "MECH": {
+    "tok": 2129.7222,
+    "usd_in_window": 0.0102,
+    "usd_to_session_end": 0.0102
+   },
+   "read": {
+    "tok": 768.6111,
+    "usd_in_window": 0.003,
+    "usd_to_session_end": 0.003
+   },
+   "MIXED": {
+    "tok": 3581.9444,
+    "usd_in_window": 0.0158,
+    "usd_to_session_end": 0.0158
+   },
+   "measures": {
+    "tok": 870,
+    "usd_in_window": 0.0025,
+    "usd_to_session_end": 0.0025
+   }
+  },
+  "callChars": {
+   "brief-package": {
+    "in": 2078,
+    "result": 68
+   },
+   "spawn": {
+    "in": 8135,
+    "result": 102
+   },
+   "other": {
+    "in": 120,
+    "result": 34
+   },
+   "wait": {
+    "in": 28,
+    "result": 3340
+   },
+   "validate-plan": {
+    "in": 364,
+    "result": 17
+   },
+   "MECH": {
+    "in": 7514,
+    "result": 153
+   },
+   "read": {
+    "in": 2648,
+    "result": 119
+   },
+   "MIXED": {
+    "in": 12674,
+    "result": 221
+   },
+   "measures": {
+    "in": 3115,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "spawn": 9,
+   "ledger-write": 11,
+   "brief-package": 5,
+   "item-edit": 2,
+   "commit": 2,
+   "validate-plan": 1,
+   "read": 7,
+   "measures": 2,
+   "index-regen": 2,
+   "worktree": 1
+  },
+  "ctx_start": 62136,
+  "ctx_end": 142629,
+  "mech_ctx_sum": 967094,
+  "mech_read_usd": 0.157,
+  "mech_out_usd": 0.0632,
+  "mech_turns_n": 9,
+  "mixed_turns_n": 13
+ },
+ "S44": {
+  "session": "7cb09ba3",
+  "start": "2026-11-27T01:10:41.012Z",
+  "end": "2026-11-27T04:08:43.000Z",
+  "turns": 98,
+  "owner_msgs": 3,
+  "compactions": 0,
+  "mech_code_chars": 8086,
+  "all_code_chars": 102890,
+  "mech_runs": 8,
+  "poll_calls": 100,
+  "wait_only_turns": 21,
+  "wait_only_usd": 0.6498,
+  "total": {
+   "n": 98,
+   "fresh": 0.0004,
+   "write": 1.9458,
+   "read": 2.1211,
+   "out": 0.9433,
+   "usd": 5.0105,
+   "tok_fresh": 204,
+   "tok_write": 483482,
+   "tok_read": 21210664,
+   "tok_out": 94325,
+   "adv_usd": 0.6102
+  },
+  "byPrimary": {
+   "brief-package": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0681,
+    "tok_fresh": 4,
+    "tok_write": 8536,
+    "tok_read": 200821,
+    "tok_out": 1391
+   },
+   "MIXED": {
+    "turns": 27,
+    "calls": 27,
+    "usd": 1.3096,
+    "tok_fresh": 54,
+    "tok_write": 70621,
+    "tok_read": 6010744,
+    "tok_out": 42594
+   },
+   "wait": {
+    "turns": 21,
+    "calls": 21,
+    "usd": 0.6498,
+    "tok_fresh": 42,
+    "tok_write": 46799,
+    "tok_read": 4475924,
+    "tok_out": 1493
+   },
+   "validate-plan": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0657,
+    "tok_fresh": 4,
+    "tok_write": 4002,
+    "tok_read": 211569,
+    "tok_out": 2852
+   },
+   "read": {
+    "turns": 12,
+    "calls": 12,
+    "usd": 0.6684,
+    "tok_fresh": 30,
+    "tok_write": 55737,
+    "tok_read": 3073529,
+    "tok_out": 13806
+   },
+   "MECH": {
+    "turns": 11,
+    "calls": 11,
+    "usd": 0.5382,
+    "tok_fresh": 24,
+    "tok_write": 26130,
+    "tok_read": 2932884,
+    "tok_out": 12845
+   },
+   "other": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1634,
+    "tok_fresh": 8,
+    "tok_write": 18337,
+    "tok_read": 707482,
+    "tok_out": 1930
+   },
+   "spawn": {
+    "turns": 16,
+    "calls": 16,
+    "usd": 0.5918,
+    "tok_fresh": 32,
+    "tok_write": 39749,
+    "tok_read": 2969792,
+    "tok_out": 13580
+   },
+   "resume": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.84,
+    "tok_fresh": 2,
+    "tok_write": 208405,
+    "tok_read": 0,
+    "tok_out": 636
+   },
+   "text-only": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.1154,
+    "tok_fresh": 4,
+    "tok_write": 5166,
+    "tok_read": 627919,
+    "tok_out": 3198
+   }
+  },
+  "byHit": {
+   "brief-package": {
+    "turns": 27,
+    "calls": 27,
+    "usd": 1.1412,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0656,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 61,
+    "calls": 61,
+    "usd": 3.6688,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 32,
+    "calls": 32,
+    "usd": 1.3887,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.3026,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 21,
+    "calls": 21,
+    "usd": 0.6498,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.192,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1634,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.2323,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 26,
+    "calls": 26,
+    "usd": 1.2529,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.262,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 11,
+    "calls": 11,
+    "usd": 0.5087,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "resume": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.84,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.1312,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.1154,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "brief-package": {
+    "tok": 291.3889,
+    "usd_in_window": 0.0036,
+    "usd_to_session_end": 0.0037
+   },
+   "MIXED": {
+    "tok": 17194.7222,
+    "usd_in_window": 0.1314,
+    "usd_to_session_end": 0.1366
+   },
+   "wait": {
+    "tok": 4123.8889,
+    "usd_in_window": 0.0304,
+    "usd_to_session_end": 0.0316
+   },
+   "validate-plan": {
+    "tok": 625,
+    "usd_in_window": 0.0076,
+    "usd_to_session_end": 0.0078
+   },
+   "read": {
+    "tok": 2374.4444,
+    "usd_in_window": 0.0127,
+    "usd_to_session_end": 0.0134
+   },
+   "MECH": {
+    "tok": 3729.7222,
+    "usd_in_window": 0.0207,
+    "usd_to_session_end": 0.0218
+   },
+   "other": {
+    "tok": 608.0556,
+    "usd_in_window": 0.0039,
+    "usd_to_session_end": 0.004
+   },
+   "spawn": {
+    "tok": 5738.8889,
+    "usd_in_window": 0.0554,
+    "usd_to_session_end": 0.0571
+   },
+   "resume": {
+    "tok": 187.2222,
+    "usd_in_window": 0.0016,
+    "usd_to_session_end": 0.0016
+   }
+  },
+  "callChars": {
+   "brief-package": {
+    "in": 1018,
+    "result": 31
+   },
+   "MIXED": {
+    "in": 61460,
+    "result": 441
+   },
+   "wait": {
+    "in": 42,
+    "result": 14804
+   },
+   "validate-plan": {
+    "in": 2218,
+    "result": 32
+   },
+   "read": {
+    "in": 8346,
+    "result": 202
+   },
+   "MECH": {
+    "in": 13243,
+    "result": 184
+   },
+   "other": {
+    "in": 2124,
+    "result": 65
+   },
+   "spawn": {
+    "in": 20395,
+    "result": 265
+   },
+   "resume": {
+    "in": 659,
+    "result": 15
+   }
+  },
+  "mixedHits": {
+   "spawn": 16,
+   "backlog-check": 3,
+   "item-edit": 2,
+   "ledger-write": 21,
+   "index-regen": 1,
+   "commit": 7,
+   "validate-plan": 3,
+   "read": 23,
+   "brief-package": 15,
+   "measures": 2,
+   "worktree": 1
+  },
+  "ctx_start": 78667,
+  "ctx_end": 346266,
+  "mixed_turns_n": 27,
+  "mech_ctx_sum": 2959038,
+  "mech_read_usd": 0.4097,
+  "mech_out_usd": 0.1285,
+  "mech_turns_n": 11
+ },
+ "S47": {
+  "session": "7cb09ba3",
+  "start": "2026-11-27T04:07:08.824Z",
+  "end": "2026-11-27T04:32:20.000Z",
+  "turns": 37,
+  "owner_msgs": 0,
+  "compactions": 1,
+  "mech_code_chars": 5983,
+  "all_code_chars": 36731,
+  "mech_runs": 4,
+  "poll_calls": 35,
+  "wait_only_turns": 6,
+  "wait_only_usd": 0.1313,
+  "total": {
+   "n": 37,
+   "fresh": 0.0002,
+   "write": 0.5646,
+   "read": 0.6329,
+   "out": 0.289,
+   "usd": 1.4867,
+   "tok_fresh": 76,
+   "tok_write": 141154,
+   "tok_read": 6329350,
+   "tok_out": 28895,
+   "adv_usd": 0
+  },
+  "byPrimary": {
+   "MIXED": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.2288,
+    "tok_fresh": 8,
+    "tok_write": 9571,
+    "tok_read": 1182435,
+    "tok_out": 7223
+   },
+   "read": {
+    "turns": 9,
+    "calls": 9,
+    "usd": 0.549,
+    "tok_fresh": 18,
+    "tok_write": 94068,
+    "tok_read": 1188132,
+    "tok_out": 5389
+   },
+   "wait": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.1718,
+    "tok_fresh": 16,
+    "tok_write": 11064,
+    "tok_read": 1246683,
+    "tok_out": 281
+   },
+   "MECH": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1627,
+    "tok_fresh": 10,
+    "tok_write": 6302,
+    "tok_read": 874632,
+    "tok_out": 4999
+   },
+   "spawn": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.2189,
+    "tok_fresh": 14,
+    "tok_write": 10779,
+    "tok_read": 973590,
+    "tok_out": 7839
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0505,
+    "tok_fresh": 2,
+    "tok_write": 1850,
+    "tok_read": 357155,
+    "tok_out": 734
+   },
+   "other": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0253,
+    "tok_fresh": 2,
+    "tok_write": 2946,
+    "tok_read": 108534,
+    "tok_out": 267
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.029,
+    "tok_fresh": 2,
+    "tok_write": 2141,
+    "tok_read": 126584,
+    "tok_out": 781
+   },
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0221,
+    "tok_fresh": 2,
+    "tok_write": 1079,
+    "tok_read": 135263,
+    "tok_out": 426
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0286,
+    "tok_fresh": 2,
+    "tok_write": 1354,
+    "tok_read": 136342,
+    "tok_out": 956
+   }
+  },
+  "byHit": {
+   "item-edit": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.2463,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.2463,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.2086,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0896,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 25,
+    "calls": 25,
+    "usd": 1.1677,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.1718,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 9,
+    "calls": 9,
+    "usd": 0.3055,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.1252,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1683,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.224,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 9,
+    "calls": 9,
+    "usd": 0.3212,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0253,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.029,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0286,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "MIXED": {
+    "tok": 3052.2222,
+    "usd_in_window": 0.0088,
+    "usd_to_session_end": 0.0093
+   },
+   "read": {
+    "tok": 1508.6111,
+    "usd_in_window": 0.0057,
+    "usd_to_session_end": 0.0077
+   },
+   "wait": {
+    "tok": 776.1111,
+    "usd_in_window": 0.0033,
+    "usd_to_session_end": 0.0042
+   },
+   "MECH": {
+    "tok": 2041.6667,
+    "usd_in_window": 0.0061,
+    "usd_to_session_end": 0.0089
+   },
+   "spawn": {
+    "tok": 3760,
+    "usd_in_window": 0.0145,
+    "usd_to_session_end": 0.0182
+   },
+   "validate-plan": {
+    "tok": 261.1111,
+    "usd_in_window": 0.0007,
+    "usd_to_session_end": 0.0007
+   },
+   "other": {
+    "tok": 55.8333,
+    "usd_in_window": 0.0002,
+    "usd_to_session_end": 0.0003
+   },
+   "measures": {
+    "tok": 259.4444,
+    "usd_in_window": 0.0008,
+    "usd_to_session_end": 0.0012
+   },
+   "worktree": {
+    "tok": 144.7222,
+    "usd_in_window": 0.0004,
+    "usd_to_session_end": 0.0006
+   }
+  },
+  "callChars": {
+   "MIXED": {
+    "in": 10920,
+    "result": 68
+   },
+   "read": {
+    "in": 5278,
+    "result": 153
+   },
+   "wait": {
+    "in": 14,
+    "result": 2780
+   },
+   "MECH": {
+    "in": 7265,
+    "result": 85
+   },
+   "spawn": {
+    "in": 13417,
+    "result": 119
+   },
+   "validate-plan": {
+    "in": 923,
+    "result": 17
+   },
+   "other": {
+    "in": 184,
+    "result": 17
+   },
+   "measures": {
+    "in": 917,
+    "result": 17
+   },
+   "worktree": {
+    "in": 504,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "item-edit": 2,
+   "index-regen": 2,
+   "backlog-check": 1,
+   "worktree": 1,
+   "read": 4,
+   "ledger-write": 2,
+   "commit": 2,
+   "validate-plan": 1,
+   "brief-package": 3,
+   "spawn": 2
+  },
+  "ctx_start": 348768,
+  "ctx_end": 137698,
+  "mixed_turns_n": 4,
+  "mech_ctx_sum": 880944,
+  "mech_read_usd": 0.1127,
+  "mech_out_usd": 0.05,
+  "mech_turns_n": 5
+ },
+ "S45": {
+  "session": "4151b4e3",
+  "start": "2026-11-27T04:44:19.735Z",
+  "end": "2026-11-27T05:32:37.000Z",
+  "turns": 49,
+  "owner_msgs": 0,
+  "compactions": 0,
+  "mech_code_chars": 2163,
+  "all_code_chars": 31898,
+  "mech_runs": 2,
+  "poll_calls": 48,
+  "wait_only_turns": 12,
+  "wait_only_usd": 0.2492,
+  "total": {
+   "n": 49,
+   "fresh": 0.0002,
+   "write": 0.3736,
+   "read": 0.5802,
+   "out": 0.2975,
+   "usd": 1.2515,
+   "tok_fresh": 102,
+   "tok_write": 93403,
+   "tok_read": 5802438,
+   "tok_out": 29747,
+   "adv_usd": 0
+  },
+  "byPrimary": {
+   "brief-package": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.061,
+    "tok_fresh": 4,
+    "tok_write": 6654,
+    "tok_read": 162860,
+    "tok_out": 1804
+   },
+   "spawn": {
+    "turns": 14,
+    "calls": 14,
+    "usd": 0.3065,
+    "tok_fresh": 28,
+    "tok_write": 11165,
+    "tok_read": 1644364,
+    "tok_out": 9736
+   },
+   "wait": {
+    "turns": 14,
+    "calls": 14,
+    "usd": 0.2894,
+    "tok_fresh": 28,
+    "tok_write": 26681,
+    "tok_read": 1675768,
+    "tok_out": 1505
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0233,
+    "tok_fresh": 2,
+    "tok_write": 2224,
+    "tok_read": 71352,
+    "tok_out": 722
+   },
+   "other": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0845,
+    "tok_fresh": 8,
+    "tok_write": 8513,
+    "tok_read": 312401,
+    "tok_out": 1918
+   },
+   "MECH": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.164,
+    "tok_fresh": 12,
+    "tok_write": 10433,
+    "tok_read": 771622,
+    "tok_out": 4509
+   },
+   "read": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.2139,
+    "tok_fresh": 14,
+    "tok_write": 22756,
+    "tok_read": 744748,
+    "tok_out": 4834
+   },
+   "MIXED": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0517,
+    "tok_fresh": 2,
+    "tok_write": 2591,
+    "tok_read": 114986,
+    "tok_out": 2986
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0285,
+    "tok_fresh": 2,
+    "tok_write": 1903,
+    "tok_read": 147324,
+    "tok_out": 619
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0288,
+    "tok_fresh": 2,
+    "tok_write": 483,
+    "tok_read": 157013,
+    "tok_out": 1114
+   }
+  },
+  "byHit": {
+   "brief-package": {
+    "turns": 16,
+    "calls": 16,
+    "usd": 0.392,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0329,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 15,
+    "calls": 15,
+    "usd": 0.3582,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 14,
+    "calls": 14,
+    "usd": 0.2894,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0233,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 20,
+    "calls": 20,
+    "usd": 0.6339,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0845,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0501,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0945,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.096,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0961,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0285,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0288,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "brief-package": {
+    "tok": 200.2778,
+    "usd_in_window": 0.0014,
+    "usd_to_session_end": 0.0014
+   },
+   "spawn": {
+    "tok": 4377.7778,
+    "usd_in_window": 0.0244,
+    "usd_to_session_end": 0.0244
+   },
+   "wait": {
+    "tok": 2611.3889,
+    "usd_in_window": 0.0112,
+    "usd_to_session_end": 0.0112
+   },
+   "validate-plan": {
+    "tok": 215,
+    "usd_in_window": 0.0015,
+    "usd_to_session_end": 0.0015
+   },
+   "other": {
+    "tok": 234.4444,
+    "usd_in_window": 0.0014,
+    "usd_to_session_end": 0.0014
+   },
+   "MECH": {
+    "tok": 1862.7778,
+    "usd_in_window": 0.0067,
+    "usd_to_session_end": 0.0067
+   },
+   "read": {
+    "tok": 907.7778,
+    "usd_in_window": 0.0037,
+    "usd_to_session_end": 0.0037
+   },
+   "MIXED": {
+    "tok": 1295.2778,
+    "usd_in_window": 0.007,
+    "usd_to_session_end": 0.007
+   },
+   "measures": {
+    "tok": 216.9444,
+    "usd_in_window": 0.0007,
+    "usd_to_session_end": 0.0007
+   }
+  },
+  "callChars": {
+   "brief-package": {
+    "in": 687,
+    "result": 34
+   },
+   "spawn": {
+    "in": 15522,
+    "result": 238
+   },
+   "wait": {
+    "in": 28,
+    "result": 9373
+   },
+   "validate-plan": {
+    "in": 757,
+    "result": 17
+   },
+   "other": {
+    "in": 793,
+    "result": 51
+   },
+   "MECH": {
+    "in": 6604,
+    "result": 102
+   },
+   "read": {
+    "in": 3166,
+    "result": 102
+   },
+   "MIXED": {
+    "in": 4646,
+    "result": 17
+   },
+   "measures": {
+    "in": 764,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "spawn": 1,
+   "brief-package": 1,
+   "read": 1,
+   "ledger-write": 1
+  },
+  "ctx_start": 68194,
+  "ctx_end": 157498,
+  "mech_ctx_sum": 782067,
+  "mech_read_usd": 0.1189,
+  "mech_out_usd": 0.0451,
+  "mech_turns_n": 6,
+  "mixed_turns_n": 1
+ },
+ "S46": {
+  "session": "812256ea",
+  "start": "2026-11-27T05:35:33.427Z",
+  "end": "2026-11-27T06:46:52.000Z",
+  "turns": 50,
+  "owner_msgs": 2,
+  "compactions": 0,
+  "mech_code_chars": 4862,
+  "all_code_chars": 50267,
+  "mech_runs": 2,
+  "poll_calls": 47,
+  "wait_only_turns": 15,
+  "wait_only_usd": 0.3254,
+  "total": {
+   "n": 50,
+   "fresh": 0.0002,
+   "write": 0.8126,
+   "read": 0.5057,
+   "out": 0.3908,
+   "usd": 1.7092,
+   "tok_fresh": 102,
+   "tok_write": 202713,
+   "tok_read": 5056562,
+   "tok_out": 39077,
+   "adv_usd": 1.4
+  },
+  "byPrimary": {
+   "brief-package": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0415,
+    "tok_fresh": 4,
+    "tok_write": 4543,
+    "tok_read": 130129,
+    "tok_out": 1034
+   },
+   "spawn": {
+    "turns": 15,
+    "calls": 15,
+    "usd": 0.3783,
+    "tok_fresh": 30,
+    "tok_write": 17689,
+    "tok_read": 1390050,
+    "tok_out": 16847
+   },
+   "wait": {
+    "turns": 16,
+    "calls": 16,
+    "usd": 0.3381,
+    "tok_fresh": 32,
+    "tok_write": 35884,
+    "tok_read": 1567961,
+    "tok_out": 3769
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0179,
+    "tok_fresh": 2,
+    "tok_write": 1840,
+    "tok_read": 65704,
+    "tok_out": 394
+   },
+   "MECH": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.2322,
+    "tok_fresh": 14,
+    "tok_write": 20507,
+    "tok_read": 750904,
+    "tok_out": 7509
+   },
+   "read": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.1391,
+    "tok_fresh": 8,
+    "tok_write": 16588,
+    "tok_read": 510892,
+    "tok_out": 2160
+   },
+   "MIXED": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.128,
+    "tok_fresh": 8,
+    "tok_write": 7346,
+    "tok_read": 473867,
+    "tok_out": 4867
+   },
+   "resume": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.4012,
+    "tok_fresh": 2,
+    "tok_write": 97244,
+    "tok_read": 0,
+    "tok_out": 1218
+   },
+   "advisor-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.033,
+    "tok_fresh": 2,
+    "tok_write": 1072,
+    "tok_read": 167055,
+    "tok_out": 1279
+   }
+  },
+  "byHit": {
+   "brief-package": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.1766,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0269,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 32,
+    "calls": 32,
+    "usd": 1.3215,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 16,
+    "calls": 16,
+    "usd": 0.4254,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 16,
+    "calls": 16,
+    "usd": 0.3381,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0179,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1875,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.174,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1186,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1263,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "resume": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.4012,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0411,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0347,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "advisor-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.033,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "brief-package": {
+    "tok": 180.5556,
+    "usd_in_window": 0.0013,
+    "usd_to_session_end": 0.0013
+   },
+   "spawn": {
+    "tok": 7932.2222,
+    "usd_in_window": 0.0407,
+    "usd_to_session_end": 0.0407
+   },
+   "wait": {
+    "tok": 1617.2222,
+    "usd_in_window": 0.0079,
+    "usd_to_session_end": 0.0079
+   },
+   "validate-plan": {
+    "tok": 74.1667,
+    "usd_in_window": 0.0005,
+    "usd_to_session_end": 0.0005
+   },
+   "MECH": {
+    "tok": 3475,
+    "usd_in_window": 0.012,
+    "usd_to_session_end": 0.012
+   },
+   "read": {
+    "tok": 781.6667,
+    "usd_in_window": 0.0027,
+    "usd_to_session_end": 0.0027
+   },
+   "MIXED": {
+    "tok": 1868.0556,
+    "usd_in_window": 0.007,
+    "usd_to_session_end": 0.007
+   },
+   "resume": {
+    "tok": 207.5,
+    "usd_in_window": 0.001,
+    "usd_to_session_end": 0.001
+   }
+  },
+  "callChars": {
+   "brief-package": {
+    "in": 616,
+    "result": 34
+   },
+   "spawn": {
+    "in": 28308,
+    "result": 248
+   },
+   "wait": {
+    "in": 32,
+    "result": 5790
+   },
+   "validate-plan": {
+    "in": 250,
+    "result": 17
+   },
+   "MECH": {
+    "in": 12408,
+    "result": 102
+   },
+   "read": {
+    "in": 2746,
+    "result": 68
+   },
+   "MIXED": {
+    "in": 6659,
+    "result": 66
+   },
+   "resume": {
+    "in": 732,
+    "result": 15
+   }
+  },
+  "mixedHits": {
+   "ledger-write": 3,
+   "brief-package": 2,
+   "read": 4,
+   "spawn": 1,
+   "item-edit": 1,
+   "measures": 1
+  },
+  "ctx_start": 63182,
+  "ctx_end": 168129,
+  "mech_ctx_sum": 771425,
+  "mech_read_usd": 0.1571,
+  "mech_out_usd": 0.0751,
+  "mech_turns_n": 6,
+  "mixed_turns_n": 4
+ },
+ "S48": {
+  "session": "e8241d91",
+  "start": "2026-11-27T19:28:24.105Z",
+  "end": "2026-11-27T21:15:42.000Z",
+  "turns": 75,
+  "owner_msgs": 4,
+  "compactions": 0,
+  "mech_code_chars": 6867,
+  "all_code_chars": 60559,
+  "mech_runs": 5,
+  "poll_calls": 65,
+  "wait_only_turns": 16,
+  "wait_only_usd": 0.5647,
+  "total": {
+   "n": 75,
+   "fresh": 0.0003,
+   "write": 1.4758,
+   "read": 1.7333,
+   "out": 0.676,
+   "usd": 3.8854,
+   "tok_fresh": 160,
+   "tok_write": 368089,
+   "tok_read": 17332836,
+   "tok_out": 67602,
+   "adv_usd": 0.7864
+  },
+  "byPrimary": {
+   "tool:Bash": {
+    "turns": 6,
+    "calls": 7,
+    "usd": 0.168,
+    "tok_fresh": 12,
+    "tok_write": 30318,
+    "tok_read": 296820.5,
+    "tok_out": 1703.5
+   },
+   "tool:mcp__fff__multi_grep": {
+    "turns": 1,
+    "calls": 2,
+    "usd": 0.0117,
+    "tok_fresh": 2,
+    "tok_write": 731,
+    "tok_read": 54363.5,
+    "tok_out": 338.5
+   },
+   "text-only": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1043,
+    "tok_fresh": 6,
+    "tok_write": 3942,
+    "tok_read": 629209,
+    "tok_out": 2557
+   },
+   "spawn": {
+    "turns": 10,
+    "calls": 10,
+    "usd": 0.484,
+    "tok_fresh": 20,
+    "tok_write": 18350,
+    "tok_read": 2557825,
+    "tok_out": 15132
+   },
+   "MIXED": {
+    "turns": 10,
+    "calls": 10,
+    "usd": 0.6123,
+    "tok_fresh": 20,
+    "tok_write": 39301,
+    "tok_read": 2480310,
+    "tok_out": 20698
+   },
+   "wait": {
+    "turns": 17,
+    "calls": 17,
+    "usd": 0.592,
+    "tok_fresh": 36,
+    "tok_write": 31757,
+    "tok_read": 4589368,
+    "tok_out": 593
+   },
+   "read": {
+    "turns": 10,
+    "calls": 10,
+    "usd": 1.11,
+    "tok_fresh": 22,
+    "tok_write": 199139,
+    "tok_read": 2214870,
+    "tok_out": 9188
+   },
+   "validate-plan": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0928,
+    "tok_fresh": 6,
+    "tok_write": 5042,
+    "tok_read": 562125,
+    "tok_out": 1642
+   },
+   "other": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1935,
+    "tok_fresh": 12,
+    "tok_write": 13893,
+    "tok_read": 1178046,
+    "tok_out": 2012
+   },
+   "MECH": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.3966,
+    "tok_fresh": 18,
+    "tok_write": 15042,
+    "tok_read": 2255602,
+    "tok_out": 11080
+   },
+   "brief-package": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0634,
+    "tok_fresh": 4,
+    "tok_write": 8196,
+    "tok_read": 205394,
+    "tok_out": 1002
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.057,
+    "tok_fresh": 2,
+    "tok_write": 2378,
+    "tok_read": 308903,
+    "tok_out": 1656
+   }
+  },
+  "byHit": {
+   "tool:Bash": {
+    "turns": 6,
+    "calls": 7,
+    "usd": 0.168,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "tool:mcp__fff__multi_grep": {
+    "turns": 1,
+    "calls": 2,
+    "usd": 0.0117,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1043,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 17,
+    "calls": 17,
+    "usd": 0.889,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0627,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 40,
+    "calls": 40,
+    "usd": 2.6629,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.2468,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 17,
+    "calls": 17,
+    "usd": 0.592,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1958,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1935,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 12,
+    "calls": 12,
+    "usd": 0.7104,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.3477,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "index-regen": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.1387,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 14,
+    "calls": 14,
+    "usd": 0.8001,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.057,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "backlog-check": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.051,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "tool:Bash": {
+    "tok": 3254.4444,
+    "usd_in_window": 0.0091,
+    "usd_to_session_end": 0.0091
+   },
+   "tool:mcp__fff__multi_grep": {
+    "tok": 995.8333,
+    "usd_in_window": 0.0028,
+    "usd_to_session_end": 0.0028
+   },
+   "spawn": {
+    "tok": 4681.1111,
+    "usd_in_window": 0.0284,
+    "usd_to_session_end": 0.0298
+   },
+   "MIXED": {
+    "tok": 7065.5556,
+    "usd_in_window": 0.0429,
+    "usd_to_session_end": 0.045
+   },
+   "wait": {
+    "tok": 2061.3889,
+    "usd_in_window": 0.0086,
+    "usd_to_session_end": 0.0092
+   },
+   "read": {
+    "tok": 1945.2778,
+    "usd_in_window": 0.0092,
+    "usd_to_session_end": 0.0098
+   },
+   "validate-plan": {
+    "tok": 476.9444,
+    "usd_in_window": 0.0039,
+    "usd_to_session_end": 0.0041
+   },
+   "other": {
+    "tok": 329.4444,
+    "usd_in_window": 0.0022,
+    "usd_to_session_end": 0.0023
+   },
+   "MECH": {
+    "tok": 3380,
+    "usd_in_window": 0.0141,
+    "usd_to_session_end": 0.0151
+   },
+   "brief-package": {
+    "tok": 221.3889,
+    "usd_in_window": 0.0017,
+    "usd_to_session_end": 0.0017
+   },
+   "measures": {
+    "tok": 185.5556,
+    "usd_in_window": 0.0006,
+    "usd_to_session_end": 0.0007
+   }
+  },
+  "callChars": {
+   "tool:Bash": {
+    "in": 2043,
+    "result": 9673
+   },
+   "tool:mcp__fff__multi_grep": {
+    "in": 194,
+    "result": 3391
+   },
+   "spawn": {
+    "in": 16686,
+    "result": 166
+   },
+   "MIXED": {
+    "in": 25270,
+    "result": 166
+   },
+   "wait": {
+    "in": 34,
+    "result": 7387
+   },
+   "read": {
+    "in": 6842,
+    "result": 161
+   },
+   "validate-plan": {
+    "in": 1671,
+    "result": 46
+   },
+   "other": {
+    "in": 1107,
+    "result": 79
+   },
+   "MECH": {
+    "in": 12035,
+    "result": 133
+   },
+   "brief-package": {
+    "in": 781,
+    "result": 16
+   },
+   "measures": {
+    "in": 651,
+    "result": 17
+   }
+  },
+  "mixedHits": {
+   "spawn": 7,
+   "item-edit": 2,
+   "ledger-write": 8,
+   "validate-plan": 2,
+   "read": 9,
+   "commit": 2,
+   "brief-package": 7
+  },
+  "ctx_start": 52049,
+  "ctx_end": 327140,
+  "mixed_turns_n": 10,
+  "mech_ctx_sum": 2270662,
+  "mech_read_usd": 0.2858,
+  "mech_out_usd": 0.1108,
+  "mech_turns_n": 8
+ },
+ "S35": {
+  "session": "1f3b2fc4",
+  "start": "2026-11-27T21:27:46.666Z",
+  "end": "2026-11-27T22:44:23.000Z",
+  "turns": 60,
+  "owner_msgs": 0,
+  "compactions": 0,
+  "mech_code_chars": 7091,
+  "all_code_chars": 35326,
+  "mech_runs": 9,
+  "poll_calls": 59,
+  "wait_only_turns": 15,
+  "wait_only_usd": 0.3654,
+  "total": {
+   "n": 60,
+   "fresh": 0.0002,
+   "write": 0.4221,
+   "read": 0.8631,
+   "out": 0.3346,
+   "usd": 1.6201,
+   "tok_fresh": 122,
+   "tok_write": 105534,
+   "tok_read": 8630858,
+   "tok_out": 33462,
+   "adv_usd": 0
+  },
+  "byPrimary": {
+   "MIXED": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.2047,
+    "tok_fresh": 12,
+    "tok_write": 12476,
+    "tok_read": 982515,
+    "tok_out": 5655
+   },
+   "brief-package": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0556,
+    "tok_fresh": 6,
+    "tok_write": 3548,
+    "tok_read": 295998,
+    "tok_out": 1175
+   },
+   "spawn": {
+    "turns": 5,
+    "calls": 5,
+    "usd": 0.1887,
+    "tok_fresh": 10,
+    "tok_write": 11102,
+    "tok_read": 595165,
+    "tok_out": 8474
+   },
+   "other": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.0774,
+    "tok_fresh": 8,
+    "tok_write": 4531,
+    "tok_read": 437020,
+    "tok_out": 1554
+   },
+   "wait": {
+    "turns": 19,
+    "calls": 19,
+    "usd": 0.4462,
+    "tok_fresh": 38,
+    "tok_write": 35636,
+    "tok_read": 2784593,
+    "tok_out": 2515
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0217,
+    "tok_fresh": 2,
+    "tok_write": 1959,
+    "tok_read": 95847,
+    "tok_out": 423
+   },
+   "read": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.2018,
+    "tok_fresh": 16,
+    "tok_write": 18193,
+    "tok_read": 962584,
+    "tok_out": 3272
+   },
+   "MECH": {
+    "turns": 11,
+    "calls": 11,
+    "usd": 0.3052,
+    "tok_fresh": 22,
+    "tok_write": 13133,
+    "tok_read": 1728289,
+    "tok_out": 7980
+   },
+   "measures": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.0831,
+    "tok_fresh": 6,
+    "tok_write": 3874,
+    "tok_read": 553147,
+    "tok_out": 1231
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0357,
+    "tok_fresh": 2,
+    "tok_write": 1082,
+    "tok_read": 195700,
+    "tok_out": 1183
+   }
+  },
+  "byHit": {
+   "index-regen": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1868,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "commit": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.1783,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "worktree": {
+    "turns": 2,
+    "calls": 2,
+    "usd": 0.0658,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "read": {
+    "turns": 30,
+    "calls": 30,
+    "usd": 0.912,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "brief-package": {
+    "turns": 8,
+    "calls": 8,
+    "usd": 0.2593,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "spawn": {
+    "turns": 6,
+    "calls": 6,
+    "usd": 0.2238,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "other": {
+    "turns": 4,
+    "calls": 4,
+    "usd": 0.0774,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "wait": {
+    "turns": 23,
+    "calls": 23,
+    "usd": 0.6073,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "validate-plan": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0217,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "item-edit": {
+    "turns": 3,
+    "calls": 3,
+    "usd": 0.114,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "ledger-write": {
+    "turns": 11,
+    "calls": 11,
+    "usd": 0.3206,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "measures": {
+    "turns": 7,
+    "calls": 7,
+    "usd": 0.2221,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   },
+   "text-only": {
+    "turns": 1,
+    "calls": 1,
+    "usd": 0.0357,
+    "tok_fresh": 0,
+    "tok_write": 0,
+    "tok_read": 0,
+    "tok_out": 0
+   }
+  },
+  "carry": {
+   "MIXED": {
+    "tok": 2405.5556,
+    "usd_in_window": 0.0095,
+    "usd_to_session_end": 0.0095
+   },
+   "brief-package": {
+    "tok": 248.3333,
+    "usd_in_window": 0.0019,
+    "usd_to_session_end": 0.0019
+   },
+   "spawn": {
+    "tok": 3331.3889,
+    "usd_in_window": 0.0228,
+    "usd_to_session_end": 0.0228
+   },
+   "other": {
+    "tok": 232.7778,
+    "usd_in_window": 0.0016,
+    "usd_to_session_end": 0.0016
+   },
+   "wait": {
+    "tok": 5377.2222,
+    "usd_in_window": 0.0268,
+    "usd_to_session_end": 0.0268
+   },
+   "validate-plan": {
+    "tok": 128.6111,
+    "usd_in_window": 0.001,
+    "usd_to_session_end": 0.001
+   },
+   "read": {
+    "tok": 801.3889,
+    "usd_in_window": 0.0043,
+    "usd_to_session_end": 0.0043
+   },
+   "MECH": {
+    "tok": 2784.7222,
+    "usd_in_window": 0.0149,
+    "usd_to_session_end": 0.0149
+   },
+   "measures": {
+    "tok": 388.0556,
+    "usd_in_window": 0.0013,
+    "usd_to_session_end": 0.0013
+   }
+  },
+  "callChars": {
+   "MIXED": {
+    "in": 8558,
+    "result": 102
+   },
+   "brief-package": {
+    "in": 843,
+    "result": 51
+   },
+   "spawn": {
+    "in": 11908,
+    "result": 85
+   },
+   "other": {
+    "in": 770,
+    "result": 68
+   },
+   "wait": {
+    "in": 38,
+    "result": 19320
+   },
+   "validate-plan": {
+    "in": 446,
+    "result": 17
+   },
+   "read": {
+    "in": 2766,
+    "result": 119
+   },
+   "MECH": {
+    "in": 9838,
+    "result": 187
+   },
+   "measures": {
+    "in": 1346,
+    "result": 51
+   }
+  },
+  "mixedHits": {
+   "index-regen": 3,
+   "commit": 2,
+   "worktree": 2,
+   "read": 5,
+   "measures": 4,
+   "ledger-write": 4,
+   "spawn": 1,
+   "brief-package": 1,
+   "wait": 1,
+   "item-edit": 1
+  },
+  "ctx_start": 92666,
+  "ctx_end": 196784,
+  "mixed_turns_n": 6,
+  "mech_ctx_sum": 1741444,
+  "mech_read_usd": 0.2254,
+  "mech_out_usd": 0.0798,
+  "mech_turns_n": 11
+ }
+}
