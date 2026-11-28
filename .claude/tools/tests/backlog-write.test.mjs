@@ -69,8 +69,11 @@ test('addEvidence puts the line directly under the last - line, before a blank l
   assert.deepEqual(clean(out).evidence.map((e) => e.text), ['a', 'b', 'c'])
 })
 
-test('addEvidence fails with no ## Evidence, and on a line with a newline', () => {
-  assert.match(addEvidence('---\nid: S1\n---\n## Decisions\n', '- 2026-11-27 — c').error, /## Evidence/)
+test('addEvidence adds a missing ## Evidence before ## Decisions, and fails on a line with a newline', () => {
+  const out = ok(addEvidence('---\nid: S1\n---\n## Decisions\n- 2026-11-01 — owner — x\n', '- 2026-11-27 — c'))
+  assert.equal(out, '---\nid: S1\n---\n## Evidence\n- 2026-11-27 — c\n\n## Decisions\n- 2026-11-01 — owner — x\n')
+  const bare = ok(addEvidence('---\nid: S1\n---\n', '- 2026-11-27 — c'))
+  assert.equal(bare, '---\nid: S1\n---\n## Evidence\n- 2026-11-27 — c\n')
   assert.match(addEvidence(step('S1', 1, 'planned'), '- a\nb').error, /line/)
 })
 
@@ -98,7 +101,18 @@ test('addDecision into an empty and a non-empty ## Decisions', () => {
   assert.deepEqual(clean(two).decisions.map((d) => d.who), ['ruling', 'owner'])
   const between = step('S1', 1, 'planned', { decisions: '- 2026-11-01 — owner — x\n\n## Scope\ntext\n' })
   assert.equal(ok(addDecision(between, line)), between.replace('owner — x\n', `owner — x\n${line}\n`))
-  assert.match(addDecision('---\nid: S1\n---\n## Evidence\n', line).error, /## Decisions/)
+})
+
+test('addDecision adds a missing ## Decisions after ## Evidence and before ## Scope, ## Open questions and ## Deferred', () => {
+  const line = rulingLine(D, 'w', 'y', 'c')
+  const head = '---\nid: S1\ntitle: "t"\nkind: step\nstatus: planned\norder: 1\n---\n## Evidence\n- 2026-11-01 — a\n'
+  assert.equal(ok(addDecision(head, line)), head + '\n## Decisions\n' + line + '\n')
+  assert.equal(ok(addDecision(head + '\n## Scope\nx\n', line)), head + '\n## Decisions\n' + line + '\n\n## Scope\nx\n')
+  assert.equal(ok(addDecision(head + '\n## Open questions\nq\n\n## Deferred\nd\n', line)), head + '\n## Decisions\n' + line + '\n\n## Open questions\nq\n\n## Deferred\nd\n')
+  assert.equal(ok(addDecision(head + '\n## Deferred\nd\n', line)), head + '\n## Decisions\n' + line + '\n\n## Deferred\nd\n')
+  const text = ok(addDecision(head, line))
+  clean(text)
+  assert.equal(clean(text).decisions.length, 1)
 })
 
 test('closeTree closes the child, then the parent, then the grandparent, and leaves an open sibling\'s parent open', () => {

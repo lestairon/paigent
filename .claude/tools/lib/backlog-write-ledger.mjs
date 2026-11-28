@@ -10,7 +10,7 @@ import { ATTEMPTS_HEADER, COST_HEADER, blockSections, readAttempts, readHistory,
 
 // The ledger's block order (S35's progress.md); the task lines sit in the
 // Cost block, after the table.
-const ORDER = ['Cost', 'Attempts', 'Summary', 'History', 'Measures', 'Carried minors (deferred)']
+const ORDER = ['Cost', 'Pre-flight scan', 'Attempts', 'Summary', 'History', 'Measures', 'Carried minors (deferred)']
 const TASK = /^(?:[-*]\s+)?Task \d+: /
 const RANGE = /^(?:[-*]\s+)?Task (\d+): complete \(commits ([0-9a-f]{7,40})\.\.([0-9a-f]{7,40})/
 const HEX_RANGE = /^[0-9a-f]{7,40}\.\.[0-9a-f]{7,40}$/
@@ -19,23 +19,23 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/
 const TIME = /^\d{2}:\d{2}$/
 const ATTEMPTS_HEAD = ['| task | try | kind | fault | prep | why |', '|---|---|---|---|---|---|']
 
-const oneLine = (s) => typeof s === 'string' && !/[\r\n]/.test(s)
-const filled = (s) => oneLine(s) && s.trim() !== ''
-const cell = (s) => filled(s) && !s.includes('|')
+export const oneLine = (s) => typeof s === 'string' && !/[\r\n]/.test(s)
+export const filled = (s) => oneLine(s) && s.trim() !== ''
+export const cell = (s) => filled(s) && !s.includes('|')
 const num = (s) => /^\d+$/.test(String(s ?? ''))
 
-const split = (text) => String(text ?? '').split('\n')
-const heading = (line, name) => line.startsWith('## ') && line.trimEnd() === `## ${name}`
-const headingAt = (lines, name) => lines.findIndex((l) => heading(l, name))
+export const split = (text) => String(text ?? '').split('\n')
+export const heading = (line, name) => line.startsWith('## ') && line.trimEnd() === `## ${name}`
+export const headingAt = (lines, name) => lines.findIndex((l) => heading(l, name))
 
 // The end (exclusive) of the block whose heading is at h: the next "#" line.
-function blockEnd(lines, h) {
+export function blockEnd(lines, h) {
   let end = h + 1
   while (end < lines.length && !lines[end].startsWith('#')) end++
   return end
 }
 
-function lastFilled(lines, from, to) {
+export function lastFilled(lines, from, to) {
   let at = from - 1
   for (let i = from; i < to; i++) if (lines[i].trim() !== '') at = i
   return at
@@ -43,7 +43,7 @@ function lastFilled(lines, from, to) {
 
 // Inserts a new block (its heading and lines) where ORDER puts it: before the
 // first heading of a later block, else at the end; one blank line on each side.
-function insertBlock(lines, name, body) {
+export function insertBlock(lines, name, body) {
   const later = ORDER.slice(ORDER.indexOf(name) + 1)
   const h = lines.findIndex((l) => later.some((n) => heading(l, n)))
   const out = [...lines]
@@ -131,7 +131,8 @@ export function addSuperseded(progress, fields = {}) {
 }
 
 export function addAttempt(progress, fields = {}) {
-  const { task, fault = '—', prep = '', why, review } = fields ?? {}
+  const { fault = '—', prep = '', why, review } = fields ?? {}
+  const task = typeof fields?.task === 'string' ? fields.task.replace(/^T(?=\d)/, '') : fields?.task
   const tryN = fields?.try
   const kind = fields?.kind
   if (!/^[1-9]\d*$/.test(String(task ?? ''))) return { error: `task "${task}" must be a positive number` }

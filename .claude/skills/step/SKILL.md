@@ -35,7 +35,7 @@ which replaces the hand edit and the separate `backlog-check.mjs` write run and 
 - `decision <id> --ruling --what <w> --why <y> --cost <c>`, or `decision <id> --owner <text>`;
 - `close <id> --sha <sha>` (closes the item and walks up its parents);
 - `deferred <step id> --from-plan <plan path>`, `deferred <item id> --add --what <w> --from <path>[:<n>] --touches <t>,…`, `deferred <record id> --dismiss <reason>`;
-- `ledger <dir> cost --step --agent --model --tokens --seconds`, `task --n --range [--review]`, `superseded --n --by`, `attempt --task --try --kind [--fault] [--prep] --why --review`, `history --unit --event --why --source`, `measures --text --sha`, `owner <yes|no>`;
+- `ledger <dir> init --plan --branch --worktree --created --written` and `preflight --scope --what --finding` (the orchestrator creates the ledger with these two), `cost --step --agent --model --tokens --seconds`, `task --n --range [--review]`, `superseded --n --by`, `attempt --task --try --kind [--fault] [--prep] --why --review`, `history --unit --event --why --source`, `measures --text --sha`, `owner <yes|no>`;
 - `batch --json <JSON array of argv arrays>`, several ops in one call, one check and one write.
 It is silent on success; on exit 1 it printed one JSON line and changed nothing, so read
 that line and fix the call. It re-renders `.claude/backlog.md` and checks the result, so
