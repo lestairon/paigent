@@ -58,6 +58,7 @@ The orchestrator runs `validate-plan.mjs` on your plan and sends the findings ba
 - `tasks` — no `### Task N:` heading; `task-numbering` — tasks are not numbered from 1 without gaps;
 - `task-files` — a task has no `**Files:**` block; `task-commit` — a task has no `- [ ]` step whose text contains Commit;
 - `owner-decisions` — an `## Owner decisions` entry starts with neither a date (`YYYY-MM-DD`) nor `OPEN`;
+- `apart-reason` — Task n and Task n+1, neither superseded, name the same test file (under `tests/` or `fixtures/`, or named `*.test.*`) in their `**Files:**` blocks, and Task n+1 has no `**Apart:** <reason>` line;
 - `deferred-section` — a malformed `## Deferred records` line, or no section while open records meet; `deferred-unrecorded` — an open meeting record is not listed; `deferred-unknown` — a listed id is no record, or neither open nor taken or left by this item; `deferred-task` — a record is taken by a task the plan lacks.
 
 Split proposal (`validate-plan.mjs --split <proposal>`):
