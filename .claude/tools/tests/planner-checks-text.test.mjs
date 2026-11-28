@@ -9,7 +9,7 @@ const src = (name) => readFileSync(new URL('../lib/' + name, import.meta.url), '
 const PLAN_IDS = [
   'header-goal', 'header-spec', 'header-backlog-item', 'backlog-item-unknown',
   'section-global-constraints', 'section-review-focus', 'section-context',
-  'tasks', 'task-numbering', 'task-files', 'task-commit', 'owner-decisions',
+  'tasks', 'task-numbering', 'task-files', 'task-commit', 'owner-decisions', 'apart-reason',
   'deferred-section', 'deferred-unrecorded', 'deferred-unknown', 'deferred-task',
   'trace-missing', 'trace-task', 'trace-unknown', 'trace-untraced', 'reading-id',
 ]

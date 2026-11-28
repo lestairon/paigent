@@ -2,6 +2,11 @@
 // Rules: docs/superpowers/plans/2026-11-11-pipeline-commands.md, Task 3.
 // A finding is { rule, message }. Lines inside fenced code blocks are not
 // structure: a heading-like line in an example must not count as a heading.
+// apart-reason (S51): Task n and Task n+1, neither superseded, name the same
+// test file in their **Files:** blocks, and Task n+1 has no **Apart:** <reason>
+// line.
+
+import { backtickPaths } from './backlog-parse.mjs'
 
 const OWNER_ENTRY = /^(?:[-*]|\d+\.)\s+(.*)$/
 const DATED_OR_OPEN = /^(?:\d{4}-\d{2}-\d{2}\b|OPEN\b)/
@@ -28,6 +33,43 @@ export function outsideFences(text) {
 }
 
 const isSectionBoundary = (t) => /^#{1,3}\s/.test(t)
+
+// A test file: a directory segment is tests or fixtures, or the file name
+// contains .test. (the S51 study's definition).
+export function isTestPath(path) {
+  if (typeof path !== 'string' || path === '') return false
+  const parts = path.split('/')
+  const name = parts.pop()
+  return parts.some((p) => p === 'tests' || p === 'fixtures') || name.includes('.test.')
+}
+
+// The paths in the code spans of a task's **Files:** block: from the
+// **Files:** line to the next line starting **.
+function filesPaths(body) {
+  const paths = []
+  const start = body.findIndex((l) => /^\*\*Files:\*\*/.test(l))
+  if (start === -1) return paths
+  for (let i = start; i < body.length; i++) {
+    if (i > start && body[i].startsWith('**')) break
+    for (const p of backtickPaths(body[i])) if (!paths.includes(p)) paths.push(p)
+  }
+  return paths
+}
+
+function checkApart(tasks, findings) {
+  const superseded = (t) => t.body.some((l) => l.startsWith('**Superseded by:**'))
+  for (let i = 1; i < tasks.length; i++) {
+    const a = tasks[i - 1]
+    const b = tasks[i]
+    if (b.n !== a.n + 1 || superseded(a) || superseded(b)) continue
+    if (b.body.some((l) => /^\*\*Apart:\*\*\s*\S/.test(l))) continue
+    const bPaths = filesPaths(b.body)
+    const shared = filesPaths(a.body).find((p) => isTestPath(p) && bPaths.includes(p))
+    if (shared) {
+      findings.push({ rule: 'apart-reason', message: `Task ${b.n} names the same test file as Task ${a.n} (${shared}) and gives no **Apart:** reason` })
+    }
+  }
+}
 
 // → [{ n, title, line, end }] for the `### Task N:` headings outside fences.
 // line is the heading's 1-based line; end is the 1-based line of the next level
@@ -120,6 +162,7 @@ export function checkPlan(text, opts = {}) {
     }
     checkTask(task, findings)
   })
+  checkApart(tasks, findings)
 
   // Owner decisions: optional; every entry starts with a date or OPEN.
   let inDecisions = false
