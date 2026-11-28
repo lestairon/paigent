@@ -98,6 +98,13 @@ function renderTree() {
   markSelected()
 }
 
+// An umbrella is a step with child steps; its row says so, with the count (S52).
+function roleTag(node) {
+  if (node.kind !== 'step') return null
+  const n = (node.children || []).filter((c) => c.kind === 'step').length
+  return n >= 1 ? 'umbrella \xb7 ' + n : null
+}
+
 function renderRow(node, path) {
   const wrap = el('div', 'node')
   const row = el('div', 'row')
@@ -113,6 +120,8 @@ function renderRow(node, path) {
   const icon = el('span', 'icon', d.icon || '')
   if (d.colour) icon.style.color = d.colour
   row.append(toggle, icon, el('span', 'rid', node.id), el('span', 'title', node.title))
+  const tag = roleTag(node)
+  if (tag !== null) row.appendChild(el('span', 'role', tag))
   for (const b of node.badges || []) row.appendChild(badgeEl(b))
   if (node.cost) {
     row.appendChild(el('span', 'cost',
