@@ -35,7 +35,7 @@ const document = {
   }),
 }
 
-const load = () => {
+const load = (over = {}) => {
   const rendered = []
   const paneEl = {
     replaced: [], appended: [],
@@ -54,6 +54,7 @@ const load = () => {
     badgeEl: (b) => document.createElement('span'),
     currentFile: null,
     currentRoot: null,
+    ...over,
   }
   const src = fnJs('function el(') + '\n}\n' +
     between('// Plain titles (S49', '// end of the plain titles') + '\n' +
@@ -207,4 +208,135 @@ test('app.js pins: renderUnit keeps the S44-D4 order and its row checks', () => 
   assert.ok(body.includes("row.row === 'changed'"))
   assert.ok(body.includes("row.row === 'history'"))
   assert.ok(js.includes('renderUnit(pane.unit, pane.kind, pane.id)'))
+})
+
+// S49 Task 8 (R3, R4, R5, S44-D9): the step pane leads with its Goal and what it did, state as pills, then the folds.
+const STEP_TREE = [{ id: 'K1', children: [{ id: 'S44', kind: 'step', children: [
+  { id: 'S44/T1', kind: 'task', title: 'Unit record (S31-D2)', status: 'done', statusFrom: 'ledger', display: { icon: '✓', colour: '#3fb950' }, children: [] },
+  { id: 'S44/T2', kind: 'task', title: 'Old', status: 'done', statusFrom: 'superseded', display: { icon: '✓', colour: '#3fb950' }, children: [] },
+  { id: 'S44/T3', kind: 'task', title: 'Wiring', status: 'unknown', statusFrom: 'none', display: { icon: '?', colour: '#8b949e' }, children: [] },
+] }] }]
+const GOAL = 'Build the unit pane and its page: the ladder, safe and History rows (S20-D4, S20-D5), and the walk.'
+const stepRecord = (over = {}) => ({
+  id: 'S44', kind: 'step', root: 'main',
+  title: 'Unit pane and page (S31-D20)',
+  why: GOAL,
+  ladder: ladderOf({ kind: 'step', rung: 'merged', children: [{ kind: 'task', rung: 'review clean' }, { kind: 'task', rung: 'review clean' }] }),
+  safe: { hard: 'pass', findings: { critical: 0, important: 0, minor: 3, unrated: 0 }, worldFiles: 0, pinned: 'none' },
+  history: Array.from({ length: 25 }, (_, i) => ({ date: '2026-11-27', time: '10:' + String(i).padStart(2, '0'), text: 'T' + (1 + (i % 3)) + ' fix round: line ' + i, source: { kind: 'history', path: 'x/progress.md' } })),
+  deferred: [{ id: 'S44-D1', state: 'left', what: 'one' }, { id: 'S44-D2', state: 'left', what: 'two' }],
+  itemPath: '.claude/backlog/items/S44.md',
+  links: ['x/plan.md', 'x/progress.md'],
+  ...over,
+})
+const stepRows = (over) => paneRows(stepRecord(over), { show: false })
+const stepLoad = (calls = []) => load({ treeData: STEP_TREE, select: (id) => calls.push(id) })
+const stepBox = (over, calls) => stepLoad(calls).renderUnit({ rows: stepRows(over) }, 'step', 'S44')
+const pills = (box) => find(find(box, 'unit-state')[0], 'badge')
+
+test('step pane: the Goal lead first, the whole sentence behind more', () => {
+  const box = stepBox()
+  const prose = find(box, 'unit-prose')
+  assert.equal(prose[0].textContent, 'Build the unit pane and its page')
+  assert.deepEqual(find(prose[0], 'unit-id').map((n) => n.textContent), ['S20-D4', 'S20-D5'])
+  const more = find(find(box, 'unit-name')[0], 'unit-more')
+  assert.equal(more.length, 1)
+  assert.equal(more[0].tag, 'details')
+  assert.equal(more[0].children[0].tag, 'summary')
+  assert.equal(more[0].children[0].textContent, 'more')
+  assert.ok(has(more[0], GOAL))
+  assert.ok(!more[0].open)
+  const lead = find(box, 'unit-lead')
+  assert.equal(lead[0].textContent, 'Unit pane and page')
+  assert.deepEqual(find(lead[0], 'unit-id').map((n) => n.textContent), ['S31-D20'])
+  const short = stepBox({ why: 'Short goal.' })
+  assert.equal(find(short, 'unit-prose')[0].textContent, 'Short goal.')
+  assert.equal(find(find(short, 'unit-name')[0], 'unit-more').length, 0)
+})
+
+test('step pane: what it did, from the tree', () => {
+  const calls = []
+  const box = stepBox({}, calls)
+  const did = find(box, 'unit-did')
+  assert.equal(did.length, 1)
+  assert.equal(did[0].tag, 'section')
+  assert.equal(did[0].children[0].textContent, 'what it did')
+  const items = walk(did[0]).filter((n) => n.tag === 'li')
+  assert.equal(items.length, 3)
+  const t = items.map((li) => texts(li))
+  assert.ok(t[0].includes('Unit record') && t[0].includes('S31-D2') && t[0].includes('done'), t[0].join('|'))
+  assert.ok(t[1].includes('Old') && t[1].includes('superseded'), t[1].join('|'))
+  assert.ok(t[2].includes('Wiring') && t[2].includes('not recorded as complete'), t[2].join('|'))
+  assert.ok(!t[0].includes('Unit record (S31-D2)'))
+  assert.equal(items[0].children[0].textContent, '✓')
+  assert.equal(items[0].children[0].style.color, '#3fb950')
+  const btn = find(items[2], 'now-task')[0]
+  assert.equal(btn.tag, 'button')
+  btn.onclick()
+  assert.deepEqual(calls, ['S44/T3'])
+  const none = load({ treeData: [{ id: 'S44', kind: 'step', children: [] }] }).renderUnit({ rows: stepRows() }, 'step', 'S44')
+  assert.ok(has(find(none, 'unit-did')[0], 'no tasks in the plan'))
+})
+
+test('step pane: state pills in the badge style, before the folds', () => {
+  const box = stepBox()
+  const p = pills(box)
+  assert.deepEqual(p.map((n) => n.textContent), ['merged', 'checks passed', '3 minor findings', 'no world code touched', 'no pinned value changed'])
+  assert.ok(p.every((n) => n.tag === 'span' && n.className.startsWith('badge tone-')))
+  assert.deepEqual(p.map((n) => n.className), ['badge tone-ok', 'badge tone-ok', 'badge tone-ok', 'badge tone-ok', 'badge tone-ok'])
+  const notice = 'summary row hidden: acceptance re-run failed'
+  assert.equal(texts(box).filter((t) => t === notice).length, 1)
+  assert.ok(has(find(box, 'unit-state')[0], notice))
+  assert.equal(find(box, 'unit-summary').length, 0)
+  assert.equal(find(box, 'unit-ladder').length, 0)
+  assert.equal(find(box, 'unit-safe').length, 0)
+})
+
+test('step pane: reading order (R3)', () => {
+  const box = stepBox()
+  assert.deepEqual(box.children.map((c) => c.className), [
+    'unit-row unit-name', 'unit-row unit-did', 'unit-row unit-state', 'unit-row unit-changed',
+    'unit-row unit-fold unit-history', 'unit-row unit-fold unit-deferred', 'unit-row unit-fold unit-links',
+  ])
+  const folds = box.children.slice(4)
+  assert.ok(folds.every((f) => f.tag === 'details' && !f.open))
+  assert.deepEqual(folds.map((f) => f.children[0].textContent), ['History (25)', 'Deferred records (2)', 'Links (2)'])
+  for (const d of walk(box).filter((n) => n.tag === 'details')) assert.ok(!d.open)
+})
+
+test('step pane: a missing value is not recorded, never a pill that reads fine (R4)', () => {
+  const noLadder = pills(stepBox({ ladder: null }))
+  assert.equal(noLadder[0].textContent, 'stage: not recorded')
+  assert.equal(noLadder[0].className, 'badge tone-none')
+  const p = pills(stepBox({ safe: safeOf(null) }))
+  assert.deepEqual(p.slice(1).map((n) => n.textContent), ['checks not run', 'findings: not recorded', 'world code: not recorded', 'pinned: not recorded'])
+  assert.ok(p.slice(1).every((n) => n.className === 'badge tone-none'))
+  const warn = pills(stepBox({ safe: { hard: 'fail', findings: { critical: 0, important: 1, minor: 0, unrated: 0 }, worldFiles: 2, pinned: 'TICK_MS 50' } }))
+  assert.deepEqual(warn.slice(1).map((n) => n.className), ['badge tone-bad', 'badge tone-warn', 'badge tone-warn', 'badge tone-warn'])
+  const bad = pills(stepBox({ safe: { hard: 'pass', findings: { critical: 1, important: 0, minor: 0, unrated: 0 }, worldFiles: 0, pinned: 'none' } }))
+  assert.equal(bad[2].className, 'badge tone-bad')
+  const built = pills(stepBox({ ladder: ladderOf({ kind: 'step', rung: 'built', children: [] }) }))
+  assert.equal(built[0].textContent, 'built')
+  assert.equal(built[0].className, 'badge tone-built')
+})
+
+test("step pane: the item text folds, closed", () => {
+  const { renderPane, paneEl, rendered } = stepLoad()
+  renderPane({ kind: 'step', id: 'S44', unit: { rows: stepRows() }, header: [['status', 'closed']], bodyHtml: '<p>scope</p>', links: [] })
+  const item = paneEl.appended.filter((c) => String(c.className).split(' ').includes('unit-item'))
+  assert.equal(item.length, 1)
+  assert.equal(item[0].tag, 'details')
+  assert.equal(item[0].className, 'unit-row unit-fold unit-item')
+  assert.equal(item[0].children[0].tag, 'summary')
+  assert.equal(item[0].children[0].textContent, "The item's text")
+  assert.equal(rendered.length, 1)
+  assert.equal(item[0].children[1], rendered[0])
+  assert.equal(rendered[0].html, '<p>scope</p>')
+  assert.ok(!item[0].open)
+  assert.ok(!paneEl.appended.includes(rendered[0]))
+  const at = (c) => paneEl.appended.indexOf(c)
+  const unit = paneEl.appended.find((c) => c.className === 'unit')
+  const pairs = paneEl.appended.find((c) => c.className === 'pairs')
+  assert.ok(at(unit) >= 0 && at(unit) < at(pairs) && at(pairs) < at(item[0]))
+  assert.equal(find(unit, 'unit-did').length, 1)
 })

@@ -135,3 +135,14 @@ button.now-task { color: #6cb0ff; }
 .unit-ids { margin-left: var(--s3); }
 .unit-id { color: var(--muted); font-size: var(--label); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   margin-right: var(--s2); overflow-wrap: anywhere; }
+
+/* The step pane (S49 §6.3): state pills in the badge style, toned from schema.json's status colours. */
+.badge.tone-ok { background: #3fb950; }
+.badge.tone-built { background: #a371f7; }
+.badge.tone-warn { background: #d29922; }
+.badge.tone-bad { background: #f85149; }
+.badge.tone-none { background: #8b949e; }
+.unit-state .badge { display: inline-block; margin: 0 var(--s2) var(--s2) 0; }
+.unit-did ul { margin: 0; padding: 0; list-style: none; }
+.unit-did li { margin: var(--s1) 0; }
+.unit-did .muted { margin-left: var(--s3); }

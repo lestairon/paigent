@@ -513,3 +513,14 @@ test('refreshPane falls back to Now', () => {
   assert.ok(fn.length > 0, 'refreshPane')
   assert.match(fn, /\n  else if \(selectedId !== null\) select\(selectedId, \{ push: false \}\)\n  else showNow\(\{ push: false \}\)$/)
 })
+
+// S49 Task 8: S44-D9's two pins (they pass once Task 7 put the id in the call; they are pins, not new behaviour).
+test('pin: renderPane passes the unit, its kind and its id to renderUnit (S44-D9)', () => {
+  assert.ok(fnJs('function renderPane(').includes('renderUnit(pane.unit, pane.kind, pane.id)'))
+})
+
+test('pin: folds are closed by default (S44-D9)', () => {
+  assert.doesNotMatch(js, /\.open\s*=/)
+  assert.ok(!js.includes("setAttribute('open'"))
+  assert.ok(!js.includes("toggleAttribute('open'"))
+})

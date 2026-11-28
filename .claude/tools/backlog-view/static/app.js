@@ -523,6 +523,114 @@ function foldEl(row, lines) {
   return details
 }
 
+// The step pane (S49 §6.3, R3, R4, R5): the Goal's lead, what it did (the step's task nodes in
+// the tree the page holds, no new read), its state as badge pills, then Changed and the closed
+// History, Deferred and Links folds. A missing value is a "not recorded" pill, never one that reads fine.
+function stepTasksOf(id) {
+  const seen = new Set()
+  const walk = (nodes) => {
+    for (const n of nodes || []) {
+      if (!n || seen.has(n.id)) continue
+      if (n.id === id) return n
+      seen.add(n.id)
+      const found = walk(n.children)
+      if (found) return found
+    }
+    return null
+  }
+  const node = walk(treeData)
+  return node ? (node.children || []).filter((c) => c && c.kind === 'task') : []
+}
+
+function didEl(id) {
+  const sec = el('section', 'unit-row unit-did')
+  sec.appendChild(el('h4', 'unit-label', 'what it did'))
+  const tasks = stepTasksOf(id)
+  if (tasks.length === 0) {
+    sec.appendChild(el('div', 'unit-line muted', 'no tasks in the plan'))
+    return sec
+  }
+  // The ruling "What it did": done (ledger or step closed), superseded, or no complete line.
+  const word = (t) => {
+    if (t.status === 'done') return t.statusFrom === 'superseded' ? 'superseded' : 'done'
+    if (t.status === 'unknown') return 'not recorded as complete'
+    return typeof t.status === 'string' ? t.status : 'not recorded'
+  }
+  const ul = el('ul')
+  for (const t of tasks) {
+    const li = el('li')
+    const d = t.display || {}
+    const icon = el('span', 'icon', d.icon || '')
+    if (d.colour) icon.style.color = d.colour
+    const { lead, ids } = splitIds(t.title)
+    const btn = el('button', 'now-task', lead)
+    if (ids.length > 0) btn.appendChild(idTagsEl(ids))
+    btn.addEventListener('click', () => select(t.id))
+    li.append(icon, btn, el('span', 'muted', word(t)))
+    ul.appendChild(li)
+  }
+  sec.appendChild(ul)
+  return sec
+}
+
+function pillEl(plain, tone) {
+  return el('span', 'badge tone-' + tone, plain)
+}
+
+function stateEl(ladder, safe, summary) {
+  const sec = el('section', 'unit-row unit-state')
+  sec.appendChild(el('h4', 'unit-label', 'state'))
+  const rungTone = (r) => (r === 'merged' ? 'ok' : r === 'built' || r === 'branch review clean' ? 'built' : 'none')
+  const factTone = (f) => {
+    const v = f.value
+    if (f.key === 'hard') return v === 'pass' ? 'ok' : v === 'fail' ? 'bad' : 'none'
+    if (f.key === 'findings') {
+      if (!v || typeof v !== 'object') return 'none'
+      return v.critical > 0 ? 'bad' : v.important > 0 ? 'warn' : 'ok'
+    }
+    if (f.key === 'world') return v === 0 ? 'ok' : v === null || v === undefined ? 'none' : 'warn'
+    if (f.key === 'pinned') return v === 'none' ? 'ok' : v === 'not recorded' ? 'none' : 'warn'
+    return 'none'
+  }
+  const stage = ladder.find((l) => l.own === true) || ladder.find((l) => Object.hasOwn(l, 'rung') && l.reached === true)
+  if (stage) sec.appendChild(pillEl(typeof stage.plain === 'string' ? stage.plain : String(stage.rung), rungTone(stage.rung)))
+  else sec.appendChild(pillEl('stage: not recorded', 'none'))
+  for (const l of safe) {
+    if (Array.isArray(l.facts)) for (const f of l.facts) sec.appendChild(pillEl(f.plain, factTone(f)))
+    else sec.appendChild(unitLineEl(l))
+  }
+  for (const l of ladder) if (!Object.hasOwn(l, 'rung') && !Object.hasOwn(l, 'own')) sec.appendChild(unitLineEl(l))
+  for (const l of summary) sec.appendChild(unitLineEl(l))
+  return sec
+}
+
+// The title's lead with its id tags; the Goal cut at its first clause with its id tags, the whole
+// sentence behind "more" only when something was cut; the rest (the alias) as today.
+function goalEls(lines) {
+  const out = []
+  lines.forEach((l, i) => {
+    if (i === 0) {
+      const { lead, ids } = splitIds(l.text)
+      const d = el('div', 'unit-line unit-lead', lead)
+      if (ids.length > 0) d.appendChild(idTagsEl(ids))
+      out.push(d)
+    } else if (Object.hasOwn(l, 'sentence')) {
+      const { lead, ids, cut } = leadOf(l.sentence)
+      const d = el('div', 'unit-line unit-prose', lead)
+      if (ids.length > 0) d.appendChild(idTagsEl(ids))
+      out.push(d)
+      if (cut) {
+        const more = el('details', 'unit-more')
+        more.append(el('summary', null, 'more'), el('div', 'unit-line unit-prose', l.sentence))
+        out.push(more)
+      }
+    } else if (!(i === 1 && String(l.text ?? '').startsWith('why: '))) {
+      out.push(unitLineEl(l))
+    }
+  })
+  return out
+}
+
 function renderUnit(unit, kind, id) {
   const box = el('div', 'unit')
   const task = kind === 'task'
@@ -530,16 +638,29 @@ function renderUnit(unit, kind, id) {
   const rank = (r) => (TASK_PAGE.includes(r.row) ? TASK_PAGE.indexOf(r.row) : TASK_PAGE.length)
   const rows = task ? [...(unit.rows || [])].sort((a, b) => rank(a) - rank(b)) : unit.rows || []
   const n = task ? taskOf(id) : null
+  const step = kind === 'step'
+  const linesOf = (name) => {
+    const r = (unit.rows || []).find((x) => x && x.row === name)
+    return r && Array.isArray(r.lines) ? r.lines : []
+  }
+  let stateShown = !step
+  const showState = () => {
+    box.append(didEl(id), stateEl(linesOf('ladder'), linesOf('safe'), linesOf('summary')))
+    stateShown = true
+  }
   for (const row of rows) {
+    if (step && ['summary', 'ladder', 'safe'].includes(row.row)) continue
+    if (!stateShown && row.row !== 'name') showState()
     let lines = row.lines || []
     if (n !== null && row.row === 'history') lines = lines.filter((l) => !Object.hasOwn(l, 'unit') || l.unit === 'T' + n)
     if (lines.length === 0) continue
-    const fold = task && ['history', 'deferred', 'links'].includes(row.row)
+    const fold = (task || step) && ['history', 'deferred', 'links'].includes(row.row)
     const sec = fold ? foldEl(row.row, lines) : el('section', 'unit-row unit-' + row.row)
     if (!fold) sec.appendChild(el('h4', 'unit-label', row.label))
     if (fold) {
       // foldEl drew the lines under its summary.
     } else if (task && row.row === 'name') for (const e of nameEls(lines)) sec.appendChild(e)
+    else if (step && row.row === 'name') for (const e of goalEls(lines)) sec.appendChild(e)
     else if (task && row.row === 'ladder') for (const e of ladderEls(lines)) sec.appendChild(e)
     else if (task && row.row === 'safe') for (const e of safeEls(lines)) sec.appendChild(e)
     else if (row.row === 'changed') for (const e of changedEls(lines, kind)) sec.appendChild(e)
@@ -547,6 +668,7 @@ function renderUnit(unit, kind, id) {
     else for (const l of lines) sec.appendChild(unitLineEl(l))
     box.appendChild(sec)
   }
+  if (!stateShown) showState()
   return box
 }
 
@@ -755,6 +877,11 @@ function renderPane(pane) {
     const plan = el('details', 'unit-row unit-fold unit-plan')
     plan.append(el('summary', null, "The plan's text for this task"), body)
     paneEl.appendChild(plan)
+  } else if (pane.kind === 'step') {
+    // The item's own text (Scope, Evidence, Decisions) sits behind a closed fold (S49 §6.3); the same body element.
+    const item = el('details', 'unit-row unit-fold unit-item')
+    item.append(el('summary', null, "The item's text"), body)
+    paneEl.appendChild(item)
   } else paneEl.appendChild(body)
   // One link per line: the label, then the path (a button that opens it).
   const links = el('ul', 'links')
