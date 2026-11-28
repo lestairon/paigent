@@ -466,10 +466,15 @@ with step `T<n> amend`. Write the ruling, the History line and the cost row as o
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.
 
-| Model | When |
-|---|---|
-| `sonnet` | a mechanical or single-file task; a scoped re-review of a small fix diff |
-| `opus` | the planner; design judgment or multi-file integration; anything touching ledger, Spark-metering or state-hash code (so the saboteur); the whole-branch review; review of a risky diff |
+| Spawn | Model | Moves up when |
+|---|---|---|
+| `planner` | `opus` | — |
+| `implementer` for a task | `sonnet` when the task's `**Files:**` names at most 3 distinct paths (Create, Modify and Test together; a path named twice counts once; read from the plan revision in force when the task's first implementer spawns), none under `crates/` or ending `.rs`, and none in section 5 item 2's saboteur scope; otherwise `opus` | the third fix round |
+| first review of a task | the task's implementer model | `opus` when the plan names a pinned value the task changes (golden hash, schema version, bindings, prompt caps) |
+| fix round of a task | the task's implementer model | the third fix round |
+| re-review of a fix diff | `sonnet` | — |
+| `saboteur`, whole-branch review | `opus` | — |
+| branch re-review | `sonnet` | `opus` when the branch fix wave changed files of more than one task |
 
 A task that needs a third fix round moves up a tier for that round. Never
 `fable` unless the owner asks.
