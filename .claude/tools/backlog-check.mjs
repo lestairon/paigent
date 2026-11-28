@@ -10,7 +10,6 @@
 // exit 2 on a usage error. Parsing, rules and rendering live in lib/.
 // deferred records (## Deferred) are checked by lib/deferred-rules.mjs
 
-import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,12 +20,8 @@ import { checkItems } from './lib/backlog-rules.mjs'
 import { orderFindings } from './lib/backlog-order.mjs'
 import { deferredFindings } from './lib/deferred-rules.mjs'
 import { renderIndex, renderSummary, reportLines } from './lib/backlog-render.mjs'
-
-const BEGIN = '<!-- backlog:index:begin -->'
-const END = '<!-- backlog:index:end -->'
-// Keys duplicated on main when S21 landed, 2026-11-25: none. A duplicate listed
-// here warns, any other errors.
-const KNOWN_DUPLICATE_KEYS = []
+import { KNOWN_DUPLICATE_KEYS, indexFinding, spliceIndex } from './lib/backlog-index.mjs'
+import { gitFacts, isFile } from './lib/backlog-facts.mjs'
 
 const USAGE = 'usage: backlog-check.mjs [--check | --summary] [--root <dir>]\n'
 
@@ -40,16 +35,6 @@ function parseArgs(argv) {
     else return null
   }
   return opts
-}
-
-function gitFacts(root) {
-  const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' })
-  const usable = git('rev-parse', '--verify', '--quiet', 'refs/heads/main').status === 0
-  return (commit) => {
-    if (!usable) return null
-    if (git('rev-parse', '--verify', '--quiet', `${commit}^{commit}`).status !== 0) return 'missing'
-    return git('merge-base', '--is-ancestor', commit, 'refs/heads/main').status === 0
-  }
 }
 
 // The main checkout of a worktree root, read from files only (no git, so
@@ -137,47 +122,12 @@ function historyLookup(root) {
   }
 }
 
-// → { start, end } of the generated region, null when the file has no markers
-// at all, or 'broken' when it has one without the other or in the wrong order.
-function indexRegion(text) {
-  const a = text.indexOf(BEGIN)
-  const b = text.indexOf(END)
-  if (a === -1 && b === -1) return null
-  if (a === -1 || b === -1 || b < a) return 'broken'
-  return { start: a + BEGIN.length, end: b }
-}
-
-const isFile = (p) => {
-  try {
-    return statSync(p).isFile()
-  } catch {
-    return false
-  }
-}
+const readOrNull = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null)
 
 function writeIndex(file, index) {
-  const block = `\n${index}\n`
-  if (!existsSync(file)) {
-    writeFileSync(file, `# Backlog\n\n${BEGIN}${block}${END}\n`)
-    return
-  }
-  const text = readFileSync(file, 'utf8')
-  const region = indexRegion(text)
-  if (region === 'broken') return
-  const next = region ? text.slice(0, region.start) + block + text.slice(region.end) : `${text.trimEnd()}\n\n${BEGIN}${block}${END}\n`
-  if (next !== text) writeFileSync(file, next)
-}
-
-function indexFinding(file, index) {
-  const stale = (message) => [{ id: 'backlog.md', rule: 'index-stale', message }]
-  if (!existsSync(file)) return stale('.claude/backlog.md does not exist; run backlog-check.mjs to generate it')
-  const text = readFileSync(file, 'utf8')
-  const region = indexRegion(text)
-  if (region === 'broken') {
-    return [{ id: 'backlog.md', rule: 'index-markers', message: `.claude/backlog.md needs both ${BEGIN} and ${END}, in that order; nothing was written` }]
-  }
-  if (!region) return stale('.claude/backlog.md has no generated region; run backlog-check.mjs')
-  return text.slice(region.start, region.end).trim() === index.trim() ? [] : stale('the generated index differs from the items; run backlog-check.mjs')
+  const text = readOrNull(file)
+  const next = spliceIndex(text, index)
+  if (next !== null && next !== text) writeFileSync(file, next)
 }
 
 function summary(root) {
@@ -219,7 +169,7 @@ function main() {
     }),
     ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS }),
     ...deferredFindings(loadRecords(opts.root), items, { exists: (p) => existsSync(join(opts.root, p)) }),
-    ...indexFinding(file, index),
+    ...indexFinding(readOrNull(file), index),
   ]
   const { lines, exitCode } = reportLines(findings, items.length)
   for (const line of lines) process.stdout.write(`${line}\n`)

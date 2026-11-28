@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/close-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-write.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/close-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -26,6 +26,27 @@ A trivial change (a typo, a comment, a run-note wording fix) skips this command.
 Tools run as `node ${CLAUDE_PROJECT_DIR}/.claude/tools/<tool> … --root <worktree>`
 once the worktree exists, so they act on the branch's files.
 
+**Backlog writes.** Every item, ledger and index write this skill names, except the
+step `## Summary`, `Change under test:` and new child items, is one call
+`node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-write.mjs --root <worktree> <op> …`,
+which replaces the hand edit and the separate `backlog-check.mjs` write run and commit. The ops:
+- `item <id> --set <key>=<value> … [--unset <key> …]`;
+- `evidence <id> --line <text> [--link <path>]`, or `evidence <id> --append <text>` (onto the close-out line);
+- `decision <id> --ruling --what <w> --why <y> --cost <c>`, or `decision <id> --owner <text>`;
+- `close <id> --sha <sha>` (closes the item and walks up its parents);
+- `deferred <step id> --from-plan <plan path>`, `deferred <item id> --add --what <w> --from <path>[:<n>] --touches <t>,…`, `deferred <record id> --dismiss <reason>`;
+- `ledger <dir> cost --step --agent --model --tokens --seconds`, `task --n --range [--review]`, `superseded --n --by`, `attempt --task --try --kind [--fault] [--prep] --why --review`, `history --unit --event --why --source`, `measures --text --sha`, `owner <yes|no>`;
+- `batch --json <JSON array of argv arrays>`, several ops in one call, one check and one write.
+It is silent on success; on exit 1 it printed one JSON line and changed nothing, so read
+that line and fix the call. It re-renders `.claude/backlog.md` and checks the result, so
+no separate `backlog-check.mjs` write run is needed after it. `--commit <message> --paths …`
+(before the op) commits exactly the files it changed, the index and the named paths.
+Make each write inside the script that is already running for the next action: the script
+that acts on a return (it spawns the next agent, or a fix round, or runs close-out) first
+writes the returned spawn's cost row and, once the review is in, the Attempts row and the
+`Task N:` line; the close-out script makes all of close-out one `batch --json` with
+`--commit`; the merge script runs `close`; a write is never in a turn of its own.
+
 **Spawn labels.** Every Agent spawn's `description` is `S<id> T<n> <kind>`,
 kind one of `implement`, `review`, `fix <k>`, `re-review <k>`, `saboteur`. A spawn
 of no task is `S<id> plan`, `S<id> branch review`, `S<id> branch fix <w>` or
@@ -44,7 +65,8 @@ Add one `## Evidence` line on the item: the date, then the `--evidence` output, 
 Exit 1 ("no transcripts matched") is recorded as such, never as zeros. When the step
 is S9's first child (`parent: S9`, no sibling closed), add the same evidence line to
 S19's `## Evidence`, prefixed `S19 section 5 measure:`; for a lane, only the lane first in its `parallel:` line's merge order adds it. Numbers only: never paste
-transcript text.
+transcript text. Write the block with `backlog-write` `ledger … measures` and the
+evidence line with `backlog-write` `evidence`.
 
 **History.** When you act on an event that changes the plan's course, add one line
 inside the `## History` block of the ledger's `progress.md` (add the heading if it is
@@ -57,7 +79,7 @@ round, escalation (a model tier up), re-specify or split, prep discarded, catch-
 owner stop, report lost (section 4's spawn-and-wait paragraph); one line each, written when you act (no hook writes history). Commit each
 plan revision on its own, the plan file only, with a message saying why; the ledger
 itself is committed at close-out (section 6). The digest shows the last line for a step
-in flight.
+in flight. Write each line with `backlog-write` `ledger … history`.
 
 **Resume and printing.** When a session picks up a step already in flight (a new
 session, after `/clear` or after a compaction), run
@@ -156,13 +178,15 @@ only what you print. Side questions about measures go to another session.
 6. Set the item `in-progress` with `plan:` and `branch: step/<id>-<slug>`, run
    `backlog-check.mjs --root <worktree>` (write mode), and commit the plan, the
    item, `.claude/backlog.md`, the ledger, if created, and
-   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it.
+   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it. Set them with
+   `backlog-write` `item`, its commit naming the plan, the ledger and the pack.
 7. **Split proposal.** Run `validate-plan.mjs --split <proposal> --root <worktree>`.
    Exit 1: send the findings back to the planner once; still failing, stop and
    report. Exit 2: stop. Set the item's `split: <proposal path>` (status stays
    `planned`; no `plan:`), run `backlog-check.mjs --root <worktree>` (write mode),
    and commit the proposal, the item, `.claude/backlog.md` and
-   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it. Then stop and
+   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it. Set it with `backlog-write`
+   `item`, its commit naming the proposal and the pack. Then stop and
    present to the owner: the version; per part its title, covers, depends on,
    estimate and rule check; the worktree path; and that the backlog view shows
    the parts under the step. The worktree stays. The owner answers with
@@ -177,7 +201,8 @@ only what you print. Side questions about measures go to another session.
 9. **Plan it whole.** Remove the item's `split:` field; add the header line
    `**Status:** declined` to the proposal; add to the item's `## Decisions`
    `- <date> — owner — plan it whole; split proposal v<N> declined: [<proposal path>](<proposal path>)`;
-   run `backlog-check.mjs --root <worktree>` (write mode) and commit. Then spawn
+   run `backlog-check.mjs --root <worktree>` (write mode) and commit. Write the item's two edits as one `backlog-write` `batch`
+   (`item` unsetting `split`, `decision` with the owner line), its commit naming the proposal. Then spawn
    `planner` again with the item path, the owner's request, the digest and the
    instruction to plan the step whole, and continue at 2.4; a second `split`
    answer stops the step.
@@ -204,7 +229,9 @@ only what you print. Side questions about measures go to another session.
    - add `- <date> — owner — split approved: v<N> of [<proposal path>](<proposal path>); children <ids>`
      to the parent's `## Decisions` and set the parent `status: in-progress`;
    - run `backlog-check.mjs --root <worktree>` (write mode, exit 0) and commit
-     the new items, the proposal, the parent and `.claude/backlog.md`;
+     the new items, the proposal, the parent and `.claude/backlog.md`; write the
+     parent's two edits as one `backlog-write` `batch` (`decision`, `item`), its
+     commit naming the new items and the proposal;
    - merge as section 7's first paragraph says (same stops), but do not close
      the parent; remove the worktree if it is clean, as section 7 says.
    Report the children in order and the first to run; each then goes through
@@ -290,7 +317,7 @@ have merged, so both ledgers are on `main`.
 For each `OPEN` entry under the plan's `## Owner decisions`, decide it yourself
 and write it to the item's `## Decisions` as
 `- <date> — ruling — <what>; why: <reason>; cost if wrong: <cost>`, and mark the
-plan entry with the date. This does not stop the step. These do stop it, for the
+plan entry with the date. Write it with `backlog-write` `decision` (a ruling). This does not stop the step. These do stop it, for the
 owner: anything that spends money, deletes data outside the worktree,
 contradicts a spec's "decided" line, or departs from an `[owner]` rule (a
 `- R<n> ruling:` line in the plan's `### Readings` on a rule marked `[owner]`).
@@ -361,7 +388,7 @@ For each task, in order:
    the task's first implementer and `T<n> <pass>` for its other passes
    (`T<n> review`, `T<n> fix 2`), the duration in whole seconds as `<n> s` (a
    row the readers cannot read is counted as `cost rows unreadable` in
-   `## Measures`).
+   `## Measures`). Write it with `backlog-write` `ledger … cost`.
 
 **Hard checks.** Before you accept a review, read its `full_check`: missing,
 `not run` or anything but `EXIT=0` makes the verdict `changes_requested`
@@ -395,7 +422,8 @@ e.g. `| T<n> | <try> | fix | context |  | <why> (task-<n>-review.md) |`, and on
 task N+1's try-1 row `| T<n> | 1 | first | — | used | <why> (task-<n>-review.md) |`,
 `| T<n> | 1 | first | — | stale | <why> (task-<n>-review.md) |` or
 `| T<n> | 1 | first | — | discarded | <why> (task-<n>-review.md) |`. The cost
-table stays as it is (one row per spawn, `step | agent | model | tokens | duration`).
+table stays as it is (one row per spawn, `step | agent | model | tokens | duration`). Write each row with
+`backlog-write` `ledger … attempt` and each `Task N:` line with `ledger … task`.
 
 **At the cap.** When a task's third fix round leaves it failing, you may send it
 back once, instead of stopping, as one of: **re-specify** (spawn `planner`,
@@ -410,7 +438,9 @@ starting at try 1, kind `first`). Either is a plan revision, not a split
 proposal: run `validate-plan.mjs <plan> --root <worktree>` on it, commit the
 plan file on its own with a message saying why, and write the choice and its
 reason to the item's `## Decisions` (`- <YYYY-MM-DD> — ruling — T<n> <re-specified or split> at the fix-round cap; why: <reason>; cost if wrong: <cost>`),
-`## Attempts` and `## History`. One fallback per task: a second failure at the
+`## Attempts` and `## History`. Write the three as one `backlog-write` `batch`
+(`decision`, `ledger … attempt`, `ledger … history`), and the superseded line
+with `ledger … superseded`. One fallback per task: a second failure at the
 cap stops the step. A block only the owner can clear still stops the step.
 
 **Amendment.** When a review of task N returns `approved` (after the hard
@@ -428,9 +458,10 @@ and the History line
 `- <YYYY-MM-DD> <HH:MM> plan rev <r> plan revision: amended T<K> after T<n>'s summary (task-<n>-review.md)`
 (`<r>` the plan's revision number). A waiting note for task N+1 becomes `discarded`
 (the plan was revised before it started). Record the planner spawn in the cost table
-with step `T<n> amend`.
+with step `T<n> amend`. Write the ruling, the History line and the cost row as one
+`backlog-write` `batch` (`decision`, `ledger … history`, `ledger … cost`).
 
-**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader). That summary stands alone: it restates the task's own end state in full, what the task's commits made the text or code do and what the fix changed, and never points at the block it replaces ("as in …"). The re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Ledger file names stay as today: no new file names.
+**Fix waves.** A fix round or a branch fix wave (section 5 routes branch findings here) is the same unit finishing its work, not a unit of its own and never a node. The fix implementer appends a new `## Summary` to `task-<N>-report.md` for each task it corrects (that summary replaces the task's in every reader). That summary stands alone: it restates the task's own end state in full, what the task's commits made the text or code do and what the fix changed, and never points at the block it replaces ("as in …"). The re-review appends the reviewed lines to that task's `task-<N>-review.md`. A fix that names no task's files appends its `## Summary` to the last task's report. The spawn prompt names the report of the lowest-numbered task whose files the fix names (the last task's report when it names none), and that path is the wave's `--report`. Write one collapsed History line per fix wave: `- <YYYY-MM-DD> <HH:MM> branch fix wave <w>: corrected after branch review: <what> (<brief>, <report>, <review>)`. Write one `fix` row in `## Attempts` for each task it corrects, attributed by the files the fix names; a fix that names no task's files gets the History line only, no row. Write them with `backlog-write` `ledger … history` and `ledger … attempt`. Ledger file names stay as today: no new file names.
 
 **Model, on every spawn.** Pass `model` explicitly; an omitted model silently
 inherits yours. The agent file's `model:` is only a default.
@@ -569,7 +600,9 @@ holds that record, set its state to
 will not be taken is closed with
 `state: <YYYY-MM-DD> — dismissed (<reason>)`. `backlog-check` checks every
 record (format, ids, `taken by` and `left by` naming real steps) and warns when
-three closed steps have left an open one.
+three closed steps have left an open one. Apply the plan's lines with
+`backlog-write` `deferred … from-plan`, write each new record with
+`deferred … add` (it picks the next id) and close one with `deferred … dismiss`.
 
 A new record looks like this, its field lines indented two spaces:
 
@@ -586,7 +619,9 @@ On the item: an `## Evidence` line naming the commit range and the ledger's
 `git add` the ledger directory (its `.gitignore` keeps the `*.diff` packages
 out). Run `backlog-check.mjs --root <worktree>` (write mode); it must exit 0.
 Commit the item, every item whose records changed, `.claude/backlog.md` and the
-ledger.
+ledger. Make all of it one `backlog-write` `batch` with the commit, in the
+close-out script: `evidence`, `decision`, `item`, `deferred … from-plan`,
+`deferred … add`, `ledger … measures`, the ledger as a path.
 
 ## 7. Merge
 
@@ -655,7 +690,8 @@ every child of that one is now `closed`, close it the same way (status
 closed, commit the same merge sha, the same evidence line listing its
 children), and repeat to the top. Then run `backlog-check.mjs --root <repo
 root>` (exit 0), and commit the item, every parent item file you closed
-(name each one explicitly) and `.claude/backlog.md` on `main`. Keep the branch: it is
+(name each one explicitly) and `.claude/backlog.md` on `main`. Close with `backlog-write` `close` and its commit,
+in the merge script; it walks up. Keep the branch: it is
 the record of the merged work, and the item's `branch:` names it. Remove the worktree only if it is clean, with
 `git worktree remove <path>`, never `--force`. If `index_status` still shows
 the old commit a minute after the merge, re-index.
@@ -672,6 +708,8 @@ answer on `main`: set the `- owner:` line under the ledger's `## Measures` block
 answer to this step's `## Evidence` line on the item, run
 `backlog-check.mjs --root <repo root>` (write mode), and commit the ledger, the item and
 `.claude/backlog.md` together on `main` with the message `backlog(<id>): owner answer`.
+Write both with one `backlog-write` `batch` (`ledger … owner`, `evidence … append`)
+and that commit message.
 For the lane that merges second (**Lanes.**), also ask the owner "can I track two
 lanes?" and add to the umbrella item, on `main` at the repo root, its lanes marks
 line: one `## Evidence` line with wall clock against the lanes' summed durations,
