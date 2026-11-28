@@ -1,0 +1,381 @@
+.claude/tools/backlog-check.mjs:42: // names the common git dir (relative to X), and its parent is the checkout.
+.claude/tools/backlog-view/routes.mjs:7: // unit: { key, alias, rows }; a part alias id answers with its item's pane under
+.claude/tools/backlog-view/routes.mjs:35: "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+.claude/tools/backlog-view/routes.mjs:188: const header = [['step', info.stepId], ['proposal', info.proposal], ['part', `P${info.n}`]]
+.claude/tools/backlog-view/routes.mjs:326: // unitOf gathers one unit's record and returns { key, alias, rows } (rows from paneRows). Every
+.claude/tools/backlog-view/routes.mjs:408: for (const [part, id] of snap.aliases ?? new Map()) if (id === itemId) return part
+.claude/tools/backlog-view/routes.mjs:632: // → { key, alias, rows } for a node whose kind is in schema.unit.kinds, else null. id is the
+.claude/tools/backlog-view/routes.mjs:633: // requested id, info its node; alias is the requested id when it differs from info.id, else the
+.claude/tools/backlog-view/routes.mjs:639: const alias = id !== info.id ? id : aliasOf(snap, info.id)
+.claude/tools/backlog-view/routes.mjs:646: const rows = paneRows({ ...record, id: info.id, kind: info.kind, key, alias, root: info.root ?? 'main', deferred: itemRecords(snap, info) }, opts)
+.claude/tools/backlog-view/routes.mjs:647: return { key, alias, rows }
+.claude/tools/backlog-view/routes.mjs:650: // The node a requested id names → { info, id } or null. A part alias id (a part whose Becomes
+.claude/tools/backlog-view/routes.mjs:652: // unit has one pane); unitOf then reports it as unit.alias.
+.claude/tools/backlog-view/routes.mjs:655: const info = snap.nodes.get(id) ?? snap.nodes.get(snap.aliases?.get(id))
+.claude/tools/backlog-view/schema.json:65: { "child": "step", "parent": "criterion", "field": "tests" },
+.claude/tools/backlog-view/schema.json:66: { "child": "task", "parent": "step", "field": "plan" },
+.claude/tools/backlog-view/schema.json:67: { "child": "step", "parent": "step", "field": "parent" },
+.claude/tools/backlog-view/schema.json:68: { "child": "part", "parent": "step", "field": "split" },
+.claude/tools/backlog-view/schema.json:69: { "child": "outline", "parent": "part", "field": "outline" }
+.claude/tools/backlog-view/schema.json:73: { "child": "rules", "parent": "step", "field": "spec" },
+.claude/tools/backlog-view/schema.json:74: { "child": "rule-group", "parent": "rules", "field": "group" },
+.claude/tools/backlog-view/schema.json:75: { "child": "rule", "parent": "rule-group", "field": "rule" }
+.claude/tools/backlog-view/snapshot.mjs:6: // tree's order keys and part aliases, each step's ledger file names (ledgerFiles: the names in its
+.claude/tools/backlog-view/snapshot.mjs:13: // parent: whose item has a split:, that parent's split proposal (the part that becomes the step
+.claude/tools/backlog-view/snapshot.mjs:202: const { id, kind, spec, parent } = item.meta
+.claude/tools/backlog-view/snapshot.mjs:210: if (typeof parent === 'string' && parent !== '') {
+.claude/tools/backlog-view/snapshot.mjs:211: const up = entryOf.get(parent)
+.claude/tools/backlog-view/snapshot.mjs:236: const { roots: tree, nodes, keys, aliases } = buildTree({ schema, items: entries, plans, ledgers, proposals, records, rules: specRules })
+.claude/tools/backlog-view/snapshot.mjs:239: return { snapshot: { version: versionOf(text), roots, tree, nodes, ledgerDirs, keys, aliases, ledgerFiles, flightHeads, records, specRules }, sources, text }
+.claude/tools/backlog-view/static/app.js:240: // A task's id repeats its step's (S44/T3 under S44): below its parent a node shows the rest.
+.claude/tools/backlog-view/static/app.js:331: const ID_TOKEN = /^(?:[SK]\d+(?:\/T\d+|\/P\d+(?:\/\d+)?|-D\d+)?|T\d+|R\d+|P\d+)$/
+.claude/tools/backlog-view/static/app.js:608: // sentence behind "more" only when something was cut; the rest (the alias) as today.
+.claude/tools/close-measures.mjs:235: const id = (/(?:^|\/)(S\d+)-/.exec(o.match) ?? [])[1] ?? ''
+.claude/tools/context-pack.mjs:13: '  --item  the child step whose planner gets the pack (its item has parent:)',
+.claude/tools/context-pack.mjs:51: const parentId = str(item.meta.parent)
+.claude/tools/context-pack.mjs:52: if (parentId === '') return { code: 1, out: 'context-pack: none: ' + id + ' has no parent' }
+.claude/tools/context-pack.mjs:53: const parent = items.find((it) => it.meta.id === parentId)
+.claude/tools/context-pack.mjs:54: if (!parent) return { code: 2, err: 'unknown parent item id ' + parentId + '\n' + USAGE }
+.claude/tools/context-pack.mjs:55: const proposalPath = str(parent.meta.split)
+.claude/tools/context-pack.mjs:59: const specPath = str(item.meta.spec) || str(parent.meta.spec)
+.claude/tools/context-pack.mjs:64: .filter((it) => it !== item && str(it.meta.parent) === parentId && it.meta.status === 'closed')
+.claude/tools/context-pack.mjs:82: parentText: readText(join(root, parent.file)) ?? '',
+.claude/tools/lib/backlog-facts.mjs:22: return git('merge-base', '--is-ancestor', commit, 'refs/heads/main').status === 0
+.claude/tools/lib/backlog-order.mjs:15: while (cur.parent !== null && cur.parent !== undefined) {
+.claude/tools/lib/backlog-order.mjs:16: const p = byId.get(cur.parent)
+.claude/tools/lib/backlog-order.mjs:59: const p = i.meta.parent
+.claude/tools/lib/backlog-order.mjs:61: return { id: i.meta.id, order: i.meta.order, parent: accepted ? p : null, named: Boolean(p) }
+.claude/tools/lib/backlog-order.mjs:65: if (e.named && e.parent === null) chains.set(e.id, { chain: [num(e.order)], rooted: false })
+.claude/tools/lib/backlog-order.mjs:73: // errors, a resolved parent chain (rooted) and a finite order are considered;
+.claude/tools/lib/backlog-order.mjs:74: // the rest belong to checkItems' parse, bad-parent and parent-cycle rules. Items
+.claude/tools/lib/backlog-order.mjs:75: // group by their parent and formatted key, so cousins whose parents share an
+.claude/tools/lib/backlog-order.mjs:91: const parent = entry.chain.length > 1 ? it.meta.parent : null
+.claude/tools/lib/backlog-order.mjs:92: const group = `${parent ?? ''}|${key}`
+.claude/tools/lib/backlog-order.mjs:93: if (!groups.has(group)) groups.set(group, { key, parent, order: it.meta.order, ids: [] })
+.claude/tools/lib/backlog-order.mjs:97: for (const { key, parent, order, ids } of groups.values()) {
+.claude/tools/lib/backlog-order.mjs:100: const where = parent ? `share order ${order} under ${parent}` : `share top-level order ${order}`
+.claude/tools/lib/backlog-render.mjs:52: .filter((it) => it.meta.status !== 'closed' && typeof it.meta.parent === 'string' && it.meta.parent !== '')
+.claude/tools/lib/backlog-render.mjs:53: .map((it) => it.meta.parent),
+.claude/tools/lib/backlog-rules.mjs:16: const parentOf = (it) => (typeof it.meta.parent === 'string' && it.meta.parent !== '' ? it.meta.parent : null)
+.claude/tools/lib/backlog-rules.mjs:93: // A step that other steps name as parent is an umbrella: it closes with its
+.claude/tools/lib/backlog-rules.mjs:100: const parent = byId.get(pid)
+.claude/tools/lib/backlog-rules.mjs:101: if (kind !== 'step') add(id, 'bad-parent', `only a step may name a parent; ${id} is a ${kind}`)
+.claude/tools/lib/backlog-rules.mjs:102: else if (!parent) add(id, 'bad-parent', `parent ${pid} is not an item`)
+.claude/tools/lib/backlog-rules.mjs:103: else if (parent.meta.kind !== 'step') add(id, 'bad-parent', `parent ${pid} is a ${parent.meta.kind}, not a step`)
+.claude/tools/lib/backlog-rules.mjs:115: add(id, 'parent-cycle', `parent chain loops: ${walked.join(' → ')}`)
+.claude/tools/lib/backlog-rules.mjs:126: const parent = byId.get(pid)
+.claude/tools/lib/backlog-rules.mjs:128: if (parent.meta.status === 'closed') {
+.claude/tools/lib/backlog-rules.mjs:131: } else if (parent.meta.commit && !kids.some((k) => k.meta.commit === parent.meta.commit)) {
+.claude/tools/lib/backlog-rules.mjs:133: add(pid, 'umbrella-commit', `${pid}'s commit ${parent.meta.commit} is not the merge of any of its children (${merges})`)
+.claude/tools/lib/backlog-write-deferred.mjs:49: if (m && `${m[1]}-D${m[2]}` === id) {
+.claude/tools/lib/backlog-write-deferred.mjs:94: `- ${item}-D${n + 1} — ${what}`,
+.claude/tools/lib/backlog-write-item.mjs:2: // ## Evidence and ## Decisions lines, and close with the parent walk-up.
+.claude/tools/lib/backlog-write-item.mjs:104: // ancestor whose children are all closed after this edit, to the top.
+.claude/tools/lib/backlog-write-item.mjs:121: const pid = typeof cur.meta.parent === 'string' && cur.meta.parent !== '' ? cur.meta.parent : null
+.claude/tools/lib/backlog-write-item.mjs:124: const parent = find(items, pid)
+.claude/tools/lib/backlog-write-item.mjs:125: if (!parent || parent.meta.status === 'closed') break
+.claude/tools/lib/backlog-write-item.mjs:126: const kids = items.filter((it) => it.meta.parent === pid)
+.claude/tools/lib/backlog-write-item.mjs:129: const r = closeOne(out.get(parent.file), sha, evidenceLine(date, `closed with its last child; children ${ids.join(', ')}`))
+.claude/tools/lib/backlog-write-item.mjs:130: if (r.error) return { error: `${parent.file}: ${r.error}` }
+.claude/tools/lib/backlog-write-item.mjs:131: out.set(parent.file, r.text)
+.claude/tools/lib/backlog-write-item.mjs:132: cur = parent
+.claude/tools/lib/backlog-write-ledger.mjs:142: const row = `| T${task} | ${tryN} | ${kind} | ${fault} | ${prep} | ${why} (${review}) |`
+.claude/tools/lib/cargo-gate.mjs:24: //   variable indirection ($CARGO t, "${cmd[@]}"), aliases (alias c=cargo; c t)
+.claude/tools/lib/context-pack.mjs:101: const parent = str(parentId)
+.claude/tools/lib/context-pack.mjs:117: return !(s.parent !== null && wanted.has(s.parent))
+.claude/tools/lib/context-pack.mjs:119: const inPasted = (s) => pasted.includes(s.id) || (s.parent !== null && pasted.includes(s.parent))
+.claude/tools/lib/context-pack.mjs:123: out.push('# Context pack: ' + id + ' (' + parent + ' P' + part.n + ')')
+.claude/tools/lib/context-pack.mjs:136: for (const [who, text] of [[id, itemText], [parent, parentText]]) {
+.claude/tools/lib/deferred-backfill.mjs:164: const record = `${id}-D${++n}`
+.claude/tools/lib/deferred-match.mjs:18: // Ancestry compares dot-separated parts, so §5.1 is not an ancestor of §5.12.
+.claude/tools/lib/deferred-records.mjs:125: current = { id: `${rec[1]}-D${rec[2]}`, item: rec[1], n: Number(rec[2]), what: rec[3].trim(), line, fields: new Map(), from: null, rule: null, state: null, leftBy: [], bad: false, malformed: false, broken: false }
+.claude/tools/lib/deferred-rules.mjs:61: for (let n = 1; n <= max; n++) if (!ns.includes(n)) missing.push(`${e.id}-D${n}`)
+.claude/tools/lib/deferred-rules.mjs:63: out.push({ id, rule: 'deferred-id', message: `ids must run D1..D${max} without gaps; missing ${missing.join(', ')} (records are dismissed, never deleted)` })
+.claude/tools/lib/ledger-derive.mjs:70: const cur = tier(models.get(`T${n} fix ${k - 1}`))
+.claude/tools/lib/ledger-derive.mjs:71: const prev = tier(models.get(k === 2 ? `T${n}` : `T${n} fix ${k - 2}`))
+.claude/tools/lib/ledger-derive.mjs:128: if (p.n === 5 && hasHistory(`T${n} re-specify: `)) kind = 're-specify'
+.claude/tools/lib/ledger-derive.mjs:139: if (hasHistory(`T${n} prep discarded`)) prep = 'discarded'
+.claude/tools/lib/ledger-derive.mjs:143: rows.push(`| T${n} | ${p.n} | ${kind} | ${fault} | ${prep} | ${why.replaceAll('|', '/')} (${file}) |`)
+.claude/tools/lib/ledger-derive.mjs:146: rows.push(`| T${n} | ${passes.length + 1} | split | — |  | superseded by ${succ.join(', ')} |`)
+.claude/tools/lib/ledger-measures.mjs:12: const RULE = /\brule:\s*(R\d+|none)\b/
+.claude/tools/lib/ledger-measures.mjs:15: const TASK_FIX = /^T\d+ fix(?: round| \d+)?\b/
+.claude/tools/lib/ledger-measures.mjs:17: const REPORT_LOST = /^(?:T\d+|plan rev \d+|branch(?: fix wave \d+)?) report lost\b/
+.claude/tools/lib/plan-trace.mjs:103: out.lines.push({ id: `R${m[1]}`, kind: m[2], text: m[3], line })
+.claude/tools/lib/plan-trace.mjs:117: const RULE_ID = /^R\d+$/
+.claude/tools/lib/preflight-rules.mjs:132: // directory, so its parent must exist (or itself, with a trailing slash).
+.claude/tools/lib/rule-scope.mjs:2: // scope comes from its parent's split: proposal": the covers of the proposal
+.claude/tools/lib/rules-pane.mjs:5: // finding names its rule with `rule: R<n>` or `rule: none` (/\brule:\s*(R\d+|none)\b/), the form
+.claude/tools/lib/rules-pane.mjs:41: const RULE_TAG = /\brule:\s*(R\d+|none)\b/
+.claude/tools/lib/rules-pane.mjs:42: const TRAILING_TAG = /\s*—\s*rule:\s*(?:R\d+|none)\b\s*$/
+.claude/tools/lib/spec-rules.mjs:60: else if (live) rule.problems.push({ line, message: `R${rule.n}: Says must be a quoted sentence: "<sentence>"` })
+.claude/tools/lib/spec-rules.mjs:66: if (live) rule.problems.push({ line, message: `R${rule.n}: ${kind} clause must end with its source in parentheses` })
+.claude/tools/lib/spec-rules.mjs:73: rule.problems.push({ line, message: `R${rule.n}: ${kind} clause source ${bad.map((s) => `"${s}"`).join(', ')} is not §<n>, owner <YYYY-MM-DD> or study: <name>` })
+.claude/tools/lib/spec-rules.mjs:230: id.push({ rule: 'rule-id', message: `ids must run R1..R${max} without gaps; missing ${missing.join(', ')} (rules are retired, never deleted)` })
+.claude/tools/lib/split-rules.mjs:23: // → [{ id, parent }] for '## N.' and '### N.M' headings outside fences.
+.claude/tools/lib/split-rules.mjs:29: out.push({ id: top[1], parent: null })
+.claude/tools/lib/split-rules.mjs:33: if (sub) out.push({ id: sub[1] + '.' + sub[2], parent: sub[1] })
+.claude/tools/lib/split-rules.mjs:197: for (const s of sections) if (s.parent !== null) subsOf.set(s.parent, [...(subsOf.get(s.parent) ?? []), s.id])
+.claude/tools/lib/split-rules.mjs:198: const leaves = sections.filter((s) => s.parent !== null || !subsOf.has(s.id)).map((s) => s.id)
+.claude/tools/lib/step-quality.mjs:7: const REPORT_LOST = /^(?:T\d+|plan rev \d+|branch(?: fix wave \d+)?) report lost\b/
+.claude/tools/lib/unit-changed.mjs:11: // first-parent range; a step in flight reads main..<head>; anything else is null (not recorded).
+.claude/tools/lib/unit-changed.mjs:94: // The merge-range guard: the newest commit must be the item's commit and a two-parent merge.
+.claude/tools/lib/unit-pane.mjs:5: //   rung (null when unknown) and counts, live, notRecorded and lowest null. A parent rolls up its
+.claude/tools/lib/unit-pane.mjs:8: //   and a criterion's children are steps (STEP_RUNGS). For a parent, rungs is the children's ladder,
+.claude/tools/lib/unit-pane.mjs:10: //   parent's own rung, and counts, live and notRecorded are rollUp's. A proposed part gives
+.claude/tools/lib/unit-pane.mjs:78: function parent(rungs, rung, children) {
+.claude/tools/lib/unit-pane.mjs:102: return parent(steps ? STEP_RUNGS : TASK_RUNGS, rung, kids)
+.claude/tools/lib/unit-pane.mjs:104: if (kind === 'idea' || kind === 'criterion') return parent(STEP_RUNGS, rung, kids)
+.claude/tools/lib/unit-pane.mjs:386: // { id, kind, key, alias, title, why, root, itemPath, ledgerDir, summary (summaryOf's input),
+.claude/tools/lib/unit-pane.mjs:398: //   why line and, for a part alias, "also <partId>".
+.claude/tools/lib/unit-pane.mjs:569: if (typeof r.alias === 'string' && r.alias !== '') lines.push(lineOf('also ' + r.alias))
+.claude/tools/lib/unit-record.mjs:367: const names = new RegExp(`\\b(?:Task ${n}|T${n})\\b`)
+.claude/tools/lib/view-schema.mjs:89: for (const end of ['child', 'parent']) {
+.claude/tools/lib/view-schema.mjs:121: for (const end of ['child', 'parent']) {
+.claude/tools/lib/view-tree.mjs:3: // child steps under their parent step (not repeated at the criterion level),
+.claude/tools/lib/view-tree.mjs:10: // and `aliases`, each part skipped because its `becomes` names an existing item
+.claude/tools/lib/view-tree.mjs:36: if (e.child === taskKind) taskParent = e.parent
+.claude/tools/lib/view-tree.mjs:37: else if (e.parent === rootKind) parentField.set(e.child, e.field)
+.claude/tools/lib/view-tree.mjs:40: const nest = new Map() // child item kind → { parent: item kind, field } (step under step)
+.claude/tools/lib/view-tree.mjs:46: const parentType = sourceType(e.parent)
+.claude/tools/lib/view-tree.mjs:47: if (childType === 'items' && parentType === 'items' && e.parent !== rootKind) {
+.claude/tools/lib/view-tree.mjs:48: nest.set(e.child, { parent: e.parent, field: e.field })
+.claude/tools/lib/view-tree.mjs:50: ;[partKind, partParent, partField] = [e.child, e.parent, e.field]
+.claude/tools/lib/view-tree.mjs:55: if (partKind && e.parent === partKind && sourceType(e.child) === 'split-parts') outlineKind = e.child
+.claude/tools/lib/view-tree.mjs:64: if (sourceType(e.child) === 'spec-rules' && sourceType(e.parent) === 'items') [rulesKind, rulesParent] = [e.child, e.parent]
+.claude/tools/lib/view-tree.mjs:67: if (rulesKind && e.parent === rulesKind && sourceType(e.child) === 'spec-rules') groupKind = e.child
+.claude/tools/lib/view-tree.mjs:70: if (groupKind && e.parent === groupKind && sourceType(e.child) === 'spec-rules') ruleKind = e.child
+.claude/tools/lib/view-tree.mjs:76: // The ids round the parent cycle through id ([id, …, id]), or null when the
+.claude/tools/lib/view-tree.mjs:77: // walk from id's parent along the parent field never returns to id.
+.claude/tools/lib/view-tree.mjs:90: function partNodes({ schema, shape, stepId, root, proposal, firstFile, nodes, aliases }) {
+.claude/tools/lib/view-tree.mjs:95: const id = `${stepId}/P${n}`
+.claude/tools/lib/view-tree.mjs:97: aliases.set(id, becomes.id)
+.claude/tools/lib/view-tree.mjs:103: const text = dependsOn.length > 0 ? `after ${dependsOn.map((d) => `P${d}`).join(', ')}` : 'no dependencies'
+.claude/tools/lib/view-tree.mjs:145: const id = `${stepId}/T${n}`
+.claude/tools/lib/view-tree.mjs:166: // → { roots: Node[], nodes: Map<id, Info>, keys: Map<id, string>, aliases: Map<partId, itemId> }
+.claude/tools/lib/view-tree.mjs:221: // Child steps: nested under their parent, not placed under criteria.
+.claude/tools/lib/view-tree.mjs:224: const nested = new Map() // parent id → child nodes
+.claude/tools/lib/view-tree.mjs:225: const nestedUnder = new Map() // child node → the parent id it is nested under
+.claude/tools/lib/view-tree.mjs:232: if (!target || target.kind !== rule.parent) {
+.claude/tools/lib/view-tree.mjs:233: p.node.badges.push({ type: 'error', text: `unknown parent ${pid}` })
+.claude/tools/lib/view-tree.mjs:238: p.node.badges.push({ type: 'error', text: `parent cycle: ${cycle.join(' → ')}` })
+.claude/tools/lib/view-tree.mjs:258: // through the parent it is actually nested under.
+.claude/tools/lib/view-tree.mjs:260: placed.map((p) => ({ id: p.node.id, order: p.order, parent: nestedUnder.get(p.node) ?? null })),
+.claude/tools/lib/view-tree.mjs:270: const aliases = new Map()
+.claude/tools/lib/view-tree.mjs:284: node.children.push(...partNodes({ schema, shape, stepId: node.id, root, proposal, firstFile, nodes, aliases }))
+.claude/tools/lib/view-tree.mjs:320: return { roots, nodes, keys, aliases }
+.claude/tools/run-marker.mjs:14: // from: the main checkout is the parent of `git rev-parse --git-common-dir`.
+.claude/tools/tests/backlog-cli-order.test.mjs:28: item(root, 'S21', step('S21', 2, 'planned', 'parent: S20\n'))
+.claude/tools/tests/backlog-cli-order.test.mjs:29: item(root, 'S22', step('S22', 2, 'planned', 'parent: S20\n'))
+.claude/tools/tests/backlog-cli-order.test.mjs:50: item(root, 'S21', step('S21', 1, 'planned', 'parent: S20\n'))
+.claude/tools/tests/backlog-cli-order.test.mjs:51: item(root, 'S22', step('S22', 2, 'planned', 'parent: S20\n'))
+.claude/tools/tests/backlog-cli.test.mjs:82: test('--check reports closed-not-on-main for a commit that is not an ancestor of main', () => {
+.claude/tools/tests/backlog-order.test.mjs:7: { id: 'A', order: 75, parent: null },
+.claude/tools/tests/backlog-order.test.mjs:8: { id: 'B', order: 3, parent: 'A' },
+.claude/tools/tests/backlog-order.test.mjs:9: { id: 'C', order: 1, parent: 'B' },
+.claude/tools/tests/backlog-order.test.mjs:10: { id: 'D', order: 95, parent: null },
+.claude/tools/tests/backlog-order.test.mjs:26: assert.deepEqual(orderChains([{ id: 'A', order: undefined, parent: null }]).get('A').chain, [Infinity])
+.claude/tools/tests/backlog-order.test.mjs:29: test('loops, self-parent, unknown parent', () => {
+.claude/tools/tests/backlog-order.test.mjs:31: { id: 'A', order: 1, parent: 'B' },
+.claude/tools/tests/backlog-order.test.mjs:32: { id: 'B', order: 2, parent: 'A' },
+.claude/tools/tests/backlog-order.test.mjs:33: { id: 'S', order: 3, parent: 'S' },
+.claude/tools/tests/backlog-order.test.mjs:34: { id: 'U', order: 4, parent: 'zz' },
+.claude/tools/tests/backlog-order.test.mjs:43: const it = (id, kind, order, parent, errors = []) => ({ meta: { id, kind, order, parent }, errors })
+.claude/tools/tests/backlog-order.test.mjs:59: { id: 'b', order: 1, parent: null },
+.claude/tools/tests/backlog-order.test.mjs:60: { id: 'a', order: 1, parent: null },
+.claude/tools/tests/backlog-order.test.mjs:65: const oi = (id, kind, order, parent, errors = []) => ({ meta: { id, kind, order, parent }, errors })
+.claude/tools/tests/backlog-order.test.mjs:125: const kids = Array.from({ length: 11 }, (_, i) => oi(`S${21 + i}`, 'step', i + 1, 'S20'))
+.claude/tools/tests/backlog-render-history.test.mjs:7: const err = (i) => ({ id: `S${i}`, rule: 'missing-path', message: `m${i}` })
+.claude/tools/tests/backlog-render-order.test.mjs:23: item({ id: 'S21', order: 1, parent: 'S20' }),
+.claude/tools/tests/backlog-render-order.test.mjs:24: item({ id: 'S22', order: 2, parent: 'S20' }),
+.claude/tools/tests/backlog-render-order.test.mjs:27: test('children numbered by position sort under their parent, not at the top', () => {
+.claude/tools/tests/backlog-render-order.test.mjs:31: test('a child inherits its parent place: 75.1 sorts before 90', () => {
+.claude/tools/tests/backlog-render-order.test.mjs:35: item({ id: 'S40', order: 1, parent: 'S9' }),
+.claude/tools/tests/backlog-render-order.test.mjs:36: item({ id: 'S41', order: 2, parent: 'S9' }),
+.claude/tools/tests/backlog-render-order.test.mjs:41: test('the digest picks current and next by the key, skipping a busy parent', () => {
+.claude/tools/tests/backlog-render-order.test.mjs:50: item({ id: 'S30', order: 10, parent: 'S20' }),
+.claude/tools/tests/backlog-render-order.test.mjs:51: item({ id: 'S31', order: 2, parent: 'S20' }),
+.claude/tools/tests/backlog-render-split.test.mjs:18: item({ id: 'S19', order: 76, status: 'in-progress', parent: 'S9' }),
+.claude/tools/tests/backlog-render-split.test.mjs:19: item({ id: 'S20', order: 77, status: 'planned', parent: 'S9' }),
+.claude/tools/tests/backlog-render-split.test.mjs:28: item({ id: 'S19', order: 76, status: 'closed', commit: 'abc1234', parent: 'S9' }),
+.claude/tools/tests/backlog-render-split.test.mjs:29: item({ id: 'S20', order: 77, status: 'closed', commit: 'def5678', parent: 'S9' }),
+.claude/tools/tests/backlog-render-warnings.test.mjs:13: const err = (i) => ({ id: `S${i}`, rule: 'missing-path', message: `m${i}` })
+.claude/tools/tests/backlog-render.test.mjs:45: const findings = Array.from({ length: 12 }, (_, i) => ({ id: `S${i}`, rule: 'missing-path', message: `m${i}` }))
+.claude/tools/tests/backlog-rules-lanes.test.mjs:25: const child = (id, order, extra = {}) => item({ id, parent: 'U', status: 'in-progress', order, ...extra })
+.claude/tools/tests/backlog-rules-lanes.test.mjs:56: child('C1', 1, { parent: 'U1', parallel: PARALLEL }),
+.claude/tools/tests/backlog-rules-lanes.test.mjs:57: child('C2', 2, { parent: 'U2', parallel: PARALLEL }),
+.claude/tools/tests/backlog-rules-split.test.mjs:21: item({ id: 'S19', order: 76, status: 'in-progress', parent: 'S9' }),
+.claude/tools/tests/backlog-rules-split.test.mjs:22: item({ id: 'S20', order: 77, status: 'planned', parent: 'S9' }),
+.claude/tools/tests/backlog-rules-split.test.mjs:43: test('a parent that is not an item is bad-parent', () => {
+.claude/tools/tests/backlog-rules-split.test.mjs:44: const f = checkItems([item({ id: 'S20', parent: 'S99' })], facts())
+.claude/tools/tests/backlog-rules-split.test.mjs:45: assert.deepEqual(rules(f), ['bad-parent'])
+.claude/tools/tests/backlog-rules-split.test.mjs:49: test('a parent that is a criterion is bad-parent', () => {
+.claude/tools/tests/backlog-rules-split.test.mjs:50: const f = checkItems([item({ id: 'K1', kind: 'criterion', status: 'open' }), item({ id: 'S20', parent: 'K1' })], facts())
+.claude/tools/tests/backlog-rules-split.test.mjs:51: assert.deepEqual(rules(f), ['bad-parent'])
+.claude/tools/tests/backlog-rules-split.test.mjs:55: test('a criterion that names a parent is bad-parent', () => {
+.claude/tools/tests/backlog-rules-split.test.mjs:56: const f = checkItems([item({ id: 'S9' }), item({ id: 'K1', kind: 'criterion', status: 'open', parent: 'S9' })], facts())
+.claude/tools/tests/backlog-rules-split.test.mjs:57: assert.deepEqual(rules(f), ['bad-parent'])
+.claude/tools/tests/backlog-rules-split.test.mjs:61: test('two steps naming each other as parent are each a parent-cycle', () => {
+.claude/tools/tests/backlog-rules-split.test.mjs:62: const f = checkItems([item({ id: 'S20', parent: 'S21' }), item({ id: 'S21', parent: 'S20' })], facts())
+.claude/tools/tests/backlog-rules-split.test.mjs:63: const cycles = f.filter((x) => x.rule === 'parent-cycle')
+.claude/tools/tests/backlog-rules-split.test.mjs:64: assert.equal(rules(f).filter((r) => r === 'parent-cycle').length, 2)
+.claude/tools/tests/backlog-rules-split.test.mjs:69: test('a self-parent is a parent-cycle', () => {
+.claude/tools/tests/backlog-rules-split.test.mjs:70: const f = checkItems([item({ id: 'S20', parent: 'S20' })], facts())
+.claude/tools/tests/backlog-rules-split.test.mjs:71: const cycles = f.filter((x) => x.rule === 'parent-cycle')
+.claude/tools/tests/backlog-rules-split.test.mjs:80: item({ id: 'S19', status: 'built', parent: 'S9' }),
+.claude/tools/tests/backlog-rules-split.test.mjs:94: item({ id: 'S19', status: 'closed', commit: 'abc1234', parent: 'S9' }),
+.claude/tools/tests/backlog-rules-split.test.mjs:95: item({ id: 'S20', status: 'closed', commit: 'def5678', parent: 'S9' }),
+.claude/tools/tests/backlog-rules-split.test.mjs:106: item({ id: 'S19', status: 'closed', commit: 'def5678', parent: 'S9' }),
+.claude/tools/tests/backlog-rules-split.test.mjs:107: item({ id: 'S20', status: 'closed', commit: '0123abc', parent: 'S9' }),
+.claude/tools/tests/backlog-rules-split.test.mjs:120: item({ id: 'S19', status: 'closed', commit: 'def5678', parent: 'S9' }),
+.claude/tools/tests/backlog-rules-split.test.mjs:121: item({ id: 'S20', status: 'closed', commit: '0123abc', parent: 'S9' }),
+.claude/tools/tests/backlog-view-split.test.mjs:124: put(root, '.claude/backlog/items/S19.md', item('S19', 'step', 'planned', 76, 'parent: S9\ntests: [K4]\n'))
+.claude/tools/tests/backlog-view-split.test.mjs:193: [p2.id, p2.kind, p2.title, p2.file, p2.unit.alias],
+.claude/tools/tests/backlog-view-static-page.test.mjs:107: // S44 Task 7 (S20-D7): a back control and a path breadcrumb (S47 walk: no visited list), with browser back through the URL hash.
+.claude/tools/tests/backlog-view-static-page.test.mjs:247: test('a top-level node is the whole path; a deeper node lists every ancestor', () => {
+.claude/tools/tests/backlog-view-unit.test.mjs:118: test('server: unit pane in /api/node, the alias on its item, --pane, no writes', async (t) => {
+.claude/tools/tests/backlog-view-unit.test.mjs:137: assert.equal(s7.unit.alias, 'S9/P1')
+.claude/tools/tests/backlog-view-unit.test.mjs:155: await t.test('a part alias id answers with its step pane under the requested id', async () => {
+.claude/tools/tests/backlog-view-unit.test.mjs:159: [p1.id, p1.kind, p1.title, p1.file, p1.unit.key, p1.unit.alias],
+.claude/tools/tests/backlog-view-unit.test.mjs:190: const alias = spawnSync(process.execPath, [SERVER, '--root', repo, '--pane', 'S9/P1'], { encoding: 'utf8' })
+.claude/tools/tests/backlog-view-unit.test.mjs:191: assert.equal(alias.status, 0, alias.stderr)
+.claude/tools/tests/backlog-view-unit.test.mjs:192: assert.equal(alias.stdout, r.stdout)
+.claude/tools/tests/backlog-view-unit.test.mjs:205: test('--pane golden: S7, S7/T1 and the alias S9/P1 print exactly as before', () => {
+.claude/tools/tests/backlog-write-cli.test.mjs:54: put(root, itemPath('C1'), step('C1', 1, 'closed', `parent: U\ncommit: ${sha}\n`))
+.claude/tools/tests/backlog-write-cli.test.mjs:55: put(root, itemPath('C2'), step('C2', 2, 'planned', 'parent: U\n'))
+.claude/tools/tests/backlog-write-cli.test.mjs:138: assert.equal(read(root, itemPath('C2')), step('C2', 2, 'closed', `parent: U\ncommit: ${sha}\n`, `- 2026-11-27 — merged to main as ${sha.slice(0, 7)} (no push); status closed\n`))
+.claude/tools/tests/backlog-write-step.test.mjs:94: put(root, itemPath('C1'), step('C1', 1, 'closed', `parent: U1\ncommit: ${sha}\n`, '- 2026-11-01 — merged\n'))
+.claude/tools/tests/backlog-write-step.test.mjs:95: put(root, itemPath('C2'), step('C2', 2, 'planned', 'parent: U1\n'))
+.claude/tools/tests/backlog-write.test.mjs:118: test('closeTree closes the child, then the parent, then the grandparent, and leaves an open sibling\'s parent open', () => {
+.claude/tools/tests/backlog-write.test.mjs:121: [file('P'), step('P', 1, 'in-progress', { extra: 'parent: G\n' })],
+.claude/tools/tests/backlog-write.test.mjs:122: [file('C1'), step('C1', 1, 'closed', { extra: 'parent: P\ncommit: abcdef1\n' })],
+.claude/tools/tests/backlog-write.test.mjs:123: [file('C2'), step('C2', 2, 'planned', { extra: 'parent: P\n' })],
+.claude/tools/tests/backlog-write.test.mjs:125: [file('Q1'), step('Q1', 1, 'planned', { extra: 'parent: Q\n' })],
+.claude/tools/tests/backlog-write.test.mjs:126: [file('Q2'), step('Q2', 2, 'planned', { extra: 'parent: Q\n' })],
+.claude/tools/tests/backlog-write.test.mjs:131: assert.equal(out.get(file('C2')), step('C2', 2, 'closed', { extra: `parent: P\ncommit: ${SHA}\n`, evidence: '- 2026-11-27 — merged to main as 0123456 (no push); status closed\n' }))
+.claude/tools/tests/backlog-write.test.mjs:132: assert.equal(out.get(file('P')), step('P', 1, 'closed', { extra: `parent: G\ncommit: ${SHA}\n`, evidence: '- 2026-11-27 — closed with its last child; children C1, C2\n' }))
+.claude/tools/tests/backlog-write.test.mjs:141: assert.equal(texts.get(file('C2')), step('C2', 2, 'planned', { extra: 'parent: P\n' }), 'the input map is not changed')
+.claude/tools/tests/context-pack-cli.test.mjs:47: test('an item without parent: gives exit 1 and one line', () => {
+.claude/tools/tests/context-pack-cli.test.mjs:50: assert.equal(r.out, 'context-pack: none: S90 has no parent')
+.claude/tools/tests/context-pack-cli.test.mjs:53: test('a parent without split: gives exit 1', () => {
+.claude/tools/tests/context-pack-cli.test.mjs:94: test('siblings are closed items with the same parent, in order:, and a missing ledger reads not recorded', () => {
+.claude/tools/tests/context-pack-cli.test.mjs:98: ['---', 'id: S96', 'title: "Zeroth child"', 'kind: step', 'status: closed', 'parent: S90', 'order: 0', 'plan: docs/plans/2026-11-20-zeroth.md', '---', ''].join('\n'),
+.claude/tools/tests/context-pack-cli.test.mjs:100: writeFileSync(join(root, '.claude/backlog/items/S95-other.md'), ['---', 'id: S95', 'title: "Other parent"', 'kind: step', 'status: closed', 'parent: S80', 'order: 1', '---', ''].join('\n'))
+.claude/tools/tests/context-pack.test.mjs:94: const parentText = item('S90', ['- 2026-11-25 — owner — parent decision one', '- 2026-11-25 — owner — parent decision two'])
+.claude/tools/tests/context-pack.test.mjs:148: assert.deepEqual(decisionsOf(parentText), ['- 2026-11-25 — owner — parent decision one', '- 2026-11-25 — owner — parent decision two'])
+.claude/tools/tests/context-pack.test.mjs:166: assert.ok(l.indexOf('- 2026-11-25 — owner — parent decision two') > d90)
+.claude/tools/tests/deferred-backfill.test.mjs:227: assert.deepEqual(got.placed, [3, 4, 5].map((line) => ({ id: `S1-D${line}`, ledger: ledgerPath('2026-01-01-one'), line })))
+.claude/tools/tests/deferred-rules.test.mjs:121: const leavers = (statuses) => statuses.map((status, i) => ({ id: `S${30 + i}`, status }))
+.claude/tools/tests/fixtures/context-pack/.claude/backlog/items/S97-open-child.md:6: parent: S90
+.claude/tools/tests/fixtures/context-pack/.claude/backlog/items/S98-first-child.md:6: parent: S90
+.claude/tools/tests/fixtures/context-pack/.claude/backlog/items/S99-second-child.md:6: parent: S90
+.claude/tools/tests/fixtures/ledgers/old-split-during-planning.md:43: Task 1: complete (commits 8ba330a..fab1b14, review clean; 3 minors deferred: cycle members counted as umbrellas in two-in-progress and the digest — only while parent-cycle already fails; untested chain-into-cycle and umbrella-commit with a child lacking commit)
+.claude/tools/tests/fixtures/ledgers/old-split-during-planning.md:51: Task 9: complete (commits cd4b3e7..fa6dc5a, review clean; 5 minors deferred: section 7 close-out commit does not name the parent file; duplicate child orders allowed; revisions always to a fresh planner (ruled at plan time); one long line; closing note omits umbrella-commit)
+.claude/tools/tests/fixtures/ledgers/old-split-during-planning.md:52: Branch review: approved (branch-review.md), no critical/important. Fix wave 1 (fa6dc5a..9b03090): section 7 names the parent file and closes ancestors; dropped parts' outlines struck — scoped review clean (1 minor: one long line).
+.claude/tools/tests/fixtures/unit/real/s27-task-1-review.md:60: - Important 2 (header blind spots): fixed. The header now names xargs, sudo, doas, make or script files, parallel, watchexec, command cd, command pushd, the quoted substitution, variable indirection, aliases, env -C, text piped into a shell, and the splitter's own blind spots. Probed: `xargs cargo t` and `command cd /w/run && cargo t` give allow as documented. — check: hard
+.claude/tools/tests/plan-deferred.test.mjs:45: n: Number(id.split('-D')[1]),
+.claude/tools/tests/split-rules.test.mjs:152: assert.equal(s.filter((x) => x.parent === null).length, 14)
+.claude/tools/tests/split-rules.test.mjs:153: assert.equal(s.filter((x) => x.parent !== null).length, 8)
+.claude/tools/tests/split-rules.test.mjs:154: assert.deepEqual(s.find((x) => x.id === '3.1'), { id: '3.1', parent: '3' })
+.claude/tools/tests/split-rules.test.mjs:155: assert.deepEqual(s[0], { id: '1', parent: null })
+.claude/tools/tests/step-close-measures-text.test.mjs:51: for (const t of ['parent: S34', 'Change under test: <what>', 'Change under test: none', '## Scope']) assert.ok(p.includes(t), t);
+.claude/tools/tests/step-lanes-text.test.mjs:347: test("section 1 item 2 keeps the second-lane sentence outside the ancestors parenthesis", () => {
+.claude/tools/tests/step-lanes-text.test.mjs:348: const a = item2.indexOf("(the item's ancestors")
+.claude/tools/tests/step-lanes-text.test.mjs:349: assert.ok(a >= 0, 'the ancestors parenthesis')
+.claude/tools/tests/step-read-ahead-text.test.mjs:169: assert.match(fill(d[1]), /^- 2026-11-25 — ruling — T\d+ amended after T\d+'s summary; why: .+; cost if wrong: .+$/)
+.claude/tools/tests/unit-changed.test.mjs:85: test('mergeChecked: a two-parent newest commit is kept', () => {
+.claude/tools/tests/unit-changed.test.mjs:89: test('mergeChecked: a one-parent newest commit gives null', () => {
+.claude/tools/tests/unit-pane-rows.test.mjs:33: id: 'S27/T1', kind: 'task', key: null, alias: null, title: 'Cargo gate', why: 'the gate.', root: 'main',
+.claude/tools/tests/unit-pane-rows.test.mjs:50: id: 'S27', kind: 'step', key: '74.7', alias: 'S20/P7', title: 'Settings and hooks', why: 'Enforce the gate.', root: 'main',
+.claude/tools/tests/unit-pane-rows.test.mjs:70: id: 'S19', kind: 'step', key: '74.2', alias: null, title: 'Batching', why: null, root: 'main', ledgerDir: LEDGER,
+.claude/tools/tests/validate-plan-rules.test.mjs:142: put(root, '.claude/backlog/items/P1-parent.md', item('P1', 'in-progress', withSplit ? ['split: docs/split.md', 'spec: docs/spec.md'] : ['spec: docs/spec.md']))
+.claude/tools/tests/validate-plan-rules.test.mjs:143: put(root, '.claude/backlog/items/C1-child.md', item('C1', 'planned', ['parent: P1', 'spec: docs/spec.md']))
+.claude/tools/tests/validate-plan-rules.test.mjs:228: test("a child whose parent has no split: is asked about every rule, with the scope note", () => {
+.claude/tools/tests/validate-plan-rules.test.mjs:232: assert.deepEqual(lines.map((l) => /^- ✗ trace-untraced — (R\d+) /.exec(l)?.[1]), ['R1', 'R2'], r.out)
+.claude/tools/tests/view-schema-rules.test.mjs:37: { child: 'step', parent: 'criterion', field: 'tests' },
+.claude/tools/tests/view-schema-rules.test.mjs:38: { child: 'task', parent: 'step', field: 'plan' },
+.claude/tools/tests/view-schema-rules.test.mjs:39: { child: 'step', parent: 'step', field: 'parent' },
+.claude/tools/tests/view-schema-rules.test.mjs:40: { child: 'part', parent: 'step', field: 'split' },
+.claude/tools/tests/view-schema-rules.test.mjs:41: { child: 'outline', parent: 'part', field: 'outline' },
+.claude/tools/tests/view-schema-rules.test.mjs:44: { child: 'rules', parent: 'step', field: 'spec' },
+.claude/tools/tests/view-schema-rules.test.mjs:45: { child: 'rule-group', parent: 'rules', field: 'group' },
+.claude/tools/tests/view-schema-rules.test.mjs:46: { child: 'rule', parent: 'rule-group', field: 'rule' },
+.claude/tools/tests/view-schema-rules.test.mjs:70: s.rules.edges[1].parent = 'nope'
+.claude/tools/tests/view-schema-rules.test.mjs:71: one(checkSchema(s), 'rules.edges[1].parent')
+.claude/tools/tests/view-schema-split.test.mjs:22: { child: 'step', parent: 'step', field: 'parent' },
+.claude/tools/tests/view-schema-split.test.mjs:23: { child: 'part', parent: 'step', field: 'split' },
+.claude/tools/tests/view-schema-split.test.mjs:24: { child: 'outline', parent: 'part', field: 'outline' },
+.claude/tools/tests/view-schema-split.test.mjs:46: assert.deepEqual(s.edges[0], { child: 'step', parent: 'criterion', field: 'tests' })
+.claude/tools/tests/view-schema.test.mjs:68: hasMessage(mutated((s) => { s.edges[0].parent = 'epic' }), 'edges[0].parent')
+.claude/tools/tests/view-tree-order.test.mjs:39: test('children with orders 2 and 1 under one parent appear 1, 2', () => {
+.claude/tools/tests/view-tree-order.test.mjs:43: step('S21', 2, 'planned', null, 'parent: S20\n'),
+.claude/tools/tests/view-tree-order.test.mjs:44: step('S22', 1, 'planned', null, 'parent: S20\n'),
+.claude/tools/tests/view-tree-order.test.mjs:53: step('S21', 10, 'planned', null, 'parent: S20\n'),
+.claude/tools/tests/view-tree-order.test.mjs:54: step('S22', 2, 'planned', null, 'parent: S20\n'),
+.claude/tools/tests/view-tree-order.test.mjs:59: test('a child whose parent is unknown sorts by its own order among the unlinked', () => {
+.claude/tools/tests/view-tree-order.test.mjs:63: step('S30', 3, 'planned', null, 'parent: S99\n'),
+.claude/tools/tests/view-tree-rules.test.mjs:54: step('S3', 3, 'parent: S2\nspec: docs/spec.md\n'),
+.claude/tools/tests/view-tree-rules.test.mjs:90: test('a child scoped by Covers: S3/rules holds only group 2.1, under the parent step', () => {
+.claude/tools/tests/view-tree-rules.test.mjs:126: assert.deepEqual(other.aliases, base.aliases)
+.claude/tools/tests/view-tree-rules.test.mjs:130: assert.deepEqual(withRules.aliases, base.aliases)
+.claude/tools/tests/view-tree-rules.test.mjs:141: assert.deepEqual(given.aliases, base.aliases)
+.claude/tools/tests/view-tree-rules.test.mjs:167: put('S3.md', text({ id: 'S3', kind: 'step', status: 'in-progress', order: 3, extra: 'parent: S2\nspec: docs/spec.md\n' }))
+.claude/tools/tests/view-tree-split.test.mjs:60: test('child steps nest under their parent step, not under the criterion or the unlinked group', () => {
+.claude/tools/tests/view-tree-split.test.mjs:64: step('S19', 76, 'planned', ['K4'], 'parent: S9\n'),
+.claude/tools/tests/view-tree-split.test.mjs:65: step('S20', 77, 'planned', null, 'parent: S9\n'),
+.claude/tools/tests/view-tree-split.test.mjs:74: test('a parent under two criteria shows its children in both places', () => {
+.claude/tools/tests/view-tree-split.test.mjs:79: step('S19', 19, 'planned', null, 'parent: S9\n'),
+.claude/tools/tests/view-tree-split.test.mjs:87: test('a parent with a plan lists its task nodes first, then its child steps', () => {
+.claude/tools/tests/view-tree-split.test.mjs:89: [crit('K1', 100), step('S9', 9, 'in-progress', ['K1']), step('S19', 19, 'planned', null, 'parent: S9\n')],
+.claude/tools/tests/view-tree-split.test.mjs:95: test('an unknown parent or a parent that is not a step is placed as today with an error badge', () => {
+.claude/tools/tests/view-tree-split.test.mjs:98: step('S21', 21, 'planned', ['K1'], 'parent: S99\n'),
+.claude/tools/tests/view-tree-split.test.mjs:99: step('S22', 22, 'planned', null, 'parent: S99\n'),
+.claude/tools/tests/view-tree-split.test.mjs:100: step('S23', 23, 'planned', ['K1'], 'parent: K1\n'),
+.claude/tools/tests/view-tree-split.test.mjs:104: assert.deepEqual(find(roots, 'S21').badges, [{ type: 'error', text: 'unknown parent S99' }])
+.claude/tools/tests/view-tree-split.test.mjs:105: assert.deepEqual(find(roots, 'S22').badges, [{ type: 'error', text: 'unknown parent S99' }])
+.claude/tools/tests/view-tree-split.test.mjs:106: assert.deepEqual(find(roots, 'S23').badges, [{ type: 'error', text: 'unknown parent K1' }])
+.claude/tools/tests/view-tree-split.test.mjs:109: test('a self-parent and a two-step cycle are placed as today with a parent cycle badge', () => {
+.claude/tools/tests/view-tree-split.test.mjs:112: step('S20', 20, 'planned', ['K1'], 'parent: S21\n'),
+.claude/tools/tests/view-tree-split.test.mjs:113: step('S21', 21, 'planned', null, 'parent: S20\n'),
+.claude/tools/tests/view-tree-split.test.mjs:114: step('S22', 22, 'planned', ['K1'], 'parent: S22\n'),
+.claude/tools/tests/view-tree-split.test.mjs:119: assert.deepEqual(find(roots, 'S20').badges, [{ type: 'error', text: 'parent cycle: S20 → S21 → S20' }])
+.claude/tools/tests/view-tree-split.test.mjs:120: assert.deepEqual(find(roots, 'S21').badges, [{ type: 'error', text: 'parent cycle: S21 → S20 → S21' }])
+.claude/tools/tests/view-tree-split.test.mjs:121: assert.deepEqual(find(roots, 'S22').badges, [{ type: 'error', text: 'parent cycle: S22 → S22' }])
+.claude/tools/tests/view-tree-split.test.mjs:133: step('S19', 19, 'planned', null, 'parent: S9\n'),
+.claude/tools/tests/view-tree-split.test.mjs:218: put('S2.md', text({ id: 'S2', kind: 'step', status: 'closed', order: 2, extra: 'parent: S1\ntests: [K1]\n' }))
+.claude/tools/tests/view-tree-split.test.mjs:219: put('S3.md', text({ id: 'S3', kind: 'step', status: 'in-progress', order: 3, extra: 'parent: S1\ntests: [K1]\n' }))
+.claude/tools/tests/view-tree-unit.test.mjs:37: step('S9', 1, 'planned', null, 'parent: S8\n'),
+.claude/tools/tests/view-tree-unit.test.mjs:43: test('a part that becomes an existing item is an alias of it; a proposed part is not', () => {
+.claude/tools/tests/view-tree-unit.test.mjs:44: const { aliases, nodes } = build(splitItems(), { proposals: proposals() })
+.claude/tools/tests/view-tree-unit.test.mjs:45: assert.ok(aliases instanceof Map)
+.claude/tools/tests/view-tree-unit.test.mjs:46: assert.equal(aliases.get('S8/P1'), 'S9')
+.claude/tools/tests/view-tree-unit.test.mjs:47: assert.equal(aliases.has('S8/P2'), false)
+.claude/tools/tests/view-tree-unit.test.mjs:52: test('order keys: a child is the parent order and its own joined by a dot; a top-level step its order; none gives ?', () => {
+.claude/tools/tests/view-tree-unit.test.mjs:62: test('without proposals the alias map is empty and roots and nodes are as before', () => {
+.claude/tools/tests/view-tree-unit.test.mjs:64: assert.equal(plain.aliases.size, 0)
+.claude/tools/tests/view-tree-unit.test.mjs:65: assert.deepEqual(Object.keys(plain).sort(), ['aliases', 'keys', 'nodes', 'roots'])
+.claude/tools/validate-plan.mjs:89: // child (parent:) is scoped to its part's sections through the parent's split:
+.claude/tools/validate-plan.mjs:105: if (found.meta.parent !== undefined && found.meta.parent !== null) {
+.claude/tools/validate-plan.mjs:106: const parent = items.find((it) => it.errors.length === 0 && it.meta.id === found.meta.parent)
+.claude/tools/validate-plan.mjs:107: const proposal = parent ? readRelative(root, parent.meta.split) : null
+.claude/skills/step/SKILL.md:65: is S9's first child (`parent: S9`, no sibling closed), add the same evidence line to
+.claude/skills/step/SKILL.md:119: root, so a child inherits its parent's place and 75.3 is above 90) is not
+.claude/skills/step/SKILL.md:120: `closed` and this item gives no `parallel:` reason (the item's ancestors,
+.claude/skills/step/SKILL.md:121: found by following `parent:`, do not count: they are the umbrellas it belongs
+.claude/skills/step/SKILL.md:140: `parent:` is this id), their status, and the next one to run, in order.
+.claude/skills/step/SKILL.md:155: child step (its item has `parent:`), also the parent's `split:` proposal path
+.claude/skills/step/SKILL.md:171: On exit 0, when the item has `parent:` and `parallel:` and a sibling lane is in flight
+.claude/skills/step/SKILL.md:212: a dotted id): `kind: step`, `status: planned`, `parent: <id>`, the parent's
+.claude/skills/step/SKILL.md:213: `spec` and `tests`, `order` the part's position among the parent's
+.claude/skills/step/SKILL.md:215: e.g. `75.1`; never the parent's order + n), an `## Evidence` line
+.claude/skills/step/SKILL.md:229: to the parent's `## Decisions` and set the parent `status: in-progress`;
+.claude/skills/step/SKILL.md:231: the new items, the proposal, the parent and `.claude/backlog.md`; write the
+.claude/skills/step/SKILL.md:232: parent's two edits as one `backlog-write` `batch` (`decision`, `item`), its
+.claude/skills/step/SKILL.md:235: the parent; remove the worktree if it is clean, as section 7 says.
+.claude/skills/step/SKILL.md:541: **Change under test.** A child step of S34 (`parent: S34`) changes one thing in
+.claude/skills/step/SKILL.md:668: `parent: <P>` and every other step whose `parent:` is `<P>` is already
+.claude/skills/step/SKILL.md:672: its parent, in the same commit). Walk up: if `<P>` has its own `parent:` and
+.claude/skills/step/SKILL.md:676: root>` (exit 0), and commit the item, every parent item file you closed
+.claude/skills/step/SKILL.md:683: `backlog-check` reports a parent left open after its last child closed
+.claude/skills/step/SKILL.md:684: (`umbrella-open`) and a parent closed while a child is open (`umbrella-closed-early`).
+.claude/skills/world-run/SKILL.md:69: section 4; the gate hook raises the owner's prompt. Never wrap, alias or rename
+.claude/skills/world-run/SKILL.md:86: it cannot be matched, the `lab` binary (not its cargo parent) with
