@@ -1,0 +1,17 @@
+step,task,task_kind,impl_model,review_model,fix_rounds,first_critical,first_important,brief_chars,plan_files,plan_files_claude,size_lines,attempts,faults
+S25,5,text,sonnet,sonnet,2,0,1,4716,2,2,28,3,input input -
+S32,1,tool,sonnet,sonnet,2,0,1,4971,3,3,815,3,input input -
+S32,3,tool,opus,opus,1,0,2,4959,4,3,209,2,unit -
+S32,7,tool,sonnet,sonnet,0,0,1,2665,3,3,324,1,-
+S27,1,tool,opus,opus,1,0,3,5902,3,3,441,2,unit -
+S31,1,view,opus,sonnet,3,0,2,6544,11,11,823,4,input - unit -
+S31,4,view,sonnet,opus,1,0,1,3266,2,2,397,2,unit -
+S31,7,view,sonnet,sonnet,2,0,2,5560,6,6,913,3,input input -
+S31,8,view,sonnet,opus,1,0,0,23937,3,3,77,2,- -
+S31,10,text,sonnet,sonnet,1,0,0,3115,4,0,214,2,input -
+S26,3,text,sonnet,sonnet,2,0,2,2131,2,2,189,4,input input - input
+S44,7,view,opus,opus,1,0,1,2108,3,3,292,2,unit -
+S44,8,text,opus,opus,1,0,4,3871,4,2,85,3,unit - -
+S46,1,text,sonnet,sonnet,1,0,3,2048,3,3,6,2,input -
+S46,4,text,opus,opus,1,0,2,3051,4,4,31,2,unit -
+S35,1,tool,sonnet,sonnet,1,0,0,3360,3,3,121,2,- unit

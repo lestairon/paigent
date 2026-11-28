@@ -1,0 +1,1570 @@
+{
+ "population": {
+  "tasks": 154,
+  "steps": 21,
+  "by_stratum": {
+   "baseline": 98,
+   "recent": 30,
+   "new": 26
+  },
+  "brief_present": 154,
+  "files_parsed": 154,
+  "brief_chars": {
+   "p10": 1935,
+   "med": 2886,
+   "p90": 5256,
+   "max": 23937,
+   "over_12k": 1
+  },
+  "plan_files": {
+   "1": 3,
+   "2": 57,
+   "3": 41,
+   "4": 32,
+   "5": 6,
+   "6+": 15
+  },
+  "plan_files_claude_ge3": 76,
+  "planned_kind": {
+   "tool": 43,
+   "view": 40,
+   "text": 61,
+   "none": 3,
+   "other": 7
+  },
+  "saboteur_tasks": 0,
+  "saboteur_in_text": 15,
+  "pairs": {
+   "sonnet/sonnet": 78,
+   "opus/opus": 65,
+   "opus/sonnet": 5,
+   "sonnet/opus": 5,
+   "sonnet/": 1
+  }
+ },
+ "rule": {
+  "agree": 106,
+  "n": 154,
+  "table": {
+   "rule sonnet -> used sonnet": 57,
+   "rule opus -> used opus": 49,
+   "rule opus -> used sonnet": 27,
+   "rule sonnet -> used opus": 21
+  }
+ },
+ "spawn_features_by_model": {
+  "sonnet": {
+   "n": 84,
+   "brief_med": 2664,
+   "files_med": 2,
+   "claude_files_med": 2,
+   "size_med_hindsight": 68
+  },
+  "opus": {
+   "n": 70,
+   "brief_med": 3608,
+   "files_med": 3,
+   "claude_files_med": 3,
+   "size_med_hindsight": 233
+  }
+ },
+ "q1": {
+  "sonnet": {
+   "tasks": 84,
+   "fix_any_raw": {
+    "k": 9,
+    "n": 84,
+    "pct": 10.7
+   },
+   "fix_own": {
+    "k": 7,
+    "n": 84,
+    "pct": 8.3
+   },
+   "fix_rounds_total": 13,
+   "first_review_imp_plus": {
+    "k": 7,
+    "n": 84,
+    "pct": 8.3
+   },
+   "branch_fix_touch": 7
+  },
+  "opus": {
+   "tasks": 70,
+   "fix_any_raw": {
+    "k": 6,
+    "n": 70,
+    "pct": 8.6
+   },
+   "fix_own": {
+    "k": 6,
+    "n": 70,
+    "pct": 8.6
+   },
+   "fix_rounds_total": 8,
+   "first_review_imp_plus": {
+    "k": 6,
+    "n": 70,
+    "pct": 8.6
+   },
+   "branch_fix_touch": 3
+  }
+ },
+ "q1_faults": {
+  "sonnet": {
+   "input": 6,
+   "unit": 1
+  },
+  "opus": {
+   "unit": 5,
+   "input": 1
+  }
+ },
+ "q1_within_step": {
+  "steps": [
+   {
+    "step": "S21",
+    "sonnet": 3,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 3,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 1864,
+    "opus_brief_med": 2244,
+    "sonnet_files_med": 2,
+    "opus_files_med": 4
+   },
+   {
+    "step": "S22",
+    "sonnet": 5,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 3,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 1817,
+    "opus_brief_med": 2541,
+    "sonnet_files_med": 2,
+    "opus_files_med": 3
+   },
+   {
+    "step": "S23",
+    "sonnet": 5,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 3,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 2877,
+    "opus_brief_med": 2174,
+    "sonnet_files_med": 3,
+    "opus_files_med": 4
+   },
+   {
+    "step": "S25",
+    "sonnet": 5,
+    "sonnet_fix": 1,
+    "sonnet_ci": 1,
+    "opus": 3,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 2664,
+    "opus_brief_med": 4143,
+    "sonnet_files_med": 2,
+    "opus_files_med": 4
+   },
+   {
+    "step": "S32",
+    "sonnet": 6,
+    "sonnet_fix": 1,
+    "sonnet_ci": 2,
+    "opus": 3,
+    "opus_fix": 1,
+    "opus_ci": 1,
+    "sonnet_brief_med": 2665,
+    "opus_brief_med": 4392,
+    "sonnet_files_med": 3,
+    "opus_files_med": 4
+   },
+   {
+    "step": "S27",
+    "sonnet": 4,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 4,
+    "opus_fix": 1,
+    "opus_ci": 1,
+    "sonnet_brief_med": 2731,
+    "opus_brief_med": 4019,
+    "sonnet_files_med": 4,
+    "opus_files_med": 3
+   },
+   {
+    "step": "S31",
+    "sonnet": 6,
+    "sonnet_fix": 3,
+    "sonnet_ci": 2,
+    "opus": 6,
+    "opus_fix": 1,
+    "opus_ci": 1,
+    "sonnet_brief_med": 3709,
+    "opus_brief_med": 3353,
+    "sonnet_files_med": 4,
+    "opus_files_med": 5
+   },
+   {
+    "step": "S28",
+    "sonnet": 2,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 6,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 2981,
+    "opus_brief_med": 3833,
+    "sonnet_files_med": 2,
+    "opus_files_med": 3
+   },
+   {
+    "step": "S29",
+    "sonnet": 2,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 7,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 2587,
+    "opus_brief_med": 3577,
+    "sonnet_files_med": 2,
+    "opus_files_med": 3
+   },
+   {
+    "step": "S30",
+    "sonnet": 4,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 4,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 2876,
+    "opus_brief_med": 2349,
+    "sonnet_files_med": 3,
+    "opus_files_med": 3
+   },
+   {
+    "step": "S26",
+    "sonnet": 3,
+    "sonnet_fix": 1,
+    "sonnet_ci": 1,
+    "opus": 3,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 2131,
+    "opus_brief_med": 5256,
+    "sonnet_files_med": 2,
+    "opus_files_med": 3
+   },
+   {
+    "step": "S43",
+    "sonnet": 4,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 2,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 2085,
+    "opus_brief_med": 3761,
+    "sonnet_files_med": 4,
+    "opus_files_med": 7
+   },
+   {
+    "step": "S44",
+    "sonnet": 4,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 6,
+    "opus_fix": 2,
+    "opus_ci": 2,
+    "sonnet_brief_med": 1981,
+    "opus_brief_med": 3578,
+    "sonnet_files_med": 4,
+    "opus_files_med": 3
+   },
+   {
+    "step": "S46",
+    "sonnet": 3,
+    "sonnet_fix": 1,
+    "sonnet_ci": 1,
+    "opus": 2,
+    "opus_fix": 1,
+    "opus_ci": 1,
+    "sonnet_brief_med": 2048,
+    "opus_brief_med": 3051,
+    "sonnet_files_med": 3,
+    "opus_files_med": 4
+   },
+   {
+    "step": "S35",
+    "sonnet": 5,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 3,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 2881,
+    "opus_brief_med": 4535,
+    "sonnet_files_med": 2,
+    "opus_files_med": 2
+   },
+   {
+    "step": "S48",
+    "sonnet": 4,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 2,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 3633,
+    "opus_brief_med": 3608,
+    "sonnet_files_med": 4,
+    "opus_files_med": 2
+   },
+   {
+    "step": "S49",
+    "sonnet": 3,
+    "sonnet_fix": 0,
+    "sonnet_ci": 0,
+    "opus": 6,
+    "opus_fix": 0,
+    "opus_ci": 0,
+    "sonnet_brief_med": 3727,
+    "opus_brief_med": 8026,
+    "sonnet_files_med": 8,
+    "opus_files_med": 3
+   }
+  ],
+  "totals": {
+   "sonnet": 68,
+   "sonnet_fix": 7,
+   "sonnet_ci": 7,
+   "opus": 66,
+   "opus_fix": 6,
+   "opus_ci": 6
+  }
+ },
+ "q1_case_features": {
+  "sonnet": {
+   "cases": {
+    "n": 8,
+    "brief_med": 3266,
+    "files_med": 3,
+    "claude_files_med": 3
+   },
+   "rest": {
+    "n": 76,
+    "brief_med": 2620,
+    "files_med": 2,
+    "claude_files_med": 2
+   }
+  },
+  "opus": {
+   "cases": {
+    "n": 6,
+    "brief_med": 4959,
+    "files_med": 4,
+    "claude_files_med": 3
+   },
+   "rest": {
+    "n": 64,
+    "brief_med": 3578,
+    "files_med": 3,
+    "claude_files_med": 3
+   }
+  }
+ },
+ "brief_bins": [
+  2541,
+  3608
+ ],
+ "q2_volumes": {
+  "impl mid sonnet": {
+   "n": 32,
+   "turns_med": 9,
+   "rd_med": 294291,
+   "w_med": 41733,
+   "out_med": 7615,
+   "usd_med": 0.22,
+   "usd_mean": 0.27
+  },
+  "impl small opus": {
+   "n": 17,
+   "turns_med": 11,
+   "rd_med": 509701,
+   "w_med": 55180,
+   "out_med": 11824,
+   "usd_med": 0.58,
+   "usd_mean": 0.67
+  },
+  "impl mid opus": {
+   "n": 19,
+   "turns_med": 12,
+   "rd_med": 553285,
+   "w_med": 60536,
+   "out_med": 13352,
+   "usd_med": 0.63,
+   "usd_mean": 0.85
+  },
+  "impl small sonnet": {
+   "n": 35,
+   "turns_med": 9,
+   "rd_med": 260484,
+   "w_med": 39043,
+   "out_med": 5796,
+   "usd_med": 0.18,
+   "usd_mean": 0.2
+  },
+  "impl large sonnet": {
+   "n": 17,
+   "turns_med": 12,
+   "rd_med": 504621,
+   "w_med": 47877,
+   "out_med": 8390,
+   "usd_med": 0.24,
+   "usd_mean": 0.5
+  },
+  "impl large opus": {
+   "n": 34,
+   "turns_med": 15,
+   "rd_med": 866278,
+   "w_med": 71422,
+   "out_med": 16206,
+   "usd_med": 0.85,
+   "usd_mean": 0.99
+  },
+  "rev mid sonnet": {
+   "n": 32,
+   "turns_med": 6,
+   "rd_med": 146657,
+   "w_med": 27252,
+   "out_med": 3655,
+   "usd_med": 0.12,
+   "usd_mean": 0.16
+  },
+  "rev small opus": {
+   "n": 15,
+   "turns_med": 6,
+   "rd_med": 174886,
+   "w_med": 33678,
+   "out_med": 4607,
+   "usd_med": 0.32,
+   "usd_mean": 0.32
+  },
+  "rev mid opus": {
+   "n": 19,
+   "turns_med": 7,
+   "rd_med": 231428,
+   "w_med": 39385,
+   "out_med": 6179,
+   "usd_med": 0.35,
+   "usd_mean": 0.4
+  },
+  "rev small sonnet": {
+   "n": 37,
+   "turns_med": 6,
+   "rd_med": 153995,
+   "w_med": 27287,
+   "out_med": 3915,
+   "usd_med": 0.12,
+   "usd_mean": 0.17
+  },
+  "rev large sonnet": {
+   "n": 14,
+   "turns_med": 9,
+   "rd_med": 313437,
+   "w_med": 54026,
+   "out_med": 6111,
+   "usd_med": 0.22,
+   "usd_mean": 0.34
+  },
+  "rev large opus": {
+   "n": 36,
+   "turns_med": 7,
+   "rd_med": 238609,
+   "w_med": 40963,
+   "out_med": 6261,
+   "usd_med": 0.39,
+   "usd_mean": 0.47
+  }
+ },
+ "q2_pairs": {
+  "sonnet/sonnet": {
+   "n": 78,
+   "own_usd": 41.28,
+   "own_usd_med": 0.33,
+   "adv_usd": 29.67,
+   "adv_n": 76,
+   "impl": {
+    "n": 78,
+    "turns_med": 10,
+    "rd_med": 282413,
+    "w_med": 40971,
+    "out_med": 7256,
+    "usd_med": 0.21,
+    "usd_mean": 0.28
+   },
+   "rev": {
+    "n": 78,
+    "turns_med": 6,
+    "rd_med": 153995,
+    "w_med": 28734,
+    "out_med": 3790,
+    "usd_med": 0.12,
+    "usd_mean": 0.18
+   }
+  },
+  "opus/opus": {
+   "n": 65,
+   "own_usd": 86.36,
+   "own_usd_med": 1.08,
+   "adv_usd": 27.13,
+   "adv_n": 68,
+   "impl": {
+    "n": 65,
+    "turns_med": 13,
+    "rd_med": 660414,
+    "w_med": 62450,
+    "out_med": 13569,
+    "usd_med": 0.72,
+    "usd_mean": 0.85
+   },
+   "rev": {
+    "n": 65,
+    "turns_med": 7,
+    "rd_med": 208006,
+    "w_med": 38691,
+    "out_med": 6076,
+    "usd_med": 0.35,
+    "usd_mean": 0.38
+   }
+  }
+ },
+ "q2_advisor": {
+  "implementer sonnet": {
+   "spawns": 100,
+   "with_advisor": 24,
+   "calls": 46,
+   "on_opus": 46,
+   "on_sonnet": 0,
+   "adv_usd": 16.33,
+   "own_usd": 23.49,
+   "adv_usd_per_spawn": 0.16
+  },
+  "reviewer sonnet": {
+   "spawns": 103,
+   "with_advisor": 26,
+   "calls": 47,
+   "on_opus": 47,
+   "on_sonnet": 0,
+   "adv_usd": 18.6,
+   "own_usd": 20.83,
+   "adv_usd_per_spawn": 0.18
+  },
+  "implementer opus": {
+   "spawns": 83,
+   "with_advisor": 53,
+   "calls": 61,
+   "on_opus": 61,
+   "on_sonnet": 0,
+   "adv_usd": 26.54,
+   "own_usd": 70.78,
+   "adv_usd_per_spawn": 0.32
+  },
+  "reviewer opus": {
+   "spawns": 99,
+   "with_advisor": 28,
+   "calls": 29,
+   "on_opus": 29,
+   "on_sonnet": 0,
+   "adv_usd": 11.65,
+   "own_usd": 48.38,
+   "adv_usd_per_spawn": 0.12
+  }
+ },
+ "q2_downgrade": {
+  "size_cap_lines_hindsight": 168,
+  "kinds": [
+   "tool",
+   "text",
+   "view",
+   "none",
+   "other"
+  ],
+  "candidates": 19,
+  "of_opus_impl": 70,
+  "list": [
+   "S21 T3",
+   "S23 T2",
+   "S32 T6",
+   "S27 T5",
+   "S28 T1",
+   "S28 T3",
+   "S28 T4",
+   "S28 T5",
+   "S29 T8",
+   "S29 T9",
+   "S26 T6",
+   "S43 T3",
+   "S43 T4",
+   "S44 T5",
+   "S44 T6",
+   "S47 T1",
+   "S46 T3",
+   "S35 T8",
+   "S36 T3"
+  ],
+  "observed_usd": 18.7,
+  "saving_usd": [
+   7.87,
+   11.63
+  ],
+  "naive_price_ratio_saving": 9.35,
+  "adv_usd_on_candidates": 5.31,
+  "spawn_time_features": {
+   "brief_med": 3080,
+   "files_med": 3,
+   "claude_files_med": 3
+  }
+ },
+ "q2_sonnet_failures": [
+  {
+   "task": "S25 T5",
+   "kind": "text",
+   "review": "sonnet",
+   "fix": 2,
+   "ci": 1,
+   "brief": 4716,
+   "files": 2,
+   "claude": 2,
+   "faults": "input input -",
+   "not_own_fix": false
+  },
+  {
+   "task": "S32 T1",
+   "kind": "tool",
+   "review": "sonnet",
+   "fix": 2,
+   "ci": 1,
+   "brief": 4971,
+   "files": 3,
+   "claude": 3,
+   "faults": "input input -",
+   "not_own_fix": false
+  },
+  {
+   "task": "S32 T7",
+   "kind": "tool",
+   "review": "sonnet",
+   "fix": 0,
+   "ci": 1,
+   "brief": 2665,
+   "files": 3,
+   "claude": 3,
+   "faults": "-",
+   "not_own_fix": false
+  },
+  {
+   "task": "S31 T4",
+   "kind": "view",
+   "review": "opus",
+   "fix": 1,
+   "ci": 1,
+   "brief": 3266,
+   "files": 2,
+   "claude": 2,
+   "faults": "unit -",
+   "not_own_fix": false
+  },
+  {
+   "task": "S31 T7",
+   "kind": "view",
+   "review": "sonnet",
+   "fix": 2,
+   "ci": 2,
+   "brief": 5560,
+   "files": 6,
+   "claude": 6,
+   "faults": "input input -",
+   "not_own_fix": false
+  },
+  {
+   "task": "S31 T8",
+   "kind": "view",
+   "review": "opus",
+   "fix": 1,
+   "ci": 0,
+   "brief": 23937,
+   "files": 3,
+   "claude": 3,
+   "faults": "- -",
+   "not_own_fix": true
+  },
+  {
+   "task": "S31 T10",
+   "kind": "text",
+   "review": "sonnet",
+   "fix": 1,
+   "ci": 0,
+   "brief": 3115,
+   "files": 4,
+   "claude": 0,
+   "faults": "input -",
+   "not_own_fix": false
+  },
+  {
+   "task": "S26 T3",
+   "kind": "text",
+   "review": "sonnet",
+   "fix": 2,
+   "ci": 2,
+   "brief": 2131,
+   "files": 2,
+   "claude": 2,
+   "faults": "input input - input",
+   "not_own_fix": false
+  },
+  {
+   "task": "S46 T1",
+   "kind": "text",
+   "review": "sonnet",
+   "fix": 1,
+   "ci": 3,
+   "brief": 2048,
+   "files": 3,
+   "claude": 3,
+   "faults": "input -",
+   "not_own_fix": false
+  },
+  {
+   "task": "S35 T1",
+   "kind": "tool",
+   "review": "sonnet",
+   "fix": 1,
+   "ci": 0,
+   "brief": 3360,
+   "files": 3,
+   "claude": 3,
+   "faults": "- unit",
+   "not_own_fix": true
+  }
+ ],
+ "q2_opus_failures": [
+  {
+   "task": "S32 T3",
+   "kind": "tool",
+   "review": "opus",
+   "fix": 1,
+   "ci": 2,
+   "brief": 4959,
+   "files": 4,
+   "claude": 3,
+   "faults": "unit -"
+  },
+  {
+   "task": "S27 T1",
+   "kind": "tool",
+   "review": "opus",
+   "fix": 1,
+   "ci": 3,
+   "brief": 5902,
+   "files": 3,
+   "claude": 3,
+   "faults": "unit -"
+  },
+  {
+   "task": "S31 T1",
+   "kind": "view",
+   "review": "sonnet",
+   "fix": 3,
+   "ci": 2,
+   "brief": 6544,
+   "files": 11,
+   "claude": 11,
+   "faults": "input - unit -"
+  },
+  {
+   "task": "S44 T7",
+   "kind": "view",
+   "review": "opus",
+   "fix": 1,
+   "ci": 1,
+   "brief": 2108,
+   "files": 3,
+   "claude": 3,
+   "faults": "unit -"
+  },
+  {
+   "task": "S44 T8",
+   "kind": "text",
+   "review": "opus",
+   "fix": 1,
+   "ci": 4,
+   "brief": 3871,
+   "files": 4,
+   "claude": 2,
+   "faults": "unit - -"
+  },
+  {
+   "task": "S46 T4",
+   "kind": "text",
+   "review": "opus",
+   "fix": 1,
+   "ci": 2,
+   "brief": 3051,
+   "files": 4,
+   "claude": 4,
+   "faults": "unit -"
+  }
+ ],
+ "q3_fault_by_reviewer": {
+  "review sonnet": {
+   "input": 7
+  },
+  "review opus": {
+   "unit": 6
+  }
+ },
+ "q3_first_review": {
+  "sonnet": {
+   "reviews": 83,
+   "imp_plus": {
+    "k": 7,
+    "n": 83,
+    "pct": 8.4
+   },
+   "changes_requested": 4,
+   "minor_mean": 1.53
+  },
+  "opus": {
+   "reviews": 70,
+   "imp_plus": {
+    "k": 6,
+    "n": 70,
+    "pct": 8.6
+   },
+   "changes_requested": 1,
+   "minor_mean": 1.86
+  },
+  "": {
+   "reviews": 1,
+   "imp_plus": {
+    "k": 0,
+    "n": 1,
+    "pct": 0
+   },
+   "changes_requested": 0,
+   "minor_mean": 2
+  }
+ },
+ "q3_by_pair": {
+  "sonnet/sonnet": {
+   "k": 6,
+   "n": 78,
+   "pct": 7.7
+  },
+  "opus/opus": {
+   "k": 5,
+   "n": 65,
+   "pct": 7.7
+  },
+  "opus/sonnet": {
+   "k": 1,
+   "n": 5,
+   "pct": 20
+  },
+  "sonnet/opus": {
+   "k": 1,
+   "n": 5,
+   "pct": 20
+  },
+  "sonnet/": {
+   "k": 0,
+   "n": 1,
+   "pct": 0
+  }
+ },
+ "q3_parse": {
+  "fallback read 0": 41,
+  "readReview read 1": 95,
+  "readReview read 0": 18
+ },
+ "q3_escapes": {
+  "branch-review minor": {
+   "review sonnet": 32,
+   "review opus": 36
+  },
+  "branch-review important": {
+   "review sonnet": 10,
+   "review opus": 14
+  },
+  "branch-carried minor": {
+   "review sonnet": 7
+  },
+  "later-record unrated": {
+   "review opus": 25,
+   "review sonnet": 8
+  },
+  "owner-walk unrated": {
+   "review sonnet": 1,
+   "review opus": 1
+  }
+ },
+ "q3_escape_findings": {
+  "branch-review minor": {
+   "unattributed": 11,
+   "sonnet": 11,
+   "opus": 7,
+   "opus+sonnet": 11
+  },
+  "branch-review important": {
+   "unattributed": 1,
+   "opus+sonnet": 5,
+   "opus": 1,
+   "sonnet": 1
+  },
+  "branch-carried minor": {
+   "sonnet": 5,
+   "unattributed": 10
+  },
+  "later-record unrated": {
+   "opus": 7,
+   "opus+sonnet": 4
+  },
+  "owner-walk unrated": {
+   "sonnet": 1,
+   "opus": 1
+  }
+ },
+ "q3_escape_important_findings": [
+  "S44 tasks[] by none reviews ",
+  "S26 tasks[2 3 4 5 6] by path reviews sonnet/sonnet/opus/opus/opus",
+  "S26 tasks[2 3 4 5 6] by path reviews sonnet/sonnet/opus/opus/opus",
+  "S26 tasks[5] by named reviews opus",
+  "S26 tasks[2 3 4 5 6] by path reviews sonnet/sonnet/opus/opus/opus",
+  "S26 tasks[2 3 4 5 6] by path reviews sonnet/sonnet/opus/opus/opus",
+  "S32 tasks[7] by named reviews sonnet",
+  "S25 tasks[2 7] by named reviews opus/sonnet"
+ ],
+ "q3_escape_important": [
+  "S26 T2 impl sonnet review sonnet (path)",
+  "S26 T3 impl sonnet review sonnet (path)",
+  "S26 T4 impl opus review opus (path)",
+  "S26 T5 impl opus review opus (path)",
+  "S26 T6 impl opus review opus (path)",
+  "S26 T2 impl sonnet review sonnet (path)",
+  "S26 T3 impl sonnet review sonnet (path)",
+  "S26 T4 impl opus review opus (path)",
+  "S26 T5 impl opus review opus (path)",
+  "S26 T6 impl opus review opus (path)",
+  "S26 T5 impl opus review opus (named)",
+  "S26 T2 impl sonnet review sonnet (path)",
+  "S26 T3 impl sonnet review sonnet (path)",
+  "S26 T4 impl opus review opus (path)",
+  "S26 T5 impl opus review opus (path)",
+  "S26 T6 impl opus review opus (path)",
+  "S26 T2 impl sonnet review sonnet (path)",
+  "S26 T3 impl sonnet review sonnet (path)",
+  "S26 T4 impl opus review opus (path)",
+  "S26 T5 impl opus review opus (path)",
+  "S26 T6 impl opus review opus (path)",
+  "S32 T7 impl sonnet review sonnet (named)",
+  "S25 T2 impl opus review opus (named)",
+  "S25 T7 impl sonnet review sonnet (named)"
+ ],
+ "q3_tasks_by_review_model": {
+  "sonnet": 83,
+  "opus": 70,
+  "": 1
+ },
+ "q3_escapes_steps_covered": 17,
+ "q3_mechanical": {
+  "re-review sonnet": {
+   "n": 11,
+   "own_usd": 3.19,
+   "adv_usd": 4.09,
+   "turns_med": 9
+  },
+  "branch-re-review sonnet": {
+   "n": 4,
+   "own_usd": 0.84,
+   "adv_usd": 0.65,
+   "turns_med": 8
+  },
+  "branch-re-review opus": {
+   "n": 1,
+   "own_usd": 0.67,
+   "adv_usd": 0,
+   "turns_med": 10
+  },
+  "re-review opus": {
+   "n": 1,
+   "own_usd": 0.69,
+   "adv_usd": 0.35,
+   "turns_med": 16
+  }
+ },
+ "q3_rereview_found": {
+  "tasks_with_rereview": 15,
+  "rereviews": 21,
+  "followed_by_another_fix": 6
+ },
+ "q3_rereview_sections": [
+  "S27 T1 s2 sonnet c0 i0 m2 ",
+  "S31 T1 s2 sonnet c0 i4 m3 approved",
+  "S31 T1 s3 sonnet c0 i0 m5 ",
+  "S31 T4 s2 sonnet c0 i0 m2 approved",
+  "S31 T7 s2 sonnet c0 i1 m0 changes_requested",
+  "S31 T7 s3 sonnet c0 i0 m1 approved",
+  "S46 T1 s2 sonnet c0 i0 m1 "
+ ],
+ "q4_price_ratio": {
+  "haiku_over_sonnet": {
+   "in": 0.05,
+   "w5": 0.05,
+   "rd": 0.09999999999999999,
+   "out": 0.05
+  },
+  "haiku_over_opus": {
+   "in": 0.025,
+   "w5": 0.025,
+   "rd": 0.049999999999999996,
+   "out": 0.025
+  }
+ },
+ "q4_candidates": {
+  "plan": {
+   "n": 26,
+   "by_model": {
+    "opus": 26
+   },
+   "own_usd": 62.21,
+   "adv_usd": 35.73,
+   "same_tokens_at_haiku": 1.95
+  },
+  "implement": {
+   "n": 164,
+   "by_model": {
+    "sonnet": 86,
+    "opus": 78
+   },
+   "own_usd": 85.39,
+   "adv_usd": 34.36,
+   "same_tokens_at_haiku": 3.11
+  },
+  "review": {
+   "n": 162,
+   "by_model": {
+    "sonnet": 88,
+    "opus": 74
+   },
+   "own_usd": 48.92,
+   "adv_usd": 20.14,
+   "same_tokens_at_haiku": 1.89
+  },
+  "branch-review": {
+   "n": 22,
+   "by_model": {
+    "opus": 22
+   },
+   "own_usd": 13.33,
+   "adv_usd": 4.38,
+   "same_tokens_at_haiku": 0.38
+  },
+  "branch-fix": {
+   "n": 6,
+   "by_model": {
+    "sonnet": 3,
+    "opus": 3
+   },
+   "own_usd": 3.55,
+   "adv_usd": 2.03,
+   "same_tokens_at_haiku": 0.13
+  },
+  "re-review": {
+   "n": 12,
+   "by_model": {
+    "sonnet": 11,
+    "opus": 1
+   },
+   "own_usd": 3.88,
+   "adv_usd": 4.44,
+   "same_tokens_at_haiku": 0.2
+  },
+  "branch-re-review": {
+   "n": 5,
+   "by_model": {
+    "sonnet": 4,
+    "opus": 1
+   },
+   "own_usd": 1.51,
+   "adv_usd": 0.65,
+   "same_tokens_at_haiku": 0.07
+  },
+  "fix": {
+   "n": 12,
+   "by_model": {
+    "sonnet": 10,
+    "opus": 2
+   },
+   "own_usd": 5.25,
+   "adv_usd": 6.48,
+   "same_tokens_at_haiku": 0.25
+  },
+  "repair": {
+   "n": 1,
+   "by_model": {
+    "sonnet": 1
+   },
+   "own_usd": 0.08,
+   "adv_usd": 0,
+   "same_tokens_at_haiku": 0
+  },
+  "trial": {
+   "n": 2,
+   "by_model": {
+    "opus": 2
+   },
+   "own_usd": 1.91,
+   "adv_usd": 0.64,
+   "same_tokens_at_haiku": 0.06
+  },
+  "other": {
+   "n": 3,
+   "by_model": {
+    "opus": 2,
+    "sonnet": 1
+   },
+   "own_usd": 1.62,
+   "adv_usd": 0.39,
+   "same_tokens_at_haiku": 0.05
+  }
+ },
+ "q5_first_turn": {
+  "implementer opus | none within 5m": {
+   "n": 14,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 14718,
+   "usd_med": 0.0736,
+   "overlap": 0
+  },
+  "implementer opus | other model only": {
+   "n": 19,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 15952,
+   "usd_med": 0.0798,
+   "overlap": 2
+  },
+  "implementer opus | same model other type": {
+   "n": 42,
+   "rd_med": 7383,
+   "rd_p10": 0,
+   "rd_p90": 7454,
+   "w_med": 10193,
+   "usd_med": 0.0525,
+   "overlap": 0
+  },
+  "implementer opus | same model+type": {
+   "n": 56,
+   "rd_med": 9769,
+   "rd_p10": 8421,
+   "rd_p90": 10317,
+   "w_med": 6071,
+   "usd_med": 0.0323,
+   "overlap": 4
+  },
+  "implementer sonnet | none within 5m": {
+   "n": 15,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 15658,
+   "usd_med": 0.0391,
+   "overlap": 0
+  },
+  "implementer sonnet | other model only": {
+   "n": 50,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 15938,
+   "usd_med": 0.0398,
+   "overlap": 2
+  },
+  "implementer sonnet | same model other type": {
+   "n": 8,
+   "rd_med": 7453,
+   "rd_p10": 7453,
+   "rd_p90": 7454,
+   "w_med": 9635,
+   "usd_med": 0.0248,
+   "overlap": 0
+  },
+  "implementer sonnet | same model+type": {
+   "n": 55,
+   "rd_med": 9712,
+   "rd_p10": 8421,
+   "rd_p90": 10317,
+   "w_med": 5889,
+   "usd_med": 0.0158,
+   "overlap": 0
+  },
+  "planner opus | none within 5m": {
+   "n": 32,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 17119,
+   "usd_med": 0.0856,
+   "overlap": 0
+  },
+  "planner opus | other model only": {
+   "n": 2,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 19641,
+   "usd_med": 0.0982,
+   "overlap": 1
+  },
+  "planner opus | same model other type": {
+   "n": 9,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 16370,
+   "usd_med": 0.0819,
+   "overlap": 2
+  },
+  "planner opus | same model+type": {
+   "n": 3,
+   "rd_med": 13831,
+   "rd_p10": 0,
+   "rd_p90": 14042,
+   "w_med": 5893,
+   "usd_med": 0.0323,
+   "overlap": 0
+  },
+  "reviewer opus | none within 5m": {
+   "n": 7,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 15161,
+   "usd_med": 0.0758,
+   "overlap": 0
+  },
+  "reviewer opus | other model only": {
+   "n": 16,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 16425,
+   "usd_med": 0.0821,
+   "overlap": 1
+  },
+  "reviewer opus | same model other type": {
+   "n": 77,
+   "rd_med": 7454,
+   "rd_p10": 7383,
+   "rd_p90": 7454,
+   "w_med": 9635,
+   "usd_med": 0.0497,
+   "overlap": 14
+  },
+  "reviewer opus | same model+type": {
+   "n": 63,
+   "rd_med": 10600,
+   "rd_p10": 8421,
+   "rd_p90": 11483,
+   "w_med": 6118,
+   "usd_med": 0.0328,
+   "overlap": 5
+  },
+  "reviewer sonnet | none within 5m": {
+   "n": 1,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 19390,
+   "usd_med": 0.0485,
+   "overlap": 0
+  },
+  "reviewer sonnet | other model only": {
+   "n": 17,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 16786,
+   "usd_med": 0.042,
+   "overlap": 2
+  },
+  "reviewer sonnet | same model other type": {
+   "n": 61,
+   "rd_med": 7454,
+   "rd_p10": 7453,
+   "rd_p90": 7454,
+   "w_med": 10063,
+   "usd_med": 0.0259,
+   "overlap": 3
+  },
+  "reviewer sonnet | same model+type": {
+   "n": 50,
+   "rd_med": 10209,
+   "rd_p10": 8421,
+   "rd_p90": 11483,
+   "w_med": 5975,
+   "usd_med": 0.0159,
+   "overlap": 0
+  },
+  "saboteur opus | same model other type": {
+   "n": 5,
+   "rd_med": 0,
+   "rd_p10": 0,
+   "rd_p90": 0,
+   "w_med": 13208,
+   "usd_med": 0.066,
+   "overlap": 5
+  }
+ },
+ "q5_ttl": {
+  "first_turn_write_5m": 14223043,
+  "first_turn_write_1h": 0
+ },
+ "q5_switch_cost": {
+  "implementer opus": {
+   "cold_n": 33,
+   "warm_n": 56,
+   "half_n": 42,
+   "cold_usd": 0.0769,
+   "warm_usd": 0.0323,
+   "other_type_usd": 0.0525
+  },
+  "implementer sonnet": {
+   "cold_n": 65,
+   "warm_n": 55,
+   "half_n": 8,
+   "cold_usd": 0.0397,
+   "warm_usd": 0.0158,
+   "other_type_usd": 0.0248
+  },
+  "reviewer opus": {
+   "cold_n": 23,
+   "warm_n": 63,
+   "half_n": 77,
+   "cold_usd": 0.0819,
+   "warm_usd": 0.0328,
+   "other_type_usd": 0.0497
+  },
+  "reviewer sonnet": {
+   "cold_n": 18,
+   "warm_n": 50,
+   "half_n": 61,
+   "cold_usd": 0.042,
+   "warm_usd": 0.0159,
+   "other_type_usd": 0.0259
+  }
+ },
+ "q5_switches": {
+  "per_step": {
+   "S21": {
+    "spawns": 13,
+    "switches": 3
+   },
+   "S22": {
+    "spawns": 19,
+    "switches": 6
+   },
+   "S23": {
+    "spawns": 19,
+    "switches": 3
+   },
+   "S24": {
+    "spawns": 17,
+    "switches": 1
+   },
+   "S25": {
+    "spawns": 22,
+    "switches": 5
+   },
+   "S32": {
+    "spawns": 29,
+    "switches": 6
+   },
+   "S27": {
+    "spawns": 19,
+    "switches": 6
+   },
+   "S31": {
+    "spawns": 40,
+    "switches": 12
+   },
+   "S28": {
+    "spawns": 18,
+    "switches": 6
+   },
+   "S29": {
+    "spawns": 19,
+    "switches": 2
+   },
+   "S30": {
+    "spawns": 18,
+    "switches": 3
+   },
+   "S26": {
+    "spawns": 18,
+    "switches": 1
+   },
+   "S43": {
+    "spawns": 13,
+    "switches": 3
+   },
+   "S44": {
+    "spawns": 27,
+    "switches": 14
+   },
+   "S47": {
+    "spawns": 7,
+    "switches": 2
+   },
+   "S45": {
+    "spawns": 13,
+    "switches": 1
+   },
+   "S46": {
+    "spawns": 15,
+    "switches": 3
+   },
+   "S35": {
+    "spawns": 18,
+    "switches": 3
+   },
+   "S36": {
+    "spawns": 7,
+    "switches": 0
+   },
+   "S48": {
+    "spawns": 14,
+    "switches": 6
+   },
+   "S49": {
+    "spawns": 20,
+    "switches": 5
+   }
+  },
+  "switches": 91,
+  "consecutive_pairs": 364,
+  "cold_by_other_model_in_pop": 65,
+  "cold_first_turn_excess_usd_in_pop": 1.41
+ },
+ "q5_task_cost_med": {
+  "own_plus_adv_med": 0.84,
+  "own_med": 0.73
+ },
+ "q5_impl_to_review": {
+  "same model": 143,
+  "switch": 10
+ },
+ "q6": {
+  "population": 128,
+  "own_usd": 117.13,
+  "adv_usd": 58.56,
+  "impl_plus_first_review_usd": 102.72,
+  "variants": {
+   "A_files_le3_same_reviewer": {
+    "moved": {
+     "impl to sonnet": 31,
+     "rev to sonnet": 31,
+     "impl to opus": 17,
+     "rev to opus": 16
+    },
+    "delta_usd": [
+     -19.54,
+     -10.74
+    ],
+    "delta_per_step": [
+     -1.15,
+     -0.63
+    ],
+    "impl_sonnet": 86,
+    "moved_to_sonnet_had_fix": 2,
+    "moved_to_sonnet_had_ci": 2,
+    "moved_to_opus_had_fix": 2,
+    "moved_to_opus_had_ci": 1
+   },
+   "B_stated_rule": {
+    "moved": {
+     "impl to opus": 23,
+     "rev to opus": 25,
+     "impl to sonnet": 13,
+     "rev to sonnet": 15
+    },
+    "delta_usd": [
+     -2.61,
+     4.26
+    ],
+    "delta_per_step": [
+     -0.15,
+     0.25
+    ],
+    "impl_sonnet": 62,
+    "moved_to_sonnet_had_fix": 1,
+    "moved_to_sonnet_had_ci": 1,
+    "moved_to_opus_had_fix": 3,
+    "moved_to_opus_had_ci": 4
+   },
+   "C_all_sonnet_but_rust_saboteur": {
+    "moved": {
+     "impl to sonnet": 56,
+     "rev to sonnet": 56
+    },
+    "delta_usd": [
+     -45.43,
+     -34.49
+    ],
+    "delta_per_step": [
+     -2.67,
+     -2.03
+    ],
+    "impl_sonnet": 128,
+    "moved_to_sonnet_had_fix": 6,
+    "moved_to_sonnet_had_ci": 6,
+    "moved_to_opus_had_fix": 0,
+    "moved_to_opus_had_ci": 0
+   },
+   "D_files_le3_opus_review": {
+    "moved": {
+     "rev to opus": 71,
+     "impl to sonnet": 31,
+     "impl to opus": 17
+    },
+    "delta_usd": [
+     -3.92,
+     4.11
+    ],
+    "delta_per_step": [
+     -0.23,
+     0.24
+    ],
+    "impl_sonnet": 86,
+    "moved_to_sonnet_had_fix": 2,
+    "moved_to_sonnet_had_ci": 2,
+    "moved_to_opus_had_fix": 2,
+    "moved_to_opus_had_ci": 1
+   }
+  }
+ }
+}
