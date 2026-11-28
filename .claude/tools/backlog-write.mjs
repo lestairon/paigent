@@ -19,6 +19,8 @@ import { spliceIndex } from './lib/backlog-index.mjs'
 import { repoFacts } from './lib/backlog-facts.mjs'
 import { introducedErrors } from './lib/backlog-write-check.mjs'
 import { addDecision, addEvidence, appendEvidence, closeTree, evidenceLine, ownerLine, rulingLine, setFields } from './lib/backlog-write-item.mjs'
+import { addRecord, applyPlanLines, dismissRecord } from './lib/backlog-write-deferred.mjs'
+import { addAttempt, addCost, addHistory, addMeasures, addSuperseded, addTaskLine, setOwner } from './lib/backlog-write-ledger.mjs'
 
 const ITEMS = '.claude/backlog/items'
 const INDEX = '.claude/backlog.md'
@@ -35,6 +37,17 @@ const USAGE_OPS = [
   '  decision <id> --ruling --what <w> --why <y> --cost <c>',
   '  decision <id> --owner <text>',
   '  close <id> --sha <sha>',
+  '  deferred <step id> --from-plan <plan path>',
+  '  deferred <item id> --add --what <w> --from <path>[:<line>] --touches <t>[,<t>…] [--rule <r>]',
+  '  deferred <record id> --dismiss <reason>',
+  '  ledger <dir> cost --step <s> --agent <a> --model <m> --tokens <n> --seconds <n>',
+  '  ledger <dir> task --n <N> --range <a>..<b> [--review <file>]',
+  '  ledger <dir> superseded --n <N> --by <M>,<K>',
+  '  ledger <dir> attempt --task <N> --try <t> --kind <k> [--fault <f>] [--prep <p>] --why <w> --review <file>',
+  '  ledger <dir> history --unit <u> --event <e> --why <w> --source <s>',
+  '  ledger <dir> measures --text <step-measures output> --sha <sha>',
+  '  ledger <dir> owner <yes|no>',
+  '  (<dir>: the ledger directory, repo-relative under --root; it must hold progress.md)',
   '  batch --json <JSON array of argv arrays> | batch <JSON file>',
 ]
 const USAGE_TAIL = [
@@ -147,6 +160,75 @@ const OPS = {
     if (r.error) return { error: r.error, file: itemFile(state, pos[0]) }
     for (const [f, t] of r.texts) put(state, f, t)
     return state
+  },
+  deferred(state, argv, ctx) {
+    const spec = { 'from-plan': 'one', add: 'bool', what: 'one', from: 'one', touches: 'one', rule: 'one', dismiss: 'one' }
+    const { pos, flags } = parseFlags('deferred', argv, spec, 1)
+    const modes = [flags['from-plan'] !== undefined, flags.add === true, flags.dismiss !== undefined].filter(Boolean).length
+    if (modes !== 1) fail('deferred: needs exactly one of --from-plan, --add and --dismiss')
+    const addOnly = ['what', 'from', 'touches', 'rule'].filter((k) => flags[k] !== undefined)
+    if (!flags.add && addOnly.length > 0) fail(`deferred: --${addOnly[0]} goes with --add`)
+    if (flags.add) {
+      if (flags.what === undefined || flags.from === undefined || flags.touches === undefined) fail('deferred: --add needs --what, --from and --touches')
+      const m = /^(.*?):([1-9]\d*)$/.exec(flags.from)
+      const fields = {
+        item: pos[0],
+        what: flags.what,
+        from: m ? m[1] : flags.from,
+        line: m ? Number(m[2]) : null,
+        touches: flags.touches.split(','),
+        rule: flags.rule ?? null,
+        date: ctx.date,
+      }
+      return editItem(state, pos[0], (t) => addRecord(t, fields))
+    }
+    if (flags.dismiss !== undefined) {
+      const m = /^([A-Za-z][A-Za-z0-9]*)-D[1-9]\d*$/.exec(pos[0])
+      if (!m) fail(`deferred: --dismiss takes a record id (<item>-D<n>), got ${pos[0]}`)
+      return editItem(state, m[1], (t) => dismissRecord(t, pos[0], flags.dismiss, ctx.date))
+    }
+    const planPath = flags['from-plan']
+    const plan = ctx.read(planPath)
+    if (plan === null) return { error: `no plan file ${planPath}`, file: planPath }
+    const files = itemFiles(state)
+    const r = applyPlanLines(new Map(files.map((f) => [f, state.files.get(f)])), plan, pos[0], ctx.date)
+    if (r.error) return { error: r.error, file: planPath }
+    for (const [f, t] of r.texts) put(state, f, t)
+    return state
+  },
+  ledger(state, argv, ctx) {
+    const [dir, sub, ...rest] = argv
+    if (dir === undefined || dir.startsWith('--') || sub === undefined) fail('ledger: takes <dir> <cost|task|superseded|attempt|history|measures|owner> …')
+    const subs = {
+      cost: [{ step: 'one', agent: 'one', model: 'one', tokens: 'one', seconds: 'one' }, 0, (p, f) => addCost(p, f)],
+      task: [{ n: 'one', range: 'one', review: 'one' }, 0, (p, f) => addTaskLine(p, f)],
+      superseded: [{ n: 'one', by: 'one' }, 0, (p, f) => addSuperseded(p, f)],
+      attempt: [{ task: 'one', try: 'one', kind: 'one', fault: 'one', prep: 'one', why: 'one', review: 'one' }, 0, (p, f) => addAttempt(p, f)],
+      history: [{ unit: 'one', event: 'one', why: 'one', source: 'one' }, 0, (p, f) => addHistory(p, { ...f, date: ctx.date, time: ctx.time })],
+      measures: [{ text: 'one', sha: 'one' }, 0, (p, f) => addMeasures(p, f)],
+      owner: [{}, 1, (p, f, pos) => setOwner(p, { owner: pos[0] })],
+    }
+    if (!Object.hasOwn(subs, sub)) fail(`ledger: unknown write ${sub}`)
+    const [flagSpec, positional, apply] = subs[sub]
+    const { pos, flags } = parseFlags(`ledger ${sub}`, rest, flagSpec, positional)
+    const required = {
+      cost: ['step', 'agent', 'model', 'tokens', 'seconds'],
+      task: ['n', 'range'],
+      superseded: ['n', 'by'],
+      attempt: ['task', 'try', 'kind', 'why', 'review'],
+      history: ['unit', 'event', 'why', 'source'],
+      measures: ['text', 'sha'],
+      owner: [],
+    }[sub]
+    const missing = required.filter((k) => flags[k] === undefined)
+    if (missing.length > 0) fail(`ledger ${sub}: needs ${missing.map((k) => `--${k}`).join(', ')}`)
+    if (sub === 'owner' && pos[0] !== 'yes' && pos[0] !== 'no') fail('ledger owner: takes yes or no')
+    const path = `${dir.replace(/\/+$/, '')}/progress.md`
+    const text = ctx.read(path)
+    if (text === null) return { error: `no ${path}`, file: path }
+    const r = apply(text, flags, pos)
+    if (r.error) return { error: r.error, file: path }
+    return put(state, path, r.text)
   },
 }
 
