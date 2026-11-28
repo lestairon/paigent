@@ -113,8 +113,9 @@ proposal format (checked by a new validator mode, `validate-plan.mjs --split`):
   `none`), `**Tasks (estimate):**` (integer), `**Responsibility:**` (one
   line), `**Rule check:**` (the clauses for this part), and
   `**Becomes:**` (`—` until approval, then the child id, or `dropped — <reason>`);
-  then `**Task outline:**`, a list of the 5–10 task titles the part expects
-  (an outline, not a plan: the child's own planner writes the real tasks);
+  then `**Task outline:**`, a list of the task titles the part expects, as
+  many as the estimate (2026-11-28, S51: the 5–10 count retired) (an outline,
+  not a plan: the child's own planner writes the real tasks);
 - `## Coverage`: every spec section mapped to exactly one part, or named
   as not work / out of scope with a reason (no gaps, no overlaps).
 
