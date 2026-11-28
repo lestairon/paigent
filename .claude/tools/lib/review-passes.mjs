@@ -11,7 +11,7 @@ export const PASS_KEYS = ['range', 'verdict', 'fault', 'why']
 
 const KEY_LINE = /^(range|verdict|fault|why):\s*(.*)$/
 const RANGE = /^([0-9a-f]{7,40})\.\.([0-9a-f]{7,40})$/
-const EXIT_LINE = /^full check: EXIT=(\d+)\s*$/
+const EXIT_LINE = /^full check: EXIT=(\d+)\b/
 const FLAG_LINE = /^\s*[-*]\s+(note|summary)\b/
 const WAVE_HEAD = /^## Fix wave (\d+) re-review\s*$/
 const VERDICTS = ['approved', 'changes_requested']

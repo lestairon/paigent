@@ -73,6 +73,15 @@ test('within a pass the last line per key wins, and the Summary block is not rea
   assert.equal(r.passes[0].exit, 0)
 })
 
+test('a full check line with trailing text reads its exit', () => {
+  const text = pass('# t').replace('full check: EXIT=0', 'full check: EXIT=0 (node --test 1689 pass 0 fail; backlog-check clean)')
+  const r = readPasses(text)
+  assert.deepEqual(r.problems, [])
+  assert.equal(r.passes[0].exit, 0)
+  const bad = readPasses(pass('# t').replace('full check: EXIT=0', 'full check: EXIT=0x'))
+  assert.equal(bad.passes[0].exit, null)
+})
+
 test('flagged is true on a note or summary finding line', () => {
   const base = pass('# t')
   assert.equal(readPasses(base).passes[0].flagged, false)
