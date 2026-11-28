@@ -55,7 +55,18 @@ open: <what is left or doubtful, or "none">
 safe: <economy, saboteur scope, pinned values touched, or "none">
 ~~~
 
-A re-review appends its section and a new `## Summary` to the same `task-<N>-review.md`; the last block is the reviewed summary siblings and views read.
+A re-review appends its section, headed `## Re-review <k>`, and a new `## Summary` to the same `task-<N>-review.md`; the last block is the reviewed summary siblings and views read.
+
+**Pass lines.** Every pass you write to a `task-<N>-review.md` (the task review, each scoped re-review, and a fix-wave re-review's section for each task it corrects) ends with these four lines, one each, unbulleted, after its `full check: EXIT=<n>` and `amend:` lines and directly before its `## Summary` block:
+
+~~~text
+range: <base>..<tip>
+verdict: <approved | changes_requested>
+fault: <input | context | unit | —>
+why: <one line: the outcome and what decided it>
+~~~
+
+`range` is the commit range you were given (hex ids of 7 to 40 characters); `verdict` and `fault` are the values you return; `why` is one line with no |. A pass after the first opens with the heading `## Re-review <k>` (`<k>` the fix round) or, for a fix wave, `## Fix wave <w> re-review`. The orchestrator rebuilds the ledger's `Task N:` lines and `## Attempts` rows from these lines with `backlog-write` `ledger … rebuild`, so a pass without them stops that rebuild.
 
 **Note check.** When you are given a note path (`task-<N+1>-prep.md`, the note implementer N wrote for task N+1), check each line against the commit, as you check the summary: the name exists at that path and line, and the description is what the code now does. A wrong line is a finding written `- note <line>: <what is wrong> — check: soft`, `minor` unless it would send task N+1 to the wrong code, then `important`. You never edit the note. Any finding against the note or against the implementer's summary makes the orchestrator mark the note `stale`.
 
