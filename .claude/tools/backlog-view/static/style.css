@@ -57,6 +57,15 @@ details.unit-line summary { cursor: pointer; }
 /* Changed (S20-D5): the list behind one summary; History (S20-D6): a plain dated list. */
 details.unit-more { margin: var(--s1) 0; }
 details.unit-more > summary { cursor: pointer; color: var(--muted); }
+/* The task pane (S49 Task 7): the lead and the why in the .body type setting; rungs in plain words,
+   the reached one bright; History, Deferred, Links and the plan text behind closed folds. */
+.unit-lead, .unit-prose { max-width: 80ch; line-height: 1.55; white-space: normal;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+.unit-rung.reached { color: #d6d9de; }
+.unit-rung:not(.reached) { color: var(--muted); }
+details.unit-fold > summary { cursor: pointer; color: var(--muted); font-size: var(--label); font-variant: small-caps;
+  text-transform: lowercase; letter-spacing: 0.05em; }
+details.unit-fold[open] > summary { margin-bottom: var(--s2); }
 .unit-history { margin: 0; padding: 0; list-style: none; }
 .unit-history li { margin: var(--s1) 0; }
 .unit-date { margin-right: var(--s3); }
@@ -73,7 +82,7 @@ button.unit-open { margin: 0 0 0 var(--s3); padding: 0 var(--s2); border: 0; bac
 .row.retired .title { text-decoration: line-through; }
 
 /* The header pairs: a compact key/value list, not a grid. */
-table.pairs { width: auto; border: 0; margin: 0 0 var(--s3); padding-bottom: var(--s3); }
+table.pairs { width: 100%; border: 0; border-bottom: 1px solid var(--rule); margin: 0 0 var(--s3); }
 table.pairs th, table.pairs td { border: 0; padding: 0 var(--s3) var(--s1) 0; }
 table.pairs th { font-variant: small-caps; text-transform: lowercase; font-size: var(--label); }
 
@@ -87,7 +96,7 @@ button.link-path:disabled { color: var(--muted); }
 .links .note { margin-left: var(--s3); }
 
 /* The brief and files (S20-D3): a reading measure, proportional text, spaced headings and lists. */
-.body { max-width: 80ch; margin: var(--s4) 0 0; line-height: 1.55;
+.body { max-width: 80ch; margin: var(--s3) 0 0; line-height: 1.55;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
 .body h1, .body h2, .body h3, .body h4, .body h5, .body h6 { margin: var(--s4) 0 var(--s3); padding-bottom: var(--s2);
   line-height: 1.25; border-bottom: 1px solid var(--rule); }
@@ -108,3 +117,32 @@ button.link-path:disabled { color: var(--muted); }
 .nav button { margin: 0; padding: 0 var(--s2); font-size: var(--label); }
 .nav button.current { border-color: #4c9be8; color: #9fb4d4; }
 .nav .nav-sep { color: var(--muted); font-size: var(--label); }
+
+/* Now (S49 §6.1): the default right pane, one block per step in flight; a progress row of small
+   blocks in the status colours; ids after a title as muted tags. */
+.now-step { margin: 0 0 var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
+button.now-name, button.now-task { margin: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+button.now-task { color: #6cb0ff; }
+.now-field { display: flex; gap: var(--s3); align-items: baseline; margin: var(--s1) 0; }
+.now-field .unit-label { min-width: 14ch; margin: 0; }
+.now-value { max-width: 80ch; line-height: 1.55; overflow-wrap: anywhere;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+.now-progress { display: flex; gap: var(--s1); }
+.now-seg { flex: 0 1 16px; min-width: 3px; height: 8px; border-radius: 2px; }
+.now-seg.done { background: #3fb950; }
+.now-seg.current { background: #58a6ff; }
+.now-seg.todo { background: #8b949e; }
+.unit-ids { margin-left: var(--s3); }
+.unit-id { color: var(--muted); font-size: var(--label); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  margin-right: var(--s2); overflow-wrap: anywhere; }
+
+/* The step pane (S49 §6.3): state pills in the badge style, toned from schema.json's status colours. */
+.badge.tone-ok { background: #3fb950; }
+.badge.tone-built { background: #a371f7; }
+.badge.tone-warn { background: #d29922; }
+.badge.tone-bad { background: #f85149; }
+.badge.tone-none { background: #8b949e; }
+.unit-state .badge { display: inline-block; margin: 0 var(--s2) var(--s2) 0; }
+.unit-did ul { margin: 0; padding: 0; list-style: none; }
+.unit-did li { margin: var(--s1) 0; }
+.unit-did .muted { margin-left: var(--s3); }

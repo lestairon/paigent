@@ -7,6 +7,7 @@ import { carriedMinors, itemSections, readReview, readSummary, taskSummary } fro
 import { changedOf } from '../lib/unit-changed.mjs'
 import { HIDDEN_RESULTS, historyOf, ladderOf, paneRows, paneText, safeOf } from '../lib/unit-pane.mjs'
 import { readAttempts, readHistory } from '../lib/ledger-blocks.mjs'
+import { golden } from './pane-golden.mjs'
 
 const FIX = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'unit')
 const read = (rel) => readFileSync(join(FIX, rel), 'utf8')
@@ -191,4 +192,13 @@ test('paneRows and paneText never throw', () => {
   for (const bad of [undefined, null, 42, 'text', [null, 5, { lines: 7 }, { label: 'x', lines: [null, { text: 1, files: 'no' }] }]]) {
     assert.equal(typeof paneText(bad), 'string')
   }
+})
+
+// S49 Task 1 (R1): the text form of these records is pinned byte for byte.
+test('paneText golden: the fixture records print exactly as before', () => {
+  golden('new-task.txt', paneText(paneRows(newTask(), ON)))
+  golden('new-task-hidden.txt', paneText(paneRows(newTask(), { show: false })))
+  golden('new-step.txt', paneText(paneRows(newStep(), ON)))
+  golden('new-step-hidden.txt', paneText(paneRows(newStep(), { show: false })))
+  golden('old-step.txt', paneText(paneRows(oldStep(), ON)))
 })

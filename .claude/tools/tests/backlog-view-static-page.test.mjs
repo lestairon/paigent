@@ -183,10 +183,15 @@ const runNav = (treeData = null) => {
     opened.push(opts)
     if (opts.push !== false) nav.pushView({ type: 'file', root, path, from, via: opts.via })
   }
-  nav = new Function('history', 'location', 'window', 'el', 'select', 'openFile', 'treeData',
+  const calls = []
+  const showNow = (opts = {}) => {
+    calls.push(opts)
+    if (opts.push !== false) nav.pushView({ type: 'now' })
+  }
+  nav = new Function('history', 'location', 'window', 'el', 'select', 'openFile', 'showNow', 'treeData',
     navJs() + 'return { pushView, navBarEl, settleFile, openFromLocation }')(
-    history, location, window, el, select, openFile, treeData)
-  const hashOf = (v) => (v.type === 'node' ? '#node=' + v.id
+    history, location, window, el, select, openFile, showNow, treeData)
+  const hashOf = (v) => (v.type === 'now' ? '#now' : v.type === 'node' ? '#node=' + v.id
     : '#file=' + encodeURIComponent(v.root) + ':' + encodeURIComponent(v.path))
   return {
     open: (id) => select(id),
@@ -199,6 +204,13 @@ const runNav = (treeData = null) => {
     },
     pushes: () => history.pushes,
     opened: () => opened,
+    now: () => {
+      const btn = nav.navBarEl().children.find((b) => b.cls === 'nav-now')
+      assert.ok(btn, 'a nav-now button')
+      btn.onclick()
+    },
+    nows: () => calls,
+    hash: () => location.hash,
     load: (state, hash) => { history.state = state; location.hash = hash; nav.openFromLocation() },
     edit: (hash) => { location.hash = hash; history.state = null; on.popstate({ state: null }) },
     pop: (state) => {
@@ -462,4 +474,53 @@ test('renderPane appends the links list only when there is a link', () => {
     'the guarded append'
   )
   assert.equal(fn.split('paneEl.appendChild(links)').length - 1, 1, 'the list is appended once')
+})
+
+// S49 Task 6 (R3): Now is the default right pane, a view of its own with the #now hash.
+test('the bar has a now button; it opens Now as a view with the #now hash', () => {
+  const nav = runNav(TREE)
+  nav.open('S44')
+  nav.now()
+  assert.deepEqual(nav.state().view, { type: 'now' })
+  assert.equal(nav.hash(), '#now')
+  assert.equal(nav.pushes(), 1)
+  assert.deepEqual(nav.bar().views, ['now'])
+  assert.deepEqual(nav.bar().current, ['now'])
+  assert.equal(nav.bar().views.length, 1, 'the nav-now button (class nav-now, not nav-view) is not among the views')
+  assert.equal(nav.nows().length, 1)
+})
+
+test('a load with no view shows Now without pushing', () => {
+  const nav = runNav(TREE)
+  nav.load(null, '')
+  assert.deepEqual(nav.nows(), [{ push: false }])
+  assert.equal(nav.pushes(), 0)
+})
+
+test('#now in the hash, and back to it, show Now', () => {
+  const nav = runNav(TREE)
+  nav.open('S44')
+  nav.edit('#now')
+  assert.equal(nav.nows().length, 1)
+  assert.equal(nav.nows()[0].push, false)
+  nav.pop({ view: { type: 'now' }, at: 0 })
+  assert.equal(nav.nows().length, 2)
+  assert.equal(nav.nows()[1].push, false)
+})
+
+test('refreshPane falls back to Now', () => {
+  const fn = fnJs('function refreshPane(')
+  assert.ok(fn.length > 0, 'refreshPane')
+  assert.match(fn, /\n  else if \(selectedId !== null\) select\(selectedId, \{ push: false \}\)\n  else showNow\(\{ push: false \}\)$/)
+})
+
+// S49 Task 8: S44-D9's two pins (they pass once Task 7 put the id in the call; they are pins, not new behaviour).
+test('pin: renderPane passes the unit, its kind and its id to renderUnit (S44-D9)', () => {
+  assert.ok(fnJs('function renderPane(').includes('renderUnit(pane.unit, pane.kind, pane.id)'))
+})
+
+test('pin: folds are closed by default (S44-D9)', () => {
+  assert.doesNotMatch(js, /\.open\s*=/)
+  assert.ok(!js.includes("setAttribute('open'"))
+  assert.ok(!js.includes("toggleAttribute('open'"))
 })

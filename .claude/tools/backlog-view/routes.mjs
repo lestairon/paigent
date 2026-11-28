@@ -12,6 +12,8 @@
 // links to the spec and (when servable) the plan, and rules: { kind: 'rules' | 'group' | 'rule', pane }
 // (rulesOf). The step's plan: and every *review.md in its progress directory are read per request
 // through softRead; the rule data itself is the snapshot's specRules.
+// /api/now lists the steps in flight for Now (S49), reading each one's plan and progress.md through
+// softRead and running no git.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { backtickPaths } from '../lib/backlog-parse.mjs'
@@ -24,7 +26,7 @@ import { readLedger } from '../lib/view-ledger.mjs'
 import { rollUp, stepRung, taskRung, TASK_RUNGS } from '../lib/unit-ladder.mjs'
 import { carriedMinors, decisionsFor, fixRanges, itemSections, readReview, readSummary, taskRanges, taskSummary, whyOf } from '../lib/unit-record.mjs'
 import { attributeCommits, changedOf, mergeChecked, parseNumstat, stepRange } from '../lib/unit-changed.mjs'
-import { fixLines, historyOf, ladderOf, paneRows, safeOf } from '../lib/unit-pane.mjs'
+import { fixLines, historyOf, ladderOf, nowOf, paneRows, safeOf } from '../lib/unit-pane.mjs'
 import { groupPane, ruleFindings, rulePane, rulesPaneData, traceIndex } from '../lib/rules-pane.mjs'
 import { logNumstat } from './git.mjs'
 
@@ -71,6 +73,44 @@ function treeBody(state, schema, since) {
     for (const status of Object.keys(k.statuses)) statuses[kind][status] = statusDisplay(schema, kind, status)
   }
   return { version: snap.version, statuses, roots: snap.tree }
+}
+
+// The steps in flight (a step node with a flight badge), depth-first in tree order, each once, with
+// what nowOf reads: the plan's tasks, the first ledger directory's progress.md, the ledger names.
+function nowSteps(snap) {
+  const out = []
+  const seen = new Set()
+  const walk = (nodes) => {
+    for (const node of Array.isArray(nodes) ? nodes : []) {
+      if (node === null || typeof node !== 'object') continue
+      const flight = node.kind === 'step' && Array.isArray(node.badges) && node.badges.some((b) => b?.type === 'flight')
+      if (flight && !seen.has(node.id)) {
+        seen.add(node.id)
+        const id = node.id
+        const info = snap.nodes.get(id)
+        const meta = info?.item?.meta ?? {}
+        const planText = info && typeof meta.plan === 'string' && meta.plan !== '' ? softRead(snap, info.root, meta.plan) : null
+        const dir = (snap.ledgerDirs?.get(id) ?? [])[0]
+        const progress = info && typeof dir === 'string' ? softRead(snap, info.root, `.superpowers/sdd/${dir}/progress.md`) : null
+        out.push({
+          id,
+          title: meta.title ?? node.title,
+          status: meta.status,
+          split: meta.split,
+          tasks: planText === null ? null : planTasks(planText),
+          ledger: progress === null ? null : readLedger(progress),
+          names: snap.ledgerFiles?.get(id) ?? [],
+        })
+      }
+      walk(node.children)
+    }
+  }
+  walk(snap.tree)
+  return out
+}
+
+function nowBody(state) {
+  return nowOf(nowSteps(state.current()))
 }
 
 const ledgerPaths = (snap, stepId) =>
@@ -650,6 +690,7 @@ export function createHandler({ state, schema, staticDir }) {
         return send(res, 200, type, readFileSync(join(staticDir, name)))
       }
       if (url.pathname === '/api/tree') return sendJson(res, 200, treeBody(state, schema, q.get('since')))
+      if (url.pathname === '/api/now') return sendJson(res, 200, nowBody(state))
       if (url.pathname === '/api/node') return sendJson(res, 200, nodeBody(state, schema, q.get('id'), memo))
       if (url.pathname === '/api/file') return sendJson(res, 200, fileBody(state, q.get('root'), q.get('path'), q.get('from')))
       return sendJson(res, 404, { error: 'not found' })

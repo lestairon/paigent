@@ -1,0 +1,23 @@
+S7/T1
+  One
+  why: the first file.
+summary
+ladder
+    briefed
+    committed
+    check passes
+    review clean
+  ▶ merged
+changed
+  1 files, +1 −0
+  2d50868 task one
+    docs/a.md +1 −0
+safe
+  hard: pass · findings: 0 critical, 1 important, 1 minor · world code: none · pinned: none
+history
+  2026-11-26 10:00 T1 started
+deferred
+links
+  .superpowers/sdd/p7/task-1-report.md
+  .superpowers/sdd/p7/task-1-review.md
+  docs/superpowers/plans/p7.md

@@ -77,6 +77,7 @@ function refreshPane() {
   if (current) showView(current, { push: false })
   else if (shownFile) openFile(shownFile.root, shownFile.path, shownFile.from, { push: false })
   else if (selectedId !== null) select(selectedId, { push: false })
+  else showNow({ push: false })
 }
 
 function seedExpansion(node) {
@@ -159,12 +160,14 @@ let current = null
 let lastAt = 0 // the position of the last entry this page wrote or came back to
 
 function viewHash(v) {
+  if (v.type === 'now') return '#now'
   if (v.type === 'node') return '#node=' + encodeURIComponent(v.id)
   return '#file=' + encodeURIComponent(v.root) + ':' + encodeURIComponent(v.path)
 }
 
 function parseHash(hash) {
   const s = String(hash || '')
+  if (s === '#now') return { type: 'now' }
   try {
     if (s.startsWith('#node=')) {
       const id = decodeURIComponent(s.slice('#node='.length))
@@ -209,7 +212,8 @@ function settleFile(root, asked, resolved) {
 }
 
 function showView(v, opts) {
-  if (v.type === 'node') select(v.id, opts)
+  if (v.type === 'now') showNow(opts)
+  else if (v.type === 'node') select(v.id, opts)
   else openFile(v.root, v.path, v.from || '', Object.assign({}, opts, { via: v.via }))
 }
 
@@ -239,6 +243,7 @@ function crumbLabel(id, parentId) {
 }
 
 function crumbsOf(v) {
+  if (v.type === 'now') return [{ id: null, label: 'now', title: 'what is happening now' }]
   const nodeId = v.type === 'node' ? v.id : v.via
   const ids = nodeId ? pathTo(nodeId) : []
   if (nodeId && ids.length === 0) ids.push(nodeId)
@@ -253,6 +258,9 @@ function navBarEl() {
   back.disabled = !(current && navAt() > 0)
   back.addEventListener('click', () => history.back())
   bar.appendChild(back)
+  const now = el('button', 'nav-now', 'now')
+  now.addEventListener('click', () => showNow())
+  bar.appendChild(now)
   const crumbs = current ? crumbsOf(current) : []
   crumbs.forEach((c, i) => {
     const last = i === crumbs.length - 1
@@ -291,7 +299,7 @@ window.addEventListener('popstate', onPopState)
 function openFromLocation() {
   const s = history.state
   const v = s && s.view ? s.view : parseHash(location.hash)
-  if (!v) return
+  if (!v) return showNow({ push: false })
   if (!(s && s.view)) history.replaceState({ view: v, at: 0 }, '', viewHash(v))
   lastAt = navAt()
   current = v
@@ -316,6 +324,85 @@ async function select(id, opts = {}) {
     paneEl.replaceChildren(navBarEl(), el('p', 'note', String(e.message || e)))
   }
 }
+
+// Plain titles (S49 §6.2, §6.3): a title's trailing id groups such as "(S31-D20)" peeled off
+// to a muted tag; a Goal sentence cut at its first clause (the Goal-cut ruling); and the
+// formats Now's spend uses. Every string still goes in through textContent (el()).
+const ID_TOKEN = /^(?:[SK]\d+(?:\/T\d+|\/P\d+(?:\/\d+)?|-D\d+)?|T\d+|R\d+|P\d+)$/
+const LEAD_MARKS = [': ', '; ', ' \u2014 ', ', ']
+const LEAD_FROM = 20
+const LEAD_MAX = 160
+
+// The ids of a parenthesised group's inside, or null when any token is not an id.
+function idsIn(inner) {
+  const tokens = String(inner).split(/[\s,]+/).filter((t) => t !== '')
+  return tokens.length > 0 && tokens.every((t) => ID_TOKEN.test(t)) ? tokens : null
+}
+
+function splitIds(title) {
+  const whole = typeof title === 'string' ? title : String(title ?? '')
+  let rest = whole
+  const ids = []
+  for (;;) {
+    const m = /\s*\(([^()]*)\)\s*$/.exec(rest)
+    if (!m) break
+    const found = idsIn(m[1])
+    if (found === null) break
+    ids.unshift(...found)
+    rest = rest.slice(0, m.index)
+  }
+  const lead = rest.trim()
+  return lead === '' ? { lead: whole, ids: [] } : { lead, ids }
+}
+
+function leadOf(sentence) {
+  const s = typeof sentence === 'string' ? sentence : String(sentence ?? '')
+  const ids = []
+  let stripped = ''
+  let at = 0
+  for (const m of s.matchAll(/\(([^()]*)\)/g)) {
+    const found = idsIn(m[1])
+    if (found === null) continue
+    ids.push(...found)
+    let before = s.slice(at, m.index)
+    let after = m.index + m[0].length
+    if (before.endsWith(' ')) before = before.slice(0, -1)
+    else if (s[after] === ' ') after += 1
+    stripped += before
+    at = after
+  }
+  stripped += s.slice(at)
+  let lead = stripped
+  let cut = -1
+  for (const mark of LEAD_MARKS) {
+    const i = stripped.indexOf(mark, LEAD_FROM)
+    if (i >= 0 && (cut < 0 || i < cut)) cut = i
+  }
+  if (cut >= 0) lead = stripped.slice(0, cut)
+  if (lead.length > LEAD_MAX) {
+    const sp = lead.lastIndexOf(' ', LEAD_MAX)
+    lead = lead.slice(0, sp > 0 ? sp : LEAD_MAX) + '\u2026'
+  }
+  return { lead, ids, cut: lead !== stripped }
+}
+
+function fmtTokens(n) {
+  return n.toLocaleString('en-US') + ' tokens'
+}
+
+function fmtSeconds(s) {
+  if (s < 60) return Math.round(s) + ' s'
+  if (s < 3600) return Math.round(s / 60) + ' min'
+  const m = Math.round(s / 60)
+  return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'
+}
+
+function idTagsEl(ids) {
+  const box = el('span', 'unit-ids')
+  for (const id of ids || []) box.appendChild(el('span', 'unit-id', id))
+  return box
+}
+// end of the plain titles
 
 // One section per row of the unit pane (pane.unit.rows) that has lines: the label as
 // a small heading, each line as text. Every string goes through textContent (el()).
@@ -384,18 +471,204 @@ function historyListEl(lines) {
   return ul
 }
 
-function renderUnit(unit, kind) {
+// The task pane (S49 §6.4, R3, R5): the page draws a task's rows as name, summary, ladder, safe,
+// changed, then History, Deferred and Links behind closed folds. The rows and paneText keep their
+// order; this is the page's grouping only. Every string still goes in through textContent (el()).
+function taskOf(id) {
+  const m = /\/T(\d+)$/.exec(String(id ?? ''))
+  return m ? Number(m[1]) : null
+}
+
+// The title's lead with its id tags; the why line only when it carries a sentence; the rest as today.
+function nameEls(lines) {
+  const out = []
+  lines.forEach((l, i) => {
+    if (i === 0) {
+      const { lead, ids } = splitIds(l.text)
+      const d = el('div', 'unit-line unit-lead', lead)
+      if (ids.length > 0) d.appendChild(idTagsEl(ids))
+      out.push(d)
+    } else if (Object.hasOwn(l, 'sentence')) {
+      out.push(el('div', 'unit-line unit-prose', 'why: ' + l.sentence))
+    } else if (!(i === 1 && String(l.text ?? '').startsWith('why: '))) {
+      out.push(unitLineEl(l))
+    }
+  })
+  return out
+}
+
+function ladderEls(lines) {
+  return lines.map((l) => {
+    if (!Object.hasOwn(l, 'rung')) return unitLineEl(l)
+    const count = l.count ? ' · ' + l.count.n + ' of ' + l.count.of : ''
+    return el('div', 'unit-line unit-rung' + (l.reached ? ' reached' : ''), (l.reached ? '▶ ' : '') + l.plain + count)
+  })
+}
+
+function safeEls(lines) {
+  const out = []
+  for (const l of lines) {
+    if (Array.isArray(l.facts)) for (const f of l.facts) out.push(el('div', 'unit-line unit-fact', f.plain))
+    else out.push(unitLineEl(l))
+  }
+  return out
+}
+
+function foldEl(row, lines) {
+  const label = { history: 'History', deferred: 'Deferred records', links: 'Links' }
+  const details = el('details', 'unit-row unit-fold unit-' + row)
+  details.appendChild(el('summary', null, label[row] + ' (' + lines.length + ')'))
+  if (row === 'history') details.appendChild(historyListEl(lines))
+  else for (const l of lines) details.appendChild(unitLineEl(l))
+  return details
+}
+
+// The step pane (S49 §6.3, R3, R4, R5): the Goal's lead, what it did (the step's task nodes in
+// the tree the page holds, no new read), its state as badge pills, then Changed and the closed
+// History, Deferred and Links folds. A missing value is a "not recorded" pill, never one that reads fine.
+function stepTasksOf(id) {
+  const seen = new Set()
+  const walk = (nodes) => {
+    for (const n of nodes || []) {
+      if (!n || seen.has(n.id)) continue
+      if (n.id === id) return n
+      seen.add(n.id)
+      const found = walk(n.children)
+      if (found) return found
+    }
+    return null
+  }
+  const node = walk(treeData)
+  return node ? (node.children || []).filter((c) => c && c.kind === 'task') : []
+}
+
+function didEl(id) {
+  const sec = el('section', 'unit-row unit-did')
+  sec.appendChild(el('h4', 'unit-label', 'what it did'))
+  const tasks = stepTasksOf(id)
+  if (tasks.length === 0) {
+    sec.appendChild(el('div', 'unit-line muted', 'no tasks in the plan'))
+    return sec
+  }
+  // The ruling "What it did": done (ledger or step closed), superseded, or no complete line.
+  const word = (t) => {
+    if (t.status === 'done') return t.statusFrom === 'superseded' ? 'superseded' : 'done'
+    if (t.status === 'unknown') return 'not recorded as complete'
+    return typeof t.status === 'string' ? t.status : 'not recorded'
+  }
+  const ul = el('ul')
+  for (const t of tasks) {
+    const li = el('li')
+    const d = t.display || {}
+    const icon = el('span', 'icon', d.icon || '')
+    if (d.colour) icon.style.color = d.colour
+    const { lead, ids } = splitIds(t.title)
+    const btn = el('button', 'now-task', lead)
+    if (ids.length > 0) btn.appendChild(idTagsEl(ids))
+    btn.addEventListener('click', () => select(t.id))
+    li.append(icon, btn, el('span', 'muted', word(t)))
+    ul.appendChild(li)
+  }
+  sec.appendChild(ul)
+  return sec
+}
+
+function pillEl(plain, tone) {
+  return el('span', 'badge tone-' + tone, plain)
+}
+
+function stateEl(ladder, safe, summary) {
+  const sec = el('section', 'unit-row unit-state')
+  sec.appendChild(el('h4', 'unit-label', 'state'))
+  const rungTone = (r) => (r === 'merged' ? 'ok' : r === 'built' || r === 'branch review clean' ? 'built' : 'none')
+  const factTone = (f) => {
+    const v = f.value
+    if (f.key === 'hard') return v === 'pass' ? 'ok' : v === 'fail' ? 'bad' : 'none'
+    if (f.key === 'findings') {
+      if (!v || typeof v !== 'object') return 'none'
+      return v.critical > 0 ? 'bad' : v.important > 0 ? 'warn' : 'ok'
+    }
+    if (f.key === 'world') return v === 0 ? 'ok' : v === null || v === undefined ? 'none' : 'warn'
+    if (f.key === 'pinned') return v === 'none' ? 'ok' : v === 'not recorded' ? 'none' : 'warn'
+    return 'none'
+  }
+  const stage = ladder.find((l) => l.own === true) || ladder.find((l) => Object.hasOwn(l, 'rung') && l.reached === true)
+  if (stage) sec.appendChild(pillEl(typeof stage.plain === 'string' ? stage.plain : String(stage.rung), rungTone(stage.rung)))
+  else sec.appendChild(pillEl('stage: not recorded', 'none'))
+  for (const l of safe) {
+    if (Array.isArray(l.facts)) for (const f of l.facts) sec.appendChild(pillEl(f.plain, factTone(f)))
+    else sec.appendChild(unitLineEl(l))
+  }
+  for (const l of ladder) if (!Object.hasOwn(l, 'rung') && !Object.hasOwn(l, 'own')) sec.appendChild(unitLineEl(l))
+  for (const l of summary) sec.appendChild(unitLineEl(l))
+  return sec
+}
+
+// The title's lead with its id tags; the Goal cut at its first clause with its id tags, the whole
+// sentence behind "more" only when something was cut; the rest (the alias) as today.
+function goalEls(lines) {
+  const out = []
+  lines.forEach((l, i) => {
+    if (i === 0) {
+      const { lead, ids } = splitIds(l.text)
+      const d = el('div', 'unit-line unit-lead', lead)
+      if (ids.length > 0) d.appendChild(idTagsEl(ids))
+      out.push(d)
+    } else if (Object.hasOwn(l, 'sentence')) {
+      const { lead, ids, cut } = leadOf(l.sentence)
+      const d = el('div', 'unit-line unit-prose', lead)
+      if (ids.length > 0) d.appendChild(idTagsEl(ids))
+      out.push(d)
+      if (cut) {
+        const more = el('details', 'unit-more')
+        more.append(el('summary', null, 'more'), el('div', 'unit-line unit-prose', l.sentence))
+        out.push(more)
+      }
+    } else if (!(i === 1 && String(l.text ?? '').startsWith('why: '))) {
+      out.push(unitLineEl(l))
+    }
+  })
+  return out
+}
+
+function renderUnit(unit, kind, id) {
   const box = el('div', 'unit')
-  for (const row of unit.rows || []) {
-    const lines = row.lines || []
+  const task = kind === 'task'
+  const TASK_PAGE = ['name', 'summary', 'ladder', 'safe', 'changed', 'history', 'deferred', 'links']
+  const rank = (r) => (TASK_PAGE.includes(r.row) ? TASK_PAGE.indexOf(r.row) : TASK_PAGE.length)
+  const rows = task ? [...(unit.rows || [])].sort((a, b) => rank(a) - rank(b)) : unit.rows || []
+  const n = task ? taskOf(id) : null
+  const step = kind === 'step'
+  const linesOf = (name) => {
+    const r = (unit.rows || []).find((x) => x && x.row === name)
+    return r && Array.isArray(r.lines) ? r.lines : []
+  }
+  let stateShown = !step
+  const showState = () => {
+    box.append(didEl(id), stateEl(linesOf('ladder'), linesOf('safe'), linesOf('summary')))
+    stateShown = true
+  }
+  for (const row of rows) {
+    if (step && ['summary', 'ladder', 'safe'].includes(row.row)) continue
+    if (!stateShown && row.row !== 'name') showState()
+    let lines = row.lines || []
+    if (n !== null && row.row === 'history') lines = lines.filter((l) => !Object.hasOwn(l, 'unit') || l.unit === 'T' + n)
     if (lines.length === 0) continue
-    const sec = el('section', 'unit-row unit-' + row.row)
-    sec.appendChild(el('h4', 'unit-label', row.label))
-    if (row.row === 'changed') for (const e of changedEls(lines, kind)) sec.appendChild(e)
+    const fold = (task || step) && ['history', 'deferred', 'links'].includes(row.row)
+    const sec = fold ? foldEl(row.row, lines) : el('section', 'unit-row unit-' + row.row)
+    if (!fold) sec.appendChild(el('h4', 'unit-label', row.label))
+    if (fold) {
+      // foldEl drew the lines under its summary.
+    } else if (task && row.row === 'name') for (const e of nameEls(lines)) sec.appendChild(e)
+    else if (step && row.row === 'name') for (const e of goalEls(lines)) sec.appendChild(e)
+    else if (task && row.row === 'ladder') for (const e of ladderEls(lines)) sec.appendChild(e)
+    else if (task && row.row === 'safe') for (const e of safeEls(lines)) sec.appendChild(e)
+    else if (row.row === 'changed') for (const e of changedEls(lines, kind)) sec.appendChild(e)
     else if (row.row === 'history') sec.appendChild(historyListEl(lines))
     else for (const l of lines) sec.appendChild(unitLineEl(l))
     box.appendChild(sec)
   }
+  if (!stateShown) showState()
   return box
 }
 
@@ -573,7 +846,7 @@ function renderPane(pane) {
   paneEl.replaceChildren(navBarEl())
   currentFile = pane.file
   currentRoot = pane.root
-  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit, pane.kind))
+  if (pane.unit && Array.isArray(pane.unit.rows)) paneEl.appendChild(renderUnit(pane.unit, pane.kind, pane.id))
   if (pane.rules) {
     if (pane.id !== rulesTabNode) {
       rulesTabNode = pane.id
@@ -599,7 +872,17 @@ function renderPane(pane) {
   const body = el('div', 'body')
   setRendered(body, pane.bodyHtml || '')
   wireLinks(body)
-  paneEl.appendChild(body)
+  if (pane.kind === 'task') {
+    // The plan's text for a task sits behind a closed fold (S49 R3); the same body element.
+    const plan = el('details', 'unit-row unit-fold unit-plan')
+    plan.append(el('summary', null, "The plan's text for this task"), body)
+    paneEl.appendChild(plan)
+  } else if (pane.kind === 'step') {
+    // The item's own text (Scope, Evidence, Decisions) sits behind a closed fold (S49 §6.3); the same body element.
+    const item = el('details', 'unit-row unit-fold unit-item')
+    item.append(el('summary', null, "The item's text"), body)
+    paneEl.appendChild(item)
+  } else paneEl.appendChild(body)
   // One link per line: the label, then the path (a button that opens it).
   const links = el('ul', 'links')
   for (const l of pane.links || []) {
@@ -630,6 +913,109 @@ function wireLinks(container) {
     }
   }
 }
+
+// Now (S49 §6.1, R3, R4): the default right pane, one block per step in flight from
+// /api/now (nowOf). A field with no readable source says "not recorded"; waiting, which other
+// gates leave no line for, says "none recorded". A step name opens its pane, a task its own.
+const NOT_REC = 'not recorded'
+
+function nowValueEl(text) {
+  const v = el('span', 'now-value')
+  if (text === null || text === undefined) {
+    v.className = 'now-value muted'
+    v.textContent = NOT_REC
+  } else v.textContent = text
+  return v
+}
+
+function nowFieldEl(label, value) {
+  const f = el('div', 'now-field')
+  f.append(el('span', 'unit-label', label), value)
+  return f
+}
+
+function nowTaskEl(b) {
+  const t = b.task
+  if (!t || typeof t !== 'object') return nowValueEl(null)
+  if (t.allDone === true) return nowValueEl('All ' + t.of + ' tasks complete')
+  const v = el('span', 'now-value')
+  const split = splitIds(typeof t.title === 'string' ? t.title : NOT_REC)
+  const btn = el('button', 'now-task', 'Task ' + t.k + ' of ' + t.of + ': ' + split.lead)
+  btn.appendChild(idTagsEl(['T' + t.n, ...split.ids]))
+  btn.addEventListener('click', () => select(b.id + '/T' + t.n))
+  v.appendChild(btn)
+  return v
+}
+
+function nowSpentEl(sp) {
+  if (!sp || typeof sp !== 'object') return nowValueEl(null)
+  const parts = []
+  if (typeof sp.tokens === 'number') parts.push(fmtTokens(sp.tokens))
+  if (typeof sp.seconds === 'number') parts.push(fmtSeconds(sp.seconds))
+  const v = el('span', 'now-value')
+  v.appendChild(parts.length > 0 ? el('span', null, parts.join(' \xb7 ')) : el('span', 'muted', NOT_REC))
+  const u = sp.unreadable
+  if (Number.isInteger(u) && u > 0) {
+    v.appendChild(el('span', 'muted', ', ' + u + (u === 1 ? ' cost row' : ' cost rows') + ' unreadable'))
+  }
+  return v
+}
+
+function nowProgressEl(progress) {
+  const bar = el('div', 'now-progress')
+  for (const p of progress) {
+    const seg = el('span', 'now-seg ' + p.state)
+    seg.title = 'T' + p.n + ' ' + p.state
+    bar.appendChild(seg)
+  }
+  const v = el('span', 'now-value')
+  v.appendChild(bar)
+  return v
+}
+
+function nowStepEl(b) {
+  const sec = el('section', 'unit-row now-step')
+  const name = el('button', 'now-name')
+  name.append(el('span', 'rid', b.id), el('span', null, b.title))
+  name.addEventListener('click', () => select(b.id))
+  sec.append(name, el('span', 'badge flight', 'in flight'))
+  sec.appendChild(nowFieldEl('Task', nowTaskEl(b)))
+  sec.appendChild(nowFieldEl('State', nowValueEl(b.state && typeof b.state.plain === 'string' ? b.state.plain : null)))
+  if (Array.isArray(b.progress)) sec.appendChild(nowFieldEl('Progress', nowProgressEl(b.progress)))
+  const w = b.waiting && typeof b.waiting.text === 'string' ? nowValueEl(b.waiting.text) : el('span', 'now-value muted', 'none recorded')
+  sec.appendChild(nowFieldEl('Waiting on you', w))
+  sec.appendChild(nowFieldEl('Spent so far', nowSpentEl(b.spent)))
+  const last = b.last && typeof b.last.date === 'string' ? b.last.date + (typeof b.last.time === 'string' ? ' ' + b.last.time : '') : null
+  sec.appendChild(nowFieldEl('Last change', nowValueEl(last)))
+  return sec
+}
+
+function nowEl(data) {
+  const box = el('div', 'unit now')
+  const steps = data && Array.isArray(data.steps) ? data.steps : []
+  if (steps.length === 0) box.appendChild(el('div', 'unit-line muted', 'no step in flight'))
+  for (const b of steps) box.appendChild(nowStepEl(b))
+  return box
+}
+
+async function showNow(opts = {}) {
+  if (opts.push !== false) pushView({ type: 'now' })
+  selectedId = null
+  shownFile = null
+  markSelected()
+  const seq = (requestSeq += 1)
+  try {
+    const res = await fetch('/api/now')
+    const data = await res.json()
+    if (seq !== requestSeq) return
+    if (!res.ok) throw new Error(data.error || 'http ' + res.status)
+    paneEl.replaceChildren(navBarEl(), nowEl(data))
+  } catch (e) {
+    if (seq !== requestSeq) return
+    paneEl.replaceChildren(navBarEl(), el('p', 'note', 'server unreachable'))
+  }
+}
+// end of the Now code
 
 async function openFile(root, path, from, opts = {}) {
   const via = opts.via !== undefined ? opts.via : (current && current.type === 'file' ? current.via : selectedId)

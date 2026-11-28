@@ -55,7 +55,7 @@
 //   did line ('not recorded' when absent). questions passes the item's open questions through as
 //   { text, sections }. A missing review (null) adds nothing.
 
-import { TASK_RUNGS, STEP_RUNGS, rollUp } from './unit-ladder.mjs'
+import { TASK_RUNGS, STEP_RUNGS, rollUp, taskRung, stepRung } from './unit-ladder.mjs'
 import { decisionsFor, readSummary } from './unit-record.mjs'
 import { commitsBetween } from './unit-changed.mjs'
 
@@ -403,9 +403,157 @@ export function fixLines(arg) {
 //   then a line per file, or for a task a line per commit "<sha7> <subject>" with its files.
 // paneText(rows): plain text, each label on its own line, its lines indented two spaces, muted
 //   lines prefixed "~ ", a commit's files indented four spaces. Both are pure and never throw.
+// Added fields (S49, spec §3.2): some lines carry fields beside { text, muted, link, files } for the
+//   page. The why line, when a why is recorded, has sentence (the why without "why: "). Each ladder
+//   rung line has rung, plain (plainOf(rung)) and reached (the marked rung), plus count { n, of }
+//   when the count text is shown; the part line "▶ proposed" has rung, plain and reached true; the
+//   "own: X" line has own true, rung X and plain. The safe line has facts (plainFacts of the safe).
+//   A History line from a ledger History line or an Attempts row whose text leads with a task
+//   token T<n> has unit 'T<n>'. paneText ignores them all, and a line they do not apply to does
+//   not have them as keys. PLAIN and plainFacts hold the plain words of spec §6.4.
 export const HIDDEN_RESULTS = 'docs/studies/2026-11-24-recursive-decomposition/retrial-s19/results.md'
 
 const lineOf = (text, extra) => ({ text: String(text), muted: false, link: null, files: null, ...(extra ?? {}) })
+
+export const PLAIN = Object.freeze({
+  briefed: 'brief written',
+  committed: 'built',
+  'check passes': 'checks pass',
+  'review clean': 'reviewed, clean',
+  merged: 'merged',
+  planned: 'planned',
+  built: 'built',
+  'branch review clean': 'branch reviewed, clean',
+  proposed: 'proposed',
+})
+export function plainOf(phrase) {
+  if (typeof phrase !== 'string') return NOT_RECORDED
+  return Object.hasOwn(PLAIN, phrase) ? PLAIN[phrase] : phrase
+}
+
+// Now (S49, spec §6.1): nowOf(steps) gives { steps: [block] }, one block per step in flight, from
+//   each step's { id, title, status, split, tasks, ledger, names }: tasks the plan's [{ n, title }]
+//   (null for no or an unreadable plan), ledger readLedger's result, names the ledger file names.
+//   A block is { id, title, task, state, progress, waiting, spent, last }; task and progress count
+//   the live tasks (superseded ones dropped), state is taskRung's rung of the first live task not
+//   done in NOW_STATE or PLAIN words, or stepRung's when every live task is done; waiting is an
+//   owner stop as the last History line, else a split under review; spent sums the readable cost
+//   entries; last is the newest History line's date and time. Every missing value is null, never a
+//   default (R4); a malformed step gives a block with every field but id and title null.
+export const NOW_STATE = Object.freeze({ briefed: 'brief written', committed: 'built, not yet review clean' })
+const OWNER_STOP = /(?<![A-Za-z0-9_])owner stop(?![A-Za-z0-9_])/
+const SPLIT_WAITS = 'a split proposal waits for your review'
+const hasIn = (set, n) => {
+  try {
+    return typeof set?.has === 'function' && set.has(n) === true
+  } catch {
+    return false
+  }
+}
+function emptyNow(s) {
+  let id = NOT_RECORDED
+  let title = NOT_RECORDED
+  try {
+    id = str(s?.id) ?? NOT_RECORDED
+    title = str(s?.title) ?? NOT_RECORDED
+  } catch {}
+  return { id, title, task: null, state: null, progress: null, waiting: null, spent: null, last: null }
+}
+const stateOf = (rung, words) => (typeof rung === 'string' ? { rung, plain: words(rung) } : null)
+function spentOf(ledger) {
+  if (ledger === null) return null
+  const entries = ledger.cost instanceof Map ? [...ledger.cost.values()] : []
+  const unreadable = Number.isInteger(ledger.unreadable?.cost) ? ledger.unreadable.cost : 0
+  if (entries.length === 0 && unreadable === 0) return null
+  const readable = entries.filter((e) => isObj(e) && Number.isFinite(e.tokens) && Number.isFinite(e.seconds))
+  if (readable.length === 0) return { tokens: null, seconds: null, unreadable }
+  let tokens = 0
+  let seconds = 0
+  for (const e of readable) {
+    tokens += e.tokens
+    seconds += e.seconds
+  }
+  return { tokens, seconds, unreadable }
+}
+function nowBlock(s) {
+  const block = emptyNow(s)
+  if (!isObj(s)) return block
+  const ledger = isObj(s.ledger) ? s.ledger : null
+  const names = Array.isArray(s.names) ? s.names : []
+  const live = (Array.isArray(s.tasks) ? s.tasks : []).filter((t) => isObj(t) && Number.isInteger(t.n) && !hasIn(ledger?.superseded, t.n))
+  if (live.length > 0) {
+    const of = live.length
+    const k = live.findIndex((t) => !hasIn(ledger?.done, t.n))
+    block.progress = live.map((t, i) => ({ n: t.n, state: hasIn(ledger?.done, t.n) ? 'done' : i === k ? 'current' : 'todo' }))
+    if (k < 0) {
+      block.task = { allDone: true, of }
+      block.state = stateOf(stepRung({ status: s.status, tasks: { live: of, counts: { 'review clean': of } } }).rung, plainOf)
+    } else {
+      const t = live[k]
+      block.task = { k: k + 1, of, n: t.n, title: str(t.title) }
+      const words = (r) => (Object.hasOwn(NOW_STATE, r) ? NOW_STATE[r] : plainOf(r))
+      block.state = stateOf(taskRung(t.n, { ledger, files: names, stepStatus: s.status }).rung, words)
+    }
+  }
+  const history = (Array.isArray(ledger?.history) ? ledger.history : []).filter(isObj)
+  const lastLine = history.length > 0 ? history[history.length - 1] : null
+  if (lastLine !== null && typeof lastLine.text === 'string' && OWNER_STOP.test(lastLine.text)) {
+    block.waiting = { kind: 'owner stop', text: lastLine.text, date: str(lastLine.date), time: str(lastLine.time) }
+  } else if (typeof s.split === 'string' && s.split !== '' && s.status === 'planned') {
+    block.waiting = { kind: 'split', text: SPLIT_WAITS }
+  }
+  block.spent = spentOf(ledger)
+  block.last = lastLine === null ? null : { date: str(lastLine.date), time: str(lastLine.time) }
+  return block
+}
+export function nowOf(steps) {
+  if (!Array.isArray(steps)) return { steps: [] }
+  return {
+    steps: steps.map((s) => {
+      try {
+        return nowBlock(s)
+      } catch {
+        return emptyNow(s)
+      }
+    }),
+  }
+}
+
+const HARD_PLAIN = Object.freeze({ pass: 'checks passed', fail: 'checks failed', 'not run': 'checks not run', 'not recorded': 'checks: not recorded' })
+const FINDING_KEYS = ['critical', 'important', 'minor', 'unrated']
+
+function findingsPlain(f) {
+  if (!isObj(f)) return 'findings: ' + NOT_RECORDED
+  const parts = []
+  let total = 0
+  for (const k of FINDING_KEYS) {
+    const n = Number.isInteger(f[k]) ? f[k] : 0
+    if (n > 0) parts.push(n + ' ' + k)
+    total += n
+  }
+  if (parts.length === 0) return 'no findings'
+  const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1]
+  return list + (total === 1 ? ' finding' : ' findings')
+}
+
+export function plainFacts(safe) {
+  const s = isObj(safe) ? safe : {}
+  const hard = str(s.hard) ?? NOT_RECORDED
+  const f = isObj(s.findings) ? s.findings : null
+  const unread = f !== null && s.unread === true
+  const world = Number.isInteger(s.worldFiles) ? s.worldFiles : null
+  const pinned = str(s.pinned) ?? NOT_RECORDED
+  const findings = { key: 'findings', value: f, plain: findingsPlain(f) + (unread ? ' (not all read)' : '') }
+  if (unread) findings.unread = true
+  return [
+    { key: 'hard', value: hard, plain: Object.hasOwn(HARD_PLAIN, hard) ? HARD_PLAIN[hard] : 'checks: ' + hard },
+    findings,
+    { key: 'world', value: world, plain: world === null ? 'world code: ' + NOT_RECORDED : world === 0 ? 'no world code touched' : world === 1 ? '1 world-code file touched' : world + ' world-code files touched' },
+    { key: 'pinned', value: pinned, plain: pinned === 'none' ? 'no pinned value changed' : 'pinned: ' + pinned },
+  ]
+}
+
+const TASK_TOKEN = /^T(\d+)(?![A-Za-z0-9_])/
 const linkTo = (root, path) => (typeof path === 'string' && path !== '' ? { root: typeof root === 'string' ? root : 'main', path } : null)
 const inDir = (dir, name) => (typeof name === 'string' && name !== '' ? (typeof dir === 'string' && dir !== '' ? dir + '/' + name : null) : null)
 const orNot = (lines) => (lines.length > 0 ? lines : [lineOf(NOT_RECORDED)])
@@ -417,7 +565,7 @@ function fileText(f) {
 
 function nameRow(r) {
   const label = typeof r.key === 'string' && r.key !== '' ? r.id + ' · ' + r.key : String(r.id ?? NOT_RECORDED)
-  const lines = [lineOf(str(r.title) ?? NOT_RECORDED), lineOf('why: ' + (str(r.why) ?? NOT_RECORDED))]
+  const lines = [lineOf(str(r.title) ?? NOT_RECORDED), lineOf('why: ' + (str(r.why) ?? NOT_RECORDED), str(r.why) === null ? undefined : { sentence: r.why })]
   if (typeof r.alias === 'string' && r.alias !== '') lines.push(lineOf('also ' + r.alias))
   return { row: 'name', label, lines }
 }
@@ -466,15 +614,17 @@ function ladderRow(r) {
   const lines = []
   if (l !== null) {
     const rungs = Array.isArray(l.rungs) ? l.rungs : []
-    if (rungs.length === 0 && typeof l.current === 'string') lines.push(lineOf('▶ ' + l.current))
+    if (rungs.length === 0 && typeof l.current === 'string') lines.push(lineOf('▶ ' + l.current, { rung: l.current, plain: plainOf(l.current), reached: true }))
     for (const rung of rungs) {
       const mark = rung === l.current ? '▶ ' : '  '
       const count = isObj(l.counts) && Number.isInteger(l.counts[rung]) && Number.isInteger(l.live) ? ' ' + l.counts[rung] + ' of ' + l.live : ''
-      lines.push(lineOf(mark + rung + count))
+      const extra = { rung, plain: plainOf(rung), reached: rung === l.current }
+      if (count !== '') extra.count = { n: l.counts[rung], of: l.live }
+      lines.push(lineOf(mark + rung + count, extra))
     }
     if (rungs.length > 0 && l.current === null) lines.push(lineOf('current rung: not recorded'))
     if (Number.isInteger(l.notRecorded) && l.notRecorded > 0) lines.push(lineOf(l.notRecorded + ' of ' + l.live + ' not recorded'))
-    if (typeof l.own === 'string') lines.push(lineOf('own: ' + l.own))
+    if (typeof l.own === 'string') lines.push(lineOf('own: ' + l.own, { own: true, rung: l.own, plain: plainOf(l.own) }))
   }
   return { row: 'ladder', label: 'ladder', lines: orNot(lines) }
 }
@@ -490,7 +640,7 @@ function safeRow(r) {
   }
   const world = Number.isInteger(s.worldFiles) ? (s.worldFiles === 0 ? 'none' : s.worldFiles + ' files') : NOT_RECORDED
   const text = 'hard: ' + s.hard + ' · findings: ' + findings + ' · world code: ' + world + ' · pinned: ' + (str(s.pinned) ?? NOT_RECORDED)
-  return { row: 'safe', label: 'safe', lines: [lineOf(text)] }
+  return { row: 'safe', label: 'safe', lines: [lineOf(text, { facts: plainFacts(s) })] }
 }
 
 function changedRow(r) {
@@ -510,10 +660,16 @@ function changedRow(r) {
 }
 
 function historyRow(r) {
-  const lines = (Array.isArray(r.history) ? r.history : []).filter(isObj).map((h) => lineOf(
-    (typeof h.date === 'string' ? h.date : 'undated') + (typeof h.time === 'string' ? ' ' + h.time : '') + ' ' + String(h.text ?? ''),
-    { link: linkTo(r.root, isObj(h.source) ? str(h.source.path) : null) },
-  ))
+  const lines = (Array.isArray(r.history) ? r.history : []).filter(isObj).map((h) => {
+    const extra = { link: linkTo(r.root, isObj(h.source) ? str(h.source.path) : null) }
+    const kind = isObj(h.source) ? h.source.kind : null
+    const m = (kind === 'history' || kind === 'attempt') && typeof h.text === 'string' ? TASK_TOKEN.exec(h.text) : null
+    if (m !== null) extra.unit = 'T' + m[1]
+    return lineOf(
+      (typeof h.date === 'string' ? h.date : 'undated') + (typeof h.time === 'string' ? ' ' + h.time : '') + ' ' + String(h.text ?? ''),
+      extra,
+    )
+  })
   return { row: 'history', label: 'history', lines: orNot(lines) }
 }
 

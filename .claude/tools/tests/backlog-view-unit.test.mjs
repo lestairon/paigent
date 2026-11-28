@@ -5,6 +5,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, wr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { golden } from './pane-golden.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const SERVER = join(HERE, '..', 'backlog-view', 'server.mjs')
@@ -198,4 +199,14 @@ test('server: unit pane in /api/node, the alias on its item, --pane, no writes',
     child.kill()
     assert.deepEqual(listing(repo), before)
   })
+})
+
+// S49 Task 1 (R1): --pane output is pinned byte for byte.
+test('--pane golden: S7, S7/T1 and the alias S9/P1 print exactly as before', () => {
+  const { repo } = fixture()
+  for (const [id, name] of [['S7', 'server-S7.txt'], ['S7/T1', 'server-S7-T1.txt'], ['S9/P1', 'server-S9-P1.txt']]) {
+    const r = spawnSync(process.execPath, [SERVER, '--root', repo, '--pane', id], { encoding: 'utf8' })
+    assert.equal(r.status, 0, r.stderr)
+    golden(name, r.stdout)
+  }
 })
