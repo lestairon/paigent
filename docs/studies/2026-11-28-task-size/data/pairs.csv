@@ -1,0 +1,141 @@
+step,a,b,kind_a,kind_b,model_a,model_b,files_a,files_b,shared,shared_tests,union,rust,size_a,size_b,size_sum,fix_a,fix_b,usd_a,usd_b,shared_paths
+S21,1,2,none,tool,sonnet,opus,2,4,0,0,6,0,0,293,293,0,0,0.1652,0.6551,
+S21,2,3,tool,tool,opus,opus,4,3,1,0,6,0,293,109,402,0,0,0.6551,0.4544,.claude/tools/lib/backlog-render.mjs
+S21,3,4,tool,tool,opus,opus,3,4,1,0,6,0,109,171,280,0,0,0.4544,0.5635,.claude/tools/backlog-check.mjs
+S21,4,5,tool,none,opus,sonnet,4,1,0,0,5,0,171,0,171,0,0,0.5635,0.1115,
+S21,5,6,none,none,sonnet,sonnet,1,3,0,0,4,0,0,0,0,0,0,0.1115,0.1281,
+S22,1,2,none,none,sonnet,sonnet,6,4,4,2,6,0,0,0,0,0,0,0.2654,0.1947,.claude/tools/lib/ledger-blocks.mjs .claude/tools/lib/view-ledger.mjs .claude/tools/tests/view-ledger-compat.test.mjs .claude/tools/tests/ledger-blocks.test.mjs
+S22,2,3,none,tool,sonnet,opus,4,6,4,2,6,0,0,277,277,0,0,0.1947,0.6607,.claude/tools/lib/ledger-blocks.mjs .claude/tools/lib/view-ledger.mjs .claude/tools/tests/ledger-blocks.test.mjs .claude/tools/tests/view-ledger-compat.test.mjs
+S22,3,4,tool,view,opus,opus,6,2,0,0,8,0,277,193,470,0,0,0.6607,0.5755,
+S22,4,5,view,none,opus,sonnet,2,2,0,0,4,0,193,0,193,0,0,0.5755,0.15,
+S22,5,6,none,tool,sonnet,opus,2,3,0,0,5,0,0,250,250,0,0,0.15,0.9636,
+S22,6,7,tool,none,opus,sonnet,3,2,0,0,5,0,250,0,250,0,0,0.9636,0.1487,
+S22,7,8,none,none,sonnet,sonnet,2,2,0,0,4,0,0,0,0,0,0,0.1487,0.1831,
+S23,1,2,tool,tool,opus,opus,4,4,1,0,7,0,250,126,376,0,0,1.5237,0.6598,.claude/tools/lib/transcript-measures.mjs
+S23,2,3,tool,tool,opus,opus,4,5,1,0,8,0,126,228,354,0,0,0.6598,1.1393,.claude/tools/lib/transcript-measures.mjs
+S23,3,4,tool,tool,opus,sonnet,5,8,0,0,13,0,228,137,365,0,0,1.1393,0.1729,
+S23,4,5,tool,tool,sonnet,sonnet,8,2,0,0,10,0,137,270,407,0,0,0.1729,0.2592,
+S23,5,6,tool,text,sonnet,sonnet,2,2,0,0,4,0,270,43,313,0,0,0.2592,0.133,
+S23,6,7,text,text,sonnet,sonnet,2,3,0,0,5,0,43,2,45,0,0,0.133,0.1529,
+S23,7,8,text,text,sonnet,sonnet,3,2,2,0,3,0,2,1,3,0,0,0.1529,0.1296,.claude/backlog/items/S23-step-measures.md .claude/backlog.md
+S24,1,2,text,text,sonnet,sonnet,2,2,1,1,3,0,68,38,106,0,0,0.1987,0.147,.claude/tools/tests/step-unit-text.test.mjs
+S24,2,3,text,text,sonnet,sonnet,2,2,2,1,2,0,38,43,81,0,0,0.147,0.1778,.claude/agents/reviewer.md .claude/tools/tests/step-unit-text.test.mjs
+S24,3,4,text,text,sonnet,sonnet,2,2,1,1,3,0,43,42,85,0,0,0.1778,0.1318,.claude/tools/tests/step-unit-text.test.mjs
+S24,4,5,text,text,sonnet,sonnet,2,2,2,1,2,0,42,49,91,0,0,0.1318,0.1782,.claude/skills/step/SKILL.md .claude/tools/tests/step-unit-text.test.mjs
+S24,5,6,text,none,sonnet,sonnet,2,3,2,1,3,0,49,0,49,0,0,0.1782,0.2049,.claude/skills/step/SKILL.md .claude/tools/tests/step-unit-text.test.mjs
+S24,6,7,none,text,sonnet,sonnet,3,3,2,1,4,0,0,25,25,0,0,0.2049,0.1367,.claude/skills/step/SKILL.md .claude/tools/tests/step-unit-text.test.mjs
+S24,7,8,text,none,sonnet,sonnet,3,2,2,1,3,0,25,0,25,0,0,0.1367,0.1982,.claude/skills/step/SKILL.md .claude/tools/tests/step-unit-text.test.mjs
+S25,1,2,tool,tool,opus,opus,3,4,0,0,7,0,372,344,716,0,0,1.3855,1.1889,
+S25,2,3,tool,tool,opus,sonnet,4,2,0,0,6,0,344,118,462,0,0,1.1889,0.1878,
+S25,3,4,tool,tool,sonnet,opus,2,4,0,0,6,0,118,439,557,0,0,0.1878,1.6611,
+S25,4,5,tool,text,opus,sonnet,4,2,0,0,6,0,439,28,467,0,2,1.6611,5.0177,
+S25,5,6,text,text,sonnet,sonnet,2,2,1,1,3,0,28,57,85,2,0,5.0177,1.8423,.claude/tools/tests/step-deferred-text.test.mjs
+S25,6,7,text,tool,sonnet,sonnet,2,4,0,0,6,0,57,711,768,0,0,1.8423,3.9286,
+S25,7,8,tool,text,sonnet,sonnet,4,2,0,0,6,0,711,402,1113,0,0,3.9286,2.4865,
+S26,1,2,none,text,sonnet,sonnet,1,2,0,0,3,0,60,54,114,0,0,0.9315,1.9221,
+S26,2,3,text,text,sonnet,sonnet,2,2,2,1,2,0,54,189,243,0,2,1.9221,6.0094,.claude/skills/step/SKILL.md .claude/tools/tests/step-lanes-text.test.mjs
+S26,3,4,text,text,sonnet,opus,2,3,2,1,3,0,189,53,242,2,0,6.0094,1.0436,.claude/skills/step/SKILL.md .claude/tools/tests/step-lanes-text.test.mjs
+S26,4,5,text,text,opus,opus,3,3,2,1,4,0,53,108,161,0,0,1.0436,0.838,.claude/skills/step/SKILL.md .claude/tools/tests/step-lanes-text.test.mjs
+S26,5,6,text,text,opus,opus,3,2,2,1,3,0,108,102,210,0,0,0.838,1.447,.claude/skills/step/SKILL.md .claude/tools/tests/step-lanes-text.test.mjs
+S27,1,2,tool,other,opus,opus,3,3,0,0,6,0,441,233,674,1,0,2.7501,1.5583,
+S27,2,3,other,tool,opus,sonnet,3,4,1,0,6,0,233,222,455,0,0,1.5583,0.3616,.claude/settings.json
+S27,3,4,tool,tool,sonnet,opus,4,5,0,0,9,0,222,235,457,0,0,0.3616,1.3454,
+S27,4,5,tool,none,opus,opus,5,1,0,0,6,0,235,78,313,0,0,1.3454,1.3348,
+S27,5,6,none,none,opus,sonnet,1,0,0,0,1,0,78,0,78,0,0,1.3348,0.3889,
+S27,6,7,none,none,sonnet,sonnet,0,0,0,0,0,0,0,0,0,0,0,0.3889,0.1962,
+S27,7,8,none,other,sonnet,sonnet,0,1,0,0,1,0,0,12,12,0,0,0.1962,0.3335,
+S28,1,2,text,text,opus,sonnet,2,2,1,1,3,0,134,39,173,0,0,1.14,0.2779,.claude/tools/tests/step-read-ahead-text.test.mjs
+S28,2,3,text,text,sonnet,opus,2,3,1,1,4,0,39,46,85,0,0,0.2779,1.0115,.claude/tools/tests/step-read-ahead-text.test.mjs
+S28,3,4,text,text,opus,opus,3,3,1,1,5,0,46,85,131,0,0,1.0115,1.3987,.claude/tools/tests/step-read-ahead-text.test.mjs
+S28,4,5,text,text,opus,opus,3,3,2,1,4,0,85,58,143,0,0,1.3987,0.7167,.claude/skills/step/SKILL.md .claude/tools/tests/step-read-ahead-text.test.mjs
+S28,5,6,text,tool,opus,opus,3,2,0,0,5,0,58,453,511,0,0,0.7167,1.9947,
+S28,6,7,tool,tool,opus,opus,2,6,0,0,8,0,453,412,865,0,0,1.9947,1.7021,
+S28,7,8,tool,text,opus,sonnet,6,2,1,0,7,0,412,78,490,0,0,1.7021,0.3566,.claude/agents/planner.md
+S29,1,2,tool,tool,opus,opus,3,5,1,0,7,0,374,332,706,0,0,1.6936,1.1812,.claude/tools/lib/spec-rules.mjs
+S29,2,3,tool,tool,opus,opus,5,2,0,0,7,0,332,272,604,0,0,1.1812,0.8824,
+S29,3,4,tool,none,opus,opus,2,2,1,0,3,0,272,0,272,0,0,0.8824,0.8388,.claude/tools/lib/plan-trace.mjs
+S29,4,5,none,tool,opus,opus,2,4,0,0,6,0,0,340,340,0,0,0.8388,1.6538,
+S29,5,6,tool,none,opus,sonnet,4,1,0,0,5,0,340,68,408,0,0,1.6538,0.2876,
+S29,6,7,none,text,sonnet,sonnet,1,2,0,0,3,0,68,84,152,0,0,0.2876,0.37,
+S29,7,8,text,text,sonnet,opus,2,4,1,1,5,0,84,106,190,0,0,0.37,1.6075,.claude/tools/tests/rules-text.test.mjs
+S29,8,9,text,text,opus,opus,4,2,1,1,5,0,106,62,168,0,0,1.6075,0.868,.claude/tools/tests/rules-text.test.mjs
+S30,1,2,view,view,sonnet,sonnet,3,2,0,0,5,0,168,239,407,0,0,0.3389,0.67,
+S30,2,3,view,view,sonnet,opus,2,2,0,0,4,0,239,234,473,0,0,0.67,1.01,
+S30,3,4,view,view,opus,opus,2,2,0,0,4,0,234,198,432,0,0,1.01,0.9811,
+S30,4,5,view,tool,opus,sonnet,2,3,0,0,5,0,198,331,529,0,0,0.9811,0.5242,
+S30,5,6,tool,tool,sonnet,sonnet,3,2,1,0,4,0,331,316,647,0,0,0.5242,0.4666,.claude/tools/lib/rules-pane.mjs
+S30,6,7,tool,view,sonnet,opus,2,3,0,0,5,0,316,212,528,0,0,0.4666,1.4304,
+S30,7,8,view,view,opus,opus,3,3,0,0,6,0,212,244,456,0,0,1.4304,1.0822,
+S31,1,2,view,view,opus,opus,11,5,0,0,16,0,823,188,1011,3,0,8.275,0.9258,
+S31,2,3,view,view,opus,opus,5,4,0,0,9,0,188,372,560,0,0,0.9258,1.4464,
+S31,3,4,view,view,opus,sonnet,4,2,0,0,6,0,372,397,769,0,1,1.4464,3.5591,
+S31,4,5,view,view,sonnet,opus,2,2,1,0,3,0,397,251,648,1,0,3.5591,1.7947,.claude/tools/lib/unit-pane.mjs
+S31,5,6,view,view,opus,opus,2,3,1,0,4,0,251,280,531,0,0,1.7947,1.6296,.claude/tools/lib/unit-pane.mjs
+S31,6,7,view,view,opus,sonnet,3,7,1,0,9,0,280,913,1193,0,2,1.6296,9.0543,.claude/tools/lib/unit-pane.mjs
+S31,7,8,view,view,sonnet,sonnet,7,3,0,0,10,0,913,77,990,2,1,9.0543,0.7047,
+S31,8,9,view,view,sonnet,opus,3,7,0,0,10,0,77,473,550,1,0,0.7047,2.8247,
+S31,9,10,view,text,opus,sonnet,7,3,0,0,10,0,473,214,687,0,1,2.8247,2.8691,
+S31,10,11,text,text,sonnet,sonnet,3,3,1,0,5,0,214,599,813,1,0,2.8691,2.0569,docs/studies/2026-11-24-recursive-decomposition/retrial-s19/summaries.md
+S31,11,12,text,text,sonnet,sonnet,3,2,0,0,5,0,599,69,668,0,0,2.0569,0.3509,
+S32,1,2,tool,tool,sonnet,sonnet,3,2,0,0,5,0,815,168,983,2,0,8.3626,2.6455,
+S32,2,3,tool,tool,sonnet,opus,2,3,0,0,5,0,168,209,377,0,1,2.6455,6.3717,
+S32,3,4,tool,tool,opus,sonnet,3,3,0,0,6,0,209,252,461,1,0,6.3717,0.3828,
+S32,4,5,tool,text,sonnet,opus,3,5,0,0,8,0,252,128,380,0,0,0.3828,1.4377,
+S32,5,6,text,text,opus,opus,5,4,3,0,6,0,128,87,215,0,0,1.4377,0.9085,.claude/agents/reviewer.md .claude/skills/step/SKILL.md docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md
+S32,6,7,text,tool,opus,sonnet,4,3,0,0,7,0,87,324,411,0,0,0.9085,0.5066,
+S32,7,8,tool,text,sonnet,sonnet,3,2,0,0,5,0,324,49,373,0,0,0.5066,0.2666,
+S32,8,9,text,text,sonnet,sonnet,2,3,1,0,4,0,49,42,91,0,0,0.2666,0.4132,.claude/skills/step/SKILL.md
+S35,1,2,tool,tool,sonnet,sonnet,3,2,0,0,5,0,121,364,485,1,0,0.5063,0.4943,
+S35,2,3,tool,tool,sonnet,sonnet,2,2,0,0,4,0,364,152,516,0,0,0.4943,0.3290,
+S35,3,4,tool,tool,sonnet,sonnet,2,2,0,0,4,0,152,224,376,0,0,0.3290,0.4158,
+S35,4,5,tool,tool,sonnet,sonnet,2,2,0,0,4,0,224,207,431,0,0,0.4158,0.3666,
+S35,5,6,tool,tool,sonnet,opus,2,2,0,0,4,0,207,648,855,0,0,0.3666,1.7063,
+S35,6,7,tool,tool,opus,opus,2,2,0,0,4,0,648,493,1141,0,0,1.7063,2.2290,
+S35,7,8,tool,text,opus,opus,2,4,0,0,6,0,493,84,577,0,0,2.2290,0.6579,
+S36,1,2,tool,tool,opus,opus,8,6,1,0,13,0,1124,847,1971,0,0,4.8993,3.3867,.claude/tools/backlog-write.mjs
+S36,2,3,tool,text,opus,opus,6,3,0,0,9,0,847,168,1015,0,0,3.3867,1.3439,
+S40,1,2,text,tool,sonnet,sonnet,2,2,0,0,4,0,61,259,320,0,0,0.3229,0.4324,
+S40,2,3,tool,tool,sonnet,sonnet,2,2,0,0,4,0,259,403,662,0,0,0.4324,0.5855,
+S40,3,4,tool,tool,sonnet,sonnet,2,2,0,0,4,0,403,285,688,0,0,0.5855,0.5045,
+S40,4,5,tool,tool,sonnet,sonnet,2,2,0,0,4,0,285,168,453,0,0,0.5045,0.4201,
+S40,5,6,tool,tool,sonnet,sonnet,2,2,0,0,4,0,168,104,272,0,0,0.4201,0.4109,
+S40,6,7,tool,text,sonnet,sonnet,2,2,0,0,4,0,104,103,207,0,0,0.4109,0.5235,
+S40,7,8,text,none,sonnet,sonnet,2,2,0,0,4,0,103,198,301,0,0,0.5235,0.3635,
+S43,1,2,view,tool,sonnet,sonnet,4,2,1,0,5,0,26,49,75,0,0,0.3466,0.2953,.claude/tools/lib/ledger-measures.mjs
+S43,2,3,tool,view,sonnet,opus,2,6,0,0,8,0,49,99,148,0,0,0.2953,1.7245,
+S43,3,4,view,view,opus,opus,6,7,2,1,11,0,99,88,187,0,0,1.7245,1.0386,.claude/tools/lib/view-ledger.mjs .claude/tools/tests/view-ledger.test.mjs
+S43,4,5,view,tool,opus,sonnet,7,6,5,1,8,0,88,28,116,0,0,1.0386,0.3166,.claude/tools/lib/view-ledger.mjs .claude/tools/lib/ledger-measures.mjs .claude/tools/step-measures.mjs .claude/skills/step/SKILL.md .claude/tools/tests/step-measures-text.test.mjs
+S43,5,6,tool,tool,sonnet,sonnet,6,2,2,1,6,0,28,13,41,0,0,0.3166,0.229,.claude/tools/step-measures.mjs .claude/tools/tests/step-measures-cli.test.mjs
+S44,1,2,text,view,sonnet,opus,4,8,1,0,11,0,14,266,280,0,0,2.1666,1.5805,.claude/tools/lib/unit-pane.mjs
+S44,2,3,view,view,opus,opus,8,3,1,0,10,0,266,237,503,0,0,1.5805,2.37,.claude/tools/lib/unit-pane.mjs
+S44,3,4,view,view,opus,sonnet,3,4,1,0,6,0,237,168,405,0,0,2.37,3.076,.claude/tools/lib/unit-pane.mjs
+S44,4,5,view,view,sonnet,opus,4,3,1,0,6,0,168,157,325,0,0,3.076,2.5474,.claude/tools/backlog-view/static/app.js
+S44,5,6,view,view,opus,opus,3,3,3,1,3,0,157,112,269,0,0,2.5474,2.0514,.claude/tools/backlog-view/static/style.css .claude/tools/backlog-view/static/app.js .claude/tools/tests/backlog-view-static-page.test.mjs
+S44,6,7,view,view,opus,opus,3,3,3,1,3,0,112,292,404,0,1,2.0514,4.6357,.claude/tools/backlog-view/static/app.js .claude/tools/backlog-view/static/style.css .claude/tools/tests/backlog-view-static-page.test.mjs
+S44,7,8,view,text,opus,opus,3,3,0,0,6,0,292,85,377,1,1,4.6357,4.5427,
+S44,8,9,text,trial,opus,sonnet,3,2,1,0,4,0,85,304,389,1,0,4.5427,2.4273,docs/studies/2026-11-24-recursive-decomposition/retrial-s19/summaries.md
+S44,9,10,trial,text,sonnet,sonnet,2,4,0,0,6,0,304,78,382,0,0,2.4273,0.3458,
+S45,1,2,text,text,sonnet,sonnet,2,2,2,1,2,0,63,58,121,0,0,0.467,0.4033,.claude/skills/step/SKILL.md .claude/tools/tests/step-lanes-text.test.mjs
+S45,2,3,text,text,sonnet,sonnet,2,4,1,0,5,0,58,87,145,0,0,0.4033,0.5202,.claude/skills/step/SKILL.md
+S45,3,4,text,text,sonnet,sonnet,4,2,2,1,4,0,87,21,108,0,0,0.5202,0.2329,.claude/skills/step/SKILL.md .claude/tools/tests/step-read-ahead-text.test.mjs
+S45,4,5,text,text,sonnet,sonnet,2,2,1,0,3,0,21,26,47,0,0,0.2329,0.2495,.claude/skills/step/SKILL.md
+S45,5,6,text,text,sonnet,sonnet,2,3,1,0,4,0,26,10,36,0,0,0.2495,0.2375,.claude/skills/step/SKILL.md
+S46,1,2,text,text,sonnet,sonnet,3,10,2,0,11,0,6,30,36,1,0,0.7251,0.2962,.claude/backlog/items/S32-orchestrator-cost-and-review-gaps.md .claude/backlog.md
+S46,2,3,text,text,sonnet,opus,10,3,1,0,12,0,30,11,41,0,0,0.2962,3.2084,.claude/backlog.md
+S46,3,4,text,text,opus,opus,3,4,1,0,6,0,11,31,42,0,1,3.2084,5.3239,.claude/backlog.md
+S46,4,5,text,text,opus,sonnet,4,2,1,0,5,0,31,6,37,1,0,5.3239,1.2914,.claude/backlog.md
+S47,1,2,view,view,opus,sonnet,2,2,1,1,3,0,105,56,161,0,0,0.7968,0.3218,.claude/tools/tests/backlog-view-static-page.test.mjs
+S47,2,3,view,view,sonnet,sonnet,2,3,2,1,3,0,56,34,90,0,0,0.3218,0.2636,.claude/tools/backlog-view/static/style.css .claude/tools/tests/backlog-view-static-page.test.mjs
+S48,1,2,,,opus,sonnet,2,4,0,0,6,0,,,0,0,0,3.7309,0.4220,
+S48,2,3,,,sonnet,sonnet,4,4,1,0,7,0,,,0,0,0,0.4220,0.7002,.claude/tools/lib/unit-pane.mjs
+S48,3,4,,,sonnet,opus,4,1,0,0,5,0,,,0,0,0,0.7002,0.7545,
+S48,4,5,,,opus,sonnet,1,1,0,0,2,0,,,0,0,0,0.7545,3.3393,
+S48,5,6,,,sonnet,sonnet,1,4,0,0,5,0,,,0,0,0,3.3393,0.4511,
+S49,1,2,none,view,sonnet,opus,12,2,0,0,14,0,265,238,503,0,0,0.2396,1.4258,
+S49,2,3,view,view,opus,opus,2,3,1,0,4,0,238,192,430,0,0,1.4258,1.1979,.claude/tools/lib/unit-pane.mjs
+S49,3,4,view,view,opus,opus,3,2,0,0,5,0,192,184,376,0,0,1.1979,1.2247,
+S49,4,5,view,view,opus,sonnet,2,3,0,0,5,0,184,66,250,0,0,1.2247,0.2889,
+S49,5,6,view,view,sonnet,opus,3,4,1,0,6,0,66,435,501,0,0,0.2889,2.3470,.claude/tools/backlog-view/static/style.css
+S49,6,7,view,view,opus,opus,4,3,2,0,5,0,435,304,739,0,0,2.3470,1.8138,.claude/tools/backlog-view/static/app.js .claude/tools/backlog-view/static/style.css
+S49,7,8,view,view,opus,opus,3,4,3,1,4,0,304,285,589,0,0,1.8138,2.2629,.claude/tools/backlog-view/static/app.js .claude/tools/backlog-view/static/style.css .claude/tools/tests/backlog-view-static-panes.test.mjs
+S49,8,9,view,none,opus,sonnet,4,7,0,0,11,0,285,0,285,0,0,2.2629,0.3311,
