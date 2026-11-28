@@ -1,0 +1,30 @@
+S27 · 74.7
+  Settings and hooks
+  why: Enforce the gate.
+  also S20/P7
+summary
+  summary row hidden: acceptance re-run failed
+ladder
+    briefed 2 of 2
+    committed 2 of 2
+    check passes 2 of 2
+  ▶ review clean 2 of 2
+    merged 1 of 2
+  own: merged
+changed
+  1 files, +1 −1
+  crates/x.rs +1 −1
+safe
+  hard: fail · findings: 1 critical, 1 important, 1 minor, 2 unrated · world code: 1 files · pinned: settings.json autoMode count 8
+history
+  2026-11-27 merged to main
+  2026-11-26 00:44 T1 fix round: reserved-word prefixes let cargo through silently (task-1-review.md)
+  2026-11-26 00:44 T1 try 2 fix: approved after fix: reserved words and builtin handled (task-1-review.md)
+  2026-11-26 00:44 T1 try 1 first: changes_requested: reserved-word prefixes allow cargo silently (task-1-review.md)
+  2026-11-26 owner — commit the 8-string autoMode text.
+  2026-11-26 full check EXIT=0 (915/915) on the branch tip
+  2026-11-25 ruling (planner) — Task 2 keeps the T12 layout of the read log.
+deferred
+links
+  docs/plan.md
+  .superpowers/sdd/x/progress.md

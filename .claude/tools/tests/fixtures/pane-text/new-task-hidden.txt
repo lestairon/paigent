@@ -1,0 +1,24 @@
+S27/T1
+  Cargo gate
+  why: the gate.
+summary
+ladder
+    briefed
+    committed
+    check passes
+  ▶ review clean
+    merged
+changed
+  2 files, +7 −1 (1 binary)
+  bbbbbbb fix two
+    a.mjs +2 −1
+  aaaaaaa task one
+    a.mjs +5 −0
+    img.png binary
+safe
+  hard: pass · findings: 0 critical, 1 important, 1 minor · world code: none · pinned: none
+history
+  2026-11-26 00:44 T1 fix round: reserved-word prefixes let cargo through silently (task-1-review.md)
+deferred
+links
+  .superpowers/sdd/x/task-1-review.md
