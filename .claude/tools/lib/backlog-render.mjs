@@ -12,11 +12,23 @@ const ordered = (items, kind) =>
     .filter((it) => it.meta.kind === kind)
     .sort(byChainThenId(itemChains(items), (it) => it.meta.id))
 
+const hasParent = (meta) => typeof meta.parent === 'string' && meta.parent !== ''
+// A step that some valid step names as parent is an umbrella, whatever either
+// one's status: the same definition backlog-rules.mjs uses, computed here.
+const umbrellaIds = (items) =>
+  new Set(valid(items).filter((it) => it.meta.kind === 'step' && hasParent(it.meta)).map((it) => it.meta.parent))
+const roleOf = (meta, umbrellas) =>
+  meta.kind === 'criterion' ? 'criterion' : umbrellas.has(meta.id) ? 'umbrella' : 'step'
+// The step's id, after its parent when it has one: "S34 › S50".
+const placed = (meta) => (hasParent(meta) ? `${oneLine(meta.parent)} › ${meta.id}` : meta.id)
+
 export function renderIndex(items) {
+  const umbrellas = umbrellaIds(items)
   const rows = [...ordered(items, 'step'), ...ordered(items, 'criterion')].map(
-    ({ meta }) => `| ${meta.id} | ${meta.kind} | ${meta.status} | ${meta.title} | ${meta.plan ?? ''} |`,
+    ({ meta }) =>
+      `| ${meta.id} | ${meta.kind} | ${hasParent(meta) ? meta.parent : ''} | ${roleOf(meta, umbrellas)} | ${meta.status} | ${meta.title} | ${meta.plan ?? ''} |`,
   )
-  return ['| id | kind | status | title | plan |', '|---|---|---|---|---|', ...rows].join('\n')
+  return ['| id | kind | parent | role | status | title | plan |', '|---|---|---|---|---|---|---|', ...rows].join('\n')
 }
 
 // Findings → the --check report. A finding is an error unless its level is
@@ -79,8 +91,8 @@ export function renderSummary(items, findings, run, historyOf = () => null) {
     `backlog: ${steps.length} steps (${count(steps, 'closed')} closed) · ${criteria.length} criteria (${count(criteria, 'met')} met, ${count(criteria, 'failed')} failed)`,
   ]
   const [current, next] = unclosed
-  lines.push(current ? `current: ${current.meta.id} ${current.meta.title} [${current.meta.status}]${lastOf(historyOf, current.meta.id)}` : 'current: none, every step is closed')
-  if (next) lines.push(`next: ${next.meta.id} ${next.meta.title}${lastOf(historyOf, next.meta.id)}`)
+  lines.push(current ? `current: ${placed(current.meta)} ${current.meta.title} [${current.meta.status}]${lastOf(historyOf, current.meta.id)}` : 'current: none, every step is closed')
+  if (next) lines.push(`next: ${placed(next.meta)} ${next.meta.title}${lastOf(historyOf, next.meta.id)}`)
   if (open.length > 0) lines.push(`open criteria: ${open.map((it) => it.meta.id).join(', ')}`)
   return [...lines, ...runLine, ...errorLines].slice(0, MAX_SUMMARY_LINES)
 }

@@ -247,7 +247,7 @@ test('agreement: every renderIndex row is one tree id with exactly that status',
       .split('\n')
       .slice(2)
       .map((row) => row.split('|').map((c) => c.trim()))
-      .map((cells) => [cells[1], cells[3]]),
+      .map((cells) => [cells[1], cells[5]]),
   )
   assert.equal(index.size, 6)
 

@@ -58,7 +58,7 @@ test('write mode creates backlog.md; --check then exits 0', () => {
   assert.equal(run(root, '--check').code, 1, 'index does not exist yet')
   const w = run(root)
   assert.equal(w.code, 0, w.out + w.err)
-  assert.match(readFileSync(join(root, '.claude/backlog.md'), 'utf8'), /\| S1 \| step \| planned \|/)
+  assert.match(readFileSync(join(root, '.claude/backlog.md'), 'utf8'), /\| S1 \| step \| +\| step \| planned \|/)
   assert.equal(run(root, '--check').code, 0)
 })
 
@@ -75,8 +75,8 @@ test('a hand edit inside the generated region is index-stale; write mode repairs
   assert.equal(run(root).code, 0)
   const repaired = readFileSync(file, 'utf8')
   assert.match(repaired, /Hand-written note\./)
-  assert.match(repaired, /\| S1 \| step \| planned \|/)
-  assert.doesNotMatch(repaired, /\| S1 \| step \| closed \|/)
+  assert.match(repaired, /\| S1 \| step \| +\| step \| planned \|/)
+  assert.doesNotMatch(repaired, /\| S1 \| step \| +\| step \| closed \|/)
 })
 
 test('--check reports closed-not-on-main for a commit that is not an ancestor of main', () => {
