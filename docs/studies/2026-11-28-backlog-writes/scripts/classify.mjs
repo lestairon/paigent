@@ -19,11 +19,11 @@ const STEPS = ['S32','S27','S31','S28','S29','S30','S26','S43','S44','S47','S45'
 const CATS = [
   ['spawn', (c) => /\bAgent\s*\(/.test(c)],
   ['wait', (c) => /spawn-wait\.mjs/.test(c) && !/\bAgent\s*\(/.test(c)],
-  ['item-edit', (c) => /backlog\/items\//.test(c) && /\b(edit|write|writeFile|writeFileSync|appendFile)\s*\(|sed -i|>>/.test(c)],
+  ['item-edit', (c) => /backlog-write\.mjs/.test(c) || /backlog\/items\//.test(c) && /\b(edit|write|writeFile|writeFileSync|appendFile)\s*\(|sed -i|>>/.test(c)],
   ['ledger-write', (c) => /(progress\.md|\.superpowers\/sdd)/.test(c) && /\b(edit|write|writeFile|writeFileSync|appendFile)\s*\(|>>|sed -i/.test(c) && !/\bAgent\s*\(/.test(c)],
   ['index-regen', (c) => /backlog-check\.mjs(?![^\n]*--check)/.test(c)],
   ['backlog-check', (c) => /backlog-check\.mjs[^\n]*--check/.test(c)],
-  ['commit', (c) => /git (-C \S+ )?commit|git (-C \S+ )?merge --no-ff/.test(c)],
+  ['commit', (c) => /git (-C \S+ )?commit|git (-C \S+ )?merge --no-ff/.test(c) || /backlog-write\.mjs[^\n]*--commit/.test(c)],
   ['measures', (c) => /(step|close)-measures\.mjs/.test(c)],
   ['validate-plan', (c) => /validate-plan\.mjs/.test(c)],
   ['brief-package', (c) => /task-brief|review-package|sdd-workspace|context-pack\.mjs/.test(c)],
@@ -139,6 +139,7 @@ const MECH_STMT = [
   (s) => /backlog-check\.mjs(?![^\n]*--check)/.test(s),
   (s) => /git (-C \S+ )?(add|commit)\b|Co-Authored-By/.test(s),
   (s) => /— ruling —|^\s*['`]?\| T\d|## (Evidence|Decisions|Deferred)|left by: |state: \d/.test(s),
+  (s) => /backlog-write\.mjs/.test(s),
 ]
 function mechChars(code) {
   let n = 0
