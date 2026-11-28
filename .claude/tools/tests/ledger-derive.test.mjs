@@ -174,7 +174,7 @@ test('a later fix wave pass of the writer does not turn a used note stale', () =
 })
 
 test('prep discarded: a History line says so, and beats stale', () => {
-  const writer = pass({ extra: ['- note x: y'] })
+  const writer = pass({ extra: ['- note x: y — check: soft'] })
   const r = twoTasks(writer, pass(), { progress: history('T2 prep discarded: wrong approach') })
   assert.equal(prepOf(r, '| T2 | 1'), 'discarded')
   const other = twoTasks(pass(), pass(), { progress: history('T20 prep discarded') })
@@ -197,7 +197,7 @@ test('the writer of a note is the task before it in run order', () => {
   assert.equal(prepOf(r, '| T3 | 1'), 'used')
   const stale = deriveLedger({
     planText: plan(3, { 1: [3] }), preps: new Set([3]), progress: null,
-    reviews: new Map([[1, pass({ extra: ['- note x: y'] })], [2, pass()], [3, pass()]]),
+    reviews: new Map([[1, pass({ extra: ['- note x: y — check: soft'] })], [2, pass()], [3, pass()]]),
   })
   assert.equal(prepOf(stale, '| T3 | 1'), 'stale')
 })

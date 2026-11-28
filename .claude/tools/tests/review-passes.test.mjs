@@ -90,6 +90,18 @@ test('flagged is true on a note or summary finding line', () => {
   assert.equal(readPasses(base.replace('amend: none', '- notes are fine')).passes[0].flagged, false)
 })
 
+test('the S40 T2 shape: no-finding note and summary bullets do not flag; finding bullets do', () => {
+  const base = pass('# t')
+  const noFinding = [
+    '- note check: every line of task-3-prep.md matches the commit (PASS_KEYS :10). No finding.',
+    '- summary check: five lines match the diff and the plan.',
+  ].join('\n')
+  assert.equal(readPasses(base.replace('amend: none', noFinding)).passes[0].flagged, false)
+  const real = '- note PASS_BLOCK line is off by two — check: soft (minor)\n- summary found line is stale — check: hard'
+  assert.equal(readPasses(base.replace('amend: none', real)).passes[0].flagged, true)
+  assert.equal(readPasses(base.replace('amend: none', noFinding + '\n- note X: wrong — check: hard')).passes[0].flagged, true)
+})
+
 test('each problem is one string naming its pass', () => {
   const cases = [
     [{ range: 'abc..def' }, 'pass 1: range "abc..def" is not <a>..<b>'],

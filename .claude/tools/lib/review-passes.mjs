@@ -12,7 +12,9 @@ export const PASS_KEYS = ['range', 'verdict', 'fault', 'why']
 const KEY_LINE = /^(range|verdict|fault|why):\s*(.*)$/
 const RANGE = /^([0-9a-f]{7,40})\.\.([0-9a-f]{7,40})$/
 const EXIT_LINE = /^full check: EXIT=(\d+)\b/
-const FLAG_LINE = /^\s*[-*]\s+(note|summary)\b/
+// A finding line: a note or summary bullet that carries reviewer.md's finding tag. A bullet that only
+// reports no finding (`- note check: ... No finding.`) has no tag and does not flag the pass.
+const FLAG_LINE = /^\s*[-*]\s+(note|summary)\b.*—\s*check:\s*(hard|soft)\b/
 const WAVE_HEAD = /^## Fix wave (\d+) re-review\s*$/
 const VERDICTS = ['approved', 'changes_requested']
 const FAULTS = ['input', 'context', 'unit']
