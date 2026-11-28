@@ -102,8 +102,7 @@ I did not check whether some call path through `Runner` reaches `persist`.
 No shortening is needed to reach the target. Each candidate would lose an assertion:
 
 - **One day plus 2,000 ticks:** loses the second dividend (t28799) and the second dream, so
-  `dream_calls` equality is only tested on one day. The cell-allowance reset at the day-2 start would
-  not be crossed in steady state. Not an option.
+  `dream_calls` equality is only tested on one day. Not an option.
 - **Two days without the +2,000 tail:** ends at t28799, the dividend tick itself. The cell purchases
   after the day-2 dividend (A at t28979, t29348, t29744, t30754; B at t28979, t29355, t29750, t30754)
   and the coin-income equality across them would no longer be exercised. Not an option.
