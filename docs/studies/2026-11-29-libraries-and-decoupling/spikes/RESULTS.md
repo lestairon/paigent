@@ -35,3 +35,25 @@ Sources: `spikes/ports-min/` (whole) and `spikes/ports-real/` (`Cargo.toml`, `li
 **Moved lines at `ec18ddb`:** 329 (port) + 278 (view) + 48 (ledger_delta) + 39 (supervisor) = **694**, up from the study's about 660 at `9e8ac90`: S55 added 28 lines to `port.rs` and 93 to `view.rs` (`view.rs` is 575 lines now; `MAX_SAMPLES_HELD` moved from `:204` to `:213`; `view.rs` now also imports `world_core::home_view::Viewer`). Counted from the compiled copy, so brace-matched by construction.
 
 **Verdict change:** item 5's "Spike first" is done and **passes**: RPITIT `+ Send` traits over `core::future`/`std::future` build for wasm32 on 1.99.1 with no runtime crate, in the real shape. Q1 (owner, yes) and this spike clear item 5 to plan.
+
+## Spike E: item 6 (`lab profile env`) against today's `profile_loading` block
+
+Sources: `spikes/profile-env/` (`src/main.rs`, `Cargo.toml`, and `drive/`: the two bash drivers, the 47 mutants, the per-row results). The spike is a small binary with path dependencies on world-core (`day_length::is_valid_day_ticks`, `DEFAULT_DAY_TICKS`, `DAY_TICKS_ENV`), cognition (`WORST_CASE_CALL_TICKS`) and harness (`spend::parse_usd`, `parse_usd_up_to`, `KEY_MAX_USD_CEILING_MICROS`). It reads the profile into a `deny_unknown_fields` serde struct and prints the assignments `load_profile` sets (`STATE_DIR` … `RUN_MAX_USD_SOURCE`, `KEY_MAX_FLAG=(…)`, then `AW_TICKS_PER_GAME_DAY=…; export` or `unset`), with the same two stderr lines. It built in 8.8 s from an empty target dir (harness and reqwest included).
+
+The comparison reuses `d1_run_inputs.rs`'s approach: the text between `# BEGIN profile_loading` and `# END profile_loading` is cut out of `run-real.sh` and sourced by `bash` with a stub `die` (the block has no network call and reads no `.env`: read before running). The two drivers print the same 15 values; exit codes, values and stderr lines are compared. 61 profiles (the 14 committed `bench/runs/*/run.json` and 47 mutants) × 5 environments (none; `AW_RUN_MAX_USD=0.30`; `AW_RUN_MAX_USD=''`; `AW_RUN_MAX_USD=0`; a stray `AW_TICKS_PER_GAME_DAY=600`) = 305 rows.
+
+| Result | Rows |
+|---|---:|
+| All 14 committed profiles under none, `0.30` and the stray day: same exit 0, same 15 values, same stderr | 42 of 42 |
+| Committed profiles under `AW_RUN_MAX_USD=''`: both refuse | 14 of 14 |
+| Every non-money mutant (extra or missing key, agents 0 / 8.0 / "8" / -1, seed -1 / 1.5, stop 0, gate at day+391, day+392, = stop, fractional, 0, short-day gates, day 1199 / 1201 / 1224 / 14400 / 14424 / 0 / "1200" / 1200.0, db_prefix agent-world / upper case / empty, dirs `a/../b`, `/abs`, `a b`, `-x`, not an object, not JSON): same accept or refuse | all |
+| Disagreements | 47, **all money** |
+
+**The disagreements are the shell's money rule against the lab's**, and nothing else:
+- `valid_usd` (`run-real.sh:271`, `^[0-9]+(\.[0-9]{1,6})?$`) accepts zero (`0`, `0.0`, `AW_RUN_MAX_USD=0`) and any size (`99`, `2.01` for a cap; `10.01` for the key). `parse_usd` refuses zero and caps above `MAX_USD_CEILING_MICROS` (2.00); `parse_usd_up_to` refuses a key above 10.00.
+- `parse_usd` accepts `.5`, which `valid_usd` refuses.
+- Today the lab parses `--max-usd` and `--key-max-usd` with exactly those Rust functions (`lab/src/cli.rs:204`, `:210`), so every value the shell lets through and Rust refuses is refused anyway, **after** the release build. The subcommand moves that refusal before the build. `.5` is the one value the lab takes and the shell refuses: the step must choose whether `profile check` keeps the shell's stricter form (one extra rule, written in Rust) or takes the lab's. The key's over-ceiling text must reuse `cli.rs:210–221`'s wording: `SpendError::OverCeiling`'s own `Display` names the 2.00 cap whatever the ceiling (`spend.rs:63`).
+
+**One trap found:** `eval "$(lab profile env …)"` hides a refusal, because `eval` of an empty string exits 0 under `set -e`. The driver uses `env_text="$(…)" || exit 1; eval "$env_text"`; the step's script change must do the same, with a `run_worlds.rs`/`d1_run_inputs.rs` test that a refused profile stops the script.
+
+**Verdict change:** item 6's "Spike first" is done and **passes**: for every committed profile the printed env is byte-equal to today's, and the only behaviour change is the money rule, which becomes the lab's own (earlier refusal; `.5` to be ruled). The step can be planned; it still must land while no paid run is live.

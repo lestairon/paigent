@@ -1,0 +1,9 @@
+Differential drive of spike E (2026-11-29). In a temp dir holding block.sh (the text between
+"# BEGIN profile_loading" and "# END profile_loading" of scripts/run-real.sh at ec18ddb, cut out
+as crates/lab/tests/d1_run_inputs.rs:692 does) and bench/runs/t/run.json, run
+  env -i PATH=/usr/bin:/bin PROFILE_ENV=<built profile-env> [AW_RUN_MAX_USD=..|AW_TICKS_PER_GAME_DAY=600] bash shell.sh
+  ... bash rust.sh
+for each of the 14 committed bench/runs/*/run.json and each entry of mutants.json, under 5
+environments (none; AW_RUN_MAX_USD=0.30; AW_RUN_MAX_USD=''; AW_RUN_MAX_USD=0; a stray
+AW_TICKS_PER_GAME_DAY=600), and compare exit code, the printed assignments and the stderr lines.
+No network, no run-real.sh, no .env.
