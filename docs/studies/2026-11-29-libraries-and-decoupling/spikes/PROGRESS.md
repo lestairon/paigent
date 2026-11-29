@@ -10,9 +10,9 @@ Scratch: worktree and CARGO_TARGET_DIR under /tmp/claude-1000/-home-lestairon-pr
 - [x] orientation; backlog-check --check baseline: 66 items, no contradictions, 117 warnings
 - [x] Part 1a area-a review (2dd91e1), 18 corrections
 - [x] spikes R, P (55c5737), E (0d337d3), T (38711c4); vergen/obake skipped (optional)
+- [x] Part 2 comparison.md
 - [x] Part 1c study.md §1/§3/§4/§5 dated updates
 
 ## Next
-- [ ] Part 2: comparison.md
 - [ ] Part 3: items (S34 children; new umbrella S63 + children); backlog-check; commit with the wall-clock study folder
 - [ ] remove scratch worktree
