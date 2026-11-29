@@ -1,0 +1,38 @@
+0 agents, at least 1 and at most 64
+  source=None
+the world holds 3 agents and the config says 4
+  source=None
+certification snapshot refused: bad snap
+  source=None
+not a roster: eof
+  source=None
+spend cap reached while certifying ($1.234567 spent, 3 call(s) refused): nothing was granted
+  source=None
+a certification call failed (http 402): nothing was granted
+  source=None
+state file /x/y: denied
+  source=None
+world store error: gone
+  source=None
+the store has no started world
+  source=None
+start_world refused: world already started
+  source=None
+the store's module is built for 1200 ticks per game day and this lab for 14400: they must agree (publish the module and build the lab with the same AW_TICKS_PER_GAME_DAY)
+  source=None
+the store's module did not confirm its day length: no answer (a module published before the day length could be checked must be published again; this lab runs on 14400 ticks per game day)
+  source=None
+--resume: the store's world has seed 1, the flags say 2
+  source=None
+--resume: shock 2 differs
+  source=None
+bench scenario failed: spark charge overflows
+  source=None
+io error: disk full
+  source=None
+bad table name "Bad"
+  source=None
+another export is writing to /tmp/a\tb\"c
+  source=None
+day 4's ledger deltas were released after its archive was verified: exporting it again over that partition would drop them (export it to another directory, or keep the existing partition)
+  source=None

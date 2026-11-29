@@ -57,3 +57,22 @@ The comparison reuses `d1_run_inputs.rs`'s approach: the text between `# BEGIN p
 **One trap found:** `eval "$(lab profile env …)"` hides a refusal, because `eval` of an empty string exits 0 under `set -e`. The driver uses `env_text="$(…)" || exit 1; eval "$env_text"`; the step's script change must do the same, with a `run_worlds.rs`/`d1_run_inputs.rs` test that a refused profile stops the script.
 
 **Verdict change:** item 6's "Spike first" is done and **passes**: for every committed profile the printed env is byte-equal to today's, and the only behaviour change is the money rule, which becomes the lab's own (earlier refusal; `.5` to be ruled). The step can be planned; it still must land while no paid run is live.
+
+## Spike T: thiserror's saving, measured on two files (closes study §4 "thiserror extrapolated from one file")
+
+In the scratch worktree: `thiserror = "2"` added to lab's and harness's `[dependencies]` (it resolved to 2.0.21, already in the lock), then `lab/src/app/error.rs` and the `RosterError` part of `harness/src/roster.rs` converted. Before each conversion a scratch test (`spikes/thiserror/zz_*_snapshot.rs`) wrote every variant's `Display` and `source()` to a file; after it, the same test ran again and the two files were compared with `cmp`. Pinned tests, by package and name only: `cargo test -p lab --test format_errors` (3 passed), `cargo test -p harness --test roster` (6 passed). No workspace check was run.
+
+| File | Lines before | after | removed | impl lines before | removed / impl lines | Display and source() |
+|---|---:|---:|---:|---:|---:|---|
+| lab `app/error.rs` (`LabError`, 23 variants; 19 built in the snapshot) | 205 | 135 | **70** | 109 (12 impls) | **64 %** | byte-identical (`cmp`) |
+| harness `roster.rs` (`RosterError`, 6 variants; 8 values built) | 275 | 257 | **18** | 22 (2 impls) | **82 %** | byte-identical |
+
+What the lab file needed (`spikes/thiserror/lab-error.rs.converted`):
+- `#[error(transparent)]` with `#[from]` for the 8 wrapper arms whose inner type has no `source()`; `{}`-style arguments for the two arms that name a constant or call a function (`MAX_AGENTS`, `format_usd`, `escape_debug`); one helper `fn day_length_text` for the two-arm `DayLength` match.
+- **Two hand-written `From` impls stay** (10 lines): `Export` (the inner `ExportError` has a `source()`, `batch.rs:68`, so `transparent` would forward it) and `DayLength`. The first conversion put `#[from]` on the non-transparent `DayLength` arm and the snapshot caught it: `source()` went from `None` to `Some("the store's module is built for 1200 ticks per game day, this client for 14400")`. That is area-a §1.2's caveat, now observed: a step must snapshot `source()` as well as `Display`, before converting.
+
+**Correction to the base.** The 740 native lines (and 835 in all) count every `impl Display`, `impl Error` and `impl From`, including impls on types that are not errors: `From<Models> for Roster` (15 + 5), `From<…> for u64` (mind.rs), `From<…> for Opened` (report), and `Display` for `StopReason`, `AgentFatigue`, `Account`. Counted only on types that implement `Error` (same brace matching, at `ec18ddb`): **native 666 lines in 86 impls** (harness 205, lab 294, store-client 84, exporter 47, report 30, loadgen 6); pure 76 (world-core 45, store-rows 31). The display-only error parts `Refusal` (9) and `StoreFailure` (8) could also derive; with them about 683.
+
+**Saving, re-extrapolated.** Per crate, lab's dense file gives 64 % and harness's short `Display` impls 82 %; store-client, exporter, report and loadgen are taken at the mean, 73 %. Over 666 lines: lab 294 × 0.64 ≈ 188, harness 205 × 0.82 ≈ 168, the rest 167 × 0.73 ≈ 122: **about 480 lines, range about 430–550** (every crate at 64 % to every crate at 82 %), against the study's 370–520 over 740. The extrapolation moves up by about a tenth at the centre (445 to 480) although the base shrinks by 74 lines, because the measured ratio on short impls beats the one-file guess (70 %). Still extrapolated from two files: the per-crate figure is measured when each crate is converted.
+
+Not run: `cargo test -p lab --lib` (the cli refusal tests): the scratch target is on a 7.6 GB tmpfs and the lab lib test binary alone is about 500 MB, so space ran out once during this spike (see comparison.md, L1). The snapshot covers `LabError`'s texts, which is what those tests pin through `Display`.

@@ -1,0 +1,135 @@
+//! [`LabError`]: everything a lab run can fail with.
+
+use std::path::PathBuf;
+
+use exporter::batch::ExportError;
+use harness::cert::CertError;
+use harness::persist::PersistError;
+use harness::port::PortError;
+use harness::roster::RosterError;
+use harness::runner::RunError;
+use harness::spend::{format_usd, SpendState};
+use store_client::{DayLengthError, StartError, StoreError};
+
+use crate::minds::{MindsError, MAX_AGENTS};
+use crate::shocks::ScheduleError;
+use crate::telemetry::TelemetryError;
+
+#[derive(Debug, thiserror::Error)]
+pub enum LabError {
+    /// Zero agents, or more than [`MAX_AGENTS`].
+    #[error("{agents} agents, at least 1 and at most {}", MAX_AGENTS)]
+    AgentCount {
+        agents: u32,
+    },
+    /// `App::over_world` was given a world that does not hold `config.agents`
+    /// agents.
+    #[error("the world holds {world} agents and the config says {config}")]
+    WorldAgents {
+        world: usize,
+        config: u32,
+    },
+    #[error(transparent)]
+    Minds(#[from] MindsError),
+    /// The shock schedule is invalid.
+    #[error(transparent)]
+    Schedule(#[from] ScheduleError),
+    /// A configured model is not certified for its brain.
+    #[error(transparent)]
+    Cert(#[from] CertError),
+    /// The roster leaves an agent without models.
+    #[error(transparent)]
+    Roster(#[from] RosterError),
+    /// A certification meter tripped: nothing was granted.
+    #[error(
+        "spend cap reached while certifying ({} spent, {} call(s) refused): nothing was granted",
+        format_usd(.state.spent_micros),
+        .state.refusals
+    )]
+    SpendCap {
+        state: SpendState,
+    },
+    /// A bench call failed in a way that says nothing about the model (an
+    /// HTTP 401 or 402, a transport error, a refusal before sending), so
+    /// nothing is granted. `class` is the call record's error class.
+    #[error("a certification call failed ({class}): nothing was granted")]
+    CertifyCall {
+        class: String,
+    },
+    /// The certificates could not be saved to the state dir.
+    #[error("{0}")]
+    State(PersistError),
+    #[error(transparent)]
+    World(#[from] PortError),
+    /// The store could not be reached or its world not mirrored.
+    #[error(transparent)]
+    Store(#[from] StoreError),
+    /// `start_world` did not start the world.
+    #[error(transparent)]
+    Start(#[from] StartError),
+    /// The store's module could not be confirmed to be built for this lab's
+    /// day length (`AW_TICKS_PER_GAME_DAY`): another length, or no answer.
+    /// Not `#[from]`: on a non-transparent variant it would add a `source()`.
+    #[error("{}", day_length_text(.0))]
+    DayLength(DayLengthError),
+    /// `--resume` was given flags that do not match the world in the store.
+    #[error("--resume: the store's world has {what} {store}, the flags say {given}")]
+    ResumeMismatch {
+        what: &'static str,
+        store: u64,
+        given: u64,
+    },
+    /// `--resume`: the `--shocks` file is not what the store still has
+    /// scheduled. `detail` names the difference.
+    #[error("--resume: {detail}")]
+    ScheduleMismatch {
+        detail: String,
+    },
+    /// A bench scenario could not run.
+    #[error("bench scenario failed: {0}")]
+    Bench(RunError),
+    #[error(transparent)]
+    Telemetry(#[from] TelemetryError),
+    /// Kept out of `#[from]`/`transparent`: `ExportError` has a `source()`
+    /// (exporter `batch.rs:68`) that this error does not report today.
+    #[error("{0}")]
+    Export(ExportError),
+    /// Another export holds the output directory (R10: one writer per
+    /// directory).
+    #[error("another export is writing to {}", .dir.display().to_string().escape_debug())]
+    ExportBusy {
+        dir: PathBuf,
+    },
+    /// The day's ledger deltas were released once its partition was
+    /// archived and read back, so exporting it again over that partition
+    /// would drop them from it.
+    #[error("day {day}'s ledger deltas were released after its archive was verified: exporting it again over that partition would drop them (export it to another directory, or keep the existing partition)")]
+    LedgerReleased {
+        day: u64,
+    },
+}
+
+fn day_length_text(e: &DayLengthError) -> String {
+    match e {
+        DayLengthError::Mismatch(m) => format!(
+            "the store's module is built for {} ticks per game day and this lab for {}: they must agree (publish the module and build the lab with the same AW_TICKS_PER_GAME_DAY)",
+            m.module, m.client
+        ),
+        e => format!(
+            "{e} (a module published before the day length could be checked must be published again; this lab runs on {} ticks per game day)",
+            world_core::constants::TICKS_PER_GAME_DAY
+        ),
+    }
+}
+
+impl From<ExportError> for LabError {
+    fn from(e: ExportError) -> Self {
+        LabError::Export(e)
+    }
+}
+
+impl From<DayLengthError> for LabError {
+    fn from(e: DayLengthError) -> Self {
+        LabError::DayLength(e)
+    }
+}

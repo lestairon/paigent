@@ -1,0 +1,65 @@
+diff --git a/crates/harness/src/roster.rs b/crates/harness/src/roster.rs
+index 46247ea..27adb14 100644
+--- a/crates/harness/src/roster.rs
++++ b/crates/harness/src/roster.rs
+@@ -7,7 +7,6 @@
+ //! a uniform roster, so a caller with one pair is unchanged.
+ 
+ use std::collections::{BTreeMap, BTreeSet};
+-use std::fmt;
+ 
+ use cognition::route::Brain;
+ use serde::{Deserialize, Serialize, Serializer};
+@@ -19,45 +18,28 @@ use crate::runner::Models;
+ use crate::settings::{check_model_id, ModelSettings, SettingsError};
+ 
+ /// Why a roster was refused. Nothing here echoes a refused model id.
+-#[derive(Clone, Debug, PartialEq, Eq)]
++#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+ pub enum RosterError {
+     /// Not a roster: bad JSON, an unknown field, a wrong type.
++    #[error("not a roster: {msg}")]
+     Json { msg: String },
+     /// A model id (or one of its settings) was refused.
++    #[error(transparent)]
+     Model(SettingsError),
+     /// An `agents` key that is not a whole number from 1.
++    #[error("an agents key must be a whole number from 1 (the agent id)")]
+     AgentId {},
+     /// A model an agent is assigned has no entry in `models`.
++    #[error("model {model} is assigned to an agent but has no entry in \"models\"")]
+     NoSettings { model: String },
+     /// Neither a default nor an agent: nobody is assigned a model.
++    #[error("a roster needs a default or at least one agent")]
+     Empty {},
+     /// No default, and this agent has no entry.
++    #[error("agent {agent} has no models: list it under \"agents\" or give a \"default\"")]
+     Unlisted { agent: u32 },
+ }
+ 
+-impl fmt::Display for RosterError {
+-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+-        match self {
+-            RosterError::Json { msg } => write!(f, "not a roster: {msg}"),
+-            RosterError::Model(e) => e.fmt(f),
+-            RosterError::AgentId {} => {
+-                f.write_str("an agents key must be a whole number from 1 (the agent id)")
+-            }
+-            RosterError::NoSettings { model } => write!(
+-                f,
+-                "model {model} is assigned to an agent but has no entry in \"models\""
+-            ),
+-            RosterError::Empty {} => f.write_str("a roster needs a default or at least one agent"),
+-            RosterError::Unlisted { agent } => write!(
+-                f,
+-                "agent {agent} has no models: list it under \"agents\" or give a \"default\""
+-            ),
+-        }
+-    }
+-}
+-
+-impl std::error::Error for RosterError {}
+-
+ /// The roster as JSON. Agent ids are strings because JSON object keys are.
+ #[derive(Serialize, Deserialize)]
+ #[serde(deny_unknown_fields)]
