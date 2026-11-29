@@ -8,6 +8,8 @@ Sources, cited by short name:
 - **[art]**: the owner's design-matrix artifact.
 - **[P3]**: checks made for this file against main with `git grep`/`git show` (no build), plus crates.io and GitHub API reads on 2026-11-29.
 
+**Update 2026-11-29 (after the area-a review and spikes, `spikes/RESULTS.md`):** main moved to `ec18ddb` after this file was written: S55 changed 60 files under `crates/`, so "every line reference still holds" is stale for `port.rs` (+28 lines), `view.rs` (+93), cognition `constants.rs`, lab `console/render.rs` and world-core `turn.rs`. Lines quoted below are kept as written at `9e8ac90`; where a spike re-measured one, the new figure is marked "2026-11-29" with its `ec18ddb` line.
+
 No number in this file was produced by a workspace build. A line count is lines, not statements. A move is never counted as a removal.
 
 ## 0. The answer in five lines
@@ -27,13 +29,13 @@ No number in this file was produced by a workspace build. A line count is lines,
 | # | Candidate | What it replaces | LOC removed | Moved | Risk | Verdict |
 |---:|---|---|---:|---:|---|---|
 | 1 | Shared `write_atomic` over **tempfile 3.27.0** in a new std-only crate (`fsio`) | 5 Rust copies of temp-write-fsync-rename; also fixes `lab/src/app/summary.rs` (fixed temp name, no fsync, temp left on failure) | about 120 (135 down to about 15) [A §1.7] | 0 | O (run-summary.json, which `run-real.sh:544` edits) | **build** |
-| 2 | **thiserror 2.0.21**, crate by crate (lab, harness, store-client, report, exporter; then world-core and store-rows) | `impl Display/Error/From` boilerplate: 109 impls, 835 lines in all (740 native, 95 pure) | 370–520 native, **extrapolated from one file** [A §1.2]; about 75 pure [B5] | 0 | - (Display byte-equal in spike; texts pinned by tests) | **build** |
+| 2 | **thiserror 2.0.21**, crate by crate (lab, harness, store-client, report, exporter; then world-core and store-rows) | `impl Display/Error/From` boilerplate: 109 impls, 835 lines in all (740 native, 95 pure) | 370–520 native, **extrapolated from one file** [A §1.2]; about 75 pure [B5]. **2026-11-29, measured on two files (spike T):** 64 % (lab `error.rs`, 205 to 135) and 82 % (harness `roster.rs`) of impl lines; over the 666 error-only native lines (not 740: those include non-error impls) about **480, range 430–550** | 0 | - (Display byte-equal in spike; texts pinned by tests) | **build** |
 | 3 | **serde_arrow 0.15.1** (`arrow-60` feature), plus a `telemetry-schema` crate for table names, specs and row types; one nearest-rank percentile beside `DAY_CLOSE_V1` | report `load.rs` mappers (204) and `columns.rs` (54); exporter `ColumnData` (about 90); part of lab's builders (about 100); 2 of the 5 percentile copies (lab `metrics.rs:70`, report `days.rs:43`) | 300–350 [C1] + about 15 percentile [C8] | about 150 specs and names, down out of lab [C1 decoupling; estimate] | - (reader leniency changes in 2 named cases) | **build**, readers first |
 | 4 | Pure dedupes, no crate: one `first_object`; a `text-rules` leaf crate for the 4 sanitizer policies, `char_count`, `words`; **unicode-properties =0.1.5 as a dev-only oracle** | cognition `text.rs:118–147` (the world-core copy at `turn.rs:240` stays); the shared lists of 4 sanitizers | 30 [B3] + about 30 of list duplication (110 consolidated) [B4; estimate] | about 360 (sanitizers 110, `words.rs` 216, `char_count`) [inv row 21, 23] | **Y** (`BoundedText` reaches the persona half) | **build** |
-| 5 | A ports crate (working name `world-ports`), plus `store-testkit` made dev-only in loadgen | harness's pure parts, which store-client and loadgen import today | about 0 | about 660: `port.rs:1–292` and `:446–460` (about 307), `view.rs` 269, `ledger_delta.rs` 48, `supervisor.rs:38–77` (`DriverInput`, `TickDriver`, about 40) [P3; B2 gave 455 without the traits] | P (new crate under the purity rule) | **build**, after the async ruling |
-| 6 | `lab profile check` and `lab profile env`: a Rust subcommand that the scripts eval | shell copies of Rust rules: day length (2 shell copies), the `391` literal in jq, 4 shell money functions, the jq profile schema, the DB-name rule | about 60 shell [A §2.1; estimate]; gain is rules written once | 0 | **O** (every paid run goes through `run-real.sh`; 1,074 test lines pin the script text) | **build**, last, spike first |
+| 5 | A ports crate (working name `world-ports`), plus `store-testkit` made dev-only in loadgen | harness's pure parts, which store-client and loadgen import today | about 0 | about 660: `port.rs:1–292` and `:446–460` (about 307), `view.rs` 269, `ledger_delta.rs` 48, `supervisor.rs:38–77` (`DriverInput`, `TickDriver`, about 40) [P3; B2 gave 455 without the traits]. **2026-11-29 (spike P, `ec18ddb`): 694**, compiled for wasm32 | P (new crate under the purity rule) | **build**; Q1 ruled yes 2026-11-29, spike passed |
+| 6 | `lab profile check` and `lab profile env`: a Rust subcommand that the scripts eval | shell copies of Rust rules: day length (2 shell copies), the `391` literal in jq, 4 shell money functions, the jq profile schema, the DB-name rule | about 60 shell [A §2.1; estimate]; gain is rules written once | 0 | **O** (every paid run goes through `run-real.sh`; 1,073 test lines pin the script text) | **build**, last; **2026-11-29 spike E passed**: env byte-equal for all 14 committed profiles; the one behaviour change is the money rule (the lab's own) |
 
-Total removed: about 1,000–1,200 lines (120 + 445–595 + 315–365 + 60 + 60, the sum of the rows above; item 2's range is extrapolated). Total moved: about 1,170.
+Total removed: about 1,000–1,200 lines (120 + 445–595 + 315–365 + 60 + 60, the sum of the rows above; item 2's range is extrapolated). Total moved: about 1,170. **2026-11-29:** with item 2 at 430–550 + 75 pure (spike T), about **1,060–1,230** removed; moved about 1,200 (item 5 at 694).
 
 ### 1b. Reject
 
@@ -61,10 +63,10 @@ Total removed: about 1,000–1,200 lines (120 + 445–595 + 315–365 + 60 + 60,
 | Harness `bench/` into its own crate; `world-sim` and `port-contract` dev crates | [C §3] | 0 (moves of 1,394, 562, 442) | They come after item 5. The bench crate must stay a **normal** dependency of lab, or the asserts `money.rs:37` and `persona.rs:172` stop guarding certification [C §3]. |
 | Derive `RECONNECT_BACKOFF_SECS` from `backoff_delay`; one `wait_until` | [A §1.4] | about 30 | Small. The array is summed by `store-client/tests/port.rs:119`, so it is already checked. |
 | vergen 10.1.0 (MSRV 1.96.0) for the build id | [P3] crates.io | 32 (`lab/build.rs`) | A dependency to replace a 32-line build script that never fails the build. Not worth it. Not spiked. |
-| obake 1.0.5 for versioned envelopes | [P3] crates.io | part of about 200 | Last release 2023-04-20, 33,848 downloads. Its GitHub repository could not be read (the API returned nothing), so maintenance is **unverified**. The envelopes (`snapshot.rs`, `persist.rs`) are short version-then-body decodes tied to `deny_unknown_fields`. Not spiked. |
+| obake 1.0.5 for versioned envelopes | [P3] crates.io | part of about 200 | Last release 2023-04-20, 33,848 downloads. ~~Its GitHub repository could not be read (the API returned nothing), so maintenance is **unverified**.~~ **2026-11-29:** the repository moved to `cofibrant/obake`: not archived, last push 2025-02-26, 4 open (GitHub API, redirect followed). The envelopes (`snapshot.rs`, `persist.rs`) are short version-then-body decodes tied to `deny_unknown_fields`. Not spiked. |
 | parking_lot 0.13.0 for the 8 poisoned-mutex helpers | [inv row 19], [P3] crates.io | about 40 | It removes lock poisoning, which changes behaviour after a panic on purpose. That needs a ruling of its own for about 40 lines. |
 | DuckDB offline cross-check of headline readings | [C2] | 0 | An idea for study, not a finding: a second, independent reading run in the existing venv. |
-| Report live-feed sanitizer missing U+061C | [B4], P3 verified (`report/src/feed.rs:28` lacks it; `lab/src/console/render.rs:40` has it) | +1 | A behaviour fix, not a refactor. A trivial direct change with the owner aware, kept out of item 4. |
+| Report live-feed sanitizer missing U+061C | [B4], P3 verified (`report/src/feed.rs:28` lacks it; `lab/src/console/render.rs:40` has it; `:42` at `ec18ddb`, re-checked 2026-11-29) | +1 | A behaviour fix, not a refactor, kept out of item 4. **2026-11-29:** planned as its own small step (it changes what the live feed shows). |
 
 ## 2. Decoupling
 
@@ -94,7 +96,7 @@ The 16 cross-composite asserts are the artifact's 11, all re-found at new lines 
 | 2 thiserror | none (a leaf derive) | none | none |
 | 3 serde_arrow + telemetry-schema | Crate boundary: names, `TableSpec` and row structs move below lab and report. A test compares each row's traced schema with its spec, because a short schema drops fields silently [C1, spiked]. | removes #8 (string literals: 33 + 14 + 8 + 3 sites [inv]); shrinks #7 | none. All DP-8-internal. `lab/retention.rs:34` sits beside `verify.rs` and is untouched [C1]. |
 | 4 pure dedupes | Crate boundary (`text-rules`, no dependencies, wasm32); one function instead of two for `first_object` | halves #4 (report stops importing `cognition::words`; `clock` and the constants remain) | none. It touches DP-3's persona text plumbing only, with `control_only` kept byte-identical by design [B4]. |
-| 5 world-ports | **Trait port and crate boundary.** `WorldPort`, `RecordSink`, `TickDriver`/`DriverInput`, `PortError`, the record data, `view` and `ledger_delta`. **Moved constant:** `MAX_SAMPLES_HELD = 48` (`view.rs:204`) into `cognition::constants` (it is a tunable outside both constants modules today). | closes #1 and #3 **for normal dependencies only**; #6 can go in the same step; #2 and #5 stay | none. The traits' deterministic-input-order contract (`supervisor.rs` doc) moves with `TickDriver` and keeps E's replay rule in one place. |
+| 5 world-ports | **Trait port and crate boundary.** `WorldPort`, `RecordSink`, `TickDriver`/`DriverInput`, `PortError`, the record data, `view` and `ledger_delta`. **Moved constant:** `MAX_SAMPLES_HELD = 48` (`view.rs:204`; `:213` at `ec18ddb`) into `cognition::constants` (it is a tunable outside both constants modules today). | closes #1 and #3 **for normal dependencies only**; #6 can go in the same step; #2 and #5 stay | none. The traits' deterministic-input-order contract (`supervisor.rs` doc) moves with `TickDriver` and keeps E's replay rule in one place. |
 | 6 profile subcommand | Process boundary: Rust prints, the shell evals. **Moved constants:** the shell's day-length rule and the `391` literal now read `day_length::validate` and `WORST_CASE_CALL_TICKS`. | the shell half of #11; 2 shell rules in inv §3 | none removed. It touches the DP-4/DP-1 tie through the retention and gate rules (`retention.rs:34`; jq gate at `run-real.sh:267`). Today a retune of the day length or of 391 leaves the shell copies stale with no check. After the change they follow. It **exposes** the tie to the compiler and adds no assert. |
 
 **Item 5 needs a closer look.** store-client imports from harness in four places:
@@ -153,7 +155,7 @@ Each item is one `/step`. "Check" is what the step's review runs. "Spike first" 
 - **Spike first:** none needed. [A] spiked both the 9-line helper and the failure path.
 
 **2. thiserror** (no composite). One step per crate, lab and harness first.
-- **Gain:** 370–520 native lines removed, extrapolated [A]. The first step measures the real figure on `lab/src/app/error.rs` (206 lines) before any other crate is done. About 75 more in pure crates [B5].
+- **Gain:** 370–520 native lines removed, extrapolated [A]. The first step measures the real figure on `lab/src/app/error.rs` (206 lines) before any other crate is done. About 75 more in pure crates [B5]. **2026-11-29, measured (spike T):** lab `error.rs` 205 to 135 lines with byte-identical `Display` and `source()`; harness `roster.rs` 275 to 257; re-extrapolated about 480 (430–550). Two hand `From` impls stay in lab, to keep `source()` `None`.
 - **Check:**
   - every pinned error text: lab `format_errors.rs`, `cli.rs` refusal tests, `key_safety.rs`
   - `source()` unchanged: use `#[error(transparent)]` or plain fields; do not add `#[from]` onto a non-transparent variant [A §1.2]
@@ -201,7 +203,7 @@ Each item is one `/step`. "Check" is what the step's review runs. "Spike first" 
   - harness `tests/supervisor.rs` (10) and `tests/loops.rs` (17)
   - a wasm32 build of the new crate
 - **Puts at risk:** E only if the moved `TickDriver` doc or a `view` fold changes. It is a pure move. `store-client/tests/replay.rs` and `state_hash_golden_after_fixed_tick` are the guard. G and Y: none.
-- **Spike first:** a scratch crate with one return-position-`impl Future` trait over `core::future` plus one serde type, built for `wasm32-unknown-unknown` on 1.99.1. This is **unverified**: no Phase 2 spike built such a trait for wasm32.
+- **Spike first:** a scratch crate with one return-position-`impl Future` trait over `core::future` plus one serde type, built for `wasm32-unknown-unknown` on 1.99.1. ~~This is **unverified**: no Phase 2 spike built such a trait for wasm32.~~ **Done 2026-11-29 (spike P): passes**, in the minimal form and in the real shape (the moved code copied unchanged from `ec18ddb`); the copy also shows that `rejected_excerpt` (private, uses `Completion`) stays in harness beside `error_class`, `retry_error_class` and `CallHead`.
 
 **6. lab profile subcommand** (DP-1 and DP-4 constants reach the shell; the O path).
 - **Gain:** the shell's 2 copies of the day-length rule, the `391` literal, the 4 money functions, the jq schema and the DB-name copy all become reads of the Rust rule [A §2.1]. It is a gain in rules written once, not in lines.
@@ -210,18 +212,18 @@ Each item is one `/step`. "Check" is what the step's review runs. "Spike first" 
   - for every `bench/runs/*/run.json`, the env the subcommand prints equals what today's `set_day_length_env` and `PROFILE_FILTER` marker blocks produce. Both sit inside the `# BEGIN profile_loading` / `# END profile_loading` block (`run-real.sh:243–359` at main), which `d1_run_inputs.rs:694` already cuts out and runs in `bash`; no launcher run
   - no `run-real.sh dry-run` either: it sends the key to OpenRouter (`GET /key`, `GET /models`, `run-real.sh:78`, `:404–408`). No network call, no paid run
 - **Puts at risk:** **O.** Every paid run's launcher. The step must land when no paid run is live, per the project rule.
-- **Spike first:** write the subcommand against two existing `run.json` profiles in a scratch copy of the scripts, and diff the env it prints against today's `set_day_length_env` and `PROFILE_FILTER` output.
+- **Spike first:** write the subcommand against two existing `run.json` profiles in a scratch copy of the scripts, and diff the env it prints against today's `set_day_length_env` and `PROFILE_FILTER` output. **Done 2026-11-29 (spike E): passes** over all 14 committed profiles and 47 mutants × 5 environments: byte-equal env and stderr for every committed profile; the only disagreements are money values (the shell's `valid_usd` accepts zero and any size and refuses `.5`; the lab's `parse_usd` refuses zero and over-ceiling and accepts `.5`). `eval "$(…)"` hides a refusal; the script must capture first.
 
 ## 4. What was not measured
 
-- **thiserror's line saving across all 94 native impls.** 370–520 is extrapolated from one file [A §6].
-- **The wasm32 build of RPITIT port traits** (item 5's spike).
-- **The moved-LOC figure for item 5.** It comes from line ranges (`port.rs:1–292`, `:446–460`, `supervisor.rs:38–77`) and [B]'s view and ledger_delta counts. Comments and doc lines are included, and it was not brace-matched.
+- **thiserror's line saving across all 94 native impls.** 370–520 is extrapolated from one file [A §6]. **2026-11-29: measured on two files, re-extrapolated to 430–550 over 666 error-only lines (spike T).**
+- ~~**The wasm32 build of RPITIT port traits** (item 5's spike).~~ **Closed 2026-11-29 (spike P).**
+- **The moved-LOC figure for item 5.** **2026-11-29: 694 at `ec18ddb`, from a compiled copy (spike P).** It comes from line ranges (`port.rs:1–292`, `:446–460`, `supervisor.rs:38–77`) and [B]'s view and ledger_delta counts. Comments and doc lines are included, and it was not brace-matched.
 - **Item 3's builder saving** (about 100) is [C]'s per-column estimate. The schema-crate move (about 150) is an estimate made here.
-- **xshell and duct dependency counts** come from crates.io dependency lists, not a lockfile resolve. **syn 3.0.10 under clap_derive** came from a fresh resolve and was not checked further [A §6].
+- ~~**xshell and duct dependency counts** come from crates.io dependency lists, not a lockfile resolve.~~ **2026-11-29: resolved, 2 and 6 (spike R).** **syn 3.0.10 under clap_derive** came from a fresh resolve and was not checked further [A §6]. **2026-11-29:** not a new major; the workspace lock already has syn 3.0.9 (serde_derive).
 - **async-openai's Retry-After handling** is read from a doc comment [A §6].
 - **The fsync behaviour** of tempfile and atomic-write-file is read from source; strace was not available [A §6].
-- **obake's maintenance:** the GitHub API returned no repository data. **vergen and obake were not spiked.**
+- ~~**obake's maintenance:** the GitHub API returned no repository data.~~ **2026-11-29: verified (moved to `cofibrant/obake`).** **vergen and obake were not spiked** (still not, 2026-11-29: skipped as optional; neither verdict depends on a spike).
 - **DataFusion's overflow and float-order behaviour** is from memory [C2]. DuckDB was measured on the Python build 1.5.6, not the Rust crate's engine.
 - **No world run, paid or mock.** No change to any FR-DP cell was measured, and none is claimed.
 - **Cell-level mapping to the artifact.** The text export gives counts and loops, not each cell's evidence.
@@ -231,20 +233,20 @@ Each item is one `/step`. "Check" is what the step's review runs. "Spike first" 
   - the false "checked by hand" claim about 391 (§2.3);
   - its jq gate line, `:269`, is `:267` at main.
 
-  **Still unverified in [A]:**
-  - xshell and duct, from README only, not spiked;
-  - listeners' licence and maintenance beyond its crates.io figures;
-  - `reqwest-retry`'s dependency list, not resolved.
+  **Still unverified in [A]:** (2026-11-29: all three closed; area-a.md now opens with a dated review section of 17 corrections)
+  - ~~xshell and duct, from README only, not spiked;~~ resolved (spike R); still not spiked as runners, which no verdict needs;
+  - ~~listeners' licence and maintenance beyond its crates.io figures;~~ MIT, maintained (spike R);
+  - ~~`reqwest-retry`'s dependency list, not resolved.~~ resolved: it also brings reqwest 0.13 (spike R).
 
 ## 5. Rulings
 
-**Q1. May a new pure ports crate carry async trait signatures?**
+**Q1. May a new pure ports crate carry async trait signatures?** **Owner, 2026-11-29: "Yes for async trait signatures".**
 - **Recommend yes**, under a written rule for that crate: no I/O, no clock, no runtime crate (no tokio), `std`/`core::future` only, `BTreeMap` only, and a wasm32 build in its check.
 - The traits are already return-position `impl Future + Send` with no `async` keyword and no tokio import (`port.rs:101–115`, `supervisor.rs:72`) [P3]. The "no async" rule names world-core, cognition and store-rows only.
 - **Cost of yes:** one more crate under the purity rule, and the wasm32 spike of item 5.
 - **Cost of no:** two crates, a pure `world-view` (record types, `view`, `ledger_delta`) and a `ports` crate for the three traits. That is one more manifest and one more dependency edge for store-client, with the same decoupling.
 
-**Q2. Does "randomness only from `ChaCha8Rng::seed_from_u64(seed ^ x ^ SALT)`" cover test-input generation (proptest)?**
+**Q2. Does "randomness only from `ChaCha8Rng::seed_from_u64(seed ^ x ^ SALT)`" cover test-input generation (proptest)?** **Owner, 2026-11-29: "No for randomness and chacha8".** Read as: no, the rule does not cover a property test's case generator, so proptest may be used, world-core included, with `RngSeed::Fixed` and `failure_persistence: None`; the rule still covers every stream that reaches world state or a pinned value. The owner can correct this reading.
 - **Recommend:** the rule covers every stream that can reach world state or a pinned value. A property test's case generator reaches neither, if it runs with `RngSeed::Fixed` and `failure_persistence: None`.
 - Until the ruling, start proptest in native crates (`ledger_delta`, the item-3 percentile), where the path rule does not apply [C5].
 - **Cost:** world-core's zero-sum and replay properties wait for the ruling. That costs nothing today, since `soak.rs` and the seed sweeps stay either way [B7, C5].

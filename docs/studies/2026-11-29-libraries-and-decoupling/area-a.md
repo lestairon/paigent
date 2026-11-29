@@ -2,7 +2,7 @@
 
 ## Review 2026-11-29
 
-Reviewed after the fact: the author was stopped at the usage limit and the file had no review. Every line reference, count and quoted code below was checked with `git show`/`git grep` at main `ec18ddb` (S55 merged after the study base `9e8ac90`) and at the file's own base `1bda4b6`; the registry rows against the crates.io API and the GitHub REST API on 2026-11-29; the four "from crates.io deps, not resolved" dependency lists with a fresh `cargo generate-lockfile` in scratch crates (spikes/RESULTS.md, spike R). Wrong lines are fixed in place below and marked "(review 2026-11-29)". Claims that held are not listed.
+Reviewed after the fact: the author was stopped at the usage limit and the file had no review. Every line reference, count and quoted code below was checked with `git show`/`git grep` at main `ec18ddb` (S55 merged after the study base `9e8ac90`) and at the file's own base `1bda4b6`; the registry rows against the crates.io API and the GitHub REST API on 2026-11-29; the four "from crates.io deps, not resolved" dependency lists with a fresh `cargo generate-lockfile` in scratch crates (spikes/RESULTS.md, spike R). Wrong lines are fixed in place below and marked "(review 2026-11-29)"; 18 in all.
 
 | # | Old claim | Fact | How checked |
 |---:|---|---|---|
@@ -21,11 +21,13 @@ Reviewed after the fact: the author was stopped at the usage limit and the file 
 | 13 | tokio-retry last push 2026-06-09 | 2026-11-06 (2026-06-09 is its last release) | GitHub API |
 | 14 | §1.5 and §5: a default `openrouter` cargo feature on harness | Not a factual error, but **superseded**: study.md §2.2 / Q4 rules for the crate boundary (item 5), because features unify in any build with lab and the manifest edge stays | study.md |
 | 15 | §2.3 `tools/worlds-live` (worlds.py, poller.py, status.log) | `tools/` is **untracked** in the main checkout, so none of §2.3 can be checked against main; kept as read, unverified against git | `git ls-files tools` (empty) |
+| 17 | §1.3: "syn 3.0.10 for clap_derive, a second syn major next to the workspace's syn 2" | The workspace lock already holds syn 3.0.9 (through serde_derive 1.0.229) beside 2.0.119, so it is not a new major | read of `Cargo.lock` |
+| 18 | §0 and §1.2: 740 native lines of error boilerplate in 94 impls | The count is right for every `impl Display`/`Error`/`From`, but 74 of those lines are impls on types that are not errors (`From<Models> for Roster`, `Display for StopReason`, `AgentFatigue`, `Account`, …). Error types only: **666 lines in 86 impls**. thiserror's saving measured on two files: spikes/RESULTS.md, spike T | brace matching at `ec18ddb`, restricted to types with an `impl Error` |
 | 16 | "lab, loadgen and store-client already compile thiserror 2.0.21 through spacetimedb-sdk" | Holds, but indirectly: 2.0.21 comes through prometheus (spacetimedb-metrics) and tungstenite (tokio-tungstenite), both under spacetimedb-sdk; spacetimedb-sdk itself brings 1.0.69 | `cargo tree -i` (reads the lock, builds nothing) |
 
 Held as written (checked): the native impl counts (94 impls, 740 lines; per crate exactly as §0's table, recounted by brace matching at both revisions), the 10 key_safety tests, `safe_default.rs:56`, the 2 hand-written `source()` impls, reqwest in exactly 3 harness files, the 12 cli tests and their names, `backoff_delay` and `LONGEST_BACKOFF` as const, `link.rs:36` and `tests/port.rs:119`, `ConfigError::NotAUrl {}`, `summary.rs`'s fixed temp name and plain `fs::write`, `run-real.sh:544` (jq edit), `:510`, `:78`, the 16 jq call lines, `confirm_day_length` at module `reducers.rs:59`, `proc.rs` 150 non-test lines, `command.rs` 322 non-test lines at `1bda4b6` (341 at `ec18ddb`), every crate's version, release date, licence and MSRV in the registry tables, and the two RustSec advisories (RUSTSEC-2025-0012 backoff, RUSTSEC-2024-0384 instant, read from advisory-db).
 
-Still unverified after this review: async-openai's Retry-After handling (doc comment); the fsync behaviour of tempfile and atomic-write-file (read from source; strace still not installed); rust_decimal accepting a sign (docs); syn 3.0.10 under clap_derive; thiserror's no-std mode (Group B's, not re-run). thiserror's saving is now measured: spikes/RESULTS.md, spike T.
+Rows are numbered in the order found; 17 and 18 came from the spikes. Still unverified after this review: async-openai's Retry-After handling (doc comment); the fsync behaviour of tempfile and atomic-write-file (read from source; strace still not installed); rust_decimal accepting a sign (docs); thiserror's no-std mode (Group B's, not re-run). thiserror's saving is now measured: spikes/RESULTS.md, spike T.
 
 ---
 
