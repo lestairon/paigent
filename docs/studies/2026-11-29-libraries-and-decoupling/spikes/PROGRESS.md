@@ -14,5 +14,7 @@ Scratch: worktree and CARGO_TARGET_DIR under /tmp/claude-1000/-home-lestairon-pr
 - [x] Part 1c study.md §1/§3/§4/§5 dated updates
 
 ## Next
-- [ ] Part 3: items (S34 children; new umbrella S63 + children); backlog-check; commit with the wall-clock study folder
-- [ ] remove scratch worktree
+- [x] Part 3: S63-S65 under S34, S66 umbrella with S67-S74 (23acc4d); backlog-check --check: 78 items, no contradictions, 117 warnings (baseline), none on S63+
+- [x] scratch worktree removed, scratch target deleted
+
+All parts done.
