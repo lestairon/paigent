@@ -1,5 +1,35 @@
 # Area A: native edges (network, LLM client, retry, config, secrets, CLI, logging, files, scripts)
 
+## Review 2026-11-29
+
+Reviewed after the fact: the author was stopped at the usage limit and the file had no review. Every line reference, count and quoted code below was checked with `git show`/`git grep` at main `ec18ddb` (S55 merged after the study base `9e8ac90`) and at the file's own base `1bda4b6`; the registry rows against the crates.io API and the GitHub REST API on 2026-11-29; the four "from crates.io deps, not resolved" dependency lists with a fresh `cargo generate-lockfile` in scratch crates (spikes/RESULTS.md, spike R). Wrong lines are fixed in place below and marked "(review 2026-11-29)". Claims that held are not listed.
+
+| # | Old claim | Fact | How checked |
+|---:|---|---|---|
+| 1 | §1.4 and §5: "Any change to MAX_TRANSIENT_ATTEMPTS must be checked by hand against 391"; §5 proposes adding the test | False. `crates/harness/src/model.rs:371` `worst_case_call_ticks_matches_retry_policy` already ties them at test time | `git grep` (also corrected in study.md §2.3) |
+| 2 | jq gate rule at `run-real.sh:269`; `PROFILE_FILTER` at `:257–271`, its day-length rule at `:265–266`; `valid_usd` at `:273` | `:267`; `:255–268`; `:263`; `:271`. The script is the same at `1bda4b6` and `ec18ddb`, so these were wrong when written | `git show 1bda4b6:scripts/run-real.sh \| grep -n` |
+| 3 | `WORST_CASE_CALL_TICKS = 391` at cognition `constants.rs:248` | `:285` at `ec18ddb` (S55 added 37 lines above it); `:248` held at `9e8ac90` | `git grep -n` at both revisions |
+| 4 | persist.rs temp name `.<name>.<pid>.<n>.tmp` | `<name>.<pid>.<n>.tmp`, no leading dot (`persist.rs:122`); the leading-dot form is exporter's `unique_tmp` (`batch.rs:97`) | read |
+| 5 | Shell scripts 1,379 lines | 1,371 (8 files under `scripts/`, same at both revisions) | `wc -l` |
+| 6 | `lab/src/app/error.rs` 206 lines; `run_worlds.rs` 1,074; `spend.rs` 431; report bin 124 | 205; 1,073; 430; 123 (off by one each; same at both revisions) | `wc -l` |
+| 7 | Poll loop at `feed.rs:391` | store-client `feed.rs:369` (no feed.rs has a poll loop at :391) | `git grep` at `1bda4b6` |
+| 8 | harness "does not print at all (1 site, in loops.rs)" | 1 in the library (`loops.rs`) plus 3 in the operator binary `src/bin/fatigue-check.rs` | `git grep -c` |
+| 9 | duct: "4 new crates … not measured by lockfile" | 6 new on Linux, resolved: duct, os_pipe, shared_child, shared_thread, sigchld, signal-hook | fresh resolve |
+| 10 | reqwest-retry "pulls reqwest-middleware, anyhow, async-trait, retry-policies (not resolved)" | resolved: 4 new names on Linux (reqwest-middleware, retry-policies, async-trait, tracing-attributes; anyhow is already in the lock) **and reqwest 0.13.5 beside the workspace's 0.12.28**, a second HTTP stack. The rejection stands, with one more reason | fresh resolve, version-aware diff |
+| 11 | xshell "2 (not measured by lockfile)" | 2 measured (xshell, xshell-macros) | fresh resolve |
+| 12 | listeners "7, mostly windows-* crates"; licence and maintenance unverified | 7 in an all-target lockfile, but **1 on Linux** (listeners; rustix is present). Licence MIT (the repository's LICENSE file read), not archived, last push 2026-11-23, 4 open issues plus PRs, commits monthly (dependabot merges 2026-08-31 to 2026-10-28) | fresh resolve; GitHub API |
+| 13 | tokio-retry last push 2026-06-09 | 2026-11-06 (2026-06-09 is its last release) | GitHub API |
+| 14 | §1.5 and §5: a default `openrouter` cargo feature on harness | Not a factual error, but **superseded**: study.md §2.2 / Q4 rules for the crate boundary (item 5), because features unify in any build with lab and the manifest edge stays | study.md |
+| 15 | §2.3 `tools/worlds-live` (worlds.py, poller.py, status.log) | `tools/` is **untracked** in the main checkout, so none of §2.3 can be checked against main; kept as read, unverified against git | `git ls-files tools` (empty) |
+| 16 | "lab, loadgen and store-client already compile thiserror 2.0.21 through spacetimedb-sdk" | Holds, but indirectly: 2.0.21 comes through prometheus (spacetimedb-metrics) and tungstenite (tokio-tungstenite), both under spacetimedb-sdk; spacetimedb-sdk itself brings 1.0.69 | `cargo tree -i` (reads the lock, builds nothing) |
+
+Held as written (checked): the native impl counts (94 impls, 740 lines; per crate exactly as §0's table, recounted by brace matching at both revisions), the 10 key_safety tests, `safe_default.rs:56`, the 2 hand-written `source()` impls, reqwest in exactly 3 harness files, the 12 cli tests and their names, `backoff_delay` and `LONGEST_BACKOFF` as const, `link.rs:36` and `tests/port.rs:119`, `ConfigError::NotAUrl {}`, `summary.rs`'s fixed temp name and plain `fs::write`, `run-real.sh:544` (jq edit), `:510`, `:78`, the 16 jq call lines, `confirm_day_length` at module `reducers.rs:59`, `proc.rs` 150 non-test lines, `command.rs` 322 non-test lines at `1bda4b6` (341 at `ec18ddb`), every crate's version, release date, licence and MSRV in the registry tables, and the two RustSec advisories (RUSTSEC-2025-0012 backoff, RUSTSEC-2024-0384 instant, read from advisory-db).
+
+Still unverified after this review: async-openai's Retry-After handling (doc comment); the fsync behaviour of tempfile and atomic-write-file (read from source; strace still not installed); rust_decimal accepting a sign (docs); syn 3.0.10 under clap_derive; thiserror's no-std mode (Group B's, not re-run). thiserror's saving is now measured: spikes/RESULTS.md, spike T.
+
+---
+
+
 Phase 2 of the libraries-and-decoupling study, Group A, 2026-11-29. Code read in the study worktree (main 1bda4b6 plus the Phase 1 commit). Builds on inventory.md (rows 1–19 and ranks 5, 6, 8, 9–12, 14–16, 18, 19); its figures are not re-derived here unless marked "re-measured".
 
 Everything in this group is native: harness, lab, loadgen, report, exporter, store-client, scripts and the Python dashboard. **No candidate here has to build for wasm32 or be free of I/O.** That is stated once here rather than on every candidate. Two things still bind: the key-safety rule (the key goes only to https://openrouter.ai, it is never echoed, and 10 tests in harness tests/key_safety.rs check this) and the deadline proof (DP-1/DP-8; the const assert at runner/safe_default.rs:56).
@@ -37,7 +67,7 @@ Ranked by native non-test LOC at stake. Summary first, details after.
 
 | # | Capability (LOC at stake) | Candidates | Verdict |
 |---:|---|---|---|
-| 1 | Shell orchestration (1,379 shell lines) | xshell 0.2.7, duct 1.1.2 | **Reject both crates.** Adopt the seam in §2.1: rules move into a Rust subcommand, and process control stays in shell. |
+| 1 | Shell orchestration (1,371 shell lines; review 2026-11-29, was 1,379) | xshell 0.2.7, duct 1.1.2 | **Reject both crates.** Adopt the seam in §2.1: rules move into a Rust subcommand, and process control stays in shell. |
 | 2 | Error boilerplate, native part (740 lines in 94 impls) | thiserror 2.0.21 | **Adopt** (spike passed: Display byte-equal, no new source()) |
 | 3 | CLI parsing (lab 203 + 150 types, loadgen 137, report bin 124, fatigue-check 29) | clap 4.6.10, lexopt 0.3.2 | **Reject clap** (changes accepted input, error text and duplicate handling). **lexopt is optional**, a marginal gain. |
 | 4 | Retry, backoff and poll loops (about 250) | backon 1.6.0, tokio-retry 0.3.2, backoff 0.4.0 | **Reject all three.** The schedule must stay a const fn. |
@@ -50,7 +80,7 @@ Shallow candidates (checked, not ranked): secrecy 0.10.3 is "try, small". dotenv
 
 ---
 
-### 1.1 Shell orchestration: xshell / duct (rank 5 in inventory, 1,379 lines)
+### 1.1 Shell orchestration: xshell / duct (rank 5 in inventory, 1,371 lines; review 2026-11-29, was 1,379)
 
 **What the scripts do.** Re-read; line numbers are in the study worktree.
 
@@ -58,13 +88,13 @@ Shallow candidates (checked, not ranked): secrecy 0.10.3 is "try, small". dotenv
   - DB name: aw-db.sh aw_db_resolve and store-client connect.rs:70–83.
   - Day length:
     - run-real.sh set_day_length_env, :283–295
-    - the PROFILE_FILTER jq expression, :257–271, which has the day-length rule a third time
+    - the PROFILE_FILTER jq expression, :255–268, which has the day-length rule a third time at :263 (review 2026-11-29: was :257–271)
     - world-core day_length.rs
-  - WORST_CASE_CALL_TICKS = 391. The literal sits inside the jq gate rule at run-real.sh:269 (".gate_at_tick > ($day + 391)"). Phase 1 did not list this copy. The tunable lives once in cognition constants.rs:248 and is repeated here as a literal.
-  - USD amounts. The shell has three parsers and one formatter: valid_usd (run-real.sh:273, a regex), usd_to_micros (:389, six decimals required), usd_micros (run-worlds.sh:104) and fmt_micros (:111). Rust has spend.rs parse_usd_up_to and format_usd.
+  - WORST_CASE_CALL_TICKS = 391. The literal sits inside the jq gate rule at run-real.sh:267 (".gate_at_tick > ($day + 391)"; review 2026-11-29: was :269). Phase 1 did not list this copy. The tunable lives once in cognition constants.rs:285 at ec18ddb (:248 at 9e8ac90) and is repeated here as a literal.
+  - USD amounts. The shell has three parsers and one formatter: valid_usd (run-real.sh:271, a regex; review 2026-11-29: was :273), usd_to_micros (:389, six decimals required), usd_micros (run-worlds.sh:104) and fmt_micros (:111). Rust has spend.rs parse_usd_up_to and format_usd.
   - Profile schema: the PROFILE_FILTER jq expression, with 16 jq calls in run-real.sh.
 - **Process control:** cargo build or run, setsid, kill -INT of process groups, per-world logs in target/run-worlds-*.log, waiting on PIDs, ss -p lookup, the git build id.
-- **Tests:** lab tests/run_worlds.rs (20 tests, 1,074 lines) runs the real scripts against stubbed tools. d1_run_inputs.rs runs the text between the "# BEGIN … / # END …" markers of run-real.sh in a shell. The script text is therefore itself pinned.
+- **Tests:** lab tests/run_worlds.rs (20 tests, 1,073 lines) runs the real scripts against stubbed tools. d1_run_inputs.rs runs the text between the "# BEGIN … / # END …" markers of run-real.sh in a shell. The script text is therefore itself pinned.
 
 **Candidates.**
 
@@ -74,7 +104,7 @@ Shallow candidates (checked, not ranked): secrecy 0.10.3 is "try, small". dotenv
 | Licence | MIT/Apache-2.0 | MIT |
 | MSRV | 1.63 | not declared |
 | Maintenance | last push 2024-12-23, 19 open, 23M downloads | last push 2026-09-20, 35 open, 46M downloads |
-| New crates | 2 (xshell, xshell-macros); not measured by lockfile | 4 (os_pipe, shared_child, shared_thread, libc already present); from crates.io deps, not measured by lockfile |
+| New crates | 2 (xshell, xshell-macros); measured by a fresh resolve (review 2026-11-29) | **6** on Linux (duct, os_pipe, shared_child, shared_thread, sigchld, signal-hook); measured by a fresh resolve (review 2026-11-29: was "4, not measured") |
 
 Both are command runners (from README and API, not spiked). They make "run cargo, then kill a process group" easier to write in Rust. They do not remove any duplicated rule, because the rules are not in the process-control part.
 
@@ -115,7 +145,7 @@ Results:
 - So the derive adds no error chain that a "{e}: {source}" printer could repeat.
 - Caveat, read from the thiserror docs, not spiked: a non-transparent variant with #[from] or a field named "source" does gain a source(). Only 2 hand-written source() impls exist today (exporter batch.rs:68, report lib.rs:88), so a migration should use transparent or plain fields to keep that.
 
-**Size.** Extrapolated from one file, not measured across all 94 impls. In lab app/error.rs, about 116 of 206 lines are impl blocks: Display about 65, Error 1, and 10 From impls at 5 lines each. They become about 22 attribute lines plus a 10-line helper, which saves about 85 lines (about 70%). Across 740 lines that suggests 370–520 lines removed. The enum definitions and doc comments stay.
+**Size.** Extrapolated from one file, not measured across all 94 impls. In lab app/error.rs, about 116 of 205 lines are impl blocks: Display about 65, Error 1, and 10 From impls at 5 lines each. They become about 22 attribute lines plus a 10-line helper, which saves about 85 lines (about 70%). Across 740 lines that suggests 370–520 lines removed. The enum definitions and doc comments stay.
 
 **What a migration must keep:**
 - The "never echoes the value" errors stay as they are. ConfigError::NotAUrl {} carries no field on purpose. scrub() in openrouter.rs still runs before an error leaves the module; thiserror only formats what is in the variant. Tests a_bad_url_error_never_echoes_the_url and key_safety.rs are the guard.
@@ -191,7 +221,7 @@ The seam to keep is that **refusal rules read the constants and are not copied i
 | Version, release | 1.6.0, 2025-10-18 | 0.3.2, 2026-06-09 | 0.4.0, 2021-12-14 |
 | Licence | Apache-2.0 | MIT | MIT/Apache-2.0 |
 | MSRV | 1.85 | 1.85 | none declared |
-| Maintenance | last push 2026-11-12, 22 open, 125M downloads | last push 2026-06-09 | last push 2024-02-05; **RUSTSEC-2025-0012, unmaintained** (the advisory recommends backon); its "instant" dependency has **RUSTSEC-2024-0384**, also unmaintained |
+| Maintenance | last push 2026-11-12, 22 open, 125M downloads | last push 2026-11-06 (review 2026-11-29: was 2026-06-09, its release date) | last push 2024-02-05; **RUSTSEC-2025-0012, unmaintained** (the advisory recommends backon); its "instant" dependency has **RUSTSEC-2024-0384**, also unmaintained |
 | New crates (measured) | 1 (backon; fastrand is present) | 1, but pulls **rand 0.10** next to the workspace's pinned 0.9 line (version-aware diff) | 2 (backoff, instant) |
 
 **API fit (from source):**
@@ -204,7 +234,7 @@ The seam to keep is that **refusal rules read the constants and are not copied i
 - after_failure() is also called from Runner::call_model, which acts between attempts. backon's .notify covers part of that; the runner's loop stays.
 - The policy itself is domain: which statuses are transient, "Decode is fatal but charged", "Refused is free", and dormant with no model switch.
 - store-client's RECONNECT_BACKOFF_SECS = [1,2,4,8,16] (link.rs:36) is a const array that a test sums (store-client tests/port.rs:119).
-- The poll loops are each under 15 lines: wait.rs wait_until, prune.rs:99, loadgen finish.rs:54 and feed.rs:391.
+- The poll loops are each under 15 lines: store-client wait.rs wait_until, store-client prune.rs:99, loadgen finish.rs:54 and store-client feed.rs:369 (review 2026-11-29: was feed.rs:391).
 
 **Verdict: reject all three.**
 - backoff is unmaintained.
@@ -212,7 +242,7 @@ The seam to keep is that **refusal rules read the constants and are not copied i
 - backon is the best of them but cannot replace a const schedule.
 - What is worth doing by hand: make link.rs's array a const derived from retry::backoff_delay, or document why they differ (16 s against 60 s caps), and share one wait_until.
 
-**Decoupling.** None from a crate. The schedule's link to the deadline proof is a cross-composite tie (safe_default.rs:56). WORST_CASE_CALL_TICKS = 391 is a literal in cognition constants.rs:248, so cognition cannot see harness's backoff. Any change to MAX_TRANSIENT_ATTEMPTS must be checked by hand against 391. That is a gap in the "tunable lives once" rule worth a test, noted here and not fixed.
+**Decoupling.** None from a crate. The schedule's link to the deadline proof is a cross-composite tie (safe_default.rs:56). WORST_CASE_CALL_TICKS = 391 is a literal in cognition constants.rs (:285 at ec18ddb), so cognition cannot see harness's backoff. ~~Any change to MAX_TRANSIENT_ATTEMPTS must be checked by hand against 391.~~ (Review 2026-11-29: false. harness model.rs:371 `worst_case_call_ticks_matches_retry_policy` already asserts the tie at test time; study.md §2.3.)
 
 ---
 
@@ -230,7 +260,7 @@ The seam to keep is that **refusal rules read the constants and are not copied i
 
 **Verdict: reject.** It breaks the key rule and the retry and deadline accounting, and it adds a second HTTP stack. The 230 generic lines are a thin layer over reqwest that encodes owner rulings: data_collection deny, no redirects, scrubbed errors.
 
-**Decoupling.** This is the seam that matters in this area. reqwest is used in exactly three harness files: openrouter.rs, model.rs and config.rs. The runner, port, spend, gate, dream, owner and bench modules import only the transport-neutral types Completion, CallError and Refusal, plus REQUEST_TIMEOUT, from openrouter.rs. Moving those types into a neutral module (model or port) and putting the three reqwest files behind a default "openrouter" cargo feature (or into a small crate) lets store-client depend on harness with default-features = false. The SpacetimeDB adapter then no longer compiles reqwest or the OpenRouter client.
+**Decoupling.** This is the seam that matters in this area. reqwest is used in exactly three harness files: openrouter.rs, model.rs and config.rs. The runner, port, spend, gate, dream, owner and bench modules import only the transport-neutral types Completion, CallError and Refusal, plus REQUEST_TIMEOUT, from openrouter.rs. (Review 2026-11-29: this feature route is superseded by study.md §2.2 / Q4, which rules for the crate boundary of item 5.) Moving those types into a neutral module (model or port) and putting the three reqwest files behind a default "openrouter" cargo feature (or into a small crate) lets store-client depend on harness with default-features = false. The SpacetimeDB adapter then no longer compiles reqwest or the OpenRouter client.
 
 This fixes the network half of **inventory inversion #1** without waiting for Group B's move of view, ledger_delta and the port traits into a pure crate. It also fixes #3's dev-dependency cost for loadgen. REQUEST_TIMEOUT feeds MAX_CHECK_GAP_TICKS (safe_default.rs:56), so it must move with the neutral types and stay const.
 
@@ -246,7 +276,7 @@ This fixes the network half of **inventory inversion #1** without waiting for Gr
 | Downloads | 102M | 1M |
 | Last push | 2026-06-26 | 2026-11-23 |
 | Open issues plus PRs | 45 | 4 |
-| New crates (measured) | 2 (procfs, procfs-core); rustix and bitflags are present. With default features it also pulls flate2 and friends; turn them off. | 7, mostly windows-* crates |
+| New crates (measured) | 2 (procfs, procfs-core); rustix and bitflags are present. With default features it also pulls flate2 and friends; turn them off. | 7 in an all-target lockfile, mostly windows-* crates; **1 on Linux** (review 2026-11-29, fresh resolve). Licence MIT (LICENSE file read), not archived |
 
 **Spike (spike-a-proc).** The spike bound a TcpListener on 127.0.0.1:0 and found it by port with each crate.
 - **listeners** returned the right PID, name and path in 9.7 ms. It has no RSS.
@@ -268,7 +298,7 @@ This fixes the network half of **inventory inversion #1** without waiting for Gr
 
 | Copy | create_new and unique name | fsync file | fsync dir | removes temp on failure |
 |---|---|---|---|---|
-| harness persist.rs:117–139 (minds, meter, certificates) | yes (".<name>.<pid>.<n>.tmp") | yes | **yes** | yes |
+| harness persist.rs:116–139 (minds, meter, certificates) | yes ("<name>.<pid>.<n>.tmp", no leading dot; review 2026-11-29)  | yes | **yes** | yes |
 | report fsio.rs:14 | yes | yes | no | yes |
 | exporter batch.rs:124 write_parquet / schema.rs:272 write_manifest | yes (unique_tmp, batch.rs:97) | yes | no | yes |
 | lab app/summary.rs:111–113 run-summary.json | **no**: fixed name ".run-summary.json.tmp", plain fs::write | **no** | no | **no** |
@@ -321,7 +351,7 @@ The summary.rs writer is the weakest of the five. A crash after rename can leave
   - run-real.sh:510 tells the operator "the reason is the lab: line above (stderr)";
   - run-worlds.sh merges each world's stdout and stderr into target/run-worlds-<db>.log;
   - report's bin prints the path it wrote, or one JSON object, on stdout.
-- harness, the runtime, does not print at all (1 site, in loops.rs). Its events go to the telemetry tables (DP-8), which is the project's observability layer.
+- harness, the runtime, does not print at all (1 site, in loops.rs; plus 3 in the operator binary src/bin/fatigue-check.rs, review 2026-11-29). Its events go to the telemetry tables (DP-8), which is the project's observability layer.
 
 **Secrets.** A global subscriber would also surface hyper, h2 and reqwest events. Those carry URLs (whose userinfo could hold a secret) and header debug output at trace level. Any adoption needs a filter that allows only our crates by default, and a key_safety test that runs with the subscriber on.
 
@@ -341,11 +371,11 @@ See §1.1 for the subcommand seam. The copies, with locations:
 | Rule | Rust (the one copy to keep) | Shell copies |
 |---|---|---|
 | DB name | store-client connect.rs:70–83 | aw-db.sh:16–24 |
-| Day length (multiple of 24, 1,200–14,400) | world-core day_length.rs | run-real.sh:283–295 set_day_length_env, and run-real.sh:265–266 in PROFILE_FILTER |
-| WORST_CASE_CALL_TICKS = 391 | cognition constants.rs:248 | run-real.sh:269 (jq gate rule), **not in Phase 1's list** |
-| USD parse | spend.rs parse_usd_up_to (82–116), settings.rs parse_price_per_token (126–158) | run-real.sh valid_usd :273, usd_to_micros :389; run-worlds.sh usd_micros :104 |
+| Day length (multiple of 24, 1,200–14,400) | world-core day_length.rs | run-real.sh:283–295 set_day_length_env, and run-real.sh:263 in PROFILE_FILTER |
+| WORST_CASE_CALL_TICKS = 391 | cognition constants.rs:285 (ec18ddb) | run-real.sh:267 (jq gate rule), **not in Phase 1's list** |
+| USD parse | spend.rs parse_usd_up_to (82–116), settings.rs parse_price_per_token (126–158) | run-real.sh valid_usd :271, usd_to_micros :389; run-worlds.sh usd_micros :104 |
 | USD format | spend.rs format_usd :119 | run-worlds.sh fmt_micros :111; also report render.rs cost_usd and lab console render.rs cost_text |
-| Profile schema | none in Rust; it exists only as jq | run-real.sh:257–271 |
+| Profile schema | none in Rust; it exists only as jq | run-real.sh:255–268 |
 
 ### 2.2 Money parsing (86 Rust lines plus shell)
 
@@ -354,6 +384,8 @@ rust_decimal 1.43.0 (MIT, rust-version 1.67.1, 185M downloads) was considered an
 The two Rust parsers share the same shape (split on ".", digits only, pad, checked multiply-and-add) at scales 10^6 and 10^12. Recommend one hand-written parse_fixed(s, scale_digits) in harness, with each caller keeping its own refusals. That is about 25 lines saved. Integer micro-dollars stay, as economic integrity requires.
 
 ### 2.3 Python dashboard (tools/worlds-live, read only in the main checkout)
+
+(Review 2026-11-29: `tools/` is untracked, so nothing in this section can be checked against main; it stays as read, unverified against git. A fix to it cannot fold into a step on main.)
 
 - worlds.py:16–18 hard-codes RUN_TICKS = 3660, DAY_TICKS = 1200 and CAP_MICROS = 250_000, and WORLDS (:6) lists the databases and seeds. Every one of these is a field of the run profiles (bench/runs/<dir>/run.json: stop_at_tick, ticks_per_game_day, run_max_usd, db_prefix, seed). The store does not expose the day length as data: confirm_day_length is a reducer (module reducers.rs:59).
 - **Seam:** the dashboard reads the profiles of the runs it watches (stdlib json), instead of copying them. With §2.1, "lab profile env --json" is its source too.
@@ -367,7 +399,7 @@ The two Rust parsers share the same shape (split on ".", digits only, pad, check
 |---|---|---|---|
 | secrecy 0.10.3 | 2024-10-09; Apache-2.0/MIT; rust-version 1.60; 217M downloads; repository last pushed 2026-11-16; 1 new crate (zeroize is already in the tree through rustls, although the fresh resolve picked a newer zeroize patch) | The api_key: String fields; 25 mentions in harness src. Debug prints "SecretBox<str>([REDACTED])" (lib.rs:141–143, read). model.rs's hand-written Debug stays, because it also strips userinfo from the base URL. | **Try, small.** The gain is at the type level: a future derive(Debug) on a struct holding the key cannot leak it, and expose_secret() marks the 3 places it is sent. About 0 lines saved. Decoupling: none. |
 | dotenvy 0.15.7 | 2023-03-22 (no release in 3.7 years); MIT; rust-version 1.56.1; 229M downloads; repository last pushed 2026-08-18, 50 open | harness dotenv.rs (81 lines plus 85 test lines) | **Reject (spike-a-dotenv).** I ran the 8 fixture lines from dotenv.rs's tests, plus 5 more, through from_read_iter on an in-memory string (never a real .env). The 8 fixture values agreed. But dotenvy **expands environment variables**, in both the bare dollar form and the braced dollar form, from the process environment in unquoted and double-quoted values ("ab" + "$X" became "ab/h"). It processes escapes in double quotes ("x\ny" became a newline). It returns **errors** for lines ours skips ("no equals sign", "=novalue"). It did not change the process environment. A secret containing "$" would be silently altered. Ours is 81 lines and correct for its documented syntax. |
-| reqwest-retry 0.9.1 | 2026-02-05; MIT/Apache-2.0; pulls reqwest-middleware, anyhow, async-trait, retry-policies (from crates.io deps, not resolved) | Retry around the reqwest client | **Reject.** It has the same const-schedule problem as §1.4, and it wraps the client below harness's retry. |
+| reqwest-retry 0.9.1 | 2026-02-05; MIT/Apache-2.0; resolved (review 2026-11-29): 4 new names on Linux (reqwest-middleware, retry-policies, async-trait, tracing-attributes; anyhow is present) and **reqwest 0.13.5 beside the workspace's 0.12.28** | Retry around the reqwest client | **Reject.** It has the same const-schedule problem as §1.4, and it wraps the client below harness's retry. It would also bring a second reqwest major (review 2026-11-29). |
 | rust_decimal 1.43.0 | §2.2 | the money parsers | **Reject** |
 
 ## 4. What stays hand-written, and why
@@ -385,17 +417,17 @@ The two Rust parsers share the same shape (split on ".", digits only, pad, check
 
 | Change | Seam | Inventory inversion or artifact assert touched |
 |---|---|---|
-| Put the reqwest files of harness behind a default feature or crate; move Completion, CallError, Refusal and REQUEST_TIMEOUT to a neutral module | cargo feature or crate boundary | Inversion #1 (store-client pulls in reqwest and OpenRouter), #3 (loadgen's dev-dependency on harness); REQUEST_TIMEOUT feeds safe_default.rs:56 (DP-1/DP-8) and must stay const |
+| (Superseded by study.md Q4: crate boundary, item 5; review 2026-11-29) Put the reqwest files of harness behind a default feature or crate; move Completion, CallError, Refusal and REQUEST_TIMEOUT to a neutral module | cargo feature or crate boundary | Inversion #1 (store-client pulls in reqwest and OpenRouter), #3 (loadgen's dev-dependency on harness); REQUEST_TIMEOUT feeds safe_default.rs:56 (DP-1/DP-8) and must stay const |
 | A "lab profile check/env" subcommand that the scripts eval | process boundary (Rust prints, shell evals) | §1.11 (day length as a build input, its second and third copies), §3 (DB-name and USD duplication), the 391 literal in jq; the DP-4/DP-1 retention and gate tie |
 | A shared write_atomic over tempfile in a small std crate | crate boundary | Not an inversion; reduces the use of harness persist; #10 stays |
 | One shared numeric-flag helper | module | Removes the lab and loadgen inconsistency over "+5" |
-| Derive RECONNECT_BACKOFF_SECS from backoff_delay, or document the difference; add a test that ties WORST_CASE_CALL_TICKS = 391 to MAX_TRANSIENT_ATTEMPTS and REQUEST_TIMEOUT | moved constant, test | Deadline proof (DP-1/DP-8) |
+| Derive RECONNECT_BACKOFF_SECS from backoff_delay, or document the difference; a test that ties WORST_CASE_CALL_TICKS = 391 to MAX_TRANSIENT_ATTEMPTS and REQUEST_TIMEOUT already exists (model.rs:371; review 2026-11-29) | moved constant, test | Deadline proof (DP-1/DP-8) |
 | The dashboard reads the run profiles instead of copying them | data file | World constants copied outside the K rule (inventory §3, last row) |
 
 ## 6. Unverified or estimated claims
 
-- thiserror's line savings (370–520) are extrapolated from one file. Its no-std mode and its "#[from] adds source()" behaviour come from its docs, not from a spike.
-- The xshell and duct dependency counts come from crates.io dependency lists, not from a lockfile resolve.
+- thiserror's line savings (370–520) are extrapolated from one file. (Review 2026-11-29: measured, spikes/RESULTS.md spike T.) Its no-std mode and its "#[from] adds source()" behaviour come from its docs, not from a spike.
+- ~~The xshell and duct dependency counts come from crates.io dependency lists, not from a lockfile resolve.~~ Resolved in the 2026-11-29 review (2 and 6).
 - The async-openai retry layer's statuses and Retry-After handling come from its module doc. The unconditional bearer header is read from code.
 - The fsync behaviour of atomic-write-file and tempfile is read from source (strace is not installed). The temp-file leak on a failed commit was observed.
 - rust_decimal accepting a sign comes from its docs, not a spike.
