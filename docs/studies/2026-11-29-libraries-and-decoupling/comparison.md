@@ -20,7 +20,7 @@ Status: under study, not a decision. Inputs: this folder's `study.md` (updated 2
 
 ## (b) What should come first so the other gets cheaper
 
-Per task WC measures about 2.5 full checks at about 190 s, about 475 s of check time. The library umbrella's steps hold about 30 tasks (estimate from the item sizes below), and S56–S60 have 39 in their outlines (split plan: 9 + 9 + 8 + 6 + 7).
+Per task WC measures about 2.5 full checks at about 190 s, about 475 s of check time. The library umbrella's steps hold about 30 tasks: S67 1, S68 3, S69 7 (six native crates and the pure crates), S70 4–5, S71 2–3, S72 3–4, S73 3–4, S74 3–4, so 26–31 (estimate, before any plan). S56–S60 have 39 in their outlines (split plan: 9 + 9 + 8 + 6 + 7).
 
 | Order | Saving per task | Over the 30 library tasks | Over the 39 S56–S60 tasks | Cost |
 |---|---|---|---|---|

@@ -30,7 +30,8 @@ Sources: `spikes/ports-min/` (whole) and `spikes/ports-real/` (`Cargo.toml`, `li
 - the 4 imports `gate::is_refusal`, `openrouter::{CallError, Completion, Refusal}`, `retry::RetryError`, `spend::{SPEND_REFUSAL, UNPRICED_REFUSAL}` stay in harness with `rejected_excerpt` (`port.rs:307`, private, uses `Completion`), `error_class`, `retry_error_class` and `CallHead` (`port.rs:300–438`). The study's list of what stays named only the last three; `rejected_excerpt` (present at `9e8ac90:300` too) also stays;
 - `view.rs`'s `use crate::port::…` becomes the new crate's path; its tests (`view.rs:279–575`) use `crate::sim::SimWorld`, so they stay in harness or wait for the parked `world-sim` crate;
 - `supervisor.rs` keeps `tokio::task::JoinSet` and the `Supervisor`; only the two items above move;
-- the `Arc<T>` blanket impls move with their traits (orphan rule: they must live with the trait).
+- the `Arc<T>` blanket impls move with their traits (orphan rule: they must live with the trait);
+- `REJECTED_EXCERPT_CHARS` (`port.rs:299`, the copy included it) should stay in harness: its only user, `rejected_excerpt`, stays there, and a constant in the new pure crate would fall under "every tunable lives once" (pure-crates.md). `MAX_SAMPLES_HELD` is the only other `const` in the moved ranges (added after review, same day).
 
 **Moved lines at `ec18ddb`:** 329 (port) + 278 (view) + 48 (ledger_delta) + 39 (supervisor) = **694**, up from the study's about 660 at `9e8ac90`: S55 added 28 lines to `port.rs` and 93 to `view.rs` (`view.rs` is 575 lines now; `MAX_SAMPLES_HELD` moved from `:204` to `:213`; `view.rs` now also imports `world_core::home_view::Viewer`). Counted from the compiled copy, so brace-matched by construction.
 
@@ -56,7 +57,9 @@ The comparison reuses `d1_run_inputs.rs`'s approach: the text between `# BEGIN p
 
 **One trap found:** `eval "$(lab profile env …)"` hides a refusal, because `eval` of an empty string exits 0 under `set -e`. The driver uses `env_text="$(…)" || exit 1; eval "$env_text"`; the step's script change must do the same, with a `run_worlds.rs`/`d1_run_inputs.rs` test that a refused profile stops the script.
 
-**Verdict change:** item 6's "Spike first" is done and **passes**: for every committed profile the printed env is byte-equal to today's, and the only behaviour change is the money rule, which becomes the lab's own (earlier refusal; `.5` to be ruled). The step can be planned; it still must land while no paid run is live.
+**Refusal wording differs** (added after review, same day): of the 191 rows both sides refuse, 146 print a different stderr line. The shell prints fixed texts ("… is not a run profile: it needs exactly …", "a max-usd must look like 0.70 …, got: '…'"); the spike prints serde's text or appends the `SpendError` reason. `d1_run_inputs.rs` pins substrings of these refusals (`:798` "key_max_usd", `:823` "AW_RUN_MAX_USD", `:839` "not a run profile"), so the step decides whether the subcommand keeps the shell's messages, and the pins move with it.
+
+**Verdict change:** item 6's "Spike first" is done and **passes**: for every committed profile the printed env and stderr are byte-equal to today's. Two behaviour changes remain for the plan: the money rule (accept or refuse), which becomes the lab's own (earlier refusal; `.5` to be ruled), and the refusal wording. The step can be planned; it still must land while no paid run is live.
 
 ## Spike T: thiserror's saving, measured on two files (closes study §4 "thiserror extrapolated from one file")
 
