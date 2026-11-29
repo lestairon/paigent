@@ -1,0 +1,9 @@
+[package]
+name = "ports-min"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
+
+[workspace]
