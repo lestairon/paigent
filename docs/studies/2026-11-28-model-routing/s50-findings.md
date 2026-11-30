@@ -142,4 +142,36 @@ verdict: not fired
 
 ## 5. Trigger 4
 
-(Task 2)
+Cold-by-other-model excess per step, from the subagent transcripts under `~/.claude/projects/-home-lestairon-projects-agent-world/<session>/subagents/` (numbers only: usage, model, timestamps, agent type; the spawn description is read in memory to classify the spawn and dropped). Command: `node docs/studies/2026-11-28-model-routing/scripts/s50-cache.mjs`, run from the worktree root (it finds the main checkout's transcript directory through `git rev-parse --git-common-dir`; `--transcripts <dir>` overrides). Tests: `node --test docs/studies/2026-11-28-model-routing/scripts/s50-cache.test.mjs` (13 tests).
+
+How it is computed (the pinned reading, study 5 and `analyze.mjs` `cold_first_turn_excess_usd_in_pop`): all spawns of all sessions are grouped as `build.mjs` groups them (a neighbour is any other spawn that started earlier and was still running, or ended no more than 5 minutes before, at this spawn's start; same model and agent type, then same model, then another model only). A step's excess is the sum, over its implementer and reviewer spawns on `opus` or `sonnet` in group `other model only`, of the first-turn dollars (`input` x in + `cache write` x 5-minute rate + `cache read` x read rate, `analyze.mjs` `ft`) minus the median for that agent and model in "same model, other type" (`data/results.json` `q5_switch_cost`: implementer opus 0.0525, implementer sonnet 0.0248, reviewer opus 0.0497, reviewer sonnet 0.0259). The step fires when its excess is more than 0.5 dollars. Spawns are attributed to steps with `classifySpawn` (`.claude/tools/lib/spawn-label.mjs`). The deciding steps are S40, S51 and S52, which hold the ten; the others are side figures. "Cold by other model" counts every agent type in group `other model only`; "counted in excess" is the part of them that is an implementer or reviewer on opus or sonnet.
+
+Checks the script prints (same command, the lines after the step table):
+
+```text
+excess summed over the listed steps: 0.2582
+implementer or reviewer spawns after the first S40 spawn with no step: 0
+grouping against data/spawns.csv: 936 rows, matched 936, differ 0, missing 0
+```
+
+The grouping line is the check on `groupSpawns`: re-grouped from the transcripts, it reproduces the `group` of every row of the study's `data/spawns.csv` (matched on session and start time). The line before it counts implementer and reviewer spawns after S40's first spawn that no step claims: none, so no implementer or reviewer is missing from the step table. The header lines of the output (spawns read, sessions, spawns with no step) grow as later sessions add transcripts, and a later spawn whose label names an old step id would add to that step's "spawns found" (`classifySpawn`'s fallback reads `S<n>` from any label); the groups and excess of the closed steps below do not move, because a spawn's group depends only on spawns that started before it.
+
+```text
+step | role | spawns found | cold by other model | counted in excess | excess usd | result
+S40 | deciding | 20 | 2 | 2 | 0.0515 | not over 0.5
+S51 | deciding | 7 | 1 | 1 | 0.0148 | not over 0.5
+S52 | deciding | 10 | 2 | 2 | 0.0559 | not over 0.5
+S53 | side | 14 | 0 | 0 | 0.0000 | not over 0.5
+S54 | side | 23 | 1 | 1 | 0.0199 | not over 0.5
+S55 | side | 27 | 1 | 1 | 0.0181 | not over 0.5
+S61 | side | 7 | 0 | 0 | 0.0000 | not over 0.5
+S62 | side | 3 | 0 | 0 | 0.0000 | not over 0.5
+S63 | side | 3 | 1 | 1 | 0.0152 | not over 0.5
+S64 | side | 8 | 0 | 0 | 0.0000 | not over 0.5
+S65 | side | 19 | 2 | 2 | 0.0303 | not over 0.5
+S75 | side | 6 | 2 | 2 | 0.0525 | not over 0.5
+```
+
+All three deciding steps are far under the 0.5 limit: the highest is S52 at 0.0559 dollars (2 cold spawns of 10 found), then S40 at 0.0515 (2 of 20) and S51 at 0.0148 (1 of 7). Side figures: the highest is S75 at 0.0525 (2 of 6); no step after 9e088dd is over 0.5, and every step has spawns found, so none is "cannot test". Summed over the twelve rows the excess is 0.2582 dollars (the "excess summed" line), about 0.022 a step, against the study's 0.07 a step for its population (study 5).
+
+verdict: not fired
