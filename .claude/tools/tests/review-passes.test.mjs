@@ -82,6 +82,12 @@ test('a full check line with trailing text reads its exit', () => {
   assert.equal(bad.passes[0].exit, null)
 })
 
+test('a full check line naming a reused check record reads its exit', () => {
+  const r = readPasses(pass('# t').replace('full check: EXIT=0', 'full check: EXIT=0 (record task-4-check-1.json)'))
+  assert.deepEqual(r.problems, [])
+  assert.equal(r.passes[0].exit, 0)
+})
+
 test('flagged is true on a note or summary finding line', () => {
   const base = pass('# t')
   assert.equal(readPasses(base).passes[0].flagged, false)

@@ -402,9 +402,8 @@ whatever the reviewer wrote, and you record the fault it gives. A failing hard
 check always blocks: the full check, `pinned_values_unplanned` not empty, the
 saboteur's `checkout_untouched: false`, a failing `backlog-check` or
 `validate-plan`. The gate covers every review: task review, scoped re-review,
-branch review and fix-wave re-review. Each runs the plan's full check itself and
-returns `full_check`; for this project's `reviewer` this overrides the
-re-review template's "Do not re-run the suite" (it must re-run the suite). When
+branch review and fix-wave re-review. Each returns `full_check`, always as `EXIT=<n>` or `not run` with nothing after it. A branch review and a fix-wave re-review run the plan's full check itself, and so does a task review or a scoped re-review of a plan whose full check has no cargo command or whose check record `check-record.mjs verify` does not accept; only a task review or a scoped re-review of a plan whose full check calls cargo may return the record's `EXIT=0` after `check-record.mjs verify` accepts it, and its review file says so. For this project's `reviewer` this overrides the
+re-review template's "Do not re-run the suite" whenever the reviewer runs the check (it re-runs the suite). When
 the gate overturns an approval, the task's Attempts row (Task 5) records the
 review's `fault` if it gave one, else `unit`, with `why` saying `approved over
 EXIT=<n>` (the rebuild writes it from the pass's lines). Soft findings keep today's weight (`critical` or `important` opens a
