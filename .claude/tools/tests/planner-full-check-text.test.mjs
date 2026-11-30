@@ -29,10 +29,10 @@ test('the Full check marker appears once, between Plan format and What validate-
   assert.ok(para.length > 0, 'section found')
 })
 
-test('the chain is fmt, clippy, wasm32, module check, then the workspace tests', () => {
+test('the chain is fmt, clippy, wasm32, module check, then nextest and the doctests', () => {
   assert.ok(
     para.includes(
-      'cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo build -p <every pure crate> --target wasm32-unknown-unknown && <module check> && cargo test --workspace',
+      'cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo build -p <every pure crate> --target wasm32-unknown-unknown && <module check> && cargo nextest run --workspace && cargo test --workspace --doc',
     ),
     'chain missing',
   )
@@ -41,7 +41,8 @@ test('the chain is fmt, clippy, wasm32, module check, then the workspace tests',
     'cargo clippy --workspace --all-targets -- -D warnings',
     '--target wasm32-unknown-unknown',
     '<module check>',
-    'cargo test --workspace',
+    'cargo nextest run --workspace',
+    'cargo test --workspace --doc',
   ].map((s) => para.indexOf(s))
   for (const i of at) assert.ok(i >= 0, 'part missing')
   for (let i = 1; i < at.length; i++) assert.ok(at[i - 1] < at[i], 'order broken at ' + i)
@@ -69,10 +70,30 @@ test('the module check is conditional and ordered fast parts first', () => {
   assert.ok(para.includes('only when the plan has one'))
 })
 
-test('a step that builds no Rust runs no cargo, and only the order changes', () => {
+test('a step that builds no Rust runs no cargo, and the commands run as written', () => {
   assert.ok(para.includes('builds no Rust'))
   assert.ok(para.includes('no cargo'))
-  assert.ok(para.includes('Reorder only; run the same commands.'))
+  assert.ok(para.includes('Run these commands as written; add no flag.'))
+  assert.ok(!para.includes('Reorder only'))
+})
+
+test('the test phase is nextest then --doc, as a pair, with the reason and the version', () => {
+  assert.ok(para.includes('cargo nextest run --workspace && cargo test --workspace --doc'))
+  const pieces = para.split('cargo nextest run --workspace')
+  assert.ok(pieces.length > 1, 'nextest missing')
+  for (const piece of pieces.slice(1)) {
+    assert.ok(piece.startsWith(' && cargo test --workspace --doc'), 'nextest not followed by --doc')
+  }
+  assert.ok(para.includes('skips doctests'))
+  assert.ok(para.includes('0.9.152'))
+})
+
+test('no bare workspace cargo test is left', () => {
+  assert.ok(!/cargo test --workspace(?! --doc)/.test(para))
+})
+
+test('the module check keeps cargo test, being outside the workspace', () => {
+  assert.ok(para.includes("The module check keeps `cargo test`: `module/` is outside the workspace."))
 })
 
 test('the Plan format list points to the paragraph after it', () => {
