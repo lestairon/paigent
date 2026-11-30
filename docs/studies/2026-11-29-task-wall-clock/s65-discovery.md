@@ -6,9 +6,9 @@
 - The ledgers under `.superpowers/sdd/` on this branch, equal to `main` at 8fe0d33: 44 step ledgers with review files, 344 review files. The S65 ledger is excluded (`--exclude`), so every figure holds before this step's own reviews exist.
 - `git log`, `git diff`, `git rev-list` of the 44 step branches merged to `main` (read only).
 - Subagent transcripts under `~/.claude/projects/-home-lestairon-projects-agent-world/<session>/subagents/`: `a752f1b3…` (S53, S61, S62), `4130272b…` (S54), `54f8f637…` (S55) and `384f0790…` (S75; its Measures window 2026-11-30T04:11:50Z to 04:32:05Z holds the S75 planner, two implementers and three reviewers). The script reads timestamps and tool inputs and prints counts and spawn ids only.
-- The study's `scripts/revexit.mjs`, Task 1's `scripts/s65-passes.mjs` and Task 2's `scripts/s65-tree-probe.mjs` (with its test). Section 5 is written by Task 3.
+- The study's `scripts/revexit.mjs`, Task 1's `scripts/s65-passes.mjs` and Task 2's `scripts/s65-tree-probe.mjs` (with its test). Task 3's `scripts/s65-saving.mjs` (section 5), which reads the timing logs in `~/.cache/agent-world-s65/logs/` (on disk, not committed, as S64 ruled for its logs), the backlog items, the plans, and runs `s65-passes.mjs` for the pass ordinals.
 
-**Commands.** All run from the worktree root. `SUB` stands for the four subagent directories above, in that order (`SUB="$HOME/.claude/projects/-home-lestairon-projects-agent-world/a752f1b3-6d0c-4355-9b7a-4d040d7228df/subagents ..."`, each followed by `/subagents`). `S65=docs/studies/2026-11-29-task-wall-clock/scripts/s65-passes.mjs`, `X=--exclude 2026-11-30-reviewer-reuses-a-proven-check`, `PROBE=docs/studies/2026-11-29-task-wall-clock/scripts/s65-tree-probe.mjs`. C6 and C9 build throwaway git repos under `TMPDIR` and delete them.
+**Commands.** All run from the worktree root. `SUB` stands for the four subagent directories above, in that order (`SUB="$HOME/.claude/projects/-home-lestairon-projects-agent-world/a752f1b3-6d0c-4355-9b7a-4d040d7228df/subagents ..."`, each followed by `/subagents`). `S65=docs/studies/2026-11-29-task-wall-clock/scripts/s65-passes.mjs`, `X=--exclude 2026-11-30-reviewer-reuses-a-proven-check`, `PROBE=docs/studies/2026-11-29-task-wall-clock/scripts/s65-tree-probe.mjs`, `SAVING=docs/studies/2026-11-29-task-wall-clock/scripts/s65-saving.mjs`, `LOGS=$HOME/.cache/agent-world-s65/logs`. C6 and C9 build throwaway git repos under `TMPDIR` and delete them.
 
 ~~~text
 C1  node docs/studies/2026-11-29-task-wall-clock/scripts/revexit.mjs .superpowers/sdd
@@ -20,6 +20,9 @@ C6  TMPDIR=<scratch dir> node $PROBE
 C7  node $PROBE --scope .
 C8  node $PROBE --runs $SUB
 C9  TMPDIR=<scratch dir> node --test docs/studies/2026-11-29-task-wall-clock/scripts/s65-tree-probe.test.mjs
+C10 { echo START=$(date +%s.%N); <the Rust line>; e=$?; echo END=$(date +%s.%N); echo EXIT=$e; } > $LOGS/<name>.log 2>&1      (name: rust-prime once, uncounted; then rust-1, rust-2, rust-3)
+C11 the same wrapper around the plan's node chain with TMPDIR set (names node-1, node-2, node-3)
+C12 node $SAVING $LOGS
 ~~~
 
 C6 prints the probe table, C7 and C8 print one JSON object (C8: counts and ids). C2 prints `{step1}`; C3 prints `{step1, step2}`; C4 and C5 print `{sources, total, perStep}`. The key behind each figure is named in the section's own **Commands** line. C3 with `--detail` adds `step2.perPass`. C1 holds at 8fe0d33: each review file of S65's own ledger adds lines to it, and `revexit.mjs` has no exclude option.
@@ -265,3 +268,57 @@ A record does not change the environment point: it was made in the same worktree
 **Commands:** C8, keys `spawns`, `startingDirectory`, `fullCheckCommands`, `targetForms`, `sameStepSpawnLifetimeOverlaps`, `crossStepSpawnLifetimeOverlaps`.
 
 **What this means for the record:** (a) in all 6 steps the implementer and the reviewer ran in one worktree against that worktree's default target, one at a time, so a reviewer re-run is a second sample of the same environment; the saving of reusing the record is a second sample, not a different environment; (b) because both runs share the worktree, a reviewer re-run does not catch an untracked file the check read, and the record with `clean-at-review` and an untracked-aware key does; (c) the record changes nothing about environment-dependent passes, and loses the flake sample; (d) the `flock` form was never used in these steps, so its effect on a reuse rule is untested; (e) if read-ahead ever runs an implementer's check beside a reviewer's in one worktree, the two would share a target, and no step here exercises that.
+
+## 5. What the reuse saves now that the check runs under nextest
+
+Point 5 of the item's 2026-11-30 Evidence line. The study's figures were measured before S64 and S75: "about 180 s per task, about 40 s after L1" (`.claude/backlog/items/S65-reviewer-reuses-a-proven-check.md:13`, `docs/studies/2026-11-29-task-wall-clock/study.md:83`). This section re-measures them against the check as it is on `main` at 8fe0d33, with the Rust line from the plan's Global Constraints and the node chain from the same place.
+
+### 5.1 Today's checks, timed
+
+The commands are C10 (the Rust line, one uncounted priming run, then 3) and C11 (the node chain, 3), run in this worktree one after another. The logs are in `$LOGS` (`/home/lestairon/.cache/agent-world-s65/logs/`, not committed), and C12 reads them, so a re-run of C12 prints the same table. `ps -eo pid,etime,pcpu,args --sort=-pcpu` during the priming run and again after the last node run showed no cargo, rustc or node process but the run's own (the backlog view server and the MCP daemons were idle). The priming run overlapped my own file searches and is not counted. The earlier script that was meant to run all seven runs ended after the priming run (its later calls were not made), so rust-1 to rust-3 and node-1 to node-3 were each run afterwards from a fresh script, one at a time.
+
+| log | wall (s) | EXIT | Compiling lines | passes |
+|---|---|---|---|---|
+| rust-prime (uncounted) | 125.7 | 0 | 340 | nextest 1851 passed, 45 skipped; doc-tests 0 passed, 1 ignored |
+| rust-1 | 66.5 | 0 | 0 | nextest 1851 passed, 45 skipped; doc-tests 0 passed, 1 ignored |
+| rust-2 | 66.0 | 0 | 0 | same |
+| rust-3 | 65.5 | 0 | 0 | same |
+| node-1, node-2, node-3 | 5.6 each | 0 | 0 | 1826 pass, 0 fail (the node suite glob) and 4 pass, 0 fail (the probe test) |
+
+- **Medians:** the Rust line 66.0 s, the node chain 5.6 s (`medianWallS`). The three Rust runs lie within 1.0 s of each other.
+- **Counts against S64's 1851/0/46** (`.claude/backlog/items/S64-measure-parallel-test-binaries.md:16`): nextest ran 1851 and passed 1851; it skipped 45 and the doc-test pass ignored 1, which is 46 together. I did not check S64's own split of that 46. The node figure 1826 equals Task 1's (`task-1-review.md`, its full check line).
+- **Warm:** the timed Rust runs have 0 `Compiling` lines; the S75 reviewer's warm run had 2 (`.superpowers/sdd/2026-11-30-adopt-nextest-full-check/task-2-review.md:10`). The whole check at 66.0 s is below S64's 83.8 s warm (S64 item line 16) and S75's 79 s for both chains at once; I did not find out why, and the runs are one machine on one day.
+- Of the 66 s, nextest's own run is 64.0 s (`nextest.runS` of rust-2); fmt, clippy, the wasm build and the doc-test pass together are about 2 s when warm.
+
+### 5.2 Which steps run which check
+
+`$SAVING` classifies a step by the fenced or bulleted text under its plan's **full check** bullet in `## Global Constraints`: Rust if that bullet holds a `cargo test|clippy|fmt|build|nextest|check|run` command, node otherwise. Steps are the closed step items whose plan is dated on or after S53's plan (2026-11-28, `cutoff`). `steps` prints every plan and its kind, and `kinds` the totals. Prose such as "runs no cargo" does not count (my first pattern took the S64 plan's "cargo runs are" for a command; the printed list is the corrected one).
+
+| kind | steps | tasks | tasks per step |
+|---|---|---|---|
+| Rust | 5: S54 (8 tasks), S62 (1), S53 (6), S61 (2), S55 (8) | 25 | 5.00 |
+| node | 7: S52 (3), S39 (1), S40 (8), S51 (2), S63 (1), S64 (3), S75 (2) | 20 | 2.86 |
+
+- **S64 differs from section 3's table.** Its plan says "builds no Rust of its own, so its own full check runs no cargo", so here it is a node step; the table at :150 and the line at :155 label it Rust. The reviewers' own runs differ by task, not by step: S75's T2 reviewer ran the node chain and the Rust line (79 s for both at once), and S65's Task 3 reviewer runs both.
+- **Still open or not a step:** S65 itself (its check is the node chain) is not in the count, nor are the open steps and the split plans.
+
+### 5.3 The saving on the critical path
+
+reviewer.md starts the check unawaited beside the reads (**Batch reads.**), so a review's wall time is about the longer of the two. The saving of not running it is the check's median minus the part that overlaps the reads, and never below 0. The overlap is not measured here; I give a range. **0 s** is the study's reading (the whole check on the critical path). **33 s** is S55 T1's reads (`study.md:46`: "diff, report and plan reads were finished by about 33 s"); a bigger read set would leave a smaller saving. Both are in the table (`saving`, `hi` for 0 s and `lo` for 33 s).
+
+A scoped re-review reads less than a task review (the fix diff), so its true overlap is likely smaller and its saving nearer the 0 s column; I used the same range for both and did not measure it. Branch reviews (27 first, 3 later) and the fix-wave re-reviews (7) always run the check, so they are not counted (`ordinals`). The mean fix rounds is **22 scoped re-reviews per 168 first task reviews = 0.131** (`scopedReReviewsPerFirstReview`, C2's `step1.ordinals` over all 44 ledgers, not split by step kind; I apply it to both kinds).
+
+| kind (share of steps) | check median | per task review | per scoped re-review | per step |
+|---|---|---|---|---|
+| Rust (5 of 12) | 66.0 s | 66.0 s at 0 s overlap, 33.0 s at 33 s | the same | 373.2 s at 0 s, 186.6 s at 33 s |
+| node (7 of 12) | 5.6 s | 5.6 s at 0 s, 0 s at 33 s | the same | 18.1 s at 0 s, 0 s at 33 s |
+| weighted by the mix | | | | **166.1 s at 0 s, 77.8 s at 33 s** |
+
+Per step is tasks per step × (1 + 0.131) × the per-review saving, weighted 5/12 and 7/12 (`weightedPerStepS`).
+
+**Against the study's figures and the observed rows** (`comparators`):
+- The study said about 180 s per task, about 40 s after L1. Today a Rust task review saves 33 to 66 s, close to the "after L1" figure and about a fifth to a little over a third of the 180. A node task review saves 0 to 5.6 s.
+- S75's rows (`.superpowers/sdd/2026-11-30-adopt-nextest-full-check/progress.md`, review rows): T1 review 22 s, T2 review 175 s, branch review 110 s. T1 ran the node chain only, and its whole spawn (22 s) is longer than the chain (5.6 s), so the reviewer's re-run added nothing to its wall time. T2's reviewer ran both chains in 79 s (task-2-review.md:10) inside a 175 s spawn, so reuse could have cut that spawn by at most 79 s, and by less if the reads overlapped it.
+- The whole Rust check is 66.0 s here, against S64's 83.8 s warm for the same form and 200.0 s warm for `cargo test` (S64 item line 16), so the study's 180 s, which was the `cargo test` form, no longer holds.
+
+**What this means for the record:** (a) the saving is real only for Rust steps, 33 to 66 s per task review and per scoped re-review, 187 to 373 s per Rust step of 5 tasks; for the 7 of 12 recent steps whose check is the node chain it is 0 to 5.6 s, because 5.6 s finishes inside any read, so a record would buy those steps nothing and should not be reused for them; (b) weighted by the mix, a step saves about 78 to 166 s, and a task review 0 to 66 s, against the 180 s per task the item was written on; (c) against this, section 1's risks do not change: the item's scope misses five of 16 bad records and the whole tree minus the ledger two, and a record written by hand passes under every scope, while section 2's mining found 0 real defects in 131 pairs and 2 flakes, both in node-chain checks (S44 T8, S64 T2) where the reuse buys nothing; the re-run caught no real defect, so giving up the second sample costs little for Rust steps; (d) **plainly:** for node-chain steps and for the item's own scope the saving is smaller than the risk would justify; for Rust task reviews and scoped re-reviews under a whole-tree-minus-ledger key it is 33 to 66 s a review against two holes no scope closes, which is the owner's call, not a finding that settles it; (e) branch reviews and fix-wave re-reviews are not counted and run the check as today.
