@@ -126,7 +126,7 @@ test('section 4 orders the ledger blocks and puts rows under their own block', (
 
 test('section 4 Hard checks paragraph gates every verdict', () => {
   assert.ok(hardPara, '**Hard checks.** paragraph')
-  for (const w of ['full_check', 'EXIT=0', 'not run', 'changes_requested', 'pinned_values_unplanned', 'checkout_untouched', 'always blocks', 'scoped re-review', 'branch review', 're-run the suite', 'approved over EXIT=<n>']) {
+  for (const w of ['full_check', 'EXIT=0', 'not run', 'changes_requested', 'pinned_values_unplanned', 'checkout_untouched', 'always blocks', 'scoped re-review', 'branch review', 'check-record.mjs verify', "the plan's full check itself", 'approved over EXIT=<n>']) {
     assert.ok(hardPara.includes(w), w)
   }
   assert.ok(sec4.includes('as the reviewer wrote it or as **Hard checks.** makes it'))
