@@ -1,0 +1,62 @@
+S64-RUN ab solo cold a 1 -
+S64-GATE load1=0.52 others=0
+S64-PHASE fmt start 100.000000000
+S64-PHASE fmt end 101.250000000 exit=0
+S64-PHASE clippy start 101.250000000
+    Blocking waiting for file lock on build directory
+    Blocking waiting for file lock on build directory
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.10s
+S64-PHASE clippy end 110.500000000 exit=0
+S64-PHASE wasm32 start 110.500000000
+S64-PHASE wasm32 end 111.000000000 exit=0
+S64-PHASE module-clippy start 111.000000000
+S64-PHASE module-clippy end 112.000000000 exit=0
+S64-PHASE module-wasm32 start 112.000000000
+S64-PHASE module-wasm32 end 113.000000000 exit=0
+S64-PHASE module-test start 113.000000000
+     Running unittests src/lib.rs (target/debug/deps/module-0123456789abcdef)
+
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+S64-PHASE module-test end 114.000000000 exit=0
+S64-PHASE tests start 114.000000000
+   Compiling world-core v0.1.0 ($WT/crates/world-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.79s
+     Running unittests src/lib.rs (target/debug/deps/world_core-0123456789abcdef)
+
+running 4 tests
+test tests::one ... ok
+test tests::two ... ok
+test tests::three ... ok
+test tests::slow ... ignored
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.56s
+
+     Running tests/app.rs (target/debug/deps/app-fedcba9876543210)
+
+running 3 tests
+test app::good ... ok
+test app::fine ... ok
+test app::bad ... FAILED
+
+failures:
+
+---- app::bad stdout ----
+thread 'app::bad' panicked
+
+failures:
+    app::bad
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.28s
+
+   Doc-tests world_core
+
+running 1 test
+test crates/world-core/src/lib.rs - doc (line 3) ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+error: 1 target failed:
+    `-p lab --test app`
+S64-PHASE tests end 160.500000000 exit=101
+S64-DU target-a 1000

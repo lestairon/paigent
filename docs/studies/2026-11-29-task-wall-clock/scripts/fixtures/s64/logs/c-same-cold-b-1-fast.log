@@ -1,0 +1,5 @@
+S64-RUN c same cold b 1 fast
+S64-GATE load1=0.52 others=0
+S64-PHASE fmt start 500.000000000
+S64-PHASE fmt end 500.500000000 exit=0
+S64-DU target-a 3000

@@ -1,0 +1,4 @@
+S64-RUN dry solo cold a 1 -
+S64-GATE load1=0.52 others=0
+S64-PHASE tests start 1.000000000
+S64-PHASE tests end 2.000000000 exit=0
