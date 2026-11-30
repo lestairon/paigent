@@ -54,9 +54,11 @@ State, per part, which clauses apply. A child step that still holds more than on
   parentheses, `**Backlog item:** S43 (S20 › S33 › S43)`, read from the parent
   column of `.claude/backlog.md`. With no parent, the id stands alone. Elsewhere
   in the plan the bare id is used;
-- `## Owner decisions` (optional; every entry starts with a date or `OPEN`), `## Global Constraints` (including the full check to run before each commit), `## Review Focus`, `## Deferred records`, when the spec has rules `### Rule trace` and `### Readings`, then `### Context`;
+- `## Owner decisions` (optional; every entry starts with a date or `OPEN`), `## Global Constraints` (including the full check to run before each commit, in the order the paragraph after this list gives), `## Review Focus`, `## Deferred records`, when the spec has rules `### Rule trace` and `### Readings`, then `### Context`;
 - tasks as `### Task N: <title>`, numbered from 1 without gaps, each with `**Files:**` (Create, Modify, Test), `**Interfaces:**` (Consumes, Produces) and `- [ ] **Step N: …**` steps whose last step is the commit, with the commit message.
 The orchestrator runs `validate-plan.mjs` on your plan and sends the findings back once; match the plan format exactly.
+
+**Full check.** Write the full check in `## Global Constraints` with its fast parts first, so a format or lint failure shows before the workspace tests run. When the step builds Rust, it is one `&&` chain (a `;` hides an earlier failure): `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo build -p <every pure crate> --target wasm32-unknown-unknown && <module check> && cargo test --workspace`. The `-p` list is every crate named in `.claude/rules/pure-crates.md`'s `paths:`, one `-p` each, so a new pure crate joins the check by being added to that rule. `<module check>` is in the chain only when the plan has one (for the tasks that change `module/`, world-core serde or store-rows), and its own fast parts come first too: `cargo clippy --manifest-path module/Cargo.toml --all-targets -- -D warnings && cargo build --manifest-path module/Cargo.toml --target wasm32-unknown-unknown && cargo test --manifest-path module/Cargo.toml`. Reorder only; run the same commands. A step that builds no Rust runs the checks its own files need (the tool tests, `backlog-check`, `validate-plan`) and no cargo.
 
 **What validate-plan checks.** Write the whole draft against this list. Plan (`validate-plan.mjs <plan>`):
 - `header-goal` — no `**Goal:**` line; `header-spec` — no `**Spec:**` line;
