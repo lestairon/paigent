@@ -31,6 +31,8 @@ test('the implementer row routes by the planned files', () => {
     '`.rs`',
     "section 5 item 2's saboteur scope",
     'otherwise `opus`',
+    'none ending `.mjs` outside `.claude/tools/tests/`',
+    'none under `.claude/tools/backlog-view/` or ending `.css`',
   ]) assert.ok(r.includes(s), s);
 });
 test('reviews and fix rounds follow the implementer', () => {
