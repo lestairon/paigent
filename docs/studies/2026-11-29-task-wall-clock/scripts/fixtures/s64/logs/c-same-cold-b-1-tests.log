@@ -1,0 +1,10 @@
+S64-RUN c same cold b 1 tests
+S64-GATE load1=0.52 others=0
+S64-PHASE tests start 500.000000000
+    Starting 1 test across 1 binary
+        PASS [   1.000s] world-core tests::one
+     Summary [   1.000s] 1 test run: 1 passed, 0 skipped
+S64-PHASE tests end 530.000000000 exit=0
+S64-PHASE doc start 530.000000000
+S64-PHASE doc end 531.000000000 exit=0
+S64-DU target-a 3000

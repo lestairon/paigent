@@ -1,0 +1,82 @@
+S64-RUN dry solo warm b 1 -
+S64-GATE load1=2.85 others=0
+S64-TARGET target-a
+S64-PHASE tests start 1796002513.811992401
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+────────────
+ Nextest run ID 1a01606c-86c2-4896-b069-de0dec4c5f29 with nextest profile: default
+    Starting 1851 tests across 83 binaries (45 tests skipped)
+        PASS [   0.003s] (   1/1851) cognition budget::tests::affordable_context_matches_harness_units
+        PASS [   0.003s] (   2/1851) cognition budget::tests::floor_agent_affords_dim_turn_within_recovery_ticks
+        PASS [   0.004s] (   3/1851) cognition budget::tests::a_money_event_wake_keeps_its_own_ceiling
+        PASS [   0.003s] (   4/1851) cognition dream::tests::consolidate_folds_day_and_keeps_charged
+        PASS [   0.003s] (   5/1851) cognition budget::tests::a_dim_persona_turn_reserves_the_whole_reply
+        PASS [   0.211s] (1039/1851) lab::run_worlds ctrl_c_reaches_every_world_as_an_operator_quit_and_the_launcher_waits
+────────────
+     Summary [  69.770s] 1851 tests run: 1851 passed, 45 skipped
+S64-PHASE tests end 1796002584.073963774 exit=0
+S64-PHASE doc start 1796002584.074632304
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+   Doc-tests bindings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cognition
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests exporter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests harness
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests lab
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests report
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests store_client
+
+running 1 test
+test crates/store-client/src/wait.rs - wait::await_reducer (line 11) ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests store_rows
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests store_testkit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests world_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+S64-PHASE doc end 1796002585.078830772 exit=0
+S64-DU target-a 28158002584

@@ -1,0 +1,78 @@
+S64-RUN dry solo cold a 1 -
+S64-GATE load1=0.13 others=0
+S64-TARGET target-a
+S64-PHASE fmt start 1796002223.054713946
+S64-PHASE fmt end 1796002223.720440615 exit=0
+S64-PHASE tests start 1796002261.355941415
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.33s
+     Running tests/run_worlds.rs ($MEAS/target-a/debug/deps/run_worlds-b2e42c6bd12fa1cb)
+
+running 20 tests
+test check_needs_a_suffix_and_a_key_reading ... ok
+test a_valid_pair_passes_check_and_check_calls_nothing ... ok
+test a_failed_dev_up_stops_before_the_build_and_every_start ... ok
+test run_with_the_default_day_unsets_the_day_for_dev_up_and_the_build ... ok
+test the_launcher_never_names_the_wipe_or_stop_commands ... ok
+test check_refuses_the_live_databases ... ok
+test check_refuses_worlds_that_share_a_database ... ok
+test check_refuses_different_day_lengths ... ok
+test certify_runs_each_profile_in_turn_and_stops_at_the_first_failure ... ok
+test more_than_one_world_needs_the_operator_credentials_file_to_exist ... ok
+test check_refuses_profiles_the_script_would_refuse ... ok
+test check_refuses_caps_above_the_keys_credit ... ok
+test check_refuses_a_key_reading_above_a_worlds_bound ... ok
+test run_runs_check_first_and_refuses_before_any_start ... ok
+test check_refuses_shared_or_nested_state_and_export_dirs ... ok
+test other_launchers_caps_count_against_the_key ... ok
+test a_world_that_stops_does_not_stop_the_others_and_the_launcher_says_so ... ok
+test run_publishes_in_turn_builds_once_then_runs_every_world_at_once ... ok
+test a_world_that_ends_early_is_reported_when_it_ends ... ok
+test ctrl_c_reaches_every_world_as_an_operator_quit_and_the_launcher_waits ... FAILED
+
+failures:
+
+---- ctrl_c_reaches_every_world_as_an_operator_quit_and_the_launcher_waits stdout ----
+
+thread 'ctrl_c_reaches_every_world_as_an_operator_quit_and_the_launcher_waits' (266693) panicked at crates/lab/tests/run_worlds.rs:926:5:
+["dev-up AW_DB=agent-world-a-base AW_WIPE=unset DAY=1200", "dev-up AW_DB=agent-world-b-base AW_WIPE=unset DAY=1200", "cargo build --release -p lab DAY=1200 BUILD_ID=abc1234", "run-real run AW_RUN_DIR=a AW_DB=agent-world-a-base AW_WIPE=unset DAY=1200 CAP=unset start=1796002417.148002443", "run-real run AW_RUN_DIR=b AW_DB=agent-world-b-base AW_WIPE=unset DAY=1200 CAP=unset start=1796002417.147992985", "run-real end agent-world-b-base end=1796002447.150435132", "run-real end agent-world-a-base end=1796002447.151213590"]
+run-real: run cap 0.40 (the profile's run_max_usd)
+run-real: game day 1200 ticks (AW_TICKS_PER_GAME_DAY=1200; dev-up.sh must publish the module with the same value)
+run-real: run cap 0.40 (the profile's run_max_usd)
+run-real: game day 1200 ticks (AW_TICKS_PER_GAME_DAY=1200; dev-up.sh must publish the module with the same value)
+run-worlds: check passed: 2 worlds, caps 0.800000 here + 0.000000 other launcher = 0.800000 of 2.600000 USD left, game day 1200 ticks
+run-worlds: dev-up for a (database agent-world-a-base)
+run-worlds: dev-up for b (database agent-world-b-base)
+run-worlds: building the lab once (build id abc1234, game day 1200 ticks)
+run-worlds: started a on agent-world-a-base (pid 267668, log target/run-worlds-agent-world-a-base.log)
+run-worlds: started b on agent-world-b-base (pid 267682, log target/run-worlds-agent-world-b-base.log)
+run-worlds: b (agent-world-b-base) ended: exit 0 (0 reached the tick, 3 a stop rule, 5 an operator quit); log target/run-worlds-agent-world-b-base.log
+run-worlds: a (agent-world-a-base) ended: exit 0 (0 reached the tick, 3 a stop rule, 5 an operator quit); log target/run-worlds-agent-world-a-base.log
+run-worlds: summary
+run-worlds: a (agent-world-a-base): exit 0; log target/run-worlds-agent-world-a-base.log
+run-worlds: b (agent-world-b-base): exit 0; log target/run-worlds-agent-world-b-base.log
+run-worlds: every world reached its tick
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ctrl_c_reaches_every_world_as_an_operator_quit_and_the_launcher_waits
+
+test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.12s
+
+     Running unittests src/lib.rs ($MEAS/target-a/debug/deps/store_testkit-85719f74da6e0e10)
+
+running 1 test
+test tests::only_a_world_the_tests_did_not_start_is_foreign ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests store_client
+
+running 1 test
+test crates/store-client/src/wait.rs - wait::await_reducer (line 11) ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+S64-PHASE tests end 1796002511.838340784 exit=101
+S64-DU target-a 28158001666

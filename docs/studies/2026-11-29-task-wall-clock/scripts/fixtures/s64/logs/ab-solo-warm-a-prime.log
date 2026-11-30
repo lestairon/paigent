@@ -1,0 +1,4 @@
+S64-RUN ab solo warm a prime -
+S64-GATE load1=0.52 others=0
+S64-PHASE tests start 90.000000000
+S64-PHASE tests end 95.000000000 exit=0
