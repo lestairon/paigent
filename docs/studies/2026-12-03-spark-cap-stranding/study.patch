@@ -1,0 +1,331 @@
+diff --git a/crates/world-core/src/constants.rs b/crates/world-core/src/constants.rs
+index e4d5ab7..28295e4 100644
+--- a/crates/world-core/src/constants.rs
++++ b/crates/world-core/src/constants.rs
+@@ -3,6 +3,30 @@
+ /// Burst room, and the bound on the largest prompt a full bucket buys.
+ /// Raised from 2_500 by S80 (owner 2026-12-03, route c), to make room in the persona prompt.
+ pub const SPARK_CAP: u64 = 3_000;
++
++/// STUDY (throwaway, S80-study): runtime overrides of the three paths the cap
++/// reaches, read once from the environment. Unset = the committed behaviour.
++pub mod study {
++    use std::sync::OnceLock;
++    fn read(name: &str) -> Option<u64> {
++        std::env::var(name).ok().and_then(|v| v.parse().ok())
++    }
++    /// (a) the bucket cap every agent starts with (headroom, start level).
++    pub fn cap() -> u64 {
++        static C: OnceLock<Option<u64>> = OnceLock::new();
++        C.get_or_init(|| read("STUDY_CAP")).unwrap_or(super::SPARK_CAP)
++    }
++    /// (b) the cap the engine's cell order fills toward: (fill_cap - level) / 1_000 cells.
++    pub fn fill_cap(cap: u64) -> u64 {
++        static C: OnceLock<Option<u64>> = OnceLock::new();
++        C.get_or_init(|| read("STUDY_FILL_CAP")).unwrap_or(cap)
++    }
++    /// (c) the cap the simulation's client uses in its hire trigger.
++    pub fn hire_cap(cap: u64) -> u64 {
++        static C: OnceLock<Option<u64>> = OnceLock::new();
++        C.get_or_init(|| read("STUDY_HIRE_CAP")).unwrap_or(cap)
++    }
++}
+ /// Subsistence at the neutral endowment (100%). The per-agent rate is this
+ /// times `spark_refill_pct` (70..=130%), so a neutral agent earns exactly
+ /// `7 * 14_400 = 100_800` units per game day.
+diff --git a/crates/world-core/src/orders.rs b/crates/world-core/src/orders.rs
+index 27a2969..7626acb 100644
+--- a/crates/world-core/src/orders.rs
++++ b/crates/world-core/src/orders.rs
+@@ -321,9 +321,7 @@ impl World {
+             if level >= line {
+                 continue;
+             }
+-            let needed = state
+-                .spark
+-                .cap
++            let needed = crate::constants::study::fill_cap(state.spark.cap)
+                 .saturating_sub(level)
+                 .checked_div(SPARK_CELL_UNITS)
+                 .unwrap_or(0);
+diff --git a/crates/world-core/src/spark.rs b/crates/world-core/src/spark.rs
+index 13e062d..fa53895 100644
+--- a/crates/world-core/src/spark.rs
++++ b/crates/world-core/src/spark.rs
+@@ -19,8 +19,8 @@ pub struct SparkBucket {
+ impl SparkBucket {
+     pub fn new() -> Self {
+         Self {
+-            level: SPARK_CAP,
+-            cap: SPARK_CAP,
++            level: crate::constants::study::cap(),
++            cap: crate::constants::study::cap(),
+         }
+     }
+ 
+diff --git a/crates/world-core/tests/policy_sim.rs b/crates/world-core/tests/policy_sim.rs
+index 661353a..45f29e5 100644
+--- a/crates/world-core/tests/policy_sim.rs
++++ b/crates/world-core/tests/policy_sim.rs
+@@ -203,6 +203,30 @@ struct Agent {
+     allowance_bound_today: bool,
+     zero_streak_all: u64,
+     zero_streak_window: u64,
++    /// STUDY: per-day coin flows for the trace, and the worst window streak.
++    tr: Tr,
++    max_streak_w: u64,
++    /// STUDY: whole-run shift coins paid net of refunds, wages earned, accepts, first 0 close.
++    cum_paid: u64,
++    cum_wage: u64,
++    cum_acc: u64,
++    first_zero: Option<u64>,
++}
++
++/// STUDY: one agent's flows over one day.
++#[derive(Default, Clone, Copy)]
++struct Tr {
++    open: u64,
++    div: u64,
++    cells_coins: u64,
++    escrow: u64,
++    refund: u64,
++    wage: u64,
++    rent_net: i64,
++    accepts: u64,
++    held: u64,
++    offers: u64,
++    drawn: u64,
+ }
+ 
+ impl Agent {
+@@ -224,6 +248,12 @@ impl Agent {
+             allowance_bound_today: false,
+             zero_streak_all: 0,
+             zero_streak_window: 0,
++            tr: Tr { open: 100, ..Tr::default() },
++            max_streak_w: 0,
++            cum_paid: 0,
++            cum_wage: 0,
++            cum_acc: 0,
++            first_zero: None,
+         }
+     }
+ }
+@@ -319,6 +349,10 @@ struct Stats {
+     max_zero_streak_window: u64,
+     final_asks: Vec<u64>,
+     final_bids: Vec<u64>,
++    /// STUDY: print the per-day trace for this run.
++    trace: bool,
++    /// STUDY: per-agent worst window streak and final balance, ask, bid.
++    study_agents: Vec<String>,
+ }
+ 
+ fn empty_input(tick: u64) -> TickInput {
+@@ -364,7 +398,7 @@ fn spark_at_intents(world: &World, me: AgentId, after_charges: u64) -> u64 {
+     if after_charges >= line {
+         return after_charges;
+     }
+-    let needed = state.spark.cap.saturating_sub(after_charges) / SPARK_CELL_UNITS;
++    let needed = world_core::constants::study::fill_cap(state.spark.cap).saturating_sub(after_charges) / SPARK_CELL_UNITS;
+     let drawn = needed.min(stock);
+     let mut level = after_charges.saturating_add(drawn.saturating_mul(SPARK_CELL_UNITS));
+     let cells = needed.saturating_sub(drawn);
+@@ -461,7 +495,7 @@ fn money_turn(
+     let Some(state) = world.agents.get(&me) else {
+         return;
+     };
+-    let needed = state.spark.cap.saturating_sub(state.spark.level) / SPARK_CELL_UNITS;
++    let needed = world_core::constants::study::hire_cap(state.spark.cap).saturating_sub(state.spark.level) / SPARK_CELL_UNITS;
+     let left = DEFAULT_CELL_BUDGET.saturating_sub(state.budget.cell_spent_today);
+     if needed <= left {
+         return;
+@@ -595,6 +629,7 @@ fn plan_tick(
+                 // Held back: this turn would leave too little Spark to pay for
+                 // the accept the worker still has to make.
+                 stats.held_all += 1;
++                a.tr.held += 1;
+                 if in_window(day) {
+                     stats.held_window += 1;
+                     stats.skipped_window += 1;
+@@ -690,6 +725,48 @@ fn observe(
+     let day = tick / TICKS_PER_GAME_DAY;
+     let window = in_window(day);
+     let mut dividend = false;
++    if true {
++        let price = |id: &ContractId| world.contracts.get(id).map_or(0, |c| c.price);
++        for outcome in outcomes {
++            let mut add = |who: AgentId, f: &mut dyn FnMut(&mut Tr)| {
++                for a in agents.iter_mut().filter(|a| a.id == who) {
++                    f(&mut a.tr);
++                }
++            };
++            match outcome {
++                Outcome::DividendPaid { agent, amount } => add(*agent, &mut |t| t.div += amount),
++                Outcome::CellsBought { agent, cells, .. } => {
++                    add(*agent, &mut |t| t.cells_coins += cells * SPARK_CELL_PRICE_COINS)
++                }
++                Outcome::ContractOpened { agent, id, .. } => {
++                    let p = price(id);
++                    add(*agent, &mut |t| {
++                        t.escrow += p;
++                        t.offers += 1;
++                    })
++                }
++                Outcome::ContractRefunded { id } | Outcome::ContractFailed { id } => {
++                    if let Some(c) = world.contracts.get(id) {
++                        let p = c.price;
++                        add(c.client, &mut |t| t.refund += p);
++                    }
++                }
++                Outcome::ContractReleased { id } => {
++                    if let Some(c) = world.contracts.get(id) {
++                        let p = c.price;
++                        add(c.worker, &mut |t| t.wage += p);
++                    }
++                }
++                Outcome::ShiftSparkPaid { worker, .. } => add(*worker, &mut |t| t.accepts += 1),
++                Outcome::StockBurned { agent, qty, reason: BurnReason::Drawn { .. }, .. } => {
++                    add(*agent, &mut |t| t.drawn += qty)
++                }
++                Outcome::RentCharged { agent, amount } => add(*agent, &mut |t| t.rent_net -= i64::try_from(*amount).unwrap_or(0)),
++                Outcome::RentShared { agent, amount } => add(*agent, &mut |t| t.rent_net += i64::try_from(*amount).unwrap_or(0)),
++                _ => {}
++            }
++        }
++    }
+     for outcome in outcomes {
+         match outcome {
+             Outcome::ContractOpened {
+@@ -842,6 +919,31 @@ fn close_day(world: &World, agents: &mut [Agent], day: u64, stats: &mut Stats) {
+         if !window || coins != 0 {
+             a.zero_streak_window = 0;
+         }
++        a.max_streak_w = a.max_streak_w.max(a.zero_streak_window);
++        if stats.trace {
++            let t = a.tr;
++            let s = world.agents.get(&a.id);
++            let flows = i64::try_from(t.open).unwrap_or(0) + i64::try_from(t.div + t.refund + t.wage).unwrap_or(0)
++                - i64::try_from(t.cells_coins + t.escrow).unwrap_or(0)
++                + t.rent_net;
++            println!(
++                "TRACE day={day} agent={} open={} div={} wage={} refund={} cells_coins={} escrow={} rent_net={} close={} resid={} spark={} cell_spent={} stock={} drawn={} accepts={} held={} skipped={} offers={} ask={} bid={} yield={}",
++                a.id.0, t.open, t.div, t.wage, t.refund, t.cells_coins, t.escrow, t.rent_net, coins,
++                i64::try_from(coins).unwrap_or(0) - flows,
++                s.map_or(0, |s| s.spark.level),
++                s.map_or(0, |s| s.budget.cell_spent_today),
++                world.stock_of(a.id, Good::SparkCell),
++                t.drawn, t.accepts, t.held, a.skipped_today, t.offers, a.ask, a.bid,
++                world.forge_yield(a.id)
++            );
++        }
++        a.cum_paid = (a.cum_paid + a.tr.escrow).saturating_sub(a.tr.refund);
++        a.cum_wage += a.tr.wage;
++        a.cum_acc += a.tr.accepts;
++        if coins == 0 && a.first_zero.is_none() {
++            a.first_zero = Some(day);
++        }
++        a.tr = Tr { open: coins, ..Tr::default() };
+         stats.max_zero_streak_all = stats.max_zero_streak_all.max(a.zero_streak_all);
+         stats.max_zero_streak_window = stats.max_zero_streak_window.max(a.zero_streak_window);
+         if window {
+@@ -946,6 +1048,14 @@ fn run(seed: u64, mode: Mode) -> Stats {
+         mode.policy.walk
+     );
+     let mut stats = Stats::default();
++    // STUDY: STUDY_TRACE=<hold name>:<seed>, forging on, uncapped bid, no walk, no order.
++    stats.trace = std::env::var("STUDY_TRACE").is_ok_and(|v| {
++        v == format!("{}:{seed}", mode.policy.hold.name())
++            && mode.forging
++            && !mode.cap_bid
++            && !mode.policy.walk
++            && mode.policy.auto == Auto::Off
++    });
+     let mut sums: BTreeMap<(AgentId, Good), i128> = BTreeMap::new();
+     let last = DAYS * TICKS_PER_GAME_DAY;
+     for tick in 1..=last {
+@@ -972,6 +1082,28 @@ fn run(seed: u64, mode: Mode) -> Stats {
+         .balance(Account::CommonsPool)
+         .and_then(|b| u64::try_from(b).ok())
+         .unwrap_or(0);
++    stats.study_agents = agents
++        .iter()
++        .map(|a| {
++            let bal = world
++                .ledger
++                .balance(Account::Agent(a.id))
++                .and_then(|b| u64::try_from(b).ok())
++                .unwrap_or(0);
++            format!(
++                "{}/{}/{}/{}/{}/{}/{}/{}/{}",
++                a.id.0,
++                world.forge_yield(a.id),
++                a.max_streak_w,
++                bal,
++                a.cum_paid,
++                a.cum_wage,
++                a.cum_acc,
++                a.first_zero.map_or(-1, |d| i64::try_from(d).unwrap_or(-1)),
++                a.ask
++            )
++        })
++        .collect();
+     stats.final_asks = agents.iter().map(|a| a.ask).collect();
+     stats.final_bids = agents.iter().map(|a| a.bid).collect();
+     stats
+@@ -1257,6 +1389,10 @@ fn value_slice_policy_simulation() {
+         );
+         return;
+     }
++    if let Ok(seeds) = std::env::var("STUDY_SEEDS") {
++        study_main(&seeds);
++        return;
++    }
+     // Task S2 alone when asked: the committed base reproduces, then the
+     // endogenous-demand model.
+     if endo_sim::run_all() {
+@@ -1400,3 +1536,44 @@ fn value_slice_policy_simulation() {
+     print_means("capped", &capped);
+     print_means("auto-directed-capped", &auto_capped);
+ }
++
++/// STUDY (throwaway): base and chosen policies on chosen seeds, one SUMMARY and
++/// one STUDY line per (policy, seed). STUDY_SEEDS="1,2,3" or "1-20";
++/// STUDY_POLICIES="uncapped,hold-always" (default).
++fn study_main(seeds: &str) {
++    let seeds: Vec<u64> = if let Some((a, b)) = seeds.split_once('-') {
++        (a.parse().unwrap()..=b.parse().unwrap()).collect()
++    } else {
++        seeds.split(',').map(|s| s.trim().parse().unwrap()).collect()
++    };
++    let want = std::env::var("STUDY_POLICIES").unwrap_or_else(|_| "uncapped,hold-always".into());
++    let all = [
++        ("uncapped", Policy::BASE),
++        ("hold-conditional", Policy { hold: Hold::Conditional, ..Policy::BASE }),
++        ("hold-always", Policy { hold: Hold::Always, ..Policy::BASE }),
++        ("hold-always-incl-money", Policy { hold: Hold::AlwaysInclMoney, ..Policy::BASE }),
++    ];
++    let env = |k: &str| std::env::var(k).unwrap_or_else(|_| "-".into());
++    let (cap, fill, hire) = (env("STUDY_CAP"), env("STUDY_FILL_CAP"), env("STUDY_HIRE_CAP"));
++    let off_mode = Mode { forging: false, cap_bid: false, policy: Policy::BASE };
++    for seed in seeds {
++        let off = run(seed, off_mode);
++        for (label, policy) in all.iter().filter(|(l, _)| want.split(',').any(|w| w == *l)) {
++            let on = run(seed, Mode { forging: true, cap_bid: false, policy: *policy });
++            report(seed, label, &on, &off, false);
++            println!(
++                "STUDY policy={label} seed={seed} cap={cap} fill_cap={fill} hire_cap={hire} built_cap={SPARK_CAP_BUILT} S5={} agents(id/yield/streak/final/paid_net/wage/accepts/first_zero/ask)={} accepted={} delivered={} offered={} no_smith={} cannot_afford={} bought_all={} dividend_all={}",
++                on.max_zero_streak_window,
++                on.study_agents.join(","),
++                on.accepted_all,
++                on.delivered_all,
++                on.offered_all,
++                on.no_smith,
++                on.cannot_afford,
++                on.bought_all,
++                on.dividend_all
++            );
++        }
++    }
++}
++const SPARK_CAP_BUILT: u64 = world_core::constants::SPARK_CAP;
