@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economy levers: preview mock (study 2026-12-03)</title>
+<style>
+.viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f6f6f6;--grid:#e6e6e6;--axis:#bdbdbd;--text-primary:#191919;--text-secondary:#666666;
+ --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--band:rgba(37,125,224,.10);--critical:#dc3c3d;--good:#0aac23}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222;--grid:#2e2e2e;--axis:#555;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--band:rgba(51,140,237,.12)}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222;--grid:#2e2e2e;--axis:#555;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--band:rgba(51,140,237,.12)}
+body{margin:0}
+.viz-root{background:var(--surface-1);color:var(--text-primary);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px;min-height:100vh;box-sizing:border-box}
+h1{font-size:20px;margin:0 0 4px} h2{font-size:15px;margin:0 0 2px} .sub{color:var(--text-secondary);margin:0 0 16px;max-width:980px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:20px}
+.card{background:var(--surface-2);border-radius:8px;padding:16px}
+.cap{color:var(--text-secondary);font-size:12px;margin:6px 0 0}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px;border:1px solid var(--axis);color:var(--text-secondary)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tile{background:var(--surface-1);border-radius:6px;padding:8px 10px}
+.tile .k{font-size:11px;color:var(--text-secondary)} .tile .v{font-size:20px;font-variant-numeric:tabular-nums}
+.tile.bad{outline:2px solid var(--critical)} .tile .why{font-size:11px;color:var(--text-secondary)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+svg text{fill:var(--text-secondary);font-size:11px} svg .lbl{fill:var(--text-primary)}
+#tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--axis);border-radius:6px;padding:6px 8px;font-size:12px;display:none;max-width:320px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums} td,th{padding:3px 8px;border-bottom:1px solid var(--grid);text-align:right} th:first-child,td:first-child{text-align:left}
+input[type=range]{width:100%}
+</style></head>
+<body><div class="viz-root">
+<h1>Economy levers: what to expect before running the world</h1>
+<p class="sub">Mock for the study <code>docs/studies/2026-12-03-economy-levers/notes.md</code>. Lever shown: <b>SPARK_CAP</b>. The top panel is arithmetic and recomputes instantly. The other panels are policy-simulation outputs (200 seeds per point, reused from <code>spark-cap-stranding/sweep.csv</code>, commit 32d977a + study.patch). Each simulated panel names the scripted-client assumptions it rests on. Paid-run points come from <code>bench/results/</code> and are drawn apart, never joined to a simulated line.</p>
+
+<div class="card" style="margin-bottom:20px">
+ <h2>1. Instant arithmetic <span class="tag">computed from code formulas</span></h2>
+ <label for="cap">SPARK_CAP = <b id="capv"></b> (committed 3,000)</label>
+ <input id="cap" type="range" min="2500" max="3500" step="50" value="3000" aria-describedby="capnote">
+ <div class="tiles" id="tiles"></div>
+ <p class="cap" id="capnote">Engine tiles use the const formulas: ceiling = round-down-50((cap - 352) x 4); Dim % must keep cap x Dim/100 at or under 200 units (world-core assert); surcharge = floor(cap x 100 / 1,538) - 100; order max = cap - 1,000; Bright = 90% of cap. The client tile is the policy simulation's hire line (cap - 1,000), a modelling assumption and not a world rule. Spark per agent-day (12,400 at the 1,200-tick day) and calls do not depend on the cap. Calls use about 705 Spark per call, implied by five paid worlds once the refill lost at the cap is counted. Red-outlined tiles are what a const assert would stop today: compile stops the owner only meets after editing the constant. Prompt sizes are today's (money worst turn 1,538 units, reply 352).</p>
+</div>
+
+<div class="grid">
+ <div class="card"><h2>2. Agents stranded (S5) against the cap <span class="tag">simulation</span></h2>
+  <div class="legend"><span><span class="sw" style="background:var(--series-2)"></span>hold-always: share of seeds with a 10-close 0-coin streak, 95% Wilson interval</span><span><span class="sw" style="background:var(--series-1)"></span>base policy (0/200 at every cap; whisker = upper bound)</span></div>
+  <svg id="s5" viewBox="0 0 460 260" role="img" aria-label="S5 failure rate by cap"></svg>
+  <p class="cap">Row under the axis: the pinned 3-seed verdict (seeds 1/2/3 worst streak; F = fails). It first flips at 2,700. The 200-seed rates rise over the range, but neighbouring points overlap (2,500 against 2,600: p ≈ 0.07). <b>Rests on:</b> hire trigger (cap - level)/1,000 &gt; allowance left, hold-always, bid/ask ratchet (start 2, +/-1), 30+6 turns a day at 1,000/700 Spark. <b>Calibration:</b> none. Paid runs last 3 to 5 days, and S5 needs streaks in days 50 to 99.</p></div>
+
+ <div class="card"><h2>3. Which path of the cap moves S5 (at 3,000) <span class="tag">simulation</span></h2>
+  <div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>engine paths only: (a) bucket, (b) fill</span><span><span class="sw" style="background:var(--series-2)"></span>includes (c), the simulation's own hire trigger (client)</span></div>
+  <svg id="iso" viewBox="0 0 460 250" role="img" aria-label="S5 failure rate by path"></svg>
+  <p class="cap">hold-always, 200 seeds each; config = bucket/fill/hire cap. The engine at 3,000 without (c) stays within noise of 2,500. <b>Rests on:</b> the same client rules as panel 2.</p></div>
+
+ <div class="card"><h2>4. Median forged-shift price (S1) <span class="tag">simulation</span> <span class="tag">paid</span></h2>
+  <div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>simulation, base (mean, 95% CI over 200 seeds, days 50-99)</span><span><span class="sw" style="background:var(--series-2)"></span>simulation, hold-always</span><span><span class="sw" style="background:var(--series-3);border-radius:2px;transform:rotate(45deg)"></span>paid worlds at 2,500 (days 0-2; not comparable windows)</span></div>
+  <svg id="s1" viewBox="0 0 460 260" role="img" aria-label="Median price by cap"></svg>
+  <p class="cap"><b>Rests on:</b> the ratchet (start 2, bid +1 after an expiry below the ask, -1 on delivery). <b>Calibration gap:</b> the simulation shows 2.4 coins at 2,500; four paid worlds show 6 to 9 (builds 02030a3, 8292ab3). Read simulated price as direction only.</p></div>
+
+ <div class="card"><h2>5. Forged share of Spark intake (S3) <span class="tag">simulation</span> <span class="tag">paid</span></h2>
+  <div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>simulation, base</span><span><span class="sw" style="background:var(--series-2)"></span>simulation, hold-always</span><span><span class="sw" style="background:var(--series-3);border-radius:2px;transform:rotate(45deg)"></span>paid at 2,500 (M2)</span></div>
+  <svg id="s3" viewBox="0 0 460 260" role="img" aria-label="Forged share by cap"></svg>
+  <p class="cap">Pass band 10-75% shaded. <b>Rests on:</b> hire trigger, ratchet, turn demand. <b>Calibration gap:</b> simulation 21% against paid 30-44% at 2,500.</p></div>
+
+ <div class="card"><h2>6. Model calls per agent-day <span class="tag">computed</span> <span class="tag">paid</span></h2>
+  <svg id="calls" viewBox="0 0 460 230" role="img" aria-label="Calls per agent-day"></svg>
+  <p class="cap">Band: arithmetic, (12,400 + 2,500/3.05 days − at-cap share 16-36% × 8,400 refill lost) / 680-730 Spark per call (the stable implied value across these worlds). K3 is left out: its at-cap share is not recorded, and it ran 5.05 days. Diamonds: measured, one per paid world, labelled by build. These are counts of replies, all at cap 2,500 and the 1,200-tick day. Dollars per world-day = calls x 8 x $/call, and $/call depends on the roster (Flash + Pro about $0.00016; Flash only about $0.00007). Never join across rosters.</p></div>
+</div>
+
+<details class="card" style="margin-top:20px"><summary>Data table (every plotted number)</summary><div id="tbl"></div></details>
+<div id="tip" role="tooltip"></div>
+</div>
+<script>
+const SWEEP=[{"cap":2500,"policy":"base","n":200,"fails":0,"lo":0,"hi":1.9,"rate":0,"s123":"0/0/0","s1":2.37,"s1ci":0.1,"s3":20.9,"s3ci":0.7,"del":1.41,"delci":0.05},{"cap":2500,"policy":"hold-always","n":200,"fails":12,"lo":3.5,"hi":10.2,"rate":6,"s123":"0/0/0","s1":5.03,"s1ci":0.22,"s3":27.4,"s3ci":0.4,"del":1.72,"delci":0.03},{"cap":2600,"policy":"base","n":200,"fails":0,"lo":0,"hi":1.9,"rate":0,"s123":"0/0/0","s1":2.36,"s1ci":0.08,"s3":22.7,"s3ci":0.6,"del":1.56,"delci":0.05},{"cap":2600,"policy":"hold-always","n":200,"fails":22,"lo":7.4,"hi":16.1,"rate":11,"s123":"0/0/0","s1":5.84,"s1ci":0.25,"s3":28.1,"s3ci":0.3,"del":1.79,"delci":0.02},{"cap":2700,"policy":"base","n":200,"fails":0,"lo":0,"hi":1.9,"rate":0,"s123":"0/0/0","s1":2.42,"s1ci":0.08,"s3":24.8,"s3ci":0.5,"del":1.74,"delci":0.04},{"cap":2700,"policy":"hold-always","n":200,"fails":36,"lo":13.3,"hi":23.9,"rate":18,"s123":"0/16/0","s1":6.92,"s1ci":0.26,"s3":29.4,"s3ci":0.3,"del":1.92,"delci":0.02},{"cap":2800,"policy":"base","n":200,"fails":0,"lo":0,"hi":1.9,"rate":0,"s123":"0/0/0","s1":2.54,"s1ci":0.09,"s3":25.3,"s3ci":0.5,"del":1.78,"delci":0.04},{"cap":2800,"policy":"hold-always","n":200,"fails":31,"lo":11.1,"hi":21.2,"rate":15.5,"s123":"22/0/0","s1":7.21,"s1ci":0.25,"s3":29.8,"s3ci":0.3,"del":1.95,"delci":0.02},{"cap":2900,"policy":"base","n":200,"fails":0,"lo":0,"hi":1.9,"rate":0,"s123":"0/0/0","s1":2.62,"s1ci":0.09,"s3":25.4,"s3ci":0.5,"del":1.79,"delci":0.04},{"cap":2900,"policy":"hold-always","n":200,"fails":34,"lo":12.4,"hi":22.8,"rate":17,"s123":"0/11/0","s1":7.58,"s1ci":0.25,"s3":30.1,"s3ci":0.3,"del":1.99,"delci":0.02},{"cap":3000,"policy":"base","n":200,"fails":0,"lo":0,"hi":1.9,"rate":0,"s123":"0/0/0","s1":2.57,"s1ci":0.09,"s3":25.1,"s3ci":0.5,"del":1.76,"delci":0.04},{"cap":3000,"policy":"hold-always","n":200,"fails":41,"lo":15.5,"hi":26.6,"rate":20.5,"s123":"1/28/1","s1":8.06,"s1ci":0.27,"s3":30.5,"s3ci":0.3,"del":2.03,"delci":0.02}];
+const ISO=[{"label":"none (2,500)","client":false,"fails":12,"n":200,"rate":6,"lo":3.5,"hi":10.2,"cfg":"2500/2500/2500"},{"label":"(a) bucket","client":false,"fails":10,"n":200,"rate":5,"lo":2.7,"hi":9,"cfg":"3000/2500/2500"},{"label":"(a)+(b) bucket+fill","client":false,"fails":14,"n":200,"rate":7,"lo":4.2,"hi":11.4,"cfg":"3000/3000/2500"},{"label":"(c) hire trigger only","client":true,"fails":36,"n":200,"rate":18,"lo":13.3,"hi":23.9,"cfg":"2500/2500/3000"},{"label":"(a)+(c)","client":true,"fails":24,"n":200,"rate":12,"lo":8.2,"hi":17.2,"cfg":"3000/2500/3000"},{"label":"all three (3,000)","client":true,"fails":41,"n":200,"rate":20.5,"lo":15.5,"hi":26.6,"cfg":"3000/3000/3000"}];
+const PAID=[{"run":"S13 vs-s1","build":"02030a3","price":6,"share":38.5,"calls":14.7,"usdDay":0.018,"roster":"7 Flash + 1 Pro"},{"run":"S13 vs-s2","build":"02030a3","price":7,"share":43.8,"calls":14.8,"usdDay":0.0184,"roster":"7 Flash + 1 Pro"},{"run":"S13 vs-s3","build":"8292ab3","price":9,"share":36,"calls":16.5,"usdDay":0.0174,"roster":"7 Flash + 1 Pro"},{"run":"S13 vs-s2b","build":"8292ab3","price":7,"share":30,"calls":14.3,"usdDay":0.0171,"roster":"7 Flash + 1 Pro"},{"run":"S14 vs-s14-s2","build":"abe44bd","price":null,"share":null,"calls":16.3,"usdDay":0.0258,"roster":"7 Flash + 1 Pro"},{"run":"K3 k3-shock-s2","build":"2e2b8bb","price":null,"share":null,"calls":13.8,"usdDay":0.0077,"roster":"8 Flash"}];
+const NS='http://www.w3.org/2000/svg';
+const tip=document.getElementById('tip');
+function el(tag,attrs,parent,txt){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;if(parent)parent.appendChild(e);return e;}
+function hover(e,html){e.style.cursor='default';e.addEventListener('mousemove',ev=>{tip.innerHTML=html;tip.style.display='block';tip.style.left=(ev.clientX+12)+'px';tip.style.top=(ev.clientY+12)+'px';});e.addEventListener('mouseleave',()=>tip.style.display='none');}
+function frame(svg,{x0,x1,y0,y1,yt,xt,yfmt,M}){const W=460,H=+svg.getAttribute('viewBox').split(' ')[3];
+ const X=v=>M.l+(v-x0)/(x1-x0)*(W-M.l-M.r), Y=v=>H-M.b-(v-y0)/(y1-y0)*(H-M.t-M.b);
+ for(const t of yt){el('line',{x1:M.l,x2:W-M.r,y1:Y(t),y2:Y(t),stroke:'var(--grid)','stroke-width':1},svg);el('text',{x:M.l-6,y:Y(t)+4,'text-anchor':'end'},svg,yfmt(t));}
+ for(const t of xt){el('text',{x:X(t),y:H-M.b+15,'text-anchor':'middle'},svg,t.toLocaleString('en-US'));}
+ el('line',{x1:M.l,x2:W-M.r,y1:Y(y0),y2:Y(y0),stroke:'var(--axis)','stroke-width':1},svg);
+ return {X,Y,W,H};}
+function series(svg,F,pts,color,dx,tipf){const g=el('g',{},svg);
+ const d=pts.map((p,i)=>(i?'L':'M')+(F.X(p.x)+dx)+','+F.Y(p.y)).join('');el('path',{d,fill:'none',stroke:color,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+ for(const p of pts){el('line',{x1:F.X(p.x)+dx,x2:F.X(p.x)+dx,y1:F.Y(p.lo),y2:F.Y(p.hi),stroke:color,'stroke-width':2,'stroke-linecap':'round'},g);
+  const c=el('circle',{cx:F.X(p.x)+dx,cy:F.Y(p.y),r:4.5,fill:color,stroke:'var(--surface-2)','stroke-width':2},g);
+  const hit=el('circle',{cx:F.X(p.x)+dx,cy:F.Y(p.y),r:11,fill:'transparent'},g);hover(hit,tipf(p));}}
+function diamond(svg,x,y,color,html,label){const g=el('g',{},svg);el('rect',{x:x-5,y:y-5,width:10,height:10,transform:'rotate(45 '+x+' '+y+')',fill:color,stroke:'var(--surface-2)','stroke-width':2},g);
+ const hit=el('circle',{cx:x,cy:y,r:10,fill:'transparent'},g);hover(hit,html);if(label)el('text',{x:x-10,y:y+4,'text-anchor':'end',class:'lbl'},g,label);}
+const caps=[2500,2600,2700,2800,2900,3000];
+// Panel 2
+(function(){const svg=document.getElementById('s5');const F=frame(svg,{x0:2450,x1:3050,y0:0,y1:30,yt:[0,10,20,30],xt:caps,yfmt:t=>t+'%',M:{l:44,r:16,t:12,b:58}});
+ const ha=SWEEP.filter(r=>r.policy==='hold-always').map(r=>({x:r.cap,y:r.rate,lo:r.lo,hi:r.hi,r}));
+ const ba=SWEEP.filter(r=>r.policy==='base').map(r=>({x:r.cap,y:0,lo:0,hi:r.hi,r}));
+ series(svg,F,ba,'var(--series-1)',-5,p=>'<b>base, cap '+p.x+'</b><br>'+p.r.fails+'/'+p.r.n+' seeds fail; 95% upper '+p.r.hi+'%');
+ series(svg,F,ha,'var(--series-2)',5,p=>'<b>hold-always, cap '+p.x+'</b><br>'+p.r.fails+'/'+p.r.n+' = '+p.y+'% (95% CI '+p.lo+'-'+p.hi+'%)<br>seeds 1/2/3 worst streak: '+p.r.s123);
+ const last=ha[ha.length-1];el('text',{x:F.X(last.x)-8,y:F.Y(last.y)-10,'text-anchor':'end',class:'lbl'},svg,last.y+'%');
+ el('text',{x:4,y:F.H-14},svg,'seeds 1-3');
+ for(const p of ha){const s=p.r.s123.split('/').map(Number);const fail=s.some(v=>v>=10);
+  el('text',{x:F.X(p.x),y:F.H-14,'text-anchor':'middle',class:fail?'lbl':''},svg,fail?'F '+p.r.s123:'pass');}
+})();
+// Panel 3
+(function(){const svg=document.getElementById('iso');const M={l:150,r:40,t:8,b:24},W=460,H=250;const X=v=>M.l+v/30*(W-M.l-M.r);const bh=18,gap=(H-M.t-M.b)/ISO.length;
+ for(const t of [0,10,20,30]){el('line',{x1:X(t),x2:X(t),y1:M.t,y2:H-M.b,stroke:'var(--grid)'},svg);el('text',{x:X(t),y:H-M.b+15,'text-anchor':'middle'},svg,t+'%');}
+ ISO.forEach((r,i)=>{const y=M.t+i*gap+(gap-bh)/2;const col=r.client?'var(--series-2)':'var(--series-1)';
+  el('text',{x:M.l-8,y:y+bh/2+4,'text-anchor':'end',class:'lbl'},svg,r.label);
+  const w=Math.max(X(r.rate)-X(0),1);el('path',{d:'M'+X(0)+','+y+'h'+(w-4)+'a4,4 0 0 1 4,4v'+(bh-8)+'a4,4 0 0 1 -4,4h'+(-(w-4))+'z',fill:col},svg);
+  el('line',{x1:X(r.lo),x2:X(r.hi),y1:y+bh/2,y2:y+bh/2,stroke:'var(--text-secondary)','stroke-width':1.5},svg);
+  el('text',{x:X(r.hi)+5,y:y+bh/2+4},svg,r.rate+'%');
+  const hit=el('rect',{x:M.l,y:y-3,width:W-M.l,height:bh+6,fill:'transparent'},svg);hover(hit,'<b>'+r.label+'</b> ('+r.cfg+')<br>'+r.fails+'/'+r.n+' = '+r.rate+'% (95% CI '+r.lo+'-'+r.hi+'%)'+(r.client?'<br>includes the client hire trigger':''));});
+})();
+// Panels 4 and 5
+function simPanel(id,key,ci,y1,yt,fmt,paidKey,band){const svg=document.getElementById(id);const F=frame(svg,{x0:2300,x1:3050,y0:0,y1,yt,xt:caps,yfmt:fmt,M:{l:44,r:16,t:12,b:30}});
+ if(band){el('rect',{x:F.X(2300),width:F.X(3050)-F.X(2300),y:F.Y(band[1]),height:F.Y(band[0])-F.Y(band[1]),fill:'var(--band)'},svg);}
+ for(const [pol,col,dx] of [['base','var(--series-1)',-4],['hold-always','var(--series-2)',4]]){
+  const pts=SWEEP.filter(r=>r.policy===pol).map(r=>({x:r.cap,y:r[key],lo:r[key]-r[ci],hi:r[key]+r[ci],r}));
+  series(svg,F,pts,col,dx,p=>'<b>'+pol+', cap '+p.x+'</b><br>mean '+fmt(p.y)+' (95% CI '+fmt(+p.lo.toFixed(2))+'-'+fmt(+p.hi.toFixed(2))+'), 200 seeds');}
+ const pp=PAID.filter(p=>p[paidKey]!=null);
+ pp.forEach((p,i)=>diamond(svg,F.X(2350)+(i%2)*14,F.Y(p[paidKey]),'var(--series-3)','<b>paid '+p.run+'</b><br>build '+p.build+', '+p.roster+'<br>'+fmt(p[paidKey])+' (days 0-2, cap 2,500)',null));
+ el('text',{x:F.X(2357),y:F.Y(y1)+10,'text-anchor':'middle',class:'lbl'},svg,'paid @2,500');
+ el('line',{x1:F.X(2450),x2:F.X(2450),y1:F.Y(0),y2:F.Y(y1),stroke:'var(--axis)','stroke-width':1},svg);}
+simPanel('s1','s1','s1ci',10,[0,2,4,6,8,10],t=>t+' c','price');
+simPanel('s3','s3','s3ci',50,[0,10,20,30,40,50],t=>t+'%','share',[10,75]);
+// Panel 6
+(function(){const svg=document.getElementById('calls');const M={l:150,r:30,t:10,b:26},W=460,H=230;const X=v=>M.l+(v-10)/10*(W-M.l-M.r);
+ const supply=12400+2500/3.05;const lo=(supply-0.357*8400)/730,hi=(supply-0.164*8400)/680;
+ for(const t of [10,12,14,16,18,20]){el('line',{x1:X(t),x2:X(t),y1:M.t,y2:H-M.b,stroke:'var(--grid)'},svg);el('text',{x:X(t),y:H-M.b+15,'text-anchor':'middle'},svg,t);}
+ const b=el('rect',{x:X(lo),width:X(hi)-X(lo),y:M.t,height:H-M.t-M.b,fill:'var(--band)'},svg);hover(b,'<b>arithmetic</b><br>'+lo.toFixed(1)+'-'+hi.toFixed(1)+' calls per agent-day');
+ const pp=PAID.filter(p=>p.calls!=null&&!p.run.startsWith('K3'));const gap=(H-M.t-M.b)/pp.length;
+ pp.forEach((p,i)=>{const y=M.t+gap*(i+.5);el('text',{x:M.l-8,y:y+4,'text-anchor':'end',class:'lbl'},svg,p.run+' · '+p.build);
+  diamond(svg,X(p.calls),y,'var(--series-3)','<b>'+p.run+'</b> build '+p.build+'<br>'+p.calls+' calls/agent-day; $'+p.usdDay+' per world-day<br>'+p.roster,null);
+  el('text',{x:X(p.calls)+10,y:y+4},svg,p.calls);});})();
+// Panel 1
+const tilesEl=document.getElementById('tiles'),capIn=document.getElementById('cap'),capV=document.getElementById('capv');
+function tiles(cap){const ceil=Math.floor((cap-352)*4/50)*50;const dimMax=Math.floor(200*100/cap);const dimOk=6<=dimMax;
+ const sur=Math.floor(cap*100/1538)-100;const pair=cap>=2849;const supply=12400;
+ const T=[
+  ['derived (D2)','Persona prompt ceiling',ceil.toLocaleString('en-US')+' chars',cap<3000?'committed literal 10,550 fails its assert below 3,000':'measured worst case 8,531',cap<3000],
+  ['engine','Dim line (at committed 6%)',dimOk?Math.floor(cap*6/100)+' units':'assert fails',dimOk?'max Dim % here: '+dimMax:'Dim must drop to '+dimMax+'% (compile stop)',!dimOk],
+  ['engine','Bright line',Math.floor(cap*90/100).toLocaleString('en-US'),'90% of cap',false],
+  ['engine','Cell order max',(cap-1000).toLocaleString('en-US'),'model-facing hint names it',false],
+  ['engine','Money surcharge ceiling',sur+'%','worst money turn 1,538 units',sur<0],
+  ['engine','Lean persona pair 2,849',pair?'fits':'does not fit',pair?'retry in the same turn':'retry is deferred',false],
+  ['client','Sim hire line',(cap-1000).toLocaleString('en-US'),'scripted client, not a world rule',false],
+  ['engine','Spark per agent-day','12,400','refill 8,400 + 4 cells; cap-independent',false],
+  ['computed','Calls per agent-day','12-16','at-cap loss 16-36%, ~705 Spark per call (paid calibration)',false]];
+ tilesEl.innerHTML=T.map(([k,n,v,w,bad])=>'<div class="tile'+(bad?' bad':'')+'"><div class="k">'+n+' · '+k+'</div><div class="v">'+v+'</div><div class="why">'+(bad?'⚠ ':'')+w+'</div></div>').join('');
+ capV.textContent=cap.toLocaleString('en-US');}
+capIn.addEventListener('input',()=>tiles(+capIn.value));tiles(3000);
+// Table
+document.getElementById('tbl').innerHTML='<table><tr><th>cap</th><th>policy</th><th>S5 fails/n</th><th>rate %</th><th>95% CI</th><th>seeds 1/2/3</th><th>S1 mean ± CI</th><th>S3 % ± CI</th><th>delivered/day ± CI</th></tr>'+
+ SWEEP.map(r=>'<tr><td>'+r.cap+'</td><td>'+r.policy+'</td><td>'+r.fails+'/'+r.n+'</td><td>'+r.rate+'</td><td>'+r.lo+'-'+r.hi+'</td><td>'+r.s123+'</td><td>'+r.s1+' ± '+r.s1ci+'</td><td>'+r.s3+' ± '+r.s3ci+'</td><td>'+r.del+' ± '+r.delci+'</td></tr>').join('')+
+ ISO.map(r=>'<tr><td>'+r.cfg+'</td><td>hold-always, '+r.label+'</td><td>'+r.fails+'/'+r.n+'</td><td>'+r.rate+'</td><td>'+r.lo+'-'+r.hi+'</td><td></td><td></td><td></td><td></td></tr>').join('')+
+ PAID.map(p=>'<tr><td>2500 (paid)</td><td>'+p.run+' · '+p.build+'</td><td></td><td></td><td></td><td></td><td>'+(p.price??'')+'</td><td>'+(p.share??'')+'</td><td>calls/agent-day '+(p.calls??'')+'</td></tr>').join('')+'</table>';
+</script>
+</body></html>
