@@ -1,5 +1,7 @@
 # Economy levers: moving them a little, and seeing the outcome first (viability study)
 
+Correction, 2026-12-03: the stale `committed_levers()` noted below (SPARK_CAP == 2_500) was re-pinned to 3_000 by c60b4dc, merged at 13e807b; the study read the tree before that commit landed.
+
 Study, 2026-12-03, branch `step/S80-room-in-the-persona-prompt` at `9cbae33`. This is an owner idea under study, not a decision. No product code was built, nothing was committed, no paid run was made and no new simulation was run: every simulation number is reused from `docs/studies/2026-12-03-spark-cap-stranding/` (`sweep.csv`, 4,000 rows, and `report.md`).
 
 Labels: **measured** means simulation output or a paid-run reading in `bench/results/`. **Computed** means arithmetic on code values or measured numbers. **Inferred** marks my reading where nothing tested it.
