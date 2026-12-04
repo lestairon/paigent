@@ -1,0 +1,78 @@
+diff --git a/crates/world-core/src/constants.rs b/crates/world-core/src/constants.rs
+index dcbe1a2..a3d8ae0 100644
+--- a/crates/world-core/src/constants.rs
++++ b/crates/world-core/src/constants.rs
+@@ -3,6 +3,14 @@
+ /// Burst room, and the bound on the largest prompt a full bucket buys.
+ /// Raised from 2_500 by S80 (owner 2026-12-03, route c), to make room in the persona prompt.
+ pub const SPARK_CAP: u64 = 3_000;
++/// STUDY (throwaway, spark-allowance study): env overrides, unset = committed.
++pub mod study {
++    use std::sync::OnceLock;
++    fn read(name: &str) -> Option<u64> { std::env::var(name).ok().and_then(|v| v.parse().ok()) }
++    pub fn cap() -> u64 { static C: OnceLock<Option<u64>> = OnceLock::new(); C.get_or_init(|| read("STUDY_CAP")).unwrap_or(super::SPARK_CAP) }
++    pub fn refill() -> u64 { static C: OnceLock<Option<u64>> = OnceLock::new(); C.get_or_init(|| read("STUDY_REFILL")).unwrap_or(super::SPARK_REFILL_PER_TICK) }
++    pub fn hire_cap(cap: u64) -> u64 { static C: OnceLock<Option<u64>> = OnceLock::new(); C.get_or_init(|| read("STUDY_HIRE_CAP")).unwrap_or(cap) }
++}
+ /// Subsistence at the neutral endowment (100%). The per-agent rate is this
+ /// times `spark_refill_pct` (70..=130%), so a neutral agent earns exactly
+ /// `7 * 14_400 = 100_800` units per game day.
+diff --git a/crates/world-core/src/spark.rs b/crates/world-core/src/spark.rs
+index 13e062d..fa53895 100644
+--- a/crates/world-core/src/spark.rs
++++ b/crates/world-core/src/spark.rs
+@@ -19,8 +19,8 @@ pub struct SparkBucket {
+ impl SparkBucket {
+     pub fn new() -> Self {
+         Self {
+-            level: SPARK_CAP,
+-            cap: SPARK_CAP,
++            level: crate::constants::study::cap(),
++            cap: crate::constants::study::cap(),
+         }
+     }
+ 
+diff --git a/crates/world-core/src/world.rs b/crates/world-core/src/world.rs
+index e5d647f..16086c2 100644
+--- a/crates/world-core/src/world.rs
++++ b/crates/world-core/src/world.rs
+@@ -154,7 +154,7 @@ impl AgentState {
+     /// the bucket (cap and floor apply there) and returns the whole units
+     /// refilled **before** the cap and the floor.
+     pub fn refill_tick(&mut self, event_pct: u64, divisor: u64) -> u64 {
+-        let num = SPARK_REFILL_PER_TICK
++        let num = crate::constants::study::refill()
+             .saturating_mul(self.endowment.effective().spark_refill_pct)
+             .saturating_mul(event_pct);
+         let num = num.checked_div(divisor).unwrap_or(num);
+diff --git a/crates/world-core/tests/policy_sim.rs b/crates/world-core/tests/policy_sim.rs
+index 661353a..7f96c7d 100644
+--- a/crates/world-core/tests/policy_sim.rs
++++ b/crates/world-core/tests/policy_sim.rs
+@@ -461,7 +461,7 @@ fn money_turn(
+     let Some(state) = world.agents.get(&me) else {
+         return;
+     };
+-    let needed = state.spark.cap.saturating_sub(state.spark.level) / SPARK_CELL_UNITS;
++    let needed = world_core::constants::study::hire_cap(state.spark.cap).saturating_sub(state.spark.level) / SPARK_CELL_UNITS;
+     let left = DEFAULT_CELL_BUDGET.saturating_sub(state.budget.cell_spent_today);
+     if needed <= left {
+         return;
+@@ -1257,6 +1257,17 @@ fn value_slice_policy_simulation() {
+         );
+         return;
+     }
++    if let Some(n) = std::env::var("STUDY_SEEDS").ok().and_then(|v| v.parse::<u64>().ok()) {
++        let off_mode = Mode { forging: false, cap_bid: false, policy: Policy::BASE };
++        for seed in 1..=n {
++            let off = run(seed, off_mode);
++            for (label, policy) in [("uncapped", Policy::BASE), ("hold-always", Policy { hold: Hold::Always, walk: false, ..Policy::BASE })] {
++                let on = run(seed, Mode { forging: true, cap_bid: false, policy });
++                let _ = report(seed, label, &on, &off, false);
++            }
++        }
++        return;
++    }
+     // Task S2 alone when asked: the committed base reproduces, then the
+     // endogenous-demand model.
+     if endo_sim::run_all() {

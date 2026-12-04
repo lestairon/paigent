@@ -1,0 +1,53 @@
+diff --git a/crates/cognition/src/route.rs b/crates/cognition/src/route.rs
+index 04b623d..7f62616 100644
+--- a/crates/cognition/src/route.rs
++++ b/crates/cognition/src/route.rs
+@@ -381,7 +381,7 @@ fn step(id: ContractId, step: Step) -> Checked {
+ /// `&'static str`), and `out_of_range_hint_names_every_bound` holds them to
+ /// `ECONOMY_COINS_MAX`, `MAX_DELIVER_WITHIN`, `MAX_OPEN_CONTRACTS_PER_AGENT`,
+ /// `CELL_ORDER_SPARK_MAX` and `MAX_DAILY_BUDGET`.
+-const ORDER_OUT_OF_RANGE_HINT: &str = "A number in your orders or budget is out of range. Use: keep_reserve coins at most 800, min_price at most 800, min_deliver_within at most 43200, max_active at most 8, buy_cells_below spark from 1 to 2000, per_day at most 1000.";
++const ORDER_OUT_OF_RANGE_HINT: &str = "A number in your orders or budget is out of range. Use: keep_reserve coins at most 800, min_price at most 800, min_deliver_within at most 43200, max_active at most 8, buy_cells_below spark from 1 to 4000, per_day at most 1000.";
+ 
+ /// The `BadStoredText` retry hint. Its number is a literal (a `&'static str`);
+ /// the const assert below and `bad_stored_text_hint_names_the_caps` hold it to
+diff --git a/crates/harness/src/bench/scenarios/persona.rs b/crates/harness/src/bench/scenarios/persona.rs
+index 3e22c9d..8f8be7b 100644
+--- a/crates/harness/src/bench/scenarios/persona.rs
++++ b/crates/harness/src/bench/scenarios/persona.rs
+@@ -171,7 +171,7 @@ const EMERGENCY_TICKS: u64 = DIM_EXIT_TICKS + FLOOR_RECOVERY_TICKS_MAX + 25;
+ // the Dim line at 180, `(180 - 100).div_ceil(7)`; S81: the recovery bound 498
+ // to 557 with the persona cap; S83: 557 to 567, then 567 to 570, with the persona cap). A retune of the cap,
+ // the Dim line, the refill or the recovery bound must change this on purpose.
+-const _: () = assert!(DIM_EXIT_TICKS == 12 && EMERGENCY_TICKS == 614);
++const _: () = assert!(DIM_EXIT_TICKS == 8 && EMERGENCY_TICKS == 610);
+ 
+ const NEED_EMERGENCY: Scenario = Scenario {
+     name: "need_emergency",
+diff --git a/crates/world-core/src/constants.rs b/crates/world-core/src/constants.rs
+index dcbe1a2..7545685 100644
+--- a/crates/world-core/src/constants.rs
++++ b/crates/world-core/src/constants.rs
+@@ -2,11 +2,11 @@
+ 
+ /// Burst room, and the bound on the largest prompt a full bucket buys.
+ /// Raised from 2_500 by S80 (owner 2026-12-03, route c), to make room in the persona prompt.
+-pub const SPARK_CAP: u64 = 3_000;
++pub const SPARK_CAP: u64 = 5_000;
+ /// Subsistence at the neutral endowment (100%). The per-agent rate is this
+ /// times `spark_refill_pct` (70..=130%), so a neutral agent earns exactly
+ /// `7 * 14_400 = 100_800` units per game day.
+-pub const SPARK_REFILL_PER_TICK: u64 = 7;
++pub const SPARK_REFILL_PER_TICK: u64 = 14;
+ /// `AgentState::refill_carry` counts in units of `1 / REFILL_SCALE` Spark: the
+ /// refill is `per_tick * spark_refill_pct * event_pct` hundredths-of-hundredths,
+ /// and the remainder below one whole unit carries to the next tick, so the
+@@ -153,7 +153,7 @@ pub const HEARD_AT_LEAST: u8 = 85;
+ /// at or under what the output alone of a turn costs, so that a Dim agent can
+ /// afford no prompt at all (6% of the 3_000 cap = 180 units). Retuning the cap
+ /// without this fails to compile.
+-pub const DIM_BELOW_PCT: u64 = 6;
++pub const DIM_BELOW_PCT: u64 = 4;
+ pub const BRIGHT_AT_LEAST_PCT: u64 = 90;
+ const _: () = assert!(
+     SPARK_CAP * DIM_BELOW_PCT / 100
