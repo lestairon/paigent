@@ -42,6 +42,7 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `spark_level` | uint64 | The agent's real Spark level when the world turn was admitted, before the money surcharge scales it. 0 for owner_chat, narration and dream calls, and in an export from before the column existed. |
 | `tier_cap_chars` | uint64 | The world turn's context cap before affordability: the tier cap, the prompt ceiling and the event-only cap applied. 0 for owner_chat, narration and dream calls, and in an export from before the column existed. |
 | `context_limit` | uint64 | The context the think budget chose for the world turn, before a retry hint is taken from it; the same on every attempt of a turn. Under tier_cap_chars when Spark, not the cap, limited the call. 0 for owner_chat, narration and dream calls, and in an export from before the column existed. |
+| `rejected_reply` | utf8 | The whole text of a dream reply refused as unparseable or too long (`purpose` = dream, `outcome` = invalid). Model text: HTML-escaped wherever shown, never fed to any prompt. Never kept for a moderated reply. Empty otherwise, and in an export from before the column existed. |
 
 ## tick_v1
 
