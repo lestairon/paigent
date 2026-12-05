@@ -280,6 +280,42 @@ tests: []
 1. **S5's pass rule.** Should S5 become "stranding rate under X% with 95% confidence on N seeds" instead of "zero on seeds 1 to 3"? As written, more seeds make it fail by construction.
 2. **The client's price model.** Should the simulation's ratchet be calibrated to the paid prices of 6 to 9 coins before simulated S1 and S3 are used to judge an engine lever?
 
+## Measured, 2026-12-05: Spark-allowance test (S86)
+
+Source for every figure here: the Results of `bench/results/2026-12-spark-allowance-test.md` (paid runs, read 2026-12-05). The tables, per-seed values and limitations are there.
+
+**Arms (cap / refill).** A 3,000 / 7 (main), B 5,000 / 14, C 5,000 / 7, D 3,000 / 14. The B, C and D levers were for the test only, on branches that are never merged. 8 flash agents over about five 1,200-tick days (5.05): compare arm with arm only, not with D1.
+
+**Set B against its pre-registered pass lines** (measured; means of seeds 1 to 3):
+
+- R1 calls per agent-day: pass. 14.40 against A's 10.12 (1.42 × A, within the 18 limit).
+- R2 turns skipped for Spark: **failed**. 0.63 × A, where the line asks for 0.6 or less; seed 3 alone also misses.
+- R3 persona calls under 1,650 Spark: holds only trivially. No persona call in any arm was admitted under 1,650, so the line carries no information.
+- R4 at-cap share: pass. 0.145, limit 0.25.
+- R5 non-speech actions: pass. 1.47 × A.
+- R6 persona context: pass. p50 1.12 × A, with a smaller affordability-limited share than A.
+- R7 cells per agent-day: pass. 3.68, line at least 2.
+- R8 forged shifts a day: pass. 2.38 against A's 1.32, and no agent at 0 coins for two closes.
+- R9 dollars per world-day: **unclear**. The mean is 35% under the study estimate (a miss), seed 3 alone 28% under (within). The per-world-day estimate is the run note's own derivation from the allowance-test study's budget, not a pre-registered number.
+- R10 integrity: pass (true on all 14 judged worlds, every arm).
+- R11 day-4 over day-1 calls: observed only. 0.757 against A's 0.971.
+
+**Rate-limit sleep in set B.** In seeds 1 and 2, `http 429` errors from about tick 3,470 left agents asleep for 10.7% and 5.3% of agent-ticks; seed 3 had no failed call. The owner ruled the pair judged (2026-12-05). Under the S86 ruling of that day, a pass or miss that the sleep could have produced (either, where its direction is not shown) counts only if seed 3 alone agrees; otherwise the line is unclear. A first B run, also rate limited, is kept and not judged.
+
+**Arms C and D** are observed values with no pass line (ratios to A):
+
+| reading | C / A | D / A |
+|---|---|---|
+| R1 calls per agent-day | 0.996 | 1.407 |
+| R2 turns skipped for Spark | 0.793 | 0.697 |
+| R4 at-cap share | 0.638 | 1.884 |
+| R5 non-speech actions | 0.929 | 1.393 |
+| R8 forged shifts a day | 1.050 | 0.800 |
+| R9 dollars per world-day | 1.024 | 1.352 |
+
+**Spread.** Only A and B repeated seed 2, once each. B's forged shifts a day read 2.376 and then 0.792 on the repeat; B's seed 2 had sleep and its repeat none, so that spread mixes seed noise with the sleep.
+
+**Under study (not decided).** Whether any change to cap or refill should follow is an idea under study. This test decides nothing and proposes no new default.
 ## Method
 
 - **Read:**
