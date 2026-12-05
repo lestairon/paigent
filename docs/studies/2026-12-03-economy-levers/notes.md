@@ -316,6 +316,7 @@ Source for every figure here: the Results of `bench/results/2026-12-spark-allowa
 **Spread.** Only A and B repeated seed 2, once each. B's forged shifts a day read 2.376 and then 0.792 on the repeat; B's seed 2 had sleep and its repeat none, so that spread mixes seed noise with the sleep.
 
 **Under study (not decided).** Whether any change to cap or refill should follow is an idea under study. This test decides nothing and proposes no new default.
+
 ## Method
 
 - **Read:**
