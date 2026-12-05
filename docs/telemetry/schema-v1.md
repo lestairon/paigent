@@ -157,3 +157,17 @@ Turns skipped because the agent's Spark could not buy the required sections of t
 | `first_tick` | uint64 | Tick of the day's first skip. |
 | `last_tick` | uint64 | Tick of the day's last skip. |
 
+## agent_need_v1
+
+One row per agent per hourly world sample: the need meters, Spark and conditions, so need coverage (spec §7 item 3) can be read. A sample is the world at the last tick of a game hour.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `tick` | uint64 | Tick of the sample: the last tick of a game hour. |
+| `day` | uint64 | Game day of `tick`. |
+| `agent` | uint32 | Agent id. |
+| `integrity` | uint32 | The agent's Integrity meter, 0 to 100. |
+| `resonance` | uint32 | The agent's Resonance meter, 0 to 100. |
+| `spark` | uint64 | The agent's Spark level. |
+| `conditions` | utf8 | The agent's conditions (dim, bright, fraying, whole, unheard, heard), comma-joined in status-line order. Empty when it has none. |
+
