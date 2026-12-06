@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { planTasks, checkPlan } from '../lib/plan-rules.mjs'
+import { planTasks, checkPlan } from '../../core/lib/plan-rules.mjs'
 
 const TICKS = '```'
 const FIXTURE = [

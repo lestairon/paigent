@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { planReadings, planTrace } from '../lib/plan-trace.mjs'
+import { planReadings, planTrace } from '../../core/lib/plan-trace.mjs'
 
 const PLAN = [
   '# X Implementation Plan',

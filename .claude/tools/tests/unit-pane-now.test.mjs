@@ -1,7 +1,7 @@
 // S49 Task 3: Now's blocks from a step's plan tasks and ledger (spec §6.1, R4).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readLedger } from '../lib/view-ledger.mjs'
+import { readLedger } from '../../core/lib/view-ledger.mjs'
 import { nowOf } from '../lib/unit-pane.mjs'
 
 const TASKS = [

@@ -6,8 +6,8 @@ import {
   checkSplit,
   changedParts,
   previousCopyPath,
-} from '../lib/split-rules.mjs'
-import { outsideFences } from '../lib/plan-rules.mjs'
+} from '../../core/lib/split-rules.mjs'
+import { outsideFences } from '../../core/lib/plan-rules.mjs'
 
 const TICKS = '```'
 

@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parseDeferred } from '../lib/deferred-records.mjs'
-import { loadRecords } from '../lib/backlog-load.mjs'
-import { parseItem } from '../lib/backlog-parse.mjs'
+import { parseDeferred } from '../../core/lib/deferred-records.mjs'
+import { loadRecords } from '../../core/lib/backlog-load.mjs'
+import { parseItem } from '../../core/lib/backlog-parse.mjs'
 
 const SPEC = 'docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md'
 

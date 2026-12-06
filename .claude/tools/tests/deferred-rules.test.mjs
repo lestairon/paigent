@@ -1,9 +1,9 @@
 // deferredFindings: the backlog-check rules on ## Deferred records (S25).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseDeferred } from '../lib/deferred-records.mjs'
-import { parseItem } from '../lib/backlog-parse.mjs'
-import { deferredFindings } from '../lib/deferred-rules.mjs'
+import { parseDeferred } from '../../core/lib/deferred-records.mjs'
+import { parseItem } from '../../core/lib/backlog-parse.mjs'
+import { deferredFindings } from '../../core/lib/deferred-rules.mjs'
 
 const head = (id, kind, status) =>
   `---\nid: ${id}\ntitle: "${id}"\nkind: ${kind}\nstatus: ${status}\norder: 1\n---\n## Evidence\n\n## Decisions\n`

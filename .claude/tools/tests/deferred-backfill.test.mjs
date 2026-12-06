@@ -2,9 +2,9 @@
 // lines quoted from real ledgers (plan, Context, "Sample lines").
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseDeferred } from '../lib/deferred-records.mjs'
-import { deferredFindings } from '../lib/deferred-rules.mjs'
-import { parseItem } from '../lib/backlog-parse.mjs'
+import { parseDeferred } from '../../core/lib/deferred-records.mjs'
+import { deferredFindings } from '../../core/lib/deferred-rules.mjs'
+import { parseItem } from '../../core/lib/backlog-parse.mjs'
 import { candidateLines, insertRecords, planBackfill, touchesOf } from '../lib/deferred-backfill.mjs'
 
 const RULE_REASON = 'not a deferred-finding line by the rule'

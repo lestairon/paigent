@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { refsIn, splitRef } from '../lib/backlog-xref.mjs'
-import { checkItems } from '../lib/backlog-rules.mjs'
-import { parseItem } from '../lib/backlog-parse.mjs'
+import { refsIn, splitRef } from '../../core/lib/backlog-xref.mjs'
+import { checkItems } from '../../core/lib/backlog-rules.mjs'
+import { parseItem } from '../../core/lib/backlog-parse.mjs'
 
 const CHECK = join(dirname(fileURLToPath(import.meta.url)), '..', 'backlog-check.mjs')
 

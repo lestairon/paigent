@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { PASS_KEYS, readPasses } from '../lib/review-passes.mjs'
+import { PASS_KEYS, readPasses } from '../../core/lib/review-passes.mjs'
 import { PASS_BLOCK } from './reviewer-pass-lines-text.test.mjs'
 
 const SUMMARY = ['## Summary', 'did: a', 'found: b', 'differs: none', 'open: none', 'safe: none']

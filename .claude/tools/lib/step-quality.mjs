@@ -1,6 +1,6 @@
 // Step quality readings over a ledger: fix rounds per task, lost reports, branch-review findings by
 // severity, and saboteur survivors. Pure, never throws.
-import { ATTEMPTS_HEADER, readAttempts, readHistory } from './ledger-blocks.mjs'
+import { ATTEMPTS_HEADER, readAttempts, readHistory } from '../../core/lib/ledger-blocks.mjs'
 import { readReview } from './unit-record.mjs'
 
 // The same rule as REPORT_LOST in ledger-measures.mjs (not exported there).

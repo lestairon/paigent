@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseWorktrees, stepIdOfBranch, pickFlights } from '../lib/view-worktrees.mjs'
-import { parseItem } from '../lib/backlog-parse.mjs'
+import { parseItem } from '../../core/lib/backlog-parse.mjs'
 
 const PORCELAIN = [
   'worktree /r', 'HEAD c825237', 'branch refs/heads/main', '',

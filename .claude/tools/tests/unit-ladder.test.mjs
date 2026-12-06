@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { TASK_RUNGS, STEP_RUNGS, taskRung, stepRung, rollUp } from '../lib/unit-ladder.mjs'
-import { readLedger } from '../lib/view-ledger.mjs'
+import { readLedger } from '../../core/lib/view-ledger.mjs'
 
 const led = (text) => readLedger(text)
 const live = (rung) => ({ state: 'live', rung })

@@ -1,4 +1,4 @@
-import { readSummary } from './ledger-blocks.mjs'
+import { readSummary } from '../../core/lib/ledger-blocks.mjs'
 
 export { readSummary }
 

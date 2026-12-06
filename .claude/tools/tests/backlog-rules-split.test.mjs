@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkItems } from '../lib/backlog-rules.mjs'
+import { checkItems } from '../../core/lib/backlog-rules.mjs'
 
 const item = (meta, extra = {}) => ({
   file: `${meta.id ?? 'x'}.md`,

@@ -2,8 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { readSummary, readAttempts, readSuperseded, readHistory } from '../lib/ledger-blocks.mjs'
-import { readLedger } from '../lib/view-ledger.mjs'
+import { readSummary, readAttempts, readSuperseded, readHistory } from '../../core/lib/ledger-blocks.mjs'
+import { readLedger } from '../../core/lib/view-ledger.mjs'
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 export const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 export const skill = read('../../skills/step/SKILL.md')

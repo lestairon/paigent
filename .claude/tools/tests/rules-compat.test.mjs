@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseSpecRules } from '../lib/spec-rules.mjs'
+import { parseSpecRules } from '../../core/lib/spec-rules.mjs'
 
 // S29 §3 and §6.8: the nine new checks are additive. Every real plan, proposal and
 // spec of this tree passes them unedited.

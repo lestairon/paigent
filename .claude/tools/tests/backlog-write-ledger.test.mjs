@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addAttempt, addCost, addHistory, addMeasures, addSuperseded, addTaskLine, setOwner } from '../lib/backlog-write-ledger.mjs'
-import { readAttempts, readHistory, readSuperseded } from '../lib/ledger-blocks.mjs'
+import { addAttempt, addCost, addHistory, addMeasures, addSuperseded, addTaskLine, setOwner } from '../../core/lib/backlog-write-ledger.mjs'
+import { readAttempts, readHistory, readSuperseded } from '../../core/lib/ledger-blocks.mjs'
 import { taskRanges } from '../lib/unit-record.mjs'
 
 const HEAD = '# SDD ledger — plan: docs/superpowers/plans/p.md\n\nBranch `step/S9-x`, worktree `.worktrees/S9-x` (created 2026-11-27T21:27:47Z; plan written 2026-11-27).\n\n\n'

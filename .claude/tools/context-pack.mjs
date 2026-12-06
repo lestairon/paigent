@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { loadItems } from './lib/backlog-load.mjs'
+import { loadItems } from '../core/lib/backlog-load.mjs'
 import { buildContextPack } from './lib/context-pack.mjs'
 
 export const USAGE = [

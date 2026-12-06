@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { summaryOf, paneRows } from '../lib/unit-pane.mjs'
 import { carriedMinors } from '../lib/unit-record.mjs'
-import { parseDeferred } from '../lib/deferred-records.mjs'
+import { parseDeferred } from '../../core/lib/deferred-records.mjs'
 
 const SHOW = { show: true }
 const LEDGER = '.superpowers/sdd/x'

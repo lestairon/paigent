@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { deriveLedger } from '../lib/ledger-derive.mjs'
-import { readAttempts, readSuperseded } from '../lib/ledger-blocks.mjs'
+import { deriveLedger } from '../../core/lib/ledger-derive.mjs'
+import { readAttempts, readSuperseded } from '../../core/lib/ledger-blocks.mjs'
 
 const SUMMARY = ['## Summary', 'did: a', 'found: b', 'differs: none', 'open: none', 'safe: none']
 const A = 'aaaaaaa'

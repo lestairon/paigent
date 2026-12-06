@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { backtickPaths, parseItem } from '../lib/backlog-parse.mjs'
+import { backtickPaths, parseItem } from '../../core/lib/backlog-parse.mjs'
 
 // A single-backtick code span around x.
 const BT = '`'

@@ -6,7 +6,7 @@
 //     notification; a spawn-wait script running meanwhile ends in the same turn (assumption A1).
 // Either way the marker says "the agent is done" and the report file says what it did.
 import { basename } from 'node:path'
-import { blockSections } from './ledger-blocks.mjs'
+import { blockSections } from '../../core/lib/ledger-blocks.mjs'
 
 // A report has a summary when at least one "## Summary" block holds a did: line.
 export function hasSummary(text) {

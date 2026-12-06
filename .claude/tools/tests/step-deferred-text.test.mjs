@@ -2,8 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parseDeferred } from '../lib/deferred-records.mjs'
-import { planDeferred } from '../lib/plan-deferred.mjs'
+import { parseDeferred } from '../../core/lib/deferred-records.mjs'
+import { planDeferred } from '../../core/lib/plan-deferred.mjs'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 

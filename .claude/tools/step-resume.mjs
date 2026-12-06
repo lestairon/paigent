@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { resumeDigest } from './lib/resume-digest.mjs'
-import { rebuildLedger } from './lib/ledger-rebuild.mjs'
+import { rebuildLedger } from '../core/lib/ledger-rebuild.mjs'
 
 const SKELETON = '## Cost\n| step | agent | model | tokens | duration |\n|---|---|---|---|---|\n'
 

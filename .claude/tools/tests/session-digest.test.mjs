@@ -30,6 +30,7 @@ test('a stale reference shows up after the digest, at most 3 lines of it', () =>
   const tools = join(dirname(HOOK), '..', 'tools')
   copyFileSync(HOOK, join(root, '.claude', 'hooks', 'session-digest.sh'))
   cpSync(tools, join(root, '.claude', 'tools'), { recursive: true })
+  cpSync(join(dirname(HOOK), '..', 'core'), join(root, '.claude', 'core'), { recursive: true })
   writeFileSync(join(root, 'CLAUDE.md'), ['a', 'b', 'c', 'd', 'e'].map((n) => `\`docs/${n}.md\``).join('\n'))
   const r = spawnSync('bash', [join(root, '.claude', 'hooks', 'session-digest.sh')], { encoding: 'utf8' })
   assert.equal(r.status, 0)

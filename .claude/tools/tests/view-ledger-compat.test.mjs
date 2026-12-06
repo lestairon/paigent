@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { readLedger } from '../lib/view-ledger.mjs'
+import { readLedger } from '../../core/lib/view-ledger.mjs'
 
 // Pins how real old ledgers read today; these must hold after every reader change.
 const fixture = (name) => readFileSync(new URL('./fixtures/ledgers/' + name, import.meta.url), 'utf8')

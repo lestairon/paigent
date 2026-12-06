@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { orderChains, compareChains, formatChain, byChainThenId, itemChains, orderFindings } from '../lib/backlog-order.mjs'
+import { orderChains, compareChains, formatChain, byChainThenId, itemChains, orderFindings } from '../../core/lib/backlog-order.mjs'
 
 test('chains: top, child, grandchild', () => {
   const m = orderChains([

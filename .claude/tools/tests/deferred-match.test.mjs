@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dirOf, pathsMeet, sectionsMeet, recordMeets, groupKeys, groupRecords } from '../lib/deferred-match.mjs'
+import { dirOf, pathsMeet, sectionsMeet, recordMeets, groupKeys, groupRecords } from '../../core/lib/deferred-match.mjs'
 
 const rec = (id, o = {}) => ({ id, rule: o.rule ?? null, touches: { paths: o.paths ?? [], sections: o.sections ?? [], unknown: o.unknown ?? false } })
 const sec = (section, spec = 's.md') => ({ spec, section })

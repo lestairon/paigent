@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { readLedger, lastHistory } from '../lib/view-ledger.mjs'
+import { readLedger, lastHistory } from '../../core/lib/view-ledger.mjs'
 import { taskRung, stepRung, rollUp, TASK_RUNGS, STEP_RUNGS } from '../lib/unit-ladder.mjs'
 
 const fixture = (name) => readFileSync(new URL('./fixtures/ledgers/' + name, import.meta.url), 'utf8')

@@ -13,7 +13,7 @@
 // (view-deferred.mjs) is the first root and its ids join `nodes`; without records nothing changes.
 // With schema.rules.edges set, a placed step whose id maps in `rules` to stepRules data (view-rules.mjs)
 // gets its rules node as its first child, before tasks, child steps and parts, and its ids join `nodes`.
-import { byChainThenId, formatChain, orderChains } from './backlog-order.mjs'
+import { byChainThenId, formatChain, orderChains } from '../../core/lib/backlog-order.mjs'
 import { statusDisplay } from './view-schema.mjs'
 import { deferredTree } from './view-deferred.mjs'
 import { rulesNodes } from './view-rules.mjs'

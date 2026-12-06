@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadItems } from '../lib/backlog-load.mjs'
+import { loadItems } from '../../core/lib/backlog-load.mjs'
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'backlog-check.mjs')
 const run = (root, ...args) => {

@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { read, skill, impl, rev, planner, section, contract, fill } from './step-unit-text.test.mjs'
-import { readAttempts, readHistory } from '../lib/ledger-blocks.mjs'
+import { readAttempts, readHistory } from '../../core/lib/ledger-blocks.mjs'
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 
 const spec = read('../../../docs/superpowers/specs/2026-11-24-pipeline-from-studies-design.md')

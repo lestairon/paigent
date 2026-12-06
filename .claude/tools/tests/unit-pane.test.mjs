@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { ladderOf, safeOf, historyOf } from '../lib/unit-pane.mjs'
 import { taskRung, TASK_RUNGS, STEP_RUNGS } from '../lib/unit-ladder.mjs'
 import { readReview, itemSections, taskRanges } from '../lib/unit-record.mjs'
-import { readHistory, readAttempts } from '../lib/ledger-blocks.mjs'
+import { readHistory, readAttempts } from '../../core/lib/ledger-blocks.mjs'
 import { changedOf } from '../lib/unit-changed.mjs'
 
 const dir = new URL('./fixtures/unit/', import.meta.url)

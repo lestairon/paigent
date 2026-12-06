@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkPlanDeferred, planDeferred, planFiles, planSections } from '../lib/plan-deferred.mjs'
+import { checkPlanDeferred, planDeferred, planFiles, planSections } from '../../core/lib/plan-deferred.mjs'
 
 const TASK = (n, files) => `### Task ${n}: Thing ${n}
 

@@ -1,8 +1,8 @@
 // Resume digest, pure: no IO, never throws. Used by .claude/tools/step-resume.mjs.
 // Written for plan 2026-11-25-orchestrator-cost-and-review-gaps (S32, D5): a few short lines that say
 // where a step stands, so a resumed orchestrator reads them instead of every ledger file.
-import { readAttempts, readHistory, readSummary, readSuperseded } from './ledger-blocks.mjs'
-import { planTasks } from './plan-rules.mjs'
+import { readAttempts, readHistory, readSummary, readSuperseded } from '../../core/lib/ledger-blocks.mjs'
+import { planTasks } from '../../core/lib/plan-rules.mjs'
 
 export const MAX_LINES = 30
 export const MAX_LINE = 200

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseItem } from '../lib/backlog-parse.mjs'
+import { parseItem } from '../../core/lib/backlog-parse.mjs'
 import { buildTree } from '../lib/view-tree.mjs'
 
 // The view tree sorts by the order key (spec §5.10), as the index does.

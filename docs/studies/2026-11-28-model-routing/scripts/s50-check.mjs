@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { join, resolve, basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { readAttempts } from '../../../../.claude/tools/lib/ledger-blocks.mjs'
+import { readAttempts } from '../../../../.claude/core/lib/ledger-blocks.mjs'
 
 export const CUT = '9e088dd'
 export const EXPECTED = ['S40 T1', 'S40 T2', 'S40 T3', 'S40 T4', 'S40 T5', 'S40 T6', 'S40 T7', 'S40 T8', 'S51 T2', 'S52 T2']
