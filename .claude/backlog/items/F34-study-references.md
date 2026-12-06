@@ -35,3 +35,4 @@ Done when: every reference to an agent-world item in docs/studies is written age
   - left by: 2026-12-06 — F23 — a dead variable in `.claude/tools/tests/study-refs.test.mjs`, which this step does not edit; it meets only by sharing the tests directory
   - left by: 2026-12-06 — F24 — a dead variable in study-refs.test.mjs; it meets only by sharing `.claude/tools/tests/`
   - left by: 2026-12-06 — F25 — a dead variable in study-refs.test.mjs; this step only adds a new file in `.claude/tools/tests/`
+  - left by: 2026-12-06 — F26 — a dead variable in study-refs.test.mjs; this step only adds a new test file in `.claude/tools/tests/`

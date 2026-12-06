@@ -37,3 +37,4 @@ Done when: No Rust or economy-ledger rules remain in the core. A secrets scan of
   - touches: `.claude/tools/tests/shipped-generic.test.mjs`
   - state: 2026-12-06 — open
   - left by: 2026-12-06 — F25 — an unused import in shipped-generic.test.mjs; this step only adds a new file in `.claude/tools/tests/`
+  - left by: 2026-12-06 — F26 — an unused import in shipped-generic.test.mjs; this step only adds a new test file in `.claude/tools/tests/`
