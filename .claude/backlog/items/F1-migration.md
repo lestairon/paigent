@@ -2,11 +2,13 @@
 id: F1
 title: "Migration out of agent-world (track M)"
 kind: step
-status: planned
+status: closed
 order: 10
+commit: c0a72f6
 ---
 ## Evidence
 - 2026-12-06 — from track M of the research plan (agent-world: docs/research-plan.md); extracted 2026-12-06 from agent-world tag framework-extraction-point (116052a8) with git filter-repo: 375 commits, 459 files
+- 2026-12-06 — closed with its last child; children F2, F3, F4
 
 ## Decisions
 - 2026-12-06 — owner — paid runs are agent-world's needs: its run gates, world-run skill and rules stay there

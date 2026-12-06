@@ -2,16 +2,18 @@
 id: F4
 title: "Cross-repo references (M5)"
 kind: step
-status: built
+status: closed
 parent: F1
 order: 3
 spec: docs/research-plan.md
 plan: docs/superpowers/plans/2026-12-06-cross-repo-refs.md
 branch: step/F4-cross-repo-refs
+commit: c0a72f6
 ---
 ## Evidence
 - 2026-12-06 — from track M of the research plan (agent-world: docs/research-plan.md); per-repo prefixes already work: the checker accepts F ids unchanged (checked 2026-12-06)
 - 2026-12-06 — built on step/F4-cross-repo-refs, 30ddbe5..58f893e; measures: 8 agents, actions/turn reviewer 2.71, planner 3.43, implementer 3.45, 0 re-writes, attempts 3, orchestrator 1 wait-only of 27 turns; [progress.md](.superpowers/sdd/2026-12-06-cross-repo-refs/progress.md)
+- 2026-12-06 — merged to main as c0a72f6 (no push); status closed
 
 ## Decisions
 - 2026-12-06 — ruling — dependencies are recorded as a frontmatter inline list `depends: [F2, agent-world:S90]`; the prose "Depends on F2." in `## Scope` is not parsed; why: no tool reads dependencies today, a list key reuses the `tests` parsing, and prose parsing would be fragile; cost if wrong: a later step migrates the field name; items carry few dependencies
