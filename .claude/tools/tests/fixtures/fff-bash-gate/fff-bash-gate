@@ -1,0 +1,147 @@
+#!/bin/bash
+# PROPOSAL for ~/.claude/hooks/fff-bash-gate, written by step S27 Task 5
+# (settings and hooks, spec 9.2, A56). The owner applies it; the step never does.
+#
+# Gate hook: blocks raw grep/rg/ag/find used as a search command in ANY segment
+# of a Bash command, not only the first word. Redirects to the fff MCP tools.
+# A segment whose program is git or gh always passes (git grep, gh search).
+#
+# python3 parses the PreToolUse JSON and splits the command into segments on
+# &&, ||, ;, |, |&, a single & (not the & in 2>&1, >&2 or &>), newlines,
+# unquoted parentheses and unquoted backticks. Text inside quotes stays inside
+# its word, so echo 'grep x' and git commit -m "use grep" pass. A backslash
+# escapes the next character; a word starting with # starts a comment.
+# Leading reserved words ({ ! if then else elif while until do time) and
+# VAR=value assignments are skipped to find a segment's program, whose base
+# name is checked (so /usr/bin/grep counts).
+#
+# Blind spots (pass unseen): wrappers (sudo, xargs, env, command, nice, timeout),
+# strings run by bash -c, sh -c or eval, "$(grep ...)" inside double quotes,
+# variable indirection (G=grep; $G x), aliases and shell functions, the
+# "function name { grep ...; }" keyword form, and a script file written then
+# run. A here-document body is split like commands, so a body line starting
+# with grep is refused (a false block, not a silent pass).
+# Bad input (not JSON, no command, python3 missing or failing) passes, as before.
+
+# A grep or rg after a pipe filters stdin (git log | grep x), not files.
+# 1: such a filter passes (the default, per the step's ruling). 0: it is refused.
+PIPE_FILTER_ALLOWED=1
+
+input=$(cat)
+
+read -r -d '' PY <<'PYEOF'
+import json, os, sys
+
+d = json.load(sys.stdin)
+c = d.get("tool_input", {}).get("command", "")
+if not isinstance(c, str):
+    sys.exit(1)
+
+segs = []
+words = []
+cur = None
+piped = False
+
+def end_word():
+    global cur
+    if cur is not None:
+        words.append(cur)
+        cur = None
+
+def end_seg(next_piped):
+    global words, piped
+    end_word()
+    segs.append((words, piped))
+    words = []
+    piped = next_piped
+
+i, n = 0, len(c)
+while i < n:
+    ch = c[i]
+    nx = c[i + 1:i + 2]
+    if ch == "'":
+        j = c.find("'", i + 1)
+        if j < 0:
+            j = n
+        cur = (cur or "") + c[i + 1:j]
+        i = j + 1
+    elif ch == '"':
+        s = cur or ""
+        i += 1
+        while i < n and c[i] != '"':
+            if c[i] == "\\" and i + 1 < n:
+                s += c[i + 1]
+                i += 2
+            else:
+                s += c[i]
+                i += 1
+        cur = s
+        i += 1
+    elif ch == "\\":
+        if nx != "\n":
+            cur = (cur or "") + nx
+        i += 2
+    elif ch == "#" and cur is None:
+        while i < n and c[i] != "\n":
+            i += 1
+    elif ch in " \t\r":
+        end_word()
+        i += 1
+    elif ch == "|":
+        if nx == "|":
+            end_seg(False)
+            i += 2
+        else:
+            end_seg(True)
+            i += 2 if nx == "&" else 1
+    elif ch == "&":
+        if nx == "&":
+            end_seg(False)
+            i += 2
+        elif nx == ">":
+            cur = (cur or "") + "&>"
+            i += 2
+        elif cur is not None and cur[-1:] in (">", "<"):
+            cur += "&"
+            i += 1
+        else:
+            end_seg(False)
+            i += 1
+    elif ch in ";\n()`":
+        end_seg(False)
+        i += 1
+    else:
+        cur = (cur or "") + ch
+        i += 1
+end_seg(False)
+
+SKIP = {"{", "}", "!", "if", "then", "else", "elif", "while", "until", "do",
+        "done", "fi", "time", "esac"}
+
+def assignment(w):
+    k = w.find("=")
+    return k > 0 and (w[0].isalpha() or w[0] == "_") and \
+        all(x.isalnum() or x == "_" for x in w[:k])
+
+for ws, p in segs:
+    prog = next((w for w in ws if w not in SKIP and not assignment(w)), "")
+    if prog:
+        print(os.path.basename(prog) + "\t" + ("1" if p else "0"))
+PYEOF
+
+out=$(printf '%s' "$input" | python3 -c "$PY" 2>/dev/null) || exit 0
+
+while IFS=$'\t' read -r name after_pipe; do
+  case "$name" in
+    git|gh|'') continue ;;
+    grep|rg|ag|find)
+      if [[ "$after_pipe" == 1 && "$PIPE_FILTER_ALLOWED" == 1 ]]; then continue; fi
+      echo "BLOCKED: raw $name in a shell command. Search with the fff MCP tools instead:" >&2
+      echo "  mcp__fff__grep (file contents), mcp__fff__find_files (files by name)," >&2
+      echo "  mcp__fff__multi_grep (several patterns at once). git grep is allowed." >&2
+      exit 2
+      ;;
+  esac
+done <<<"$out"
+
+exit 0
