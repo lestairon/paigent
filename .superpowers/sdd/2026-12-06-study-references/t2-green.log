@@ -1,0 +1,16 @@
+✔ dry-run lists every change and writes nothing (27.968948ms)
+✔ --apply writes the md only, and a second --apply changes nothing (36.572226ms)
+✔ --scan exits 1 before apply and 0 after, with the sibling present (55.211716ms)
+✔ --scan with the sibling absent warns unchecked and exits 0 (35.580155ms)
+✔ --scan fails when the sibling lacks a prefixed id (36.620595ms)
+✔ from a worktree the sibling resolves beside the main checkout (39.042324ms)
+✔ --scan: a leave entry takes its token as listed; one matching no token fails (56.993492ms)
+✔ a binary file is skipped and counted (19.797707ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 346.069957

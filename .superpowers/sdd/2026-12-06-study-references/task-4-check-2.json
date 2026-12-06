@@ -1,0 +1,17 @@
+{
+  "key": "97dcb998fc970e8bf3a2e330fd38b2961ce9ba4110ca9a61ca793b726750f392",
+  "startKey": "97dcb998fc970e8bf3a2e330fd38b2961ce9ba4110ca9a61ca793b726750f392",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-study-references.md && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1913,
+      "fail": 0
+    }
+  },
+  "logSha256": "6477ab407acbc3cf2c3881e80e7dc240410a1e46f4bf0da1f7811ced77bc52f1",
+  "log": "task-4-check-2.log",
+  "scope": "worktree-minus-sdd"
+}
