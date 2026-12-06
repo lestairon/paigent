@@ -8,5 +8,32 @@
 | F3 | step | F1 | step | closed | Install command: init and sync a pinned version (M3) | docs/superpowers/plans/2026-12-06-install-command.md |
 | F4 | step | F1 | step | closed | Cross-repo references (M5) | docs/superpowers/plans/2026-12-06-cross-repo-refs.md |
 | F6 | step |  | step | closed | Deferred findings from F3 and F4 | docs/superpowers/plans/2026-12-06-deferred-findings.md |
+| F7 | step |  | step | built | Import tracks A, B and D into this repo's backlog | docs/superpowers/plans/2026-12-06-import-tracks-abd.md |
+| F21 | step |  | umbrella | planned | Track B: open-source release |  |
+| F22 | step | F21 | step | planned | Bootstrap the research repo (M6) |  |
+| F23 | step | F21 | step | planned | Split the core from the Claude Code adapter |  |
+| F24 | step | F21 | step | planned | Remove project-specific parts |  |
+| F25 | step | F21 | step | planned | Toy example repo and a 5-minute quickstart |  |
+| F26 | step | F21 | step | planned | Write the README |  |
+| F28 | step |  | step | planned | Publish and announce |  |
+| F8 | step |  | umbrella | planned | Track A: prove the pipeline's thesis |  |
+| F10 | step | F8 | step | planned | Define the baseline protocol |  |
+| F11 | step | F8 | step | planned | Run the baseline on at least 5 matched tasks |  |
+| F12 | step | F8 | step | planned | Measure "status within the first minute" |  |
+| F13 | step | F8 | step | planned | Trial on a second, different repo |  |
+| F14 | step | F8 | step | planned | Self-grading audit |  |
+| F15 | step | F8 | step | planned | Move /step control flow into code |  |
+| F16 | step | F8 | step | planned | Check summary fidelity |  |
+| F17 | step | F8 | step | planned | Measure time spent waiting on the owner |  |
+| F18 | step | F8 | step | planned | Ablation: no saboteur |  |
+| F19 | step | F8 | step | planned | Ablation: no forwarded excerpts |  |
+| F20 | step | F8 | step | planned | Upgrade the brief |  |
+| F29 | step |  | umbrella | planned | Track D: research write-up |  |
+| F30 | step | F29 | step | planned | Pick a venue |  |
+| F31 | step | F29 | step | planned | Draft the report |  |
+| F32 | step | F29 | step | planned | Outside review |  |
 | F5 | criterion |  | criterion | open | History stays where it happened (M7) |  |
+| F27 | criterion |  | criterion | open | A stranger can run the quickstart |  |
+| F9 | criterion |  | criterion | open | The pipeline beats a plain baseline on cost and quality |  |
+| F33 | criterion |  | criterion | open | The report is public |  |
 <!-- backlog:index:end -->

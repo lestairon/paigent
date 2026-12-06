@@ -1,0 +1,17 @@
+{
+  "key": "c044f4d415923652288b2378fea6836d8a25e2bb45bd751b591919fce1bfb196",
+  "startKey": "c044f4d415923652288b2378fea6836d8a25e2bb45bd751b591919fce1bfb196",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-import-tracks-abd.md && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1881,
+      "fail": 0
+    }
+  },
+  "logSha256": "e5eb50789a1af459ff6423b28b36f2bc619e5b789583dc8276d8ecd1c5d2e16e",
+  "log": "task-2-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

@@ -1,0 +1,17 @@
+---
+id: F26
+title: "Write the README"
+kind: step
+status: planned
+parent: F21
+order: 11
+spec: docs/research-plan.md
+depends: [F25]
+---
+## Evidence
+- 2026-12-06 — from B4 in [docs/research-plan.md](docs/research-plan.md); imported by F7
+
+## Decisions
+
+## Scope
+Done when: The thesis, the seven principles, what is specific to Claude Code, the known limits, and a licence. The licence is your decision (MIT or Apache-2.0)
