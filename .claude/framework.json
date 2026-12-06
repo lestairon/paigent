@@ -1,0 +1,14 @@
+{
+  "include": [
+    "tools/",
+    "agents/",
+    "skills/",
+    "rules/spec-rules.md",
+    "hooks/guard-write-scope.sh",
+    "hooks/read-log.sh",
+    "hooks/session-digest.sh"
+  ],
+  "exclude": [
+    "tools/tests/"
+  ]
+}
