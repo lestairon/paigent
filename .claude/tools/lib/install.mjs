@@ -44,8 +44,10 @@ function sameFile(abs, buf) {
   try { return statSync(abs).isFile() && readFileSync(abs).equals(buf); } catch { return false; }
 }
 
-export function planInstall({ mode, target, files, contents, oldLock, force }) {
-  const locked = new Set((oldLock && Array.isArray(oldLock.files) ? oldLock.files : []).filter(allowed));
+export function planInstall({ mode, target, files, contents, oldLock, oldFiles, force }) {
+  // A lock entry counts as owned only when the old commit really shipped it (F3-D1).
+  const shipped = new Set(Array.isArray(oldFiles) ? oldFiles : []);
+  const locked = new Set((oldLock && Array.isArray(oldLock.files) ? oldLock.files : []).filter(p => shipped.has(p) && allowed(p)));
   const next = files.filter(allowed);
   const nextSet = new Set(next);
   const writes = [], conflicts = [], deletes = [];

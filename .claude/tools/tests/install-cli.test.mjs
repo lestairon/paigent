@@ -89,3 +89,14 @@ test('init over identical files still locks the full list, so sync deletes remov
   assert.equal(run('sync', t, '--ref', 'v2').status, 0);
   assert.ok(!existsSync(join(t, '.claude/tools/b.mjs'))); same(t, h);
 });
+
+test('sync keeps a project file hand-appended to the lock (F3-D1)', () => {
+  const s = source(); const [t, h] = target();
+  assert.equal(run('init', t, '--source', s, '--ref', 'v1').status, 0);
+  const l = lock(t); l.files.push('.claude/hooks/my-hook.sh');
+  writeFileSync(join(t, '.claude/framework.lock.json'), JSON.stringify(l, null, 2) + '\n');
+  const r = run('sync', t, '--ref', 'v2');
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(existsSync(join(t, '.claude/hooks/my-hook.sh'))); same(t, h);
+  assert.ok(!existsSync(join(t, '.claude/tools/b.mjs')));
+});

@@ -64,7 +64,7 @@ test('sync overwrites locked files, conflicts on unlisted ones, deletes removed 
   put(t, '.claude/rules/a.md', 'project a');
   put(t, '.claude/tools/gone.mjs', 'g');
   const oldLock = { files: ['.claude/tools/x.mjs', '.claude/tools/gone.mjs'] };
-  const p = planInstall({ mode: 'sync', target: t, files, contents, oldLock, force: false });
+  const p = planInstall({ mode: 'sync', target: t, files, contents, oldLock, oldFiles: oldLock.files, force: false });
   assert.deepEqual(p.conflicts, ['.claude/rules/a.md']);
   assert.ok(p.writes.includes('.claude/tools/x.mjs'));
   assert.deepEqual(p.deletes, ['.claude/tools/gone.mjs']);
@@ -83,4 +83,20 @@ test('never plans protected or unsafe paths, even from the old lock', () => {
   }
   for (const b of bad) assert.ok(isProtected(b) || !safePath(b), b);
   assert.ok(safePath('.claude/tools/x.mjs') && !isProtected('.claude/tools/x.mjs'));
+});
+
+test('sync ignores lock entries the old commit did not ship (F3-D1)', () => {
+  const t = mkdtempSync(join(tmpdir(), 'install-lib-tgt-'));
+  put(t, '.claude/hooks/my-hook.sh', 'mine');
+  put(t, '.claude/tools/gone.mjs', 'g');
+  put(t, '.claude/tools/x.mjs', 'project x');
+  const oldLock = { files: ['.claude/hooks/my-hook.sh', '.claude/tools/gone.mjs', '.claude/tools/x.mjs'] };
+  const oldFiles = ['.claude/tools/gone.mjs'];
+  const p = planInstall({ mode: 'sync', target: t, files, contents, oldLock, oldFiles, force: false });
+  assert.ok(!p.deletes.includes('.claude/hooks/my-hook.sh'));
+  assert.deepEqual(p.deletes, ['.claude/tools/gone.mjs']);
+  assert.ok(p.conflicts.includes('.claude/tools/x.mjs'));
+  assert.ok(!p.writes.includes('.claude/tools/x.mjs'));
+  const q = planInstall({ mode: 'sync', target: t, files, contents, oldLock, force: false });
+  assert.deepEqual(q.deletes, []);
 });
