@@ -10,10 +10,10 @@
 // exit 2 on a usage error. Parsing, rules and rendering live in lib/.
 // deferred records (## Deferred) are checked by lib/deferred-rules.mjs
 
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadItems, loadRecords } from './lib/backlog-load.mjs'
+import { loadItems, loadRecords, mainCheckoutOf, siblingLookup } from './lib/backlog-load.mjs'
 import { parseItem } from './lib/backlog-parse.mjs'
 import { lastHistory } from './lib/view-ledger.mjs'
 import { checkItems } from './lib/backlog-rules.mjs'
@@ -35,25 +35,6 @@ function parseArgs(argv) {
     else return null
   }
   return opts
-}
-
-// The main checkout of a worktree root, read from files only (no git, so
-// --summary stays git-free): <root>/.git is a file `gitdir: X`, X/commondir
-// names the common git dir (relative to X), and its parent is the checkout.
-// → a path, or null when root is not a worktree or anything cannot be read.
-function mainCheckoutOf(root) {
-  try {
-    const dotGit = join(root, '.git')
-    if (!statSync(dotGit).isFile()) return null
-    const m = /^gitdir:\s*(.+?)\s*$/m.exec(readFileSync(dotGit, 'utf8'))
-    if (!m) return null
-    const gitdir = resolve(root, m[1])
-    const common = readFileSync(join(gitdir, 'commondir'), 'utf8').trim()
-    if (common === '') return null
-    return dirname(resolve(gitdir, common))
-  } catch {
-    return null
-  }
 }
 
 function readLiveRun(dir) {
@@ -136,7 +117,7 @@ function summary(root) {
     if (items.length === 0) return ['backlog: no items']
     const exists = (p) => existsSync(join(root, p))
     const findings = [
-      ...checkItems(items, { exists, onMain: () => null }),
+      ...checkItems(items, { exists, onMain: () => null, sibling: siblingLookup(root) }),
       ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS }),
       ...deferredFindings(loadRecords(root), items, { exists }),
     ]
@@ -166,6 +147,7 @@ function main() {
       isFile: (p) => isFile(join(opts.root, p)),
       onMain: gitFacts(opts.root),
       requireGit: true,
+      sibling: siblingLookup(opts.root),
     }),
     ...orderFindings(items, { known: KNOWN_DUPLICATE_KEYS }),
     ...deferredFindings(loadRecords(opts.root), items, { exists: (p) => existsSync(join(opts.root, p)) }),

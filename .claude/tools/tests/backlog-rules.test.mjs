@@ -160,5 +160,5 @@ test('self-dependency: an item depending on itself', () => {
 })
 
 test('a repo:id depends entry gives no local finding', () => {
-  assert.deepEqual(checkItems([item({ id: 'S1', depends: ['agent-world:S90'] })], facts()), [])
+  assert.deepEqual(checkItems([item({ id: 'S1', depends: ['agent-world:S90'] })], { ...facts(), sibling: () => [{ meta: { id: 'S90' } }] }), [])
 })
