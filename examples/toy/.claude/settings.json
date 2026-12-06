@@ -1,0 +1,48 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node .claude/tools/backlog-check.mjs:*)",
+      "Bash(node .claude/tools/preflight.mjs:*)",
+      "Bash(node .claude/tools/validate-plan.mjs *)",
+      "Bash(node .claude/tools/run-marker.mjs:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-digest.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|mcp__codebase-memory-mcp__get_code_snippet",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/read-log.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

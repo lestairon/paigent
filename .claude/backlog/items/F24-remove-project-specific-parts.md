@@ -36,3 +36,4 @@ Done when: No Rust or economy-ledger rules remain in the core. A secrets scan of
   - from: `.superpowers/sdd/2026-12-06-remove-project-specific-parts/task-4-review.md`
   - touches: `.claude/tools/tests/shipped-generic.test.mjs`
   - state: 2026-12-06 — open
+  - left by: 2026-12-06 — F25 — an unused import in shipped-generic.test.mjs; this step only adds a new file in `.claude/tools/tests/`

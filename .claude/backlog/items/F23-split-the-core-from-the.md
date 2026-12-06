@@ -28,3 +28,4 @@ Done when: The core (unit schema, backlog checker and writer, validators) and th
   - touches: `.claude/tools/lib/deferred-backfill.mjs`, `.claude/tools/tests/deferred-backfill.test.mjs`
   - state: 2026-12-06 — open
   - left by: 2026-12-06 — F24 — the deferred-backfill path expansion is core-path cleanup, not project-specific text; it meets only by sharing `.claude/tools/lib/`
+  - left by: 2026-12-06 — F25 — the deferred-backfill core-path expansion is core cleanup; this step only adds a new test file in `.claude/tools/tests/`

@@ -1,0 +1,17 @@
+{
+  "key": "8b01b03f68b05501d967ef93f28984956667faf698ee8e2a196c69bd204f5856",
+  "startKey": "8b01b03f68b05501d967ef93f28984956667faf698ee8e2a196c69bd204f5856",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-toy-example-quickstart.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1754,
+      "fail": 0
+    }
+  },
+  "logSha256": "ca61c5e81b415af0f0455f17d49f3c22d2e9b4c6d7b90e465e28efef35da8127",
+  "log": "task-1-check-1.log",
+  "scope": "worktree-minus-sdd"
+}
