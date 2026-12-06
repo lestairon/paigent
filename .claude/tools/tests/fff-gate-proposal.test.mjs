@@ -6,10 +6,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// The proposed global search gate (S27 Task 5), committed in the step ledger so
-// its cases run in the full check. It is a proposal for ~/.claude/hooks/fff-bash-gate.
-const GATE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..',
-  '.superpowers', 'sdd', '2026-11-26-settings-and-hooks', 'proposals', 'fff-bash-gate')
+// The proposed global search gate (S27 Task 5), kept here as a fixture of that
+// proposal so its cases run in the full check. It is a proposal for
+// ~/.claude/hooks/fff-bash-gate. Fixture source: agent-world at tag
+// framework-extraction-point, path
+// .superpowers/sdd/2026-11-26-settings-and-hooks/proposals/fff-bash-gate (bytes unchanged).
+const GATE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'fff-bash-gate', 'fff-bash-gate')
 
 function gate(input, path = GATE) {
   const r = spawnSync('bash', [path], { input, encoding: 'utf8' })

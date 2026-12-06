@@ -3,7 +3,16 @@ S7 · 10
   why: Build the unit.
   also S9/P1
 summary
-  summary row hidden: acceptance re-run failed
+  did: the unit is built
+  found: none
+  differs: none
+  ~ open: none (overridden by the findings below)
+  ~ safe: none (overridden by the findings below)
+  critical: the run gate misses a chained cargo
+  important: summary safe: claims full check passes
+  minor: summary did: lists edit names
+  unrated: summary: all five lines match
+  unrated: a note with no severity
 ladder
     briefed 2 of 2
     committed 2 of 2

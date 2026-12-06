@@ -11,7 +11,10 @@ import { parseSpecRules } from '../lib/spec-rules.mjs'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..', '..', '..')
 const CLI = join(ROOT, '.claude', 'tools', 'validate-plan.mjs')
-const PLANS = join(ROOT, 'docs', 'superpowers', 'plans')
+// Fixture plans (F2): copied unchanged from agent-world at tag framework-extraction-point,
+// docs/superpowers/plans/2026-11-26-rules-in-specs-and-plans.md and
+// docs/superpowers/plans/2026-11-24-pipeline-from-studies-split.md.
+const PLANS = join(HERE, 'fixtures', 'rules-compat', 'plans')
 const SPECS = join(ROOT, 'docs', 'superpowers', 'specs')
 const PIPELINE = '2026-11-24-pipeline-from-studies-design.md'
 

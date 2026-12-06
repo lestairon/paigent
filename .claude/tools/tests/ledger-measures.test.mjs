@@ -180,7 +180,8 @@ test('step tokens: a "#" line ends the cost table', () => {
 })
 
 test('step tokens: the two 2026-11-23 ledgers with prose between their rows are summed whole', () => {
-  const read = (name) => readFileSync(new URL(`../../../.superpowers/sdd/${name}/progress.md`, import.meta.url), 'utf8')
+  // Fixtures: agent-world framework-extraction-point:.superpowers/sdd/<name>/progress.md, bytes unchanged.
+  const read = (name) => readFileSync(new URL(`./fixtures/ledger-measures/${name}/progress.md`, import.meta.url), 'utf8')
   assert.equal(ledgerMeasures({ progress: read('2026-11-23-backlog-view') }).summaries.stepTokens, 1272562)
   assert.equal(ledgerMeasures({ progress: read('2026-11-23-k3-shock-rerun') }).summaries.stepTokens, 794096)
 })

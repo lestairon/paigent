@@ -2,6 +2,11 @@ S7/T1
   One
   why: the first file.
 summary
+  did: a cargo gate denies cargo in a live run's worktree. It skips reserved words.
+  found: builtin before cd needed handling
+  differs: none
+  open: the function-keyword form still allows
+  safe: no cargo run
 ladder
     briefed
     committed

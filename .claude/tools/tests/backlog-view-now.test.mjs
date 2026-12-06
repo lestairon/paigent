@@ -21,7 +21,8 @@ const item = (id, kind, status, order, extra = '', body = '') =>
 const DATE = '2026-11-25T12:00:00Z'
 const git = (root, ...args) => {
   const env = { ...process.env, GIT_COMMITTER_DATE: DATE, GIT_AUTHOR_DATE: DATE }
-  const r = spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8', env })
+  // gc.auto/maintenance.auto off: git's detached auto-maintenance creates .git/objects/maintenance.lock, which vanishes mid-listing()
+  const r = spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', ...args], { encoding: 'utf8', env })
   assert.equal(r.status, 0, r.stderr)
   return r.stdout.trim()
 }

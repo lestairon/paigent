@@ -1,0 +1,17 @@
+{
+  "key": "79070a5af8715724df10c27a80bf03b1c18876d57d67b31aac7d517d8298f766",
+  "startKey": "79070a5af8715724df10c27a80bf03b1c18876d57d67b31aac7d517d8298f766",
+  "command": "node .claude/tools/backlog-check.mjs --check && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1848,
+      "fail": 0
+    }
+  },
+  "logSha256": "88d88f86b3486329c5630009f8f606eada52c88cddf00869db0efcfb6a67c3ba",
+  "log": "task-4-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

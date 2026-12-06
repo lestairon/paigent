@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 const here = new URL('.', import.meta.url).pathname;
 const skill = readFileSync(here + '../../skills/step/SKILL.md', 'utf8');
-const item = readFileSync(here + '../../backlog/items/S35-measure-pipeline-changes.md', 'utf8');
 const cli = here + '../close-measures.mjs';
 const CM = 'Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/close-measures.mjs *)';
 const SM = 'Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *)';
@@ -50,11 +49,4 @@ test('Change under test paragraph', () => {
   const p = para(s6, '**Change under test.**');
   for (const t of ['parent: S34', 'Change under test: <what>', 'Change under test: none', '## Scope']) assert.ok(p.includes(t), t);
 });
-test('S35 Scope has exactly one Change under test line', () => {
-  const at = item.indexOf('## Scope');
-  assert.ok(at >= 0);
-  const rest = item.slice(at + 1);
-  const next = rest.search(/\n## /);
-  const scope = next < 0 ? rest : rest.slice(0, next);
-  assert.equal(scope.split('\n').filter((l) => l.startsWith('Change under test: ')).length, 1);
-});
+// Dropped 'S35 Scope has exactly one Change under test line': it pinned agent-world backlog item S35-measure-pipeline-changes.md, which this repo does not carry (F2).
