@@ -10,12 +10,17 @@
 // Prints `- ✗ <file>: <rule> — <message>` per finding. Exit 1 on findings
 // (0 with --exit-zero), 0 otherwise, 2 on a usage error. Reads only; never writes. The rules live in
 // lib/preflight-rules.mjs.
+// Agents: only the framework's shipped agents are checked, named by the install
+// lock .claude/framework.lock.json, else by the manifest .claude/framework.json,
+// else all (lib/preflight-agents.mjs); a project's own agents are not checked, and
+// a shipped agent absent on disk is a `missing-agent` finding.
 
 import { spawnSync } from 'node:child_process'
 import { accessSync, constants, existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkConfig } from './lib/preflight-rules.mjs'
+import { shippedAgents } from './lib/preflight-agents.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const USAGE = 'usage: preflight.mjs [--quiet] [--exit-zero] [--root <dir>]\n'
@@ -40,19 +45,32 @@ function listDir(root, rel) {
   }
 }
 
+function readJson(root, rel) {
+  try {
+    return JSON.parse(readFileSync(join(root, rel), 'utf8'))
+  } catch {
+    return null // absent or unreadable: treated as absent
+  }
+}
+
+function agentSelection(root) {
+  const agentFiles = listDir(root, '.claude/agents').filter((f) => f.endsWith('.md')).map((f) => `.claude/agents/${f}`)
+  return shippedAgents({ lock: readJson(root, '.claude/framework.lock.json'), manifest: readJson(root, '.claude/framework.json'), agentFiles })
+}
+
 // Repo-relative paths of every file the rules read, in a stable order.
-function filePaths(root) {
+function filePaths(root, agents) {
   const paths = ['CLAUDE.md', '.claude/links.md']
   for (const d of listDir(root, '.claude/skills')) paths.push(`.claude/skills/${d}/SKILL.md`)
-  for (const f of listDir(root, '.claude/agents')) if (f.endsWith('.md')) paths.push(`.claude/agents/${f}`)
+  paths.push(...agents)
   for (const f of listDir(root, '.claude/rules')) if (f.endsWith('.md')) paths.push(`.claude/rules/${f}`)
   paths.push('.claude/settings.json')
   return paths
 }
 
-function loadFiles(root) {
+function loadFiles(root, agents) {
   const files = []
-  for (const path of filePaths(root)) {
+  for (const path of filePaths(root, agents)) {
     try {
       files.push({ path, text: readFileSync(join(root, path), 'utf8') })
     } catch {
@@ -91,12 +109,13 @@ function main() {
     process.stderr.write(USAGE)
     return 2
   }
+  const agents = agentSelection(opts.root)
   const findings = checkConfig({
-    files: loadFiles(opts.root),
+    files: loadFiles(opts.root, agents.check),
     exists: (p) => existsSync(join(opts.root, p)),
     isExecutable: (p) => executable(join(opts.root, p)),
   })
-  const lines = [...findings.map((f) => `- ✗ ${f.file}: ${f.rule} — ${f.message}`), ...backlogLines(opts.root)]
+  const lines = [...findings.map((f) => `- ✗ ${f.file}: ${f.rule} — ${f.message}`), ...agents.missing.map((p) => `- ✗ ${p}: missing-agent — shipped agent \`${p}\` does not exist`), ...backlogLines(opts.root)]
   if (lines.length > 0) process.stdout.write(`${lines.join('\n')}\n`)
   else if (!opts.quiet) process.stdout.write('preflight: configuration matches the repo\n')
   return lines.length === 0 || opts.exitZero ? 0 : 1
