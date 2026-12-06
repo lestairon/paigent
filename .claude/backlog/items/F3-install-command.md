@@ -29,7 +29,9 @@ Done when: an `init` and a `sync` command install a pinned framework version int
   - from: `.superpowers/sdd/2026-12-06-install-command/branch-review.md`
   - touches: `.claude/tools/install.mjs`, `.claude/tools/lib/install.mjs`
   - state: 2026-12-06 — open
+  - left by: 2026-12-06 — F4 — install sync deletion rule; this step touches only the backlog checker, not install.mjs
 - F3-D2 — the installer follows symlinks in the target: a project .claude/tools that is a symlink makes init or sync write outside .claude/
   - from: `.superpowers/sdd/2026-12-06-install-command/branch-review.md`
   - touches: `.claude/tools/install.mjs`, `.claude/tools/lib/install.mjs`
   - state: 2026-12-06 — open
+  - left by: 2026-12-06 — F4 — installer symlink handling; this step touches only the backlog checker, not install.mjs

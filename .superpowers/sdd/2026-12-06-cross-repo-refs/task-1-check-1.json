@@ -1,0 +1,17 @@
+{
+  "key": "dc2c4f304085647774bf296c07b8923ba59bfba28c9c7ba80740e57a2596cb8b",
+  "startKey": "dc2c4f304085647774bf296c07b8923ba59bfba28c9c7ba80740e57a2596cb8b",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-cross-repo-refs.md && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1864,
+      "fail": 0
+    }
+  },
+  "logSha256": "2cb153adc3c45c8c3f00d650c819ac7133832e3dd0e06d8a9cec5717881edf53",
+  "log": "task-1-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

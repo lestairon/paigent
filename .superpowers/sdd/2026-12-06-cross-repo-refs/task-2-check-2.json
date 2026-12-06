@@ -1,0 +1,17 @@
+{
+  "key": "cd9b955f9f1ae4ec96cd81e3976c50f55e0fbc1ed4a2356e0b5e42a77922277e",
+  "startKey": "cd9b955f9f1ae4ec96cd81e3976c50f55e0fbc1ed4a2356e0b5e42a77922277e",
+  "command": "cd /home/lestairon/projects/agent-pipeline/.worktrees/F4-cross-repo-refs && node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-cross-repo-refs.md && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1877,
+      "fail": 0
+    }
+  },
+  "logSha256": "f688479aa92487972d847ec928483c5bc47bd43af83c05a9be851540fb2d006c",
+  "log": "task-2-check-2.log",
+  "scope": "worktree-minus-sdd"
+}
