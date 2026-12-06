@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { renderIndex, renderSummary } from '../../core/lib/backlog-render.mjs'
+import { renderIndex, renderSummary } from '../lib/backlog-render.mjs'
 
 // S52: the index shows each item's parent and role; the digest names the parent.
 const item = (meta, extra = {}) => ({

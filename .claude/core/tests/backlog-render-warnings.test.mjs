@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { renderSummary, reportLines } from '../../core/lib/backlog-render.mjs'
+import { renderSummary, reportLines } from '../lib/backlog-render.mjs'
 
 const item = (meta) => ({ file: `${meta.id}.md`, meta: { title: `title ${meta.id}`, kind: 'step', ...meta }, evidence: [], decisions: [], errors: [] })
 const ITEMS = [

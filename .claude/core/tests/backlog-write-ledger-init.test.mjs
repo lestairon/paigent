@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addAttempt, addCost, addHistory, addMeasures, addTaskLine } from '../../core/lib/backlog-write-ledger.mjs'
-import { addPreflight, initLedger } from '../../core/lib/backlog-write-ledger-init.mjs'
-import { readLedger } from '../../core/lib/view-ledger.mjs'
-import { blockSections } from '../../core/lib/ledger-blocks.mjs'
+import { addAttempt, addCost, addHistory, addMeasures, addTaskLine } from '../lib/backlog-write-ledger.mjs'
+import { addPreflight, initLedger } from '../lib/backlog-write-ledger-init.mjs'
+import { readLedger } from '../lib/view-ledger.mjs'
+import { blockSections } from '../lib/ledger-blocks.mjs'
 
 const F = {
   plan: 'docs/superpowers/plans/p.md',

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addRecord, applyPlanLines, dismissRecord } from '../../core/lib/backlog-write-deferred.mjs'
-import { parseDeferred } from '../../core/lib/deferred-records.mjs'
+import { addRecord, applyPlanLines, dismissRecord } from '../lib/backlog-write-deferred.mjs'
+import { parseDeferred } from '../lib/deferred-records.mjs'
 
 const D = '2026-11-27'
 const head = (id, extra = '') => `---\nid: ${id}\ntitle: "step ${id}"\nkind: step\nstatus: closed\norder: 1\n${extra}---\n## Evidence\n- 2026-11-01 — built\n`

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseItem } from '../../core/lib/backlog-parse.mjs'
+import { parseItem } from '../lib/backlog-parse.mjs'
 
 const SAMPLE = `---
 id: S6

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { rebuildProgress, rebuildLedger } from '../../core/lib/ledger-rebuild.mjs'
-import { ATTEMPTS_HEADER, readAttempts, readSuperseded } from '../../core/lib/ledger-blocks.mjs'
+import { rebuildProgress, rebuildLedger } from '../lib/ledger-rebuild.mjs'
+import { ATTEMPTS_HEADER, readAttempts, readSuperseded } from '../lib/ledger-blocks.mjs'
 
 const HEAD = ['| task | try | kind | fault | prep | why |', '|---|---|---|---|---|---|']
 const COST = ['## Cost', '| step | agent | model | tokens | duration |', '|---|---|---|---|---|', '| plan | planner | opus | 1 | 1 s |', '| T1 | implementer | sonnet | 1 | 1 s |']

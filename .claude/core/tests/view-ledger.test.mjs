@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ledgerCandidates, readLedger } from '../../core/lib/view-ledger.mjs'
+import { ledgerCandidates, readLedger } from '../lib/view-ledger.mjs'
 
 const S16 = [
   '## Pre-flight scan (2026-11-23, controller)',

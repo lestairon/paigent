@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseItem } from '../../core/lib/backlog-parse.mjs'
-import { deferredFindings } from '../../core/lib/deferred-rules.mjs'
-import { parseDeferred } from '../../core/lib/deferred-records.mjs'
+import { parseItem } from '../lib/backlog-parse.mjs'
+import { deferredFindings } from '../lib/deferred-rules.mjs'
+import { parseDeferred } from '../lib/deferred-records.mjs'
 import {
   addDecision,
   addEvidence,
@@ -12,8 +12,8 @@ import {
   ownerLine,
   rulingLine,
   setFields,
-} from '../../core/lib/backlog-write-item.mjs'
-import { introducedErrors } from '../../core/lib/backlog-write-check.mjs'
+} from '../lib/backlog-write-item.mjs'
+import { introducedErrors } from '../lib/backlog-write-check.mjs'
 
 const D = '2026-11-27'
 const SHA = '0123456789abcdef0123456789abcdef01234567'
