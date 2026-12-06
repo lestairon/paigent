@@ -1,0 +1,22 @@
+▶ server: unit pane in /api/node, the alias on its item, --pane, no writes
+  ✔ a closed step: rows in order, changed from the merge (36.483803ms)
+  ✔ a part alias id answers with its step pane under the requested id (8.995018ms)
+  ✔ a task: its commits with their files (3.973105ms)
+  ✔ a criterion and a proposed part have a unit (8.457185ms)
+  ✔ --pane prints the text pane (147.992523ms)
+  ✔ no writes (0.761621ms)
+✔ server: unit pane in /api/node, the alias on its item, --pane, no writes (280.87961ms)
+✔ --pane golden: S7, S7/T1 and the alias S9/P1 print exactly as before (183.772862ms)
+✔ frontmatter line 5 holds close-measures once and step-measures (0.558557ms)
+✔ Spawn labels paragraph before Measures, naming the forms (0.132621ms)
+✔ section 6 holds Measures file then Change under test, after the Summary paragraph and before Deferred records (0.140736ms)
+✔ Measures file paragraph names its terms and only usage flags (22.734218ms)
+✔ Change under test paragraph (0.102825ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 499.889892

@@ -1,0 +1,31 @@
+✔ attempts counts (2.025701ms)
+✔ findings, concerns, summary (0.637556ms)
+✔ nulls not zeros (0.154652ms)
+✔ never throws (0.189809ms)
+✔ summary errors are the list lines of reviews (0.296871ms)
+✔ summary errors: bullets, leading spaces, every key, one per line, reviews only (0.320386ms)
+✔ summary tokens: every Summary block of progress, reports and reviews, rounded once (0.213694ms)
+✔ step tokens: the tokens cells of the cost table, up to its end (0.387764ms)
+✔ step tokens: every cost table is summed; reviews and reports are not read (0.226388ms)
+✔ step tokens: null without a cost table, 0 with one that has no readable row (0.280069ms)
+✔ history counts (0.204647ms)
+✔ new keys are zero without input (0.183247ms)
+✔ the catch-all result has the new keys (0.225096ms)
+✔ step tokens: prose lines between cost rows are skipped, not the end of the table (0.097375ms)
+✔ step tokens: an Attempts header ends the cost table (0.145656ms)
+✔ step tokens: a "#" line ends the cost table (0.160924ms)
+✔ step tokens: the two 2026-11-23 ledgers with prose between their rows are summed whole (0.417359ms)
+✔ cost rows unreadable: counted from the progress cost table (0.158299ms)
+✔ ledgerMeasures(null) keeps every key (3.324569ms)
+✔ the S39 fixture rebuilds to S39's own lines (34.024921ms)
+✔ the S39 fixture review without its range line is refused (25.066667ms)
+✔ step-resume on the fixture with progress.md removed says Task 1 complete (25.031455ms)
+✔ real pre-S40 ledgers are refused unchanged (53.125545ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175.382659

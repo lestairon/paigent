@@ -1,0 +1,17 @@
+▶ server: unit pane in /api/node, the alias on its item, --pane, no writes
+  ✔ a closed step: rows in order, changed from the merge (38.139856ms)
+  ✔ a part alias id answers with its step pane under the requested id (10.203569ms)
+  ✔ a task: its commits with their files (4.228785ms)
+  ✔ a criterion and a proposed part have a unit (9.341162ms)
+  ✔ --pane prints the text pane (155.95015ms)
+  ✔ no writes (0.745089ms)
+✔ server: unit pane in /api/node, the alias on its item, --pane, no writes (298.463533ms)
+✔ --pane golden: S7, S7/T1 and the alias S9/P1 print exactly as before (192.301653ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 531.145253
