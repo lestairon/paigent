@@ -13,7 +13,7 @@
 | F21 | step |  | umbrella | planned | Track B: open-source release |  |
 | F22 | step | F21 | step | closed | Bootstrap the research repo (M6) | docs/superpowers/plans/2026-12-06-bootstrap-research-repo.md |
 | F23 | step | F21 | step | closed | Split the core from the Claude Code adapter | docs/superpowers/plans/2026-12-06-core-adapter-split.md |
-| F24 | step | F21 | step | in-progress | Remove project-specific parts | docs/superpowers/plans/2026-12-06-remove-project-specific-parts.md |
+| F24 | step | F21 | step | built | Remove project-specific parts | docs/superpowers/plans/2026-12-06-remove-project-specific-parts.md |
 | F25 | step | F21 | step | planned | Toy example repo and a 5-minute quickstart |  |
 | F26 | step | F21 | step | planned | Write the README |  |
 | F28 | step |  | step | planned | Publish and announce |  |

@@ -27,3 +27,4 @@ Done when: The core (unit schema, backlog checker and writer, validators) and th
   - from: `.superpowers/sdd/2026-12-06-core-adapter-split/branch-review.md`
   - touches: `.claude/tools/lib/deferred-backfill.mjs`, `.claude/tools/tests/deferred-backfill.test.mjs`
   - state: 2026-12-06 — open
+  - left by: 2026-12-06 — F24 — the deferred-backfill path expansion is core-path cleanup, not project-specific text; it meets only by sharing `.claude/tools/lib/`
