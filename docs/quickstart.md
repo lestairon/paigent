@@ -52,7 +52,7 @@ before anything else) refuses a project without them. Deleting any of them makes
 ## 2. Run the step in Claude Code
 
 1. Open Claude Code **at the toy's root** (`cd "$TOY" && claude`), not in a worktree and not in a
-   subdirectory. Approve the project's hooks and tool permissions if Claude Code asks.
+   subdirectory. Claude Code first asks whether you trust the folder; answer yes (the project's hooks run only once you do).
 2. Index the toy with the codebase-memory MCP: ask Claude to index this repository (the
    `index_repository` tool). `/step` calls `index_status` for the project, named by its absolute
    path with slashes turned into dashes, and stops if it is not indexed.
