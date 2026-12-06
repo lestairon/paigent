@@ -9,6 +9,7 @@
 | F4 | step | F1 | step | closed | Cross-repo references (M5) | docs/superpowers/plans/2026-12-06-cross-repo-refs.md |
 | F6 | step |  | step | closed | Deferred findings from F3 and F4 | docs/superpowers/plans/2026-12-06-deferred-findings.md |
 | F7 | step |  | step | closed | Import tracks A, B and D into this repo's backlog | docs/superpowers/plans/2026-12-06-import-tracks-abd.md |
+| F34 | step |  | step | in-progress | Studies cite agent-world items as agent-world:S<n> (M7) | docs/superpowers/plans/2026-12-06-study-references.md |
 | F21 | step |  | umbrella | planned | Track B: open-source release |  |
 | F22 | step | F21 | step | closed | Bootstrap the research repo (M6) | docs/superpowers/plans/2026-12-06-bootstrap-research-repo.md |
 | F23 | step | F21 | step | planned | Split the core from the Claude Code adapter |  |
