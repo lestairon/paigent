@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { partCovers, rulesInScope } from '../lib/rule-scope.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const SPLIT = join(HERE, '..', '..', '..', 'docs', 'superpowers', 'plans', '2026-11-24-pipeline-from-studies-split.md')
+// Fixture (F2): agent-world framework-extraction-point:docs/superpowers/plans/2026-11-24-pipeline-from-studies-split.md, bytes unchanged.
+const SPLIT = join(HERE, 'fixtures', 'rules-compat', 'plans', '2026-11-24-pipeline-from-studies-split.md')
 
 const rule = (id, section, retired = null) => ({ id, section, retired })
 
