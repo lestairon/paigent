@@ -24,6 +24,13 @@ export function quickstartCommands(markdown) {
   return m[1].split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 }
 
+// A nested `node --test` that inherits NODE_TEST_CONTEXT runs its target as a plain
+// script and exits 0, so the child env is built without it.
+function childEnv(home) {
+  const { NODE_TEST_CONTEXT, ...rest } = process.env;
+  return { ...rest, ...GIT_ENV, HOME: home };
+}
+
 const q = (s) => `'${s.replaceAll("'", "'\\''")}'`;
 
 test('the quickstart sh block runs: the toy installs, passes the backlog check, preflight and its own tests', () => {
@@ -42,7 +49,7 @@ test('the quickstart sh block runs: the toy installs, passes the backlog check, 
     const line = a && a[1] in overrides ? `${a[1]}=${q(overrides[a[1]])}` : raw;
     const script = [...state, line].join('\n');
     const r = spawnSync('bash', ['-c', script], {
-      cwd: work, encoding: 'utf8', env: { ...process.env, ...GIT_ENV, HOME: work },
+      cwd: work, encoding: 'utf8', env: childEnv(work),
     });
     assert.equal(r.status, 0, `${raw}\n${r.stdout}\n${r.stderr}`);
     if (a || /^cd(\s|$)/.test(raw)) state.push(line);

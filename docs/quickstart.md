@@ -35,7 +35,7 @@ git add -A
 git commit -qm "install the pipeline"
 node .claude/tools/backlog-check.mjs --check
 node .claude/tools/preflight.mjs --quiet
-node --test tests/
+node --test 'tests/*.test.mjs'
 ```
 
 What these do: copy the toy out of the framework repo, make it a git repository, install the
@@ -76,7 +76,7 @@ Back in a shell at `$TOY`:
 
 ```text
 git log --oneline -5      # a merge commit from step/T1-... is on main
-node --test tests/        # the new test for the trimmed dashes passes
+node --test 'tests/*.test.mjs'        # the new test for the trimmed dashes passes
 node .claude/tools/backlog-check.mjs --check   # exit 0
 ```
 

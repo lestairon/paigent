@@ -12,4 +12,4 @@ spec: docs/spec.md
 ## Decisions
 
 ## Scope
-Done when: `slugify` drops leading and trailing dashes (`slugify('  Hello World! ')` is `hello-world`) and `node --test tests/` covers it
+Done when: `slugify` drops leading and trailing dashes (`slugify('  Hello World! ')` is `hello-world`) and `node --test 'tests/*.test.mjs'` covers it
