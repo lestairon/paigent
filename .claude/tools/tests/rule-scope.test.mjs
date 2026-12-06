@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { partCovers, rulesInScope } from '../lib/rule-scope.mjs'
+import { partCovers, rulesInScope } from '../../core/lib/rule-scope.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 // Fixture (F2): agent-world framework-extraction-point:docs/superpowers/plans/2026-11-24-pipeline-from-studies-split.md, bytes unchanged.

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { readHistory } from '../lib/ledger-blocks.mjs'
+import { readHistory } from '../../core/lib/ledger-blocks.mjs'
 
 const skill = readFileSync(new URL('../../skills/step/SKILL.md', import.meta.url), 'utf8')
 const start = skill.indexOf('**History.**')

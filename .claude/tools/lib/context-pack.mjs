@@ -3,10 +3,10 @@
 // closed siblings' summaries and files. Written for plan 2026-11-26-read-ahead (S28, review D7).
 // Pure: no IO, never throws; a non-string input reads as ''.
 
-import { outsideFences } from './plan-rules.mjs'
-import { specSections, parseProposal } from './split-rules.mjs'
-import { readSummary } from './ledger-blocks.mjs'
-import { planFiles } from './plan-deferred.mjs'
+import { outsideFences } from '../../core/lib/plan-rules.mjs'
+import { specSections, parseProposal } from '../../core/lib/split-rules.mjs'
+import { readSummary } from '../../core/lib/ledger-blocks.mjs'
+import { planFiles } from '../../core/lib/plan-deferred.mjs'
 
 const str = (v) => (typeof v === 'string' ? v : '')
 const SUMMARY_KEYS = ['did', 'found', 'differs', 'open', 'safe']

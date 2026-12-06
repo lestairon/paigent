@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { planner, section } from './step-unit-text.test.mjs'
 
-const src = (name) => readFileSync(new URL('../lib/' + name, import.meta.url), 'utf8')
+const src = (name) => readFileSync(new URL('../../core/lib/' + name, import.meta.url), 'utf8')
 
 const PLAN_IDS = [
   'header-goal', 'header-spec', 'header-backlog-item', 'backlog-item-unknown',

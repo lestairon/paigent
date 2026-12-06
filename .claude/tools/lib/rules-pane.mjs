@@ -36,7 +36,7 @@
 // rulesText(pane) / ruleText(rulePane) -> the plain-text form --pane prints: sections Rules, Flow, Trace, one line per row.
 
 import { readReview } from './unit-record.mjs'
-import { planReadings, planTrace } from './plan-trace.mjs'
+import { planReadings, planTrace } from '../../core/lib/plan-trace.mjs'
 
 const RULE_TAG = /\brule:\s*(R\d+|none)\b/
 const TRAILING_TAG = /\s*—\s*rule:\s*(?:R\d+|none)\b\s*$/

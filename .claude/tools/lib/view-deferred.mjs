@@ -13,7 +13,7 @@
 //     "rule <id>"; record nodes "<group id>/<record id>", kind 'record', title "<record id> — <what>".
 //   infos: node id → { id, kind } for the Deferred node and groups, { id, kind, root, recordId,
 //     item } for records (item: the item id that found it).
-import { groupKeys, groupRecords } from './deferred-match.mjs'
+import { groupKeys, groupRecords } from '../../core/lib/deferred-match.mjs'
 import { statusDisplay } from './view-schema.mjs'
 
 const isName = (v) => typeof v === 'string' && v !== ''

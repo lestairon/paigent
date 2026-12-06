@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { PASS_KEYS } from '../../core/lib/review-passes.mjs';
 
 const text = readFileSync(new URL('../../agents/reviewer.md', import.meta.url), 'utf8');
 const start = text.indexOf('**Pass lines.**');
@@ -45,4 +46,8 @@ test('the re-review sentence names the heading', () => {
   assert.ok(at !== -1);
   const sentence = text.slice(at, text.indexOf('\n', at));
   assert.ok(sentence.includes('## Re-review <k>'));
+});
+
+test("reviewer.md's block names exactly PASS_KEYS", () => {
+  assert.deepEqual(PASS_BLOCK.map((l) => l.slice(0, l.indexOf(':'))), PASS_KEYS);
 });

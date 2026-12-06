@@ -20,7 +20,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadItems, loadRecords } from './lib/backlog-load.mjs'
+import { loadItems, loadRecords } from '../core/lib/backlog-load.mjs'
 import { insertRecords, planBackfill } from './lib/deferred-backfill.mjs'
 
 const USAGE = 'usage: deferred-backfill.mjs [--write] [--report <file>] [--date YYYY-MM-DD] [--root <dir>]\n'

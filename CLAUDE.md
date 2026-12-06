@@ -11,7 +11,10 @@ framework-extraction-point there). Local only for now: no remote.
   check warns `xref-unchecked`; when it is present without the id the check
   fails with `xref-unknown`. A `repo:id` naming this repo must name an item
   here (`xref-unknown`).
-- Tests: `node --test '.claude/tools/tests/*.test.mjs'`.
+- Tests: `node --test '.claude/core/tests/*.test.mjs'` and `node --test '.claude/tools/tests/*.test.mjs'`.
+- Layout: the core (backlog checker and writer, plan validator, their libs) is
+  `.claude/core/`; the adapter is hooks, agents, skills and `.claude/tools/`. The
+  old CLI paths `.claude/tools/{backlog-check,backlog-write,validate-plan}.mjs` are shims.
 - Pinned self: hooks run from this main checkout, and steps change files in
   worktrees, so a change in progress never runs the pipeline it changes. Until
   F3 gives a real pinned install, `main` is the pinned release.

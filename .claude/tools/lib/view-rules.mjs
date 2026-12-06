@@ -20,8 +20,8 @@
 //   kinds is { rules, group, rule } (the schema's kind names). infos maps each id to
 //   { id, kind, root, stepId, spec } plus section (a group) or ruleId (a rule).
 
-import { outsideFences } from './plan-rules.mjs'
-import { parseSpecRules, sectionWithin } from './spec-rules.mjs'
+import { outsideFences } from '../../core/lib/plan-rules.mjs'
+import { parseSpecRules, sectionWithin } from '../../core/lib/spec-rules.mjs'
 import { statusDisplay } from './view-schema.mjs'
 
 const TOP = /^## (\d+)\.\s+(.*)$/

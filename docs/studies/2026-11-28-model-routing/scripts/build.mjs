@@ -20,7 +20,7 @@ const OUT = path.join(HERE, '..', 'data')
 const S35 = path.join(REPO, 'docs/studies/2026-11-27-pipeline-measures/data')
 const { ownUsage } = await import(path.join(REPO, '.claude/tools/lib/transcript-measures.mjs'))
 const { readReview } = await import(path.join(REPO, '.claude/tools/lib/unit-record.mjs'))
-const { readAttempts } = await import(path.join(REPO, '.claude/tools/lib/ledger-blocks.mjs'))
+const { readAttempts } = await import(path.join(REPO, '.claude/core/lib/ledger-blocks.mjs'))
 const { classifySpawn } = await import(path.join(REPO, '.claude/tools/lib/spawn-label.mjs'))
 const { kindOfFiles } = await import(path.join(REPO, '.claude/tools/lib/task-commits.mjs'))
 // Price table: identical in docs/studies/2026-11-24-cache-health/scripts/cost.mjs and .claude/tools/lib/pass-usage.mjs.

@@ -6,8 +6,8 @@
 // (not starting with "|") inside a table are skipped, and a blank line, a "#" line or the Attempts header ends it.
 // costUnreadable is readLedger(progress).unreadable.cost: the T<n> cost rows the view could not sum.
 // history: counts over the "## History" lines of progress.
-import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER, COST_HEADER } from './ledger-blocks.mjs'
-import { readLedger } from './view-ledger.mjs'
+import { blockSections, readAttempts, readHistory, readSummary, ATTEMPTS_HEADER, COST_HEADER } from '../../core/lib/ledger-blocks.mjs'
+import { readLedger } from '../../core/lib/view-ledger.mjs'
 
 const RULE = /\brule:\s*(R\d+|none)\b/
 const CHECK = /\bcheck:\s*(hard|soft)\b/

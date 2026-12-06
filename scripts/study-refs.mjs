@@ -8,7 +8,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tokens, rewrite } from './lib/study-refs.mjs'
-import { siblingLookup } from '../.claude/tools/lib/backlog-load.mjs'
+import { siblingLookup } from '../.claude/core/lib/backlog-load.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)

@@ -32,3 +32,4 @@ Done when: every reference to an agent-world item in docs/studies is written age
   - from: `.superpowers/sdd/2026-12-06-study-references/branch-review.md`
   - touches: `.claude/tools/tests/study-refs.test.mjs`
   - state: 2026-12-06 — open
+  - left by: 2026-12-06 — F23 — a dead variable in `.claude/tools/tests/study-refs.test.mjs`, which this step does not edit; it meets only by sharing the tests directory

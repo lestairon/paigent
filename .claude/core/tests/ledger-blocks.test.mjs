@@ -122,9 +122,7 @@ test('COST_HEADER matches the cost header and nothing near it', () => {
   assert.ok(!COST_HEADER.test('| step | agent | model | tokens | duration | extra |'))
   assert.ok(!COST_HEADER.test('| task | try | kind | fault | prep | why |'))
 })
-test('no second copy of the cost header regex in the readers', () => {
-  for (const f of ['view-ledger', 'ledger-measures']) {
-    const src = readFileSync(new URL(`../lib/${f}.mjs`, import.meta.url), 'utf8')
-    assert.ok(!src.includes('tokens\\s*\\|\\s*duration'), f)
-  }
+test('no second copy of the cost header regex in view-ledger', () => {
+  const src = readFileSync(new URL('../lib/view-ledger.mjs', import.meta.url), 'utf8')
+  assert.ok(!src.includes('tokens\\s*\\|\\s*duration'))
 })

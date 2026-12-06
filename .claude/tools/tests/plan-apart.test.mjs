@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkPlan, isTestPath } from '../lib/plan-rules.mjs'
+import { checkPlan, isTestPath } from '../../core/lib/plan-rules.mjs'
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'validate-plan.mjs')
 const SHARED = '.claude/tools/tests/x.test.mjs'

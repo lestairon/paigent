@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { carriedMinors, itemSections, readReview, readSummary, taskSummary } from '../lib/unit-record.mjs'
 import { changedOf } from '../lib/unit-changed.mjs'
 import { HIDDEN_RESULTS, historyOf, ladderOf, paneRows, paneText, safeOf } from '../lib/unit-pane.mjs'
-import { readAttempts, readHistory } from '../lib/ledger-blocks.mjs'
+import { readAttempts, readHistory } from '../../core/lib/ledger-blocks.mjs'
 import { golden } from './pane-golden.mjs'
 
 const FIX = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'unit')

@@ -198,3 +198,8 @@ test('ledgerMeasures(null) keeps every key', () => {
   assert.deepEqual(m.summaries, noSummaries)
   assert.deepEqual(m.history, noHistory)
 })
+
+test('no second copy of the cost header regex in ledger-measures', () => {
+  const src = readFileSync(new URL('../lib/ledger-measures.mjs', import.meta.url), 'utf8')
+  assert.ok(!src.includes('tokens\\s*\\|\\s*duration'))
+})

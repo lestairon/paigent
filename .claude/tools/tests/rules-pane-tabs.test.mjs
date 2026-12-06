@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { flowTab, traceTab, rulesPaneData, rulesText, ruleText, traceIndex, ruleFindings, rulePane } from '../lib/rules-pane.mjs'
 import { stepRules } from '../lib/view-rules.mjs'
-import { checkPlanTrace } from '../lib/plan-trace.mjs'
+import { checkPlanTrace } from '../../core/lib/plan-trace.mjs'
 
 const fx = (name) => readFileSync(fileURLToPath(new URL('./fixtures/rules/' + name, import.meta.url)), 'utf8')
 const specPath = 'docs/spec.md'

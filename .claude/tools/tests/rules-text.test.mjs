@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { checkSpecRules, parseSpecRules } from '../lib/spec-rules.mjs'
+import { checkSpecRules, parseSpecRules } from '../../core/lib/spec-rules.mjs'
 import { readReview } from '../lib/unit-record.mjs'
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 

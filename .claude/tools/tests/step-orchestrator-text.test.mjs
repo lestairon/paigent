@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { readHistory } from '../lib/ledger-blocks.mjs'
+import { readHistory } from '../../core/lib/ledger-blocks.mjs'
 import { ledgerMeasures } from '../lib/ledger-measures.mjs'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')

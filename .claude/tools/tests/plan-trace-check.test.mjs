@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseSpecRules } from '../lib/spec-rules.mjs'
-import { checkPlanTrace } from '../lib/plan-trace.mjs'
+import { parseSpecRules } from '../../core/lib/spec-rules.mjs'
+import { checkPlanTrace } from '../../core/lib/plan-trace.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const GOOD = readFileSync(join(HERE, 'fixtures', 'rules', 'spec-good.md'), 'utf8')

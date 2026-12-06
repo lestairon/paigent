@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO = path.resolve(HERE, '../../../..')
 const AT = 'e4f7332'
-const { readAttempts } = await import(path.join(REPO, '.claude/tools/lib/ledger-blocks.mjs'))
+const { readAttempts } = await import(path.join(REPO, '.claude/core/lib/ledger-blocks.mjs'))
 const csv = (f) => { const [h, ...b] = fs.readFileSync(f, 'utf8').trim().split('\n').map((l) => l.split(',')); return b.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]]))) }
 const show = (rel) => { try { return execFileSync('git', ['-C', REPO, 'show', AT + ':' + rel], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' } }
 const D = path.join(HERE, '..', 'data')

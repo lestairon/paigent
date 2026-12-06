@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PASS_KEYS, readPasses } from '../lib/review-passes.mjs'
-import { PASS_BLOCK } from './reviewer-pass-lines-text.test.mjs'
 
 const SUMMARY = ['## Summary', 'did: a', 'found: b', 'differs: none', 'open: none', 'safe: none']
 const lines4 = (o = {}) => [
@@ -155,8 +154,4 @@ test('CRLF text reads like LF text', () => {
   const r = readPasses(pass('# t').replace(/\n/g, '\r\n'))
   assert.deepEqual(r.problems, [])
   assert.equal(r.passes[0].why, 'approved, nothing found')
-})
-
-test("reviewer.md's block names exactly PASS_KEYS", () => {
-  assert.deepEqual(PASS_BLOCK.map((l) => l.slice(0, l.indexOf(':'))), PASS_KEYS)
 })

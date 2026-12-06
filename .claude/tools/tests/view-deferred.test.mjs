@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseDeferred } from '../lib/deferred-records.mjs'
+import { parseDeferred } from '../../core/lib/deferred-records.mjs'
 import { deferredTree } from '../lib/view-deferred.mjs'
 import { paneRows } from '../lib/unit-pane.mjs'
 
