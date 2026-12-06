@@ -27,4 +27,4 @@ Done when: the checker accepts `repo:id` in dependencies and evidence, resolves 
 - F4-D1 — a repo:id naming this repo itself gives `unknown-dependency` in `depends` but `xref-unknown` in evidence when the id does not exist, which can confuse a reader
   - from: `.superpowers/sdd/2026-12-06-cross-repo-refs/branch-review.md`
   - touches: `.claude/tools/lib/backlog-rules.mjs`, `.claude/tools/lib/backlog-xref.mjs`
-  - state: 2026-12-06 — open
+  - state: 2026-12-06 — taken by F6
