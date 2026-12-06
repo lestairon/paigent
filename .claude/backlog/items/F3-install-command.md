@@ -5,6 +5,7 @@ kind: step
 status: planned
 parent: F1
 order: 2
+spec: docs/research-plan.md
 ---
 ## Evidence
 - 2026-12-06 — from track M of the research plan (agent-world: docs/research-plan.md)

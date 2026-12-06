@@ -14,7 +14,8 @@ Run `/step` for: $ARGUMENTS
 Empty output above means clean. Any `- ✗` error printed there stops the command
 (report it, offer to fix it) unless it provably cannot touch this step; then name
 it, say why, and go on. "Probably unrelated" is not that. Then call
-`mcp__codebase-memory-mcp__index_status` for `home-lestairon-projects-agent-world`
+`mcp__codebase-memory-mcp__index_status` for this repo's project (its absolute path with
+slashes as dashes, e.g. `home-lestairon-projects-agent-pipeline`)
 yourself; if the project is not indexed, stop.
 
 You orchestrate; you do not write code or re-read what an agent already read.
