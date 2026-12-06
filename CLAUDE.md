@@ -8,6 +8,13 @@ framework-extraction-point there). Local only for now: no remote.
 - Pinned self: hooks run from this main checkout, and steps change files in
   worktrees, so a change in progress never runs the pipeline it changes. Until
   F3 gives a real pinned install, `main` is the pinned release.
+- Install: `node .claude/tools/install.mjs init <target> [--source <dir>] [--ref <ref>] [--force]`
+  copies the framework files (manifest `.claude/framework.json`) from a git ref
+  into a project and writes `.claude/framework.lock.json` (source, ref, commit,
+  files). `node .claude/tools/install.mjs sync <target> [--ref <ref>]` updates
+  and removes files by that lock. It never touches the backlog, `settings.json`
+  or anything outside `.claude/`: wiring the hooks in `settings.json` is the
+  project's to do (init prints the hook lines).
 - Preflight reports two missing paths, rules/prompts.md and
   rules/pure-crates.md. Both are agent-world rules (prompt caps, pure
   Rust crates) that cannot touch an F step: name them and go on. Track B removes
