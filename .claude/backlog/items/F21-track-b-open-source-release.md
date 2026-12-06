@@ -2,13 +2,15 @@
 id: F21
 title: "Track B: open-source release"
 kind: step
-status: planned
+status: closed
 order: 50
 spec: docs/research-plan.md
 tests: [F27]
+commit: 0e3a114
 ---
 ## Evidence
 - 2026-12-06 — from track B in [docs/research-plan.md](docs/research-plan.md); imported by F7
+- 2026-12-06 — closed with its last child; children F22, F23, F24, F25, F26
 
 ## Decisions
 

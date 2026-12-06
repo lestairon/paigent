@@ -2,17 +2,19 @@
 id: F26
 title: "Write the README"
 kind: step
-status: built
+status: closed
 parent: F21
 order: 11
 spec: docs/research-plan.md
 depends: [F25]
 plan: docs/superpowers/plans/2026-12-06-write-the-readme.md
 branch: step/F26-write-the-readme
+commit: 0e3a114
 ---
 ## Evidence
 - 2026-12-06 — from B4 in [docs/research-plan.md](docs/research-plan.md); imported by F7
 - 2026-12-06 — 2026-12-06 — built: commits 350f4d7..87d8410 on step/F26-write-the-readme, tasks 1 and 2 approved first pass, branch review approved; measures: 7 agents, actions/turn planner 2.3, reviewer 2.84, implementer 3, 0 re-writes, attempts 2, orchestrator 4 wait-only of 39 turns; [progress.md](.superpowers/sdd/2026-12-06-write-the-readme/progress.md)
+- 2026-12-06 — merged to main as 0e3a114 (no push); status closed
 
 ## Decisions
 - 2026-12-06 — owner — 2026-12-06 — owner approved the planner's draft of the seven principles for the README (plan Owner decisions); licence still open

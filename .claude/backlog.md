@@ -10,12 +10,12 @@
 | F6 | step |  | step | closed | Deferred findings from F3 and F4 | docs/superpowers/plans/2026-12-06-deferred-findings.md |
 | F7 | step |  | step | closed | Import tracks A, B and D into this repo's backlog | docs/superpowers/plans/2026-12-06-import-tracks-abd.md |
 | F34 | step |  | step | closed | Studies cite agent-world items as agent-world:S<n> (M7) | docs/superpowers/plans/2026-12-06-study-references.md |
-| F21 | step |  | umbrella | planned | Track B: open-source release |  |
+| F21 | step |  | umbrella | closed | Track B: open-source release |  |
 | F22 | step | F21 | step | closed | Bootstrap the research repo (M6) | docs/superpowers/plans/2026-12-06-bootstrap-research-repo.md |
 | F23 | step | F21 | step | closed | Split the core from the Claude Code adapter | docs/superpowers/plans/2026-12-06-core-adapter-split.md |
 | F24 | step | F21 | step | closed | Remove project-specific parts | docs/superpowers/plans/2026-12-06-remove-project-specific-parts.md |
 | F25 | step | F21 | step | closed | Toy example repo and a 5-minute quickstart | docs/superpowers/plans/2026-12-06-toy-example-quickstart.md |
-| F26 | step | F21 | step | built | Write the README | docs/superpowers/plans/2026-12-06-write-the-readme.md |
+| F26 | step | F21 | step | closed | Write the README | docs/superpowers/plans/2026-12-06-write-the-readme.md |
 | F28 | step |  | step | planned | Publish and announce |  |
 | F8 | step |  | umbrella | planned | Track A: prove the pipeline's thesis |  |
 | F10 | step | F8 | step | planned | Define the baseline protocol |  |
