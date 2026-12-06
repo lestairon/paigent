@@ -123,3 +123,27 @@ test('rewrite is idempotent and only inserts the prefix', () => {
   assert.equal(rewrite(r1.text, MD, []).changes.length, 0)
   assert.equal(tokens(r1.text, MD, []).filter((t) => t.cls === 'reference').length, 0)
 })
+
+test('code spans do not pair across table rows', () => {
+  const t = '| a | `x | y |\n| S25 | S26 prose |\n| b | z\` |'
+  assert.deepEqual(cls(t), ['S25:reference', 'S26:reference'])
+})
+
+test('real line study.md:575 shape: S25 reference, leave entries fire', () => {
+  const p = 'docs/studies/2026-11-26-session-ideas/study.md'
+  const pre = '| S24 | x | `a` and `b |\n'
+  const l575 = '| S25-D18 | Deferred-records tools | no S1/S10 prefix case |'
+  const t = '| h | `open |\n' + l575 + '\n| S30 | close\` |'
+  assert.deepEqual(cls(t, p), ['S25:reference', 'S1:reference', 'S10:reference', 'S30:reference'])
+  const leave = [{ file: p, line: 2, token: 'S1' }, { file: p, line: 2, token: 'S10' }]
+  assert.deepEqual(cls(t, p, leave), ['S25:reference', 'S1:listed', 'S10:listed', 'S30:reference'])
+})
+
+test('a genuine span wrapped across prose lines stays code', () => {
+  assert.deepEqual(cls('run `/step\nS26 --x` now; S27'), ['S26:code', 'S27:reference'])
+})
+
+test('code spans do not pair across list items or headings', () => {
+  assert.deepEqual(cls('- a `x\n- S25 between\n- b `y'), ['S25:reference'])
+  assert.deepEqual(cls('# h `x\nS25 between `y'), ['S25:reference'])
+})

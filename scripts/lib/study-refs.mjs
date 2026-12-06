@@ -20,6 +20,8 @@ export const METRIC_IDS = ['S1', 'S3', 'S5']
 const TOKEN = /(?<![A-Za-z0-9_])S\d+(?![0-9])/g
 const FENCE = /^\s*(`{3,}|~{3,})/
 const QUOTE = /^\s*>/
+const ALONE = /^\s*(\||#{1,6}\s)/
+const BLOCK = /^\s*(\||#{1,6}\s|>|([-*+]|\d+[.)])\s)/
 const URL = /https?:\/\/[^\s<>\])]+/g
 const TRIM = /^[\s"'`*_()[\]{},;:.!?<>|]+|[\s"'`*_()[\]{},;:.!?<>|]+$/g
 const ID_JOIN = /^(agent-world:)?S\d+(\/(agent-world:)?S\d+)*\/$/
@@ -44,8 +46,12 @@ function masks(lines) {
   let i = 0
   while (i < lines.length) {
     if (whole[i] === 'code' || lines[i].trim() === '') { i++; continue }
-    let j = i
-    while (j < lines.length && whole[j] !== 'code' && lines[j].trim() !== '') j++
+    // A group ends at any block start: table rows and headings stand alone; list items and
+    // quote lines open a new group. Only plain continuation lines join a group.
+    let j = i + 1
+    if (!ALONE.test(lines[i])) {
+      while (j < lines.length && whole[j] !== 'code' && lines[j].trim() !== '' && !BLOCK.test(lines[j])) j++
+    }
     const starts = []
     let off = 0
     for (let k = i; k < j; k++) { starts.push(off); off += lines[k].length + 1 }
