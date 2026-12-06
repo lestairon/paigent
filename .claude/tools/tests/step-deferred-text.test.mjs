@@ -171,3 +171,9 @@ test('planner.md keeps its one output-contract line', () => {
     'output-contract: plan_path, task_count, owner_decisions, premise (holds | stale: <why> | split: <proposal path>)',
   ])
 })
+
+test('the step skill cites the deferred libs at their core paths', () => {
+  const skill = read('../../skills/step/SKILL.md')
+  for (const p of ['.claude/core/lib/deferred-match.mjs', '.claude/core/lib/deferred-rules.mjs']) assert.ok(skill.includes(p), p)
+  for (const p of ['.claude/tools/lib/deferred-match.mjs', '.claude/tools/lib/deferred-rules.mjs']) assert.ok(!skill.includes(p), 'not ' + p)
+})
