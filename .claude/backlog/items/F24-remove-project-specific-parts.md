@@ -32,9 +32,11 @@ Done when: No Rust or economy-ledger rules remain in the core. A secrets scan of
   - from: `.superpowers/sdd/2026-12-06-remove-project-specific-parts/branch-review.md`
   - touches: `.claude/tools/lib/unit-pane.mjs`, `.claude/tools/backlog-view/routes.mjs`
   - state: 2026-12-06 — open
+  - left by: 2026-12-06 — F35 — the unit-pane world-prefix wiring is backlog-view work; this step meets it only by sharing `.claude/tools/lib/`
 - F24-D2 — shipped-generic.test.mjs imports relative and never uses it
   - from: `.superpowers/sdd/2026-12-06-remove-project-specific-parts/task-4-review.md`
   - touches: `.claude/tools/tests/shipped-generic.test.mjs`
   - state: 2026-12-06 — open
   - left by: 2026-12-06 — F25 — an unused import in shipped-generic.test.mjs; this step only adds a new file in `.claude/tools/tests/`
   - left by: 2026-12-06 — F26 — an unused import in shipped-generic.test.mjs; this step only adds a new test file in `.claude/tools/tests/`
+  - left by: 2026-12-06 — F35 — an unused import in shipped-generic.test.mjs, which this step does not edit; it meets only by sharing `.claude/tools/tests/`
