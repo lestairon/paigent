@@ -2,16 +2,18 @@
 id: F3
 title: "Install command: init and sync a pinned version (M3)"
 kind: step
-status: built
+status: closed
 parent: F1
 order: 2
 spec: docs/research-plan.md
 plan: docs/superpowers/plans/2026-12-06-install-command.md
 branch: step/F3-install-command
+commit: 47ca04d
 ---
 ## Evidence
 - 2026-12-06 — from track M of the research plan (agent-world: docs/research-plan.md)
 - 2026-12-06 — 2026-12-06 — built on step/F3-install-command, 6efdf3f..ca09b2a; measures: 9 agents, actions/turn reviewer 3, planner 3, implementer 2.94, 0 re-writes, attempts 3, orchestrator 9 wait-only of 29 turns; [progress.md](.superpowers/sdd/2026-12-06-install-command/progress.md)
+- 2026-12-06 — merged to main as 47ca04d (no push); status closed
 
 ## Decisions
 - 2026-12-06 — ruling — the pin is a git ref of the framework repo resolved to a full commit id and written in the target lock; source is a local path; why: no remote and no package registry exist yet; cost if wrong: a later package format replaces the source field; lock shape stays
