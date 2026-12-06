@@ -11,7 +11,7 @@
 | F7 | step |  | step | closed | Import tracks A, B and D into this repo's backlog | docs/superpowers/plans/2026-12-06-import-tracks-abd.md |
 | F34 | step |  | step | closed | Studies cite agent-world items as agent-world:S<n> (M7) | docs/superpowers/plans/2026-12-06-study-references.md |
 | F35 | step |  | step | closed | Preflight checks only the framework's own agents | docs/superpowers/plans/2026-12-06-preflight-checks-shipped-agents-only.md |
-| F36 | step |  | step | planned | Install prints hook lines that work |  |
+| F36 | step |  | step | in-progress | Install prints hook lines that work | docs/superpowers/plans/2026-12-06-install-prints-working-hook-lines.md |
 | F21 | step |  | umbrella | closed | Track B: open-source release |  |
 | F22 | step | F21 | step | closed | Bootstrap the research repo (M6) | docs/superpowers/plans/2026-12-06-bootstrap-research-repo.md |
 | F23 | step | F21 | step | closed | Split the core from the Claude Code adapter | docs/superpowers/plans/2026-12-06-core-adapter-split.md |
