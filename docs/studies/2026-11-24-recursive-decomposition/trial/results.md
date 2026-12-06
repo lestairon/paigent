@@ -1,6 +1,6 @@
-# Trial results: overviews on S18 (judge)
+# Trial results: overviews on agent-world:S18 (judge)
 
-Date: 2026-11-24. Design: study.md §5; the marks were fixed before any data. Judge: one agent, offline, read-only. Step: S18 (split during planning), range 8ba330a..9b03090.
+Date: 2026-11-24. Design: study.md §5; the marks were fixed before any data. Judge: one agent, offline, read-only. Step: agent-world:S18 (split during planning), range 8ba330a..9b03090.
 
 ## M1 coverage: 2.5 of 10 (bar 7): not met
 
@@ -15,9 +15,9 @@ Rule: each answer is judged on the reference's "Key facts" (answers-full.md). Co
 | 5 | missing | T9's "Did" line names the edits ("resume") but not how resume works (worktree + `split:` + `status: planned`). |
 | 6 | missing | Rule names only. Neither the "equals any child's commit" requirement nor the git-order reason is there. |
 | 7 | missing | The fix wave has no summary at all (see "Run gap" below). |
-| 8 | partial | Lists task-level open items. Misses the nine carried deferred minors, "nothing unsafe", the additive and allowlist evidence, and the S9 pilot. |
+| 8 | partial | Lists task-level open items. Misses the nine carried deferred minors, "nothing unsafe", the additive and allowlist evidence, and the agent-world:S9 pilot. |
 | 9 | partial | Says the planner handles revisions. Misses "a fresh spawn, always" and why (no SendMessage). |
-| 10 | missing | S9 and the spec §8 marks are not named. |
+| 10 | missing | agent-world:S9 and the spec §8 marks are not named. |
 
 Close calls: Q1 (correct would give 3.0) and Q3. The total is 2.5–3.0 either way. **Wrong answers: 0.** The answerer said "not in the summaries" instead of guessing.
 
@@ -37,7 +37,7 @@ Both count as errors. Under §5 this triggers "the reviewer's check of the overv
 
 - Task blocks plus roll-up come to 7,944 characters (counted by the judge, from "### Task 1" to "## Size"), about 1,990 tokens.
 - The roll-up alone is 957 characters, about 240 tokens.
-- S18's recorded spend is 1,158,565 tokens (the sum of the progress.md cost table).
+- agent-world:S18's recorded spend is 1,158,565 tokens (the sum of the progress.md cost table).
 - Shares: about 0.17% for everything, 0.02% for the roll-up. The cost is negligible.
 
 ## M4 owner: pending

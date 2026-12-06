@@ -1,6 +1,6 @@
 # Area B: pure crates, determinism and the store contract
 
-Phase 2 of the libraries-and-decoupling study, Group B. Written 2026-11-29 against the study worktree at `51209c6` (main `1bda4b6` plus the Phase 1 inventory; S62 since merged on main is test-only and touches nothing here). It builds on `inventory.md` (rows 20–26, 33–35; §1 inversions 1–5 and 9) and does not re-derive it. No product code was changed.
+Phase 2 of the libraries-and-decoupling study, Group B. Written 2026-11-29 against the study worktree at `51209c6` (main `1bda4b6` plus the Phase 1 inventory; agent-world:S62 since merged on main is test-only and touches nothing here). It builds on `inventory.md` (rows 20–26, 33–35; §1 inversions 1–5 and 9) and does not re-derive it. No product code was changed.
 
 ## 0. Method
 

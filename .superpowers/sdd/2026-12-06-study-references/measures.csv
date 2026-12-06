@@ -1,0 +1,11 @@
+step,row,task,change,commit_map,commits,lines_added,lines_deleted,size_lines,files,task_kind,passes,labelled_passes,implement_passes,review_passes,fix_passes,re_review_passes,saboteur_passes,other_passes,tok_input,tok_cache_write,tok_cache_read,tok_output,tok_total,usd,tok_unpriced,advisor_passes,advisor_tok_input,advisor_tok_cache_write,advisor_tok_cache_read,advisor_tok_output,advisor_tok,advisor_usd,wall_s,rewrites,rewrite_tok,impl_model,review_model,fix_rounds,attempts_fix,first_pass_clean,branch_critical,branch_important,branch_minor,saboteur_survived,reports_lost,wall_h,text_in_force,version
+,task,1,,ledger-range,2,302,2,304,2,tool,4,0,1,1,1,1,0,0,70729,175947,1215508,47356,1509540,2.1394,0,2,70657,0,0,13367,84024,0.55,683,0,0,opus,opus,1,1,0,0,0,0.5,,0,,40ec9cf,2.1.337
+,task,2,,ledger-range,1,271,0,271,3,tool,2,0,1,1,0,0,0,0,45113,90412,627583,21386,784494,1.1857,0,1,45081,0,0,5293,50374,0.2862,204,0,0,opus,opus,0,0,1,0,0,1,,0,,40ec9cf,2.1.337
+,task,3,,ledger-range,2,1210,1195,2405,62,text,4,0,1,1,1,1,0,0,155198,195287,1931853,54120,2336458,2.1609,0,3,155100,0,0,10152,165252,0.8234,505,0,0,sonnet,sonnet,1,0,0,0,1,1.5,,0,,40ec9cf,2.1.337
+,task,4,,ledger-range,2,1,1,2,1,text,4,0,1,1,1,1,0,0,149000,215781,3143825,58311,3566917,2.1014,0,2,148864,0,0,6873,155737,0.7329,1002,0,0,sonnet,sonnet,1,1,0,0,0,1,,0,,40ec9cf,2.1.337
+,planner,,,,,,,,,,3,0,0,0,0,0,0,0,197200,170895,1451390,52205,1871690,2.9777,0,2,197146,0,0,21544,218690,1.2195,515,0,0,,,,,,,,,,,,40ec9cf,2.1.337
+,branch-review,,,,,,,,,,1,0,0,0,0,0,0,0,54661,58422,403850,14632,531565,0.8842,0,1,54641,0,0,4453,59094,0.3076,205,0,0,,,,,,0,1,5,,,,40ec9cf,2.1.337
+,branch-fix,,,,,,,,,,1,0,0,0,0,0,0,0,12,53145,203274,5387,261818,0.2071,0,0,0,0,0,0,0,0,47,0,0,,,,,,,,,,,,40ec9cf,2.1.337
+,orchestrator,,,,,,,,,,1,,,,,,,,284589,179243,14238946,51798,14754576,3.8599,0,1,284475,0,0,6449,290924,1.2669,3686,1,53535,,,,,,,,,,,,40ec9cf,2.1.337
+,unassigned,,,,,,,,,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,40ec9cf,2.1.337
+,step,,,,,,,,,,20,0,4,4,3,3,0,0,956502,1139132,23216229,305195,25617058,15.5162,0,12,955964,0,0,68131,1024095,5.1865,6847,1,53535,opus,opus,3,2,1,0,1,5,,0,0.99,40ec9cf,2.1.337

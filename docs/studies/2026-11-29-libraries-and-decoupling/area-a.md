@@ -2,13 +2,13 @@
 
 ## Review 2026-11-29
 
-Reviewed after the fact: the author was stopped at the usage limit and the file had no review. Every line reference, count and quoted code below was checked with `git show`/`git grep` at main `ec18ddb` (S55 merged after the study base `9e8ac90`) and at the file's own base `1bda4b6`; the registry rows against the crates.io API and the GitHub REST API on 2026-11-29; the four "from crates.io deps, not resolved" dependency lists with a fresh `cargo generate-lockfile` in scratch crates (spikes/RESULTS.md, spike R). Wrong lines are fixed in place below and marked "(review 2026-11-29)"; 18 in all.
+Reviewed after the fact: the author was stopped at the usage limit and the file had no review. Every line reference, count and quoted code below was checked with `git show`/`git grep` at main `ec18ddb` (agent-world:S55 merged after the study base `9e8ac90`) and at the file's own base `1bda4b6`; the registry rows against the crates.io API and the GitHub REST API on 2026-11-29; the four "from crates.io deps, not resolved" dependency lists with a fresh `cargo generate-lockfile` in scratch crates (spikes/RESULTS.md, spike R). Wrong lines are fixed in place below and marked "(review 2026-11-29)"; 18 in all.
 
 | # | Old claim | Fact | How checked |
 |---:|---|---|---|
 | 1 | §1.4 and §5: "Any change to MAX_TRANSIENT_ATTEMPTS must be checked by hand against 391"; §5 proposes adding the test | False. `crates/harness/src/model.rs:371` `worst_case_call_ticks_matches_retry_policy` already ties them at test time | `git grep` (also corrected in study.md §2.3) |
 | 2 | jq gate rule at `run-real.sh:269`; `PROFILE_FILTER` at `:257–271`, its day-length rule at `:265–266`; `valid_usd` at `:273` | `:267`; `:255–268`; `:263`; `:271`. The script is the same at `1bda4b6` and `ec18ddb`, so these were wrong when written | `git show 1bda4b6:scripts/run-real.sh \| grep -n` |
-| 3 | `WORST_CASE_CALL_TICKS = 391` at cognition `constants.rs:248` | `:285` at `ec18ddb` (S55 added 37 lines above it); `:248` held at `9e8ac90` | `git grep -n` at both revisions |
+| 3 | `WORST_CASE_CALL_TICKS = 391` at cognition `constants.rs:248` | `:285` at `ec18ddb` (agent-world:S55 added 37 lines above it); `:248` held at `9e8ac90` | `git grep -n` at both revisions |
 | 4 | persist.rs temp name `.<name>.<pid>.<n>.tmp` | `<name>.<pid>.<n>.tmp`, no leading dot (`persist.rs:122`); the leading-dot form is exporter's `unique_tmp` (`batch.rs:97`) | read |
 | 5 | Shell scripts 1,379 lines | 1,371 (8 files under `scripts/`, same at both revisions) | `wc -l` |
 | 6 | `lab/src/app/error.rs` 206 lines; `run_worlds.rs` 1,074; `spend.rs` 431; report bin 124 | 205; 1,073; 430; 123 (off by one each; same at both revisions) | `wc -l` |

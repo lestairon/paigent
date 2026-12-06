@@ -38,15 +38,15 @@ Files (untracked in the checkout): `/home/lestairon/projects/agent-world/docs/st
 **Proposal artifact** (Ksy3CxUiyg8mCUFmpUDUXc; written 2026-11-10, updated to 2026-11-23):
 
 - **"Spark is free when nothing happens and short in bursts."**
-  - S13 measured agents at the cap in 23 to 36% of agent-ticks (builds `02030a3` and `8292ab3`, cap 2,500).
-  - S14 measured 16.4% after the Rested wake (`abe44bd`).
+  - agent-world:S13 measured agents at the cap in 23 to 36% of agent-ticks (builds `02030a3` and `8292ab3`, cap 2,500).
+  - agent-world:S14 measured 16.4% after the Rested wake (`abe44bd`).
   - About 2 to 3 cells of refill were lost at the cap per agent-day.
   - Confirmed in `bench/results/2026-11-s14-wake-fixes.md` and `2026-11-s13-value-slice-plan.md`.
-- **C5: agents speak only in a middle Spark band.** Under 700 Spark they take almost no turns; under 700 the engine skips the call (S13 builds).
+- **C5: agents speak only in a middle Spark band.** Under 700 Spark they take almost no turns; under 700 the engine skips the call (agent-world:S13 builds).
 - **K3** (`2e2b8bb`, 2026-11-23): calls fell to about 40% by day 4, while median Spark climbed to 2,500, the cap then.
 - **Stale since main moved:**
-  - The "persona cap of 3,500" in Track B. It is 10,100 now (S80 and S83).
-  - The cap of 2,500. It is 3,000 (S80, 2026-12-03).
+  - The "persona cap of 3,500" in Track B. It is 10,100 now (agent-world:S80 and agent-world:S83).
+  - The cap of 2,500. It is 3,000 (agent-world:S80, 2026-12-03).
   - So "short in bursts" is now structural: one typical persona turn is about 54% of the bucket.
 - **Its warning:** "If the cap is raised before recipes exist, Spark gets cheaper and the reason to buy cells weakens."
   - The mock arm agrees in direction: cells bought fell from about 3.4 to 2.3 per agent-day (measured, mock, noisy).
@@ -65,7 +65,7 @@ Files (untracked in the checkout): `/home/lestairon/projects/agent-world/docs/st
 
 **Premises in the brief that were stale** (verified):
 
-- The last paid run was K3 at `2e2b8bb` (2026-11-23, Flash only), not S14. main is 727 commits past it.
+- The last paid run was K3 at `2e2b8bb` (2026-11-23, Flash only), not agent-world:S14. main is 727 commits past it.
 - The key read $5.000000 before K3 and **$4.959966 after it**. That is the latest reading I found.
 - `FLOOR_RECOVERY_TICKS_MAX` is 577, not 498.
 - A harness const assert also stops the build (§4).
@@ -77,7 +77,7 @@ Files (untracked in the checkout): `/home/lestairon/projects/agent-world/docs/st
 - Compared with the two paid exports kept in `export/`, deduplicated by call key.
 - Units = ceil(context/4) + ceil(output/4)×4.
 
-| world turns | paid K3 `2e2b8bb` (cap 2,500) | paid S14 `abe44bd` | main mock `7393e33` |
+| world turns | paid K3 `2e2b8bb` (cap 2,500) | paid agent-world:S14 `abe44bd` | main mock `7393e33` |
 |---|---|---|---|
 | persona context p50 / p90 / max (chars) | 2,441 / 3,469 / 3,500 | 2,970 / 3,480 / 3,500 | 5,857 / 6,523 / 6,788 |
 | persona charged, mean (units) | 780 | 832 | 1,509 with 24-char mock replies → **about 1,625** with the paid replies' 136–141 chars (computed) |
@@ -114,7 +114,7 @@ Money turns by wake type sit at 2,929 (strategy) to 3,388 (event+strategy).
   - calls/agent-day ≈ (R×1,200×(1 − a) + 4,000 cells + cap/3.05) / Spark per call
   - a is the at-cap share.
 
-**Today.** (8,400×0.84 + 4,000 + 984) / 1,230 ≈ **9.8 calls/agent-day** (computed, with a = 16% as in S14). The mock read 8.0 to 10.0. The paid builds made 14.3 to 16.5, about 15.3 on average.
+**Today.** (8,400×0.84 + 4,000 + 984) / 1,230 ≈ **9.8 calls/agent-day** (computed, with a = 16% as in agent-world:S14). The mock read 8.0 to 10.0. The paid builds made 14.3 to 16.5, about 15.3 on average.
 
 **Refill needed to restore about 15.3 at cap 5,000 and 1,300 per call:**
 
@@ -124,7 +124,7 @@ Money turns by wake type sit at 2,929 (strategy) to 3,388 (event+strategy).
 | 16% | 14.1 |
 | 20% | 14.6 |
 
-The recommendation is **14**. It assumes the at-cap share stays near S14's 16%: a bigger bucket should lower it, and a faster refill raises it.
+The recommendation is **14**. It assumes the at-cap share stays near agent-world:S14's 16%: a bigger bucket should lower it, and a faster refill raises it.
 
 For comparison:
 - Refill 12 gives about 13.4 calls.
@@ -227,7 +227,7 @@ Caveats:
 
 ## 5. The experiment
 
-**Order:** S60's telemetry half is built and merged first. All arms are then cut from that one main tip. The test arm is a throwaway branch carrying `arm.patch`, never merged, with both the lab and the module built from it.
+**Order:** agent-world:S60's telemetry half is built and merged first. All arms are then cut from that one main tip. The test arm is a throwaway branch carrying `arm.patch`, never merged, with both the lab and the module built from it.
 
 **Arms:**
 
@@ -252,7 +252,7 @@ Caveats:
 | certification | | at most about $0.005 (K3 $0.0014) | 14 | $0.07 |
 | **total** | | | | **about $0.88; about $1.23 at +40%** |
 
-Unit figures are charged Spark plus about 1,300 dream units per agent-day. The per-unit price moved by up to 25% between paid worlds with the cache share (S14 W6).
+Unit figures are charged Spark plus about 1,300 dream units per agent-day. The per-unit price moved by up to 25% between paid worlds with the cache share (agent-world:S14 W6).
 
 **Pre-flight:**
 - The lab refuses a run unless the key's remaining credit is at least the run cap (the floor for a fresh run) and at most `key_max_usd`.
@@ -262,9 +262,9 @@ Unit figures are charged Spark plus about 1,300 dream units per agent-day. The p
 - If the key has been topped up above $5.00 since, the dry run will show it. Raising `key_max_usd` is then the owner's call.
 - Stop rule: stop if the key reading falls below $1.96 (the $3 budget).
 
-**After the tests and S60:**
+**After the tests and agent-world:S60:**
 - About $3.7 would be left on the key (computed; there is no reading after 2026-11-23).
-- S60's run at D1 length (14,400-tick days, 5 days plus 60), Flash only: about 8 × 5.05 × about 152,000 units ≈ 6.1 million units ≈ **$0.51**.
+- agent-world:S60's run at D1 length (14,400-tick days, 5 days plus 60), Flash only: about 8 × 5.05 × about 152,000 units ≈ 6.1 million units ≈ **$0.51**.
 - With one Pro agent as in the D1 roster: about **$1.5**.
 - Either fits with no top-up.
 
@@ -284,7 +284,7 @@ Unit figures are charged Spark plus about 1,300 dream units per agent-day. The p
 | R10 | integrity: balanced closes, overdraws with known causes, no negative balance | readings (exist) | holds | all hold |
 | R11 | calls on day 4 against day 1 (K3 decline) | `llm_call_v1` (exists) | not fixed | observed only |
 
-## 6. Telemetry gap (to split S60)
+## 6. Telemetry gap (to split agent-world:S60)
 
 **Already produced** by today's export and `report readings` / `calls` / `run`:
 - calls by wake and brain, cost and cached share;
@@ -321,7 +321,7 @@ Unit figures are charged Spark plus about 1,300 dream units per agent-day. The p
 
 1. **Refill 14 or 12?** 14 restores the paid builds' turns per day at today's prompts. 12 is gentler and keeps the bucket's fill time.
 2. **Run the decomposition arms C and D?** They add about $0.35. Without them, B against A cannot say which lever did what.
-3. **Should S60's paid run be Flash only?** Pro was removed on 2026-11-23, but the spec names the D1 roster. This decides whether it costs about $0.5 or about $1.5.
+3. **Should agent-world:S60's paid run be Flash only?** Pro was removed on 2026-11-23, but the spec names the D1 roster. This decides whether it costs about $0.5 or about $1.5.
 4. **Has the key been read or topped up since 2026-11-23 ($4.959966)?** If it is now above $5.00, `key_max_usd` must rise; that is your call.
 
 ## Method
@@ -330,7 +330,7 @@ Unit figures are charged Spark plus about 1,300 dream units per agent-day. The p
 - **Measurements:**
   - mock runs with `lab --mock` (in-process, no store), seeds 1 to 3, on main and on the arm patch;
   - the paid exports `export/k3-shock-s2` and `export/vs-s14-s2`, read with pyarrow in a scratch venv;
-  - the simulation with `sim.patch` (env overrides for cap, refill and hire trigger; the S80 study's path-isolation method).
+  - the simulation with `sim.patch` (env overrides for cap, refill and hire trigger; the agent-world:S80 study's path-isolation method).
 - **Build check:** `cargo check --workspace --all-targets` and the module, on `arm.patch`.
 - **Not done:** no paid call; no `dev-up` or store run.
 
@@ -343,4 +343,4 @@ The subagent could not write this file itself; the text above is its report, cop
 - **Wall-clock time (inferred from `scripts/run-worlds.sh`'s header).** One arm's seeds can run at once as one set from one worktree, each with its own database, about 100 minutes a set. Four arms are then about 7 hours, not 23. The seed-2 repeat needs its own profile. Two arms at once from two worktrees would need the owner's approval (one run marker, one key).
 - **No cargo build while a set is live** in the worktree it runs from.
 - **Gates for the run note.** No paid arm starts until its patch builds the lab and the module from its own worktree (the cap-only and refill-only patches were not build-checked), it passes a free mock smoke run, and the lab-against-module check of cap and refill (§6) has merged.
-- **Roster.** The owner's decision of 2026-11-23 (S16 item) removes Pro from the roster, every agent on Flash. This study reads it as applying to S60's paid run too.
+- **Roster.** The owner's decision of 2026-11-23 (agent-world:S16 item) removes Pro from the roster, every agent on Flash. This study reads it as applying to agent-world:S60's paid run too.

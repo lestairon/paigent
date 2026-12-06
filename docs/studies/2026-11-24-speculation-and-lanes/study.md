@@ -1,4 +1,4 @@
-# Study: speculation in the task loop, and parallel lanes for S9
+# Study: speculation in the task loop, and parallel lanes for agent-world:S9
 
 Date: 2026-11-24. Status: under study. This is an idea being studied, not a decision.
 
@@ -7,9 +7,9 @@ Date: 2026-11-24. Status: under study. This is an idea being studied, not a deci
 Can `/step` go faster in two ways, and at what token cost and risk?
 
 - **(a) Speculation.** Start task N+1's implementer, on a separate worktree, while task N is still in review.
-- **(b) Parallel lanes.** Run the independent child steps of a split at the same time. The test case is the S9 v1 split: 8 parts, about 62 tasks.
+- **(b) Parallel lanes.** Run the independent child steps of a split at the same time. The test case is the agent-world:S9 v1 split: 8 parts, about 62 tasks.
 
-A note on labels. In this study "M5" is the S9 lanes mark. It is not the owner-read mark of the logic-layer study (`docs/studies/2026-11-24-logic-layer-plans/`).
+A note on labels. In this study "M5" is the agent-world:S9 lanes mark. It is not the owner-read mark of the logic-layer study (`docs/studies/2026-11-24-logic-layer-plans/`).
 
 ## Method
 
@@ -19,12 +19,12 @@ A note on labels. In this study "M5" is the S9 lanes mark. It is not the owner-r
 | File | mtime (local) | UTC |
 |---|---|---|
 | `marks.md` (restored) | 08:51 | 13:51Z |
-| `design.md` (S9 lanes) | 08:54 | 13:54Z |
+| `design.md` (agent-world:S9 lanes) | 08:54 | 13:54Z |
 | `replay.md` (ledger replay) | 08:56 | 13:56Z |
 
 - **Two agents, two halves.**
   - The ledger replay (`replay.md`) covers M1–M4. It is read-only over `.superpowers/sdd/*/progress.md`, the plans, and `git diff --name-only` on ledger commit ranges. Its scripts are `files.mjs`, `data.json` and `compute.mjs`. Tokens and seconds are taken exactly as the ledgers wrote them, and nothing is imputed.
-  - The design study (`design.md`) covers M5, the mechanics, the risks and the cheapest variants. It read the S9 split proposal in the live S9 worktree, the v0-e spec, `.claude/skills/step/SKILL.md`, `backlog-rules.mjs` and `crates/cognition/src/prompt/tests.rs`.
+  - The design study (`design.md`) covers M5, the mechanics, the risks and the cheapest variants. It read the agent-world:S9 split proposal in the live agent-world:S9 worktree, the v0-e spec, `.claude/skills/step/SKILL.md`, `backlog-rules.mjs` and `crates/cognition/src/prompt/tests.rs`.
 - **Two speculation models.** Both use depth 1 (at most one unaccepted task ahead) and one worktree per in-flight task.
   - *Optimistic:* N+1 restarts only if N's code files intersect N+1's.
   - *Conservative:* N+1 restarts whenever N is dirty (it had a pre-review rework or any fix round), whatever the files. This covers interface breaks that share no file.
@@ -46,7 +46,7 @@ Two tier-A denominators are partial: readings-cleanup has no planner or branch-r
 | M2 Time saved, task loop | ≥ 20% | 22.4% conservative (24.9% optimistic) | **pass, thin margin** |
 | M3 Tokens wasted | ≤ 10% of step tokens | 2.72% conservative (0% optimistic); worst ledger 8.09% | **pass** |
 | M4 Consecutive file overlap | descriptive | 13/107 = 12% code files (17% with bookkeeping) | descriptive |
-| M5 S9 lanes | descriptive | 5 waves vs 8 serial runs; no pair is safe by the mark's definition | descriptive (see below) |
+| M5 agent-world:S9 lanes | descriptive | 5 waves vs 8 serial runs; no pair is safe by the mark's definition | descriptive (see below) |
 
 **Decision rule: met.** M2 and M3 both pass. The rule says "only if", so passing is necessary, not sufficient. The reasons for not building it at full scale are in the caveat and the recommendation below.
 
@@ -68,10 +68,10 @@ Two tier-A denominators are partial: readings-cleanup has no planner or branch-r
 
 | Ledger | Serial loop s | Saved, optimistic | Saved, conservative |
 |---|---|---|---|
-| split-during-planning (S18) | 1,032 | 27.6% | 27.6% |
+| split-during-planning (agent-world:S18) | 1,032 | 27.6% | 27.6% |
 | backlog-view | 1,773 | 21.7% | 6.0% |
 | k3-shock-rerun | 3,999 | 22.1% | 22.1% |
-| readings-cleanup (S15) | 15,142 | 31.2% | 31.2% |
+| readings-cleanup (agent-world:S15) | 15,142 | 31.2% | 31.2% |
 | contracts (T11–16) | 8,688 | 15.6% | 10.0% |
 | **Pooled** | **30,634** | **24.9%** | **22.4%** |
 
@@ -99,7 +99,7 @@ The verdict stays "pass" as the mark is written. These are caveats, not a revers
 - Low overlap means the optimistic model rarely restarts. The real gap between the two models is interface breaks, not shared files.
 - `.claude/backlog.md` is touched by no single task. It is regenerated in plan, close-out and merge commits. So it is a conflict point between parallel *steps*, not between tasks.
 
-### M5 S9 lanes
+### M5 agent-world:S9 lanes
 
 **Waves.** The dependencies give 5 waves instead of 8 serial runs:
 
@@ -134,12 +134,12 @@ P3 ∥ P6 stays out: two saboteur lanes at once. P5 ∥ P7 is workable only if t
 
 M2 measures the **task loop**. A step is more than its task loop.
 
-- In S18 the planner alone took 3,923 s, against a 1,032 s task loop. The planner is about 74% of S18's wall clock.
-- So S18's 27.6% loop saving is **about 5.3% of the whole step** (5,335 s).
+- In agent-world:S18 the planner alone took 3,923 s, against a 1,032 s task loop. The planner is about 74% of agent-world:S18's wall clock.
+- So agent-world:S18's 27.6% loop saving is **about 5.3% of the whole step** (5,335 s).
 - For backlog-view it is 13.0% optimistic and 3.6% conservative. For k3 it is 17.6%.
 - When the planner dominates, speculation saves little that the owner would notice. The planner, the branch review and the owner's turn-around stay serial.
 
-## S9 lanes in detail
+## agent-world:S9 lanes in detail
 
 ### Schedules
 
@@ -165,9 +165,9 @@ P8 runs alone. It holds the paid run, which the owner approves, and CLAUDE.md al
 
 ### Wall clock (estimates, not measurements)
 
-Scaled from S18 (about 140 s per task, node tools) and S15 (about 2,000–2,900 s per task, Rust with the full check), plus fixed cost per step (planner, branch review, close-out): about 1 h per step in the floor column, about 1.5 h in the realistic column. The owner's turn-around is not measured and not included.
+Scaled from agent-world:S18 (about 140 s per task, node tools) and agent-world:S15 (about 2,000–2,900 s per task, Rust with the full check), plus fixed cost per step (planner, branch review, close-out): about 1 h per step in the floor column, about 1.5 h in the realistic column. The owner's turn-around is not measured and not included.
 
-| Schedule | Floor (S18 rates) | Realistic (S15 rates) |
+| Schedule | Floor (agent-world:S18 rates) | Realistic (agent-world:S15 rates) |
 |---|---|---|
 | Serial: 62 tasks, 8 steps | ≈ 10 h | ≈ 46–62 h |
 | P3 first, then P4 ∥ P6: 39 tasks, 5 steps on path | ≈ 6.5 h | ≈ 34–48 h, including 15–25% for concurrent builds and rebases |
@@ -177,8 +177,8 @@ The estimated saving on the critical path is 25–35% at best, and smaller in pr
 
 ### Tokens (estimates, not measurements)
 
-- Floor, scaled from S18 (about 103k per task, 229k per planner, 166k per branch review), plus saboteurs on P2, P3 and P6: **≈ 9.7 M**.
-- Realistic, with S15-sized tasks and fix rounds on the economy parts: **≈ 12–20 M**.
+- Floor, scaled from agent-world:S18 (about 103k per task, 229k per planner, 166k per branch review), plus saboteurs on P2, P3 and P6: **≈ 9.7 M**.
+- Realistic, with agent-world:S15-sized tasks and fix rounds on the economy parts: **≈ 12–20 M**.
 - Lanes do not reduce tokens. Each collided merge adds about 0.1–0.3 M for its rebase and recheck.
 
 ## Mechanics needed if built
@@ -217,7 +217,7 @@ The estimated saving on the critical path is 25–35% at best, and smaller in pr
 
 This repo has already done both informally:
 - Task-level: spike 8a ran during 6a's review. Track-a T2–3 ran during T1's re-review, with file overlap and no recorded breakage. v0-c T7 started during T6's review.
-- Step-level: S12 was cut from S11's unmerged branch and later rebased. S11 ran beside S10 under a recorded ruling.
+- Step-level: agent-world:S12 was cut from agent-world:S11's unmerged branch and later rebased. agent-world:S11 ran beside agent-world:S10 under a recorded ruling.
 
 ## Risks
 
@@ -238,20 +238,20 @@ This repo has already done both informally:
 ## Cheapest variants
 
 - **Reading-only speculation.** While review N runs, prepare N+1's brief and have an agent read its context into a notes file. Edits start only after a clean review. No second worktree, no cargo, and no flush cost beyond the reading tokens.
-- **Speculation only on tooling steps.** Node-tool builds are cheap, so the cold-build and contention costs barely apply. The hit rate is mixed: S18 was 9/9 clean, but backlog-view (S17, also node tooling) was 3/6 and is the worst waste case (8.09% conservative).
+- **Speculation only on tooling steps.** Node-tool builds are cheap, so the cold-build and contention costs barely apply. The hit rate is mixed: agent-world:S18 was 9/9 clean, but backlog-view (agent-world:S17, also node tooling) was 3/6 and is the worst waste case (8.09% conservative).
 - **One lane pair, not a full schedule.** W1, P2 ∥ P1, with the catch-up step. This tests the merge mechanics once before anything else depends on them.
 - **Serialize only the builds.** If two full checks do not fit in memory, run lanes but take a lock around the full check. The agents' thinking overlaps, and only the builds wait.
 
 ## Proposed next step
 
 The decision rule is met, so speculation is worth trying. It is not worth building at full scale yet:
-- it saves about 5% of a whole step when the planner dominates (S18);
+- it saves about 5% of a whole step when the planner dominates (agent-world:S18);
 - the M2 margin is thin, and without readings-cleanup it falls under the bar;
 - every cost the model leaves out would shrink the saving further.
 
 So, still under study:
 
-1. **Settle the persona headroom first.** That is the owner's question above. It blocks S9 even in serial order.
+1. **Settle the persona headroom first.** That is the owner's question above. It blocks agent-world:S9 even in serial order.
 2. **Pilot speculation small.** Use reading-only speculation, or edit speculation on one non-economy tooling step. Record each task's first-pass result, the time saved and the flushes in the ledger. A threshold such as P(clean) ≥ 0.8 before widening it is *proposed* here; it is not one of the marks.
 3. **Pilot one lane pair:** P2 ∥ P1, with `parallel:` on both items at split approval, the catch-up step before §7, and P2 merged first. Before that, measure two concurrent full cargo checks once.
 4. **If the pilot holds,** run P3, then P4 ∥ P6, then P5 and P7: in series (path 47) unless the catch-up re-measure is in place, in parallel with it (path 39).

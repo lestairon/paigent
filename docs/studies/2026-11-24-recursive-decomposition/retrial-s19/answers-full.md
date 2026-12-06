@@ -1,10 +1,10 @@
 # Re-run answers, reference (full records)
 
-Step S19, batching and cache health. Range c15d63c..d60f571 (plan commit c15d63c, five task commits, fix wave d60f571), merged to main as e5aae29. Sources: the ledger `.superpowers/sdd/2026-11-24-batching-and-cache-health/` (written "ledger/" below), the item `.claude/backlog/items/S19-batching-and-cache-health.md` ("item"), the plan `docs/superpowers/plans/2026-11-24-batching-and-cache-health.md` ("plan"), the spec `docs/superpowers/specs/2026-11-24-batching-and-cache-health-design.md` ("spec"), and `git log --numstat c15d63c^..d60f571` ("git"). Written before any summary of S19 existed.
+Step agent-world:S19, batching and cache health. Range c15d63c..d60f571 (plan commit c15d63c, five task commits, fix wave d60f571), merged to main as e5aae29. Sources: the ledger `.superpowers/sdd/2026-11-24-batching-and-cache-health/` (written "ledger/" below), the item `.claude/backlog/items/S19-batching-and-cache-health.md` ("item"), the plan `docs/superpowers/plans/2026-11-24-batching-and-cache-health.md` ("plan"), the spec `docs/superpowers/specs/2026-11-24-batching-and-cache-health-design.md` ("spec"), and `git log --numstat c15d63c^..d60f571` ("git"). Written before any summary of agent-world:S19 existed.
 
 Each answer ends with **Key facts**, the points an overview-based answer is judged on, each with the file it comes from.
 
-## 1. What S19 changes; world code or pipeline only
+## 1. What agent-world:S19 changes; world code or pipeline only
 
 The planner, implementer, reviewer and saboteur each gained a `**Working in scripts.**` paragraph: batch reads into one script, fail loudly on refused or failed calls, keep big output out of context, and (for the three agents with a shell) never idle past the 5-minute prompt cache. `/step` gained a line telling the orchestrator to batch its own reads, and a rule that every fix round and re-review is a fresh spawn, never a resume. It is pipeline text only: five files under `.claude/agents/` and `.claude/skills/step/`, +30 lines before the fix wave; no frontmatter, hooks, settings, code, tests or world code changed, and no paid run.
 
@@ -47,7 +47,7 @@ Key facts:
 
 ## 5. Task 5 in `/step`
 
-Section 0 gained "Batch your own work as the agents do: one script gathers the reads and tool runs the next decision needs". Section 4 item 3 gained: every fix round and re-review is a fresh spawn, given the plan path, the task's brief path and the review's path (after the fix wave, plus item 2's inputs: task number, commit range, implementer's report, digest); never a resume. Why: a subagent idle more than 5 minutes has a cold cache, and resuming it re-writes its whole context (study means: 109k for implementers, 77k for reviewers) while a fresh spawn writes about 19k plus what it re-reads; and `/step` has no `SendMessage` anyway. Section 2.8's S18 "always a fresh spawn" wording is unchanged.
+Section 0 gained "Batch your own work as the agents do: one script gathers the reads and tool runs the next decision needs". Section 4 item 3 gained: every fix round and re-review is a fresh spawn, given the plan path, the task's brief path and the review's path (after the fix wave, plus item 2's inputs: task number, commit range, implementer's report, digest); never a resume. Why: a subagent idle more than 5 minutes has a cold cache, and resuming it re-writes its whole context (study means: 109k for implementers, 77k for reviewers) while a fresh spawn writes about 19k plus what it re-reads; and `/step` has no `SendMessage` anyway. Section 2.8's agent-world:S18 "always a fresh spawn" wording is unchanged.
 
 Key facts:
 - orchestrator batches its own reads (`.claude/skills/step/SKILL.md` section 0; git 0282fff);
@@ -76,13 +76,13 @@ Key facts:
 
 ## 8. (OWNER) Deferred, left as minor, or open after the merge
 
-- S19-D2 (open; left by S32 on 2026-11-25): three deferred minors: an orphan wrap line in SKILL.md ("resume. A", left by the fix wave's rewrap); reviewer.md's "Big output" bullet has no no-scratchpad parenthetical and relies on its scope sentence; the global `cbm-code-discovery-gate` hook may refuse `tools.Grep`/`tools.Glob`, already covered by "check every inner result" (branch review: no change needed).
-- S19-D1 is still recorded open on the item, but its content (the re-review input list at SKILL.md:149-150) was fixed by fix wave 1's change 4.
+- agent-world:S19-D2 (open; left by agent-world:S32 on 2026-11-25): three deferred minors: an orphan wrap line in SKILL.md ("resume. A", left by the fix wave's rewrap); reviewer.md's "Big output" bullet has no no-scratchpad parenthetical and relies on its scope sentence; the global `cbm-code-discovery-gate` hook may refuse `tools.Grep`/`tools.Glob`, already covered by "check every inner result" (branch review: no change needed).
+- agent-world:S19-D1 is still recorded open on the item, but its content (the re-review input list at SKILL.md:149-150) was fixed by fix wave 1's change 4.
 - Open questions: `SendMessage` for warm resumes (owner); whether the rules are followed, measured on the next `/step` (spec §5), not yet recorded as evidence.
 
 Key facts:
-- S19-D2 and its three minors, open, left by S32 (item Deferred; ledger/progress.md "Deferred minors"; ledger/fix-wave-1-review.md minors);
-- S19-D1 recorded open but fixed by d60f571 (item Deferred S19-D1; ledger/fix-wave-1-report.md change 4; ledger/progress.md Branch review line "re-review inputs");
+- agent-world:S19-D2 and its three minors, open, left by agent-world:S32 (item Deferred; ledger/progress.md "Deferred minors"; ledger/fix-wave-1-review.md minors);
+- agent-world:S19-D1 recorded open but fixed by d60f571 (item Deferred agent-world:S19-D1; ledger/fix-wave-1-report.md change 4; ledger/progress.md Branch review line "re-review inputs");
 - open: SendMessage (owner) and the §5 measure (item Open questions; spec §5).
 
 ## 9. How the build and the fix wave were checked
@@ -96,9 +96,9 @@ Key facts:
 
 ## 10. How following the rules is measured, and when
 
-Spec §5: after this step, the next `/step` (S9's first child) is compared with the studies' baselines: actions per model turn per agent type (the batching study's appendix script) and cache re-writes after gaps (the cache study's scripts). It is recorded on S19 as evidence, descriptive, with no threshold. Hooks that enforce the rules (approach 2) come later only if that measure shows the rules are ignored. The item's Evidence holds no such measure yet.
+Spec §5: after this step, the next `/step` (agent-world:S9's first child) is compared with the studies' baselines: actions per model turn per agent type (the batching study's appendix script) and cache re-writes after gaps (the cache study's scripts). It is recorded on agent-world:S19 as evidence, descriptive, with no threshold. Hooks that enforce the rules (approach 2) come later only if that measure shows the rules are ignored. The item's Evidence holds no such measure yet.
 
 Key facts:
-- next `/step` compared on actions per turn per agent and cache re-writes after gaps, descriptive, no threshold, recorded on S19 (spec §5; item Open questions; plan **Spec** line);
+- next `/step` compared on actions per turn per agent and cache re-writes after gaps, descriptive, no threshold, recorded on agent-world:S19 (spec §5; item Open questions; plan **Spec** line);
 - hooks are the fallback if the rules are ignored (spec §4 approach 2);
 - not yet recorded (item Evidence has no measure line).

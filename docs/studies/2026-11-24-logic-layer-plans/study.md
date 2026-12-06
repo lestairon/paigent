@@ -4,13 +4,13 @@ Date: 2026-11-24. Status: under study. This is an idea being studied, not a deci
 
 ## Question
 
-Should plans gain a "logic layer"? That is a short list of numbered rules with stable ids at the top, each traced to tasks. The owner could read it, and agents would still get precise rules. This study tests one blind prototype on step S18 against marks fixed in advance.
+Should plans gain a "logic layer"? That is a short list of numbered rules with stable ids at the top, each traced to tasks. The owner could read it, and agents would still get precise rules. This study tests one blind prototype on step agent-world:S18 against marks fixed in advance.
 
 ## Method
 
 - **Marks first.** M1–M5 were written in `marks.md` (timestamp 2026-11-24T07:49:26Z; file mtime 02:49 local) before any rule existed. They are judged here as written.
-- **Blind authoring.** Another agent wrote `layer.md` (mtime 02:52 local). It saw only the S18 spec at `a90d76d` (`spec-a90d76d.md`) and the 9 task titles (`task-titles.md`). It never saw the plan body, the ledger, the reviews or the branch review.
-- **Findings source.** All review findings of S18: task-1..9 reviews, `branch-review.md`, `fix-wave-1-review.md`, and the deferred minors in `progress.md`. Ledger: `.superpowers/sdd/2026-11-24-split-during-planning/`.
+- **Blind authoring.** Another agent wrote `layer.md` (mtime 02:52 local). It saw only the agent-world:S18 spec at `a90d76d` (`spec-a90d76d.md`) and the 9 task titles (`task-titles.md`). It never saw the plan body, the ledger, the reviews or the branch review.
+- **Findings source.** All review findings of agent-world:S18: task-1..9 reviews, `branch-review.md`, `fix-wave-1-review.md`, and the deferred minors in `progress.md`. Ledger: `.superpowers/sdd/2026-11-24-split-during-planning/`.
 - **Mapping test (M3), fixed before mapping.** A finding maps to a rule only if the rule's text addresses the mechanism at fault (for example the two-in-progress exemption, the digest skip, the close-out commit, the strikethrough, the `split` existence check). Test-only, process/report and style findings map to none, because no rule speaks about tests or formatting. Each mapped row also says whether the code deviates from the rule, or the rule shares the gap.
 - **Dedupe.** Same file, place and behaviour count once. The branch review's item 7 re-lists six deferred task minors, all repeats: recursion (F5), duplicate orders (F24), symlinks (F8), vNaN (F11), repo-relative (F21), USAGE (F9). Branch-review minor 2 is the same as T9 minor 1 (F23). The two long-line minors (T9 at SKILL.md 2.8, fix wave at section 7) are different lines and count twice. T1 minor 3 holds two separate missing tests and counts twice.
 - **Excluded.** Strengths, "cannot verify" notes, the T2 named risk the reviewer ruled "not a finding", the T6 process note.
@@ -22,7 +22,7 @@ Should plans gain a "logic layer"? That is a short list of numbered rules with s
 From `measure.md` (fence-aware parse, 2026-11-24):
 - Task bodies are 55–77% of each of four recent plans. Header plus Context is 23–45%.
 - Exact material (code, inline code, tables, quotes) is 57–78% of task bodies. Why/intent prose is 20–40%.
-- The S18 plan is 103,912 bytes. Its header up to `### Context` is 15,053 bytes, 65 lines. That header is what the owner reads today.
+- The agent-world:S18 plan is 103,912 bytes. Its header up to `### Context` is 15,053 bytes, 65 lines. That header is what the owner reads today.
 - The blind layer is 5,008 bytes, 59 lines (`wc -lc`), including its trace table and prior-art line.
 - MIA (the owner's other project): 170 of 178 plans have `## Acceptance Criteria`, 1,610 bullets. About 97% carry no id. A strict AC-n id appears in 16 bullets in 2 plans. Only 14 of 178 plans cite a criterion from Modifications or tests, and they cite by position. MIA's planner.md has no criteria-to-tests link.
 
@@ -94,7 +94,7 @@ Prior art (as given): Kiro EARS acceptance criteria and requirement-to-task trac
 
 ## Findings mapping
 
-33 distinct findings. Kinds: 17 behaviour, 8 test, 4 process, 4 style. "m" = minor; no critical or important finding exists in S18. T = task review, BR = branch review, FW = fix-wave review.
+33 distinct findings. Kinds: 17 behaviour, 8 test, 4 process, 4 style. "m" = minor; no critical or important finding exists in agent-world:S18. T = task review, BR = branch review, FW = fix-wave review.
 
 | id | source | kind | finding | rule | note |
 |---|---|---|---|---|---|
@@ -136,7 +136,7 @@ Prior art (as given): Kiro EARS acceptance criteria and requirement-to-task trac
 
 **M1 Size: pass, at the edge.** 59 lines, 5,008 bytes, as written (trace and prior art included). The mark is "at most ~60 lines / ~5 KB".
 
-**M2 Trace: pass.** Expanding the ranges, the 9 trace rows cover R1–R33 exactly. No rule is orphaned and no task lacks a rule. The layer itself notes that §8 (the S9 pilot) has no task by design.
+**M2 Trace: pass.** Expanding the ranges, the 9 trace rows cover R1–R33 exactly. No rule is orphaned and no task lacks a rule. The layer itself notes that §8 (the agent-world:S9 pilot) has no task by design.
 Caveats that do not change the verdict, but show the trace can pass while wrong:
 - R12's "the tree updates live" is view code (T5, T6), but R12 is traced only to T8 and T9 (via R11–R21), both text tasks.
 - R28 says the changed badge comes "from git history". The plan ruled a saved copy instead (plan header, "Planner's decision"; progress.md Preflight). R28 traces to T2 and T7 as if they built it.
@@ -178,7 +178,7 @@ Sensitivity: if test-only findings mapped to the rule whose behaviour goes untes
 All three gaps are already in the spec text (§6.2 "sets the parent `closed`", §6.4 above). The blind layer restated the spec faithfully, so it inherited them. A layer that only restates cannot expose spec gaps. Its quantifiers would have to be made explicit on purpose.
 
 **M5 Owner read: open.** This mark is the owner's. The question to put to them, with both files open:
-> Reading `layer.md` (`/tmp/claude-1000/-home-lestairon-projects-agent-world/e86b3b11-8b93-49d0-9b04-b949c3e85871/scratchpad/logic-layer-study/layer.md`) next to the S18 plan header up to `### Context` (`docs/superpowers/plans/2026-11-24-split-during-planning.md`), can you follow this?
+> Reading `layer.md` (`/tmp/claude-1000/-home-lestairon-projects-agent-world/e86b3b11-8b93-49d0-9b04-b949c3e85871/scratchpad/logic-layer-study/layer.md`) next to the agent-world:S18 plan header up to `### Context` (`docs/superpowers/plans/2026-11-24-split-during-planning.md`), can you follow this?
 
 ## Placement: rule ids in the spec or in the plan
 
@@ -197,7 +197,7 @@ This is a finding of the study, not a decision.
 - Reviewer findings keyed by id are local to one plan.
 - It does hold the planner's readings. 7 of 33 rules in the blind layer are marked "(reading)": R9, R10, R14, R19, R24, R26, R27. R9, a reading, disagrees with the plan's ruling on outline counts. R28, spec text, disagrees with the ruling on the changed badge.
 
-**Which the evidence favours.** The spec, with a slot for readings. Ids belong to the owner-approved spec. The plan traces them and keeps a short "readings and rulings" list, each line naming the rule id it reads or departs from. S18's rulings (saved copy, outline count, child orders, digest skip) would fit that list.
+**Which the evidence favours.** The spec, with a slot for readings. Ids belong to the owner-approved spec. The plan traces them and keeps a short "readings and rulings" list, each line naming the rule id it reads or departs from. agent-world:S18's rulings (saved copy, outline count, child orders, digest skip) would fit that list.
 
 **Prior art, as given.** Kiro keeps requirements (EARS criteria) in requirements.md, apart from design and tasks, and tasks trace back to requirements; editing requirements and "Refine" updates the rest. Spec Kit keeps spec.md apart from plan.md and tasks.md, and its read-only "analyze" step reports conflicts, gaps and ambiguities across them. Both keep the rules outside the plan. MIA keeps acceptance criteria inside the plan. There, about 97% have no id, and 14 of 178 plans cite a criterion, by position (`measure.md`). In-plan criteria without stable ids did not become a trace in practice.
 
@@ -211,7 +211,7 @@ This is a finding of the study, not a decision.
 
 ## Proposed next step
 
-Kept apart from the S9 pilot, which has its own "can I track this?" mark.
+Kept apart from the agent-world:S9 pilot, which has its own "can I track this?" mark.
 
 1. Put M5 to the owner first. If the owner cannot follow the layer, stop here.
 2. Test one specific claim: an explicit-quantifier pass finds spec gaps at planning time. For each rule, the pass names its set: every ancestor or one parent, every node under a part or the part only, members of a cycle or not.

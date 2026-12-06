@@ -35,7 +35,7 @@ Mock: `levers-mock.html` in this folder. It is self-contained and makes no netwo
   - On price and forged share the simulation is **not** calibrated. It predicts S1 = 2 to 3 coins where paid runs measured 6 to 9, and S3 = 20% where they measured 30 to 44%.
 - **The simulation can take levers at run time without breaking purity.**
   - The cap is already per-agent world state (`SparkBucket { level, cap }`), so the simulation can set it after genesis with no world-core change.
-  - The other engine levers are bare consts and need threading through `World`. `civic.settings` (S79) already shows how, with no golden-hash change while unset.
+  - The other engine levers are bare consts and need threading through `World`. `civic.settings` (agent-world:S79) already shows how, with no golden-hash change while unset.
   - A run takes about 0.3 s. A 200-seed sweep of one lever value takes about 3 minutes of CPU, so a 6-point chart for one lever fits in a few minutes on 16 cores (computed from the cited times; not timed here).
 - **Recommended smallest first step** (§6): an economy-preview command, free and with no world-core change:
   - a runtime `Levers` input to the simulation, for the cap now and for the client assumptions as separately named knobs;
@@ -66,7 +66,7 @@ Mock: `levers-mock.html` in this folder. It is self-contained and makes no netwo
 | A. const expression in a constants file | `CELL_ORDER_SPARK_MAX = SPARK_CAP - SPARK_CELL_UNITS`; `MAX_MONEY_SURCHARGE_PCT = SPARK_CAP*100/MONEY_WORST_TURN_UNITS - 100`; `ECONOMY_COINS_MAX`; `RENT_MOTION_MAX = DEFAULT_CELL_BUDGET`; `DIVIDEND_INTERVAL_MAX` | 11 of 225 consts; 2 more are hidden behind a `const fn` (`DEFAULT_CELL_BUDGET`) that a text parser misses | no: the compiler derives them |
 | B. hand-derived literal held by a const assert | `PERSONA_CEILING_CHARS = 10_550` (assert: at most `(SPARK_CAP-352)*4` and a multiple of 50); `DIM_BELOW_PCT = 6` (assert: `SPARK_CAP*DIM/100 <= 200` in world-core and `<= 352` in cognition); `FLOOR_RECOVERY_TICKS_MAX = 498` (a test pins `assert_eq!(…, 498)`) | 42 const asserts in the two files; 5 name `SPARK_CAP` | caught at compile time, but each needs a human re-derivation: this is the "every move breaks something" feel |
 | C. runtime formula in engine code | cells per fill `(cap - level)/1_000`; Dim/Bright as a percentage of `spark.cap`; forge yield `6 * forge_pct/100` | a few | no |
-| D. client rule in the simulation | hire trigger `(cap - level)/1_000 > allowance left`; `spark_at_intents` mirrors the engine fill; `PERSONA_TURN_SPARK 1_000` and `MONEY_TURN_SPARK 700` are literals copied from C9 measurements; ratchet `START_BID 2` | about 10 | **yes**: `committed_levers()` in `wake_sim.rs` still checks `SPARK_CAP == 2_500`, so on this build the S13 reproduction prints instead of asserting (measured by reading) |
+| D. client rule in the simulation | hire trigger `(cap - level)/1_000 > allowance left`; `spark_at_intents` mirrors the engine fill; `PERSONA_TURN_SPARK 1_000` and `MONEY_TURN_SPARK 700` are literals copied from C9 measurements; ratchet `START_BID 2` | about 10 | **yes**: `committed_levers()` in `wake_sim.rs` still checks `SPARK_CAP == 2_500`, so on this build the agent-world:S13 reproduction prints instead of asserting (measured by reading) |
 | E. literal in model-facing text | `ORDER_OUT_OF_RANGE_HINT` names 800, 43200, 8, **2000** (`CELL_ORDER_SPARK_MAX`) and 1000 (`cognition/src/route.rs:368`) | 1 string, 5 numbers | held by a test, re-pinned by hand in e93dfd5 |
 | F. pinned test values | `assert_eq!(SPARK_CAP, 3_000)` (`subsistence_tests.rs:52`), `10_592` (`prompt/tests.rs:718`), Bright 2,700 in `runner.rs`, the golden hash in `world.rs:941` | literal echoes in `crates/**/*.rs`: 10_592 ×5 in 3 files; 10_550 ×5 in 2; 2_700 ×3 in 2; 1_538 ×3 in 2; 498 ×9 in 4. "3_000" ×80 in 36 files and "2_000" ×79 in 34 are mostly unrelated numbers, so grep cannot tell echo from coincidence | re-pinned by hand: e93dfd5's message lists 13 re-derived pin groups |
 
@@ -90,7 +90,7 @@ What would work (proposal, not built):
 **Coupling, measured on `SPARK_CAP` (e93dfd5 and the stranding report §7):**
 
 - **Fan-out to labels and guards.** The Dim/Bright lines, `CELL_ORDER_SPARK_MAX`, the surcharge ceiling and the persona ceiling all move with the cap. Two of them (Dim, ceiling) block compilation until a human re-derives them.
-- **Fan-out into world state.** The cap is in serialized `AgentState`. So the golden hash moves, and a stored world keeps its old caps. S80 ruled "no migration", and `report::load::PRE_S80_SPARK_CAP` exists because exports without a cap must be read as 2,500.
+- **Fan-out into world state.** The cap is in serialized `AgentState`. So the golden hash moves, and a stored world keeps its old caps. agent-world:S80 ruled "no migration", and `report::load::PRE_S80_SPARK_CAP` exists because exports without a cap must be read as 2,500.
 - **Fan-out into the client.** One constant reaches the simulation by three paths: (a) the bucket, (b) the fill, and (c) the hire trigger.
   - With (c) alone at 3,000, hold-always S5 failures went from 6.0% to 18.0%.
   - With the engine fully at 3,000 and (c) held at 2,500, the rate was 7.0%.
@@ -137,24 +137,24 @@ At 2,500 and 3,000 these match the committed values and the e93dfd5 message (per
 **How well the arithmetic predicts paid runs.** All five worlds ran at cap 2,500 on the 1,200-tick day, 3.05 days each.
 
 - Calls are reply counts from the I5 lines.
-- The at-cap share is the whole-run share from the S14 note's baseline table and its W1 mark.
+- The at-cap share is the whole-run share from the agent-world:S14 note's baseline table and its W1 mark.
 - Supply is 12,400 + 2,500/3.05 = 13,220 units per agent-day.
 - Refill lost at the cap is the at-cap share × 8,400.
 - Implied Spark per call = (supply − lost) / calls per agent-day.
 
 | world | build | calls/agent-day (measured) | at-cap share (measured) | implied Spark/call, waste ignored | implied Spark/call, waste folded in (computed) |
 |---|---|---|---|---|---|
-| S13 s1 | `02030a3` | 14.7 | 35.7% | 901 | 697 |
-| S13 s2 | `02030a3` | 14.8 | 33.1% | 896 | 707 |
-| S13 s3 | `8292ab3` | 16.5 | 23.7% | 800 | 680 |
-| S13 s2b | `8292ab3` | 14.3 | 33.0% | 924 | 730 |
-| S14 s2 | `abe44bd` | 16.3 | 16.4% | 812 | 728 |
+| agent-world:S13 s1 | `02030a3` | 14.7 | 35.7% | 901 | 697 |
+| agent-world:S13 s2 | `02030a3` | 14.8 | 33.1% | 896 | 707 |
+| agent-world:S13 s3 | `8292ab3` | 16.5 | 23.7% | 800 | 680 |
+| agent-world:S13 s2b | `8292ab3` | 14.3 | 33.0% | 924 | 730 |
+| agent-world:S14 s2 | `abe44bd` | 16.3 | 16.4% | 812 | 728 |
 
 Reading:
 
 - **One stable parameter predicts calls.** With the refill lost at the cap folded in, the implied Spark per call is 680 to 730, about ±4%, on two builds and with and without Rested wakes.
   - So calls/agent-day ≈ (13,220 − at-cap share × 8,400) / ~705. The at-cap share is itself an outcome: it needs the wake rules, so arithmetic alone gives a range, not a point.
-  - The share fell from about 33% to 16% with Rested wakes (S14), and that alone explains S14's higher call count.
+  - The share fell from about 33% to 16% with Rested wakes (agent-world:S14), and that alone explains agent-world:S14's higher call count.
 - **This contradicts the simulation's turn costs.** The 705 per call is a mix of persona, money and dream calls, so it is not directly C9's persona 900 to 1,000. Even so, the simulation charges 1,000 per persona turn and 700 per money turn at 30 + 6 turns a day: 34,200 demanded against about 12,400 supplied.
   - Real agents call about 15 times a day, and the simulation skips about 22 turns a day.
   - That gap is a calibration line for O5 (inferred).
@@ -163,9 +163,9 @@ Reading:
 
 | world | predicted run $ | metered run $ | error |
 |---|---|---|---|
-| S13 s3 (`8292ab3`) | 0.0647 | 0.0553 | +17% |
-| S13 s2b (`8292ab3`) | 0.0560 | 0.0549 | +2% |
-| S14 s2 (`abe44bd`) | 0.0638 | 0.0840 | −24% (cached shares fell on every brain) |
+| agent-world:S13 s3 (`8292ab3`) | 0.0647 | 0.0553 | +17% |
+| agent-world:S13 s2b (`8292ab3`) | 0.0560 | 0.0549 | +2% |
+| agent-world:S14 s2 (`abe44bd`) | 0.0638 | 0.0840 | −24% (cached shares fell on every brain) |
 
 - **Dollars track calls within about ±25% at one roster.** $ per call depends on the roster and the cache share: K3 (`2e2b8bb`, Flash only) metered $0.000069 per call. Never join points across rosters.
 - **K3 is left out of the calls check:** its at-cap share is not in the note, and its 5.05 days include a storm.
@@ -196,8 +196,8 @@ So a preview page can show the arithmetic outcomes as predictions. It must show 
 - About 0.3 s per 100-day run.
 - 200 seeds × 3 runs (forging off, base, one policy) take about 3 minutes per config (report §3, §10).
 - Configs ran in parallel against one binary.
-- Computed: a 6-point lever sweep × 2 policies takes about 36 CPU-minutes, so about 3 to 5 minutes wall time on the 16-CPU machine in the S64 note.
-- **With compiled constants** each lever value also costs one release rebuild of world-core and its test. That rebuild time was not measured here; S64 measured only debug full checks.
+- Computed: a 6-point lever sweep × 2 policies takes about 36 CPU-minutes, so about 3 to 5 minutes wall time on the 16-CPU machine in the agent-world:S64 note.
+- **With compiled constants** each lever value also costs one release rebuild of world-core and its test. That rebuild time was not measured here; agent-world:S64 measured only debug full checks.
 
 **How many seeds.**
 
@@ -280,7 +280,7 @@ tests: []
 1. **S5's pass rule.** Should S5 become "stranding rate under X% with 95% confidence on N seeds" instead of "zero on seeds 1 to 3"? As written, more seeds make it fail by construction.
 2. **The client's price model.** Should the simulation's ratchet be calibrated to the paid prices of 6 to 9 coins before simulated S1 and S3 are used to judge an engine lever?
 
-## Measured, 2026-12-05: Spark-allowance test (S86)
+## Measured, 2026-12-05: Spark-allowance test (agent-world:S86)
 
 Source for every figure here: the Results of `bench/results/2026-12-spark-allowance-test.md` (paid runs, read 2026-12-05). The tables, per-seed values and limitations are there.
 
@@ -300,7 +300,7 @@ Source for every figure here: the Results of `bench/results/2026-12-spark-allowa
 - R10 integrity: pass (true on all 14 judged worlds, every arm).
 - R11 day-4 over day-1 calls: observed only. 0.757 against A's 0.971.
 
-**Rate-limit sleep in set B.** In seeds 1 and 2, `http 429` errors from about tick 3,470 left agents asleep for 10.7% and 5.3% of agent-ticks; seed 3 had no failed call. The owner ruled the pair judged (2026-12-05). Under the S86 ruling of that day, a pass or miss that the sleep could have produced (either, where its direction is not shown) counts only if seed 3 alone agrees; otherwise the line is unclear. A first B run, also rate limited, is kept and not judged.
+**Rate-limit sleep in set B.** In seeds 1 and 2, `http 429` errors from about tick 3,470 left agents asleep for 10.7% and 5.3% of agent-ticks; seed 3 had no failed call. The owner ruled the pair judged (2026-12-05). Under the agent-world:S86 ruling of that day, a pass or miss that the sleep could have produced (either, where its direction is not shown) counts only if seed 3 alone agrees; otherwise the line is unclear. A first B run, also rate limited, is kept and not judged.
 
 **Arms C and D** are observed values with no pass line (ratios to A):
 

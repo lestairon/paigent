@@ -1,6 +1,6 @@
 # Trial answers, reference (answerer B, full records)
 
-Step S18, split during planning. Range 8ba330a..9b03090, merged to main as
+Step agent-world:S18, split during planning. Range 8ba330a..9b03090, merged to main as
 6b2aa48 (close-out 59449e5, backlog close acfdd5c). Sources: the ledger
 `.superpowers/sdd/2026-11-24-split-during-planning/` (written "ledger/" below),
 the item `.claude/backlog/items/S18-split-during-planning.md` ("item"), the plan
@@ -11,7 +11,7 @@ merged files on main, and git history. summaries.md was not read.
 Each answer ends with **key facts**, the points an overview-based answer is
 judged on. "(code)" marks a fact read from merged code rather than a record.
 
-## 1. What S18 changes; world code or pipeline only
+## 1. What agent-world:S18 changes; world code or pipeline only
 
 The planner can answer a step with a split proposal (a `-split.md` file of
 parts) instead of a plan. `validate-plan.mjs --split` checks it. `/step` stops
@@ -175,10 +175,10 @@ The groups below are kept apart.
 - by Task 6 and confirmed in the branch review: the T5 "changed since vNaN/v0" badge. `changed` stays empty without a version.
 
 **Open:**
-- the S9 pilot (item Open questions);
+- the agent-world:S9 pilot (item Open questions);
 - whether the git commands run inside the worktree match the allowed-tools patterns in practice, left to the pilot (ledger/task-9-review.md "Cannot verify");
 - the weak `umbrella-commit` (an earlier child's merge passes; Q6);
-- the spec's §10 follow-ups ("what Claude changed, as a tree", "requests from the page") are later steps, not part of S18.
+- the spec's §10 follow-ups ("what Claude changed, as a tree", "requests from the page") are later steps, not part of agent-world:S18.
 
 Key facts: ledger/progress.md (Tasks lines and carried list); ledger/branch-review.md minors 1–7; task reviews 1, 2, 5, 6, 7, 9; item "Open questions".
 
@@ -195,25 +195,25 @@ more planner start-up per revision.
 
 Key facts: fresh spawn always (SKILL.md §2.8); reason: no tool to continue a live subagent (item Decisions, "revisions always go to a fresh planner spawn"; plan Owner decisions, last ruling); recorded as a deliberate narrowing of spec 6.2 (ledger/task-9-review.md minor 3; ledger/progress.md Task 9 line).
 
-## 10. What the S9 pilot is left to judge
+## 10. What the agent-world:S9 pilot is left to judge
 
-Main answer: spec §8 fixes the marks before S9 runs through /step. The split
+Main answer: spec §8 fixes the marks before agent-world:S9 runs through /step. The split
 is good if all of these hold:
 - each child's plan has 5–10 tasks;
 - no child is split again;
 - no follow-up fix step is scoped from a child after it merges;
 - no task needs more than 2 fix rounds;
 - the owner answers yes to "can I track this now?".
-If the planner does not split S9, that is itself a result, recorded with
-reasons. Results go on S9's item, and the split rule (spec §5) is revised from
+If the planner does not split agent-world:S9, that is itself a result, recorded with
+reasons. Results go on agent-world:S9's item, and the split rule (spec §5) is revised from
 them.
 
 Other places the records defer to the pilot:
 - the per-part size band: the validator checks format only, with no hard 5–10 rule, and the pilot judges size (item Decisions, "split validator checks format only"; plan line 27);
-- S18 was not itself split: the planner text and the view are "checked together by the S9 pilot, not apart" (plan line 21, Premise check);
+- agent-world:S18 was not itself split: the planner text and the view are "checked together by the agent-world:S9 pilot, not apart" (plan line 21, Premise check);
 - whether a planner writes a repo-relative Spec path, "the pilot will show it" (ledger/branch-review.md minor 7; ledger/task-8-review.md);
 - whether the procedure works in practice, i.e. git commands inside the worktree versus allowed-tools (ledger/task-9-review.md);
 - the one-level close-out was tolerable because the pilot expects no re-split (ledger/branch-review.md minor 1, since fixed);
-- the real S9 spec's `## N.` headings are readable by `specSections`, so the format does not block the pilot (ledger/branch-review.md, End-to-end).
+- the real agent-world:S9 spec's `## N.` headings are readable by `specSections`, so the format does not block the pilot (ledger/branch-review.md, End-to-end).
 
-Key facts: spec §8 (five marks; no split is a result); item Evidence line 3 and Open questions ("the S9 pilot (spec section 8) is next").
+Key facts: spec §8 (five marks; no split is a result); item Evidence line 3 and Open questions ("the agent-world:S9 pilot (spec section 8) is next").

@@ -5,7 +5,7 @@ Study, 2026-11-24. Read-only over `.superpowers/sdd/*/progress.md`, the plans in
 ## Headline
 
 - **M1, first-pass clean:** 58/96 review units = **60%** over 15 ledgers (pipeline-state has no reviews recorded). By period: the ledgers up to and including track-a, plus v0-c, are 17/44 = 39%; contracts onward are 41/52 = 79%. The last four are 24/27 = 89%. The early group's batched reviews (spike T1–4, d1-economy T1+2, economy-measurements T1–3, fast-ticks T1–2 and T3–6) each count as one clean pass, which flatters the early figure.
-- **M2, task-loop wall-clock saved by depth-1 speculation:** pooled over the 5 ledgers that have timing (tier A), **24.9% (optimistic) / 22.4% (conservative)**. Per ledger it ranges from 6% (backlog-view, conservative) to 31% (readings-cleanup). As a share of the *whole step* (planner and branch review included), S18 saves only 5.3%, because its planner alone took 3,923 s against a 1,032 s task loop.
+- **M2, task-loop wall-clock saved by depth-1 speculation:** pooled over the 5 ledgers that have timing (tier A), **24.9% (optimistic) / 22.4% (conservative)**. Per ledger it ranges from 6% (backlog-view, conservative) to 31% (readings-cleanup). As a share of the *whole step* (planner and branch review included), agent-world:S18 saves only 5.3%, because its planner alone took 3,923 s against a 1,032 s task loop.
 - **M3, tokens thrown away:** **0% optimistic / 2.72% conservative** of recorded step tokens (pooled). The worst ledger is backlog-view: 8.1% conservative, 3 restarts in 6 tasks.
 - **M4, consecutive tasks sharing a code file:** **13/107 = 12%** (18/107 = 17% with ledger/plan/backlog files counted). Spike pairs follow the executed order (1, 2, 3, 4, 5, 6a, 8a, 11a, 9a; 6a/8a use plan Tasks 6/8 Files). Contracts T19 (the range review and fix over T11–18) is dropped from pairing. `.claude/backlog.md` is touched by no single task range: it is regenerated in the plan, close-out and merge commits. So it is a conflict point between parallel *steps*, not between tasks.
 
@@ -146,6 +146,6 @@ Pooled: serial 30634 s; optimistic 23006 s (24.9%); conservative 23764 s (22.4%)
 
 ## Reading
 
-- Speculation pays only when review is a large share of the per-task time and first-pass is high. S18-style tool steps fit (100% clean, 27.6% of the loop), but their loop is small next to the planner, which is 74% of S18's wall-clock.
+- Speculation pays only when review is a large share of the per-task time and first-pass is high. agent-world:S18-style tool steps fit (100% clean, 27.6% of the loop), but their loop is small next to the planner, which is 74% of agent-world:S18's wall-clock.
 - Rust steps show larger absolute savings (readings-cleanup ≈ 79 min of 252), but that rests on reviews that are mostly cargo time, which a cold second worktree and contention would erode.
 - Low consecutive-file overlap (12%) means the optimistic bound rarely restarts. The gap between the bounds is therefore whether *interface* breaks (not file overlap) invalidate N+1. Backlog-view's 3 conservative restarts in 6 tasks are the cost case.

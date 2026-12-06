@@ -1,0 +1,20 @@
+[
+  {
+    "file": "docs/studies/2026-11-25-context-reuse/returns-and-orchestrator.md",
+    "line": 94,
+    "token": "S1",
+    "reason": "session label: the first session, not an item"
+  },
+  {
+    "file": "docs/studies/2026-11-26-session-ideas/study.md",
+    "line": 575,
+    "token": "S1",
+    "reason": "example id in a prefix test-case shape (S1/S10)"
+  },
+  {
+    "file": "docs/studies/2026-11-26-session-ideas/study.md",
+    "line": 575,
+    "token": "S10",
+    "reason": "example id in a prefix test-case shape (S1/S10)"
+  }
+]

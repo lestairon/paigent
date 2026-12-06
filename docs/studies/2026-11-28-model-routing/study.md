@@ -1,6 +1,6 @@
-# Model routing for /step spawns (S39)
+# Model routing for /step spawns (agent-world:S39)
 
-**Date:** 2026-11-28 · **Status:** study, not a decision. The routing table in section 6 is a proposal for the owner and the S39 planner. · **For:** S39 (parent S34)
+**Date:** 2026-11-28 · **Status:** study, not a decision. The routing table in section 6 is a proposal for the owner and the agent-world:S39 planner. · **For:** agent-world:S39 (parent agent-world:S34)
 
 **Data:** [data/tasks.csv](data/tasks.csv) has one row per plan task (216 rows; 154 in the population). [data/spawns.csv](data/spawns.csv) has one row per subagent spawn (936), with first-turn cache figures, advisor calls by model and the cache-neighbour group. [data/reviews.csv](data/reviews.csv) has one row per findings section of a task review. [data/attempts.csv](data/attempts.csv) holds the Attempts rows (try, kind, fault). [data/cases.csv](data/cases.csv) holds the fix-round and important-finding cases. [data/results.json](data/results.json) holds every number below.
 **Scripts:**
@@ -13,7 +13,7 @@ No transcript text is written anywhere. Spawn labels are read in memory to class
 
 ## Short answer
 
-- **The "brief-size rule" is not written anywhere except S39's own Scope line.** It does not appear in SKILL.md, the memory files, the plans, the ledgers or the studies. Its stated trigger, "Opus at 3+ .claude files or over 12k characters", matched the model actually used for 106 of 154 tasks (69%). Only **one** brief in 154 exceeds 12k characters, so in practice the rule is the file count alone. What was practised is the memory note's "Opus for pin-heavy or multi-file work, Sonnet for mechanical single-file tasks", applied by hand. Section 6 prices the stated rule: it would change task cost by −2.6 to +4.3 dollars over 128 tasks. That is nothing.
+- **The "brief-size rule" is not written anywhere except agent-world:S39's own Scope line.** It does not appear in SKILL.md, the memory files, the plans, the ledgers or the studies. Its stated trigger, "Opus at 3+ .claude files or over 12k characters", matched the model actually used for 106 of 154 tasks (69%). Only **one** brief in 154 exceeds 12k characters, so in practice the rule is the file count alone. What was practised is the memory note's "Opus for pin-heavy or multi-file work, Sonnet for mechanical single-file tasks", applied by hand. Section 6 prices the stated rule: it would change task cost by −2.6 to +4.3 dollars over 128 tasks. That is nothing.
 - **Fix rounds cannot tell the models apart.**
   - Sonnet-implemented tasks: own fix round in 7 of 84 (8.3%), important-or-worse first-review finding in 7 of 84.
   - Opus-implemented tasks: own fix round in 6 of 70 (8.6%), important-or-worse first-review finding in 6 of 70.
@@ -23,13 +23,13 @@ No transcript text is written anywhere. Spawn labels are read in memory to class
 - **Every advisor pass ran on Opus, whatever the agent's model** (183 calls; 0 on Sonnet). A downgrade leaves the advisor at Opus prices. Sonnet agents called it less (0.46 calls per implementer spawn against 0.73), but they also had easier tasks.
 - **Reviews:**
   - Sonnet and Opus first reviews found important+ issues at the same rate: 7 of 83 (8.4%) and 6 of 70 (8.6%).
-  - None of the 8 important branch-review findings in the population is a clean miss by a Sonnet task reviewer. The one named on a Sonnet-reviewed task (S32 T7) concerns spawn-wait text from Tasks 4 and 5, so the attribution is wrong. Four are spread by path over tasks reviewed by both models.
+  - None of the 8 important branch-review findings in the population is a clean miss by a Sonnet task reviewer. The one named on a Sonnet-reviewed task (agent-world:S32 T7) concerns spawn-wait text from Tasks 4 and 5, so the attribution is wrong. Four are spread by path over tasks reviewed by both models.
   - The mechanical reviews are cheap: 15 Sonnet re-reviews and branch re-reviews cost 4.0 dollars, plus 4.7 dollars of advisor passes.
 - **Haiku:**
   - There is no data: no Haiku spawn exists.
   - At the table's prices, Haiku costs 1/20 of Sonnet (1/10 for cache reads).
   - The only low-risk candidates are the re-reviews: 17 spawns and 5.4 dollars own spend over 21 steps, so at most about 0.25 dollars a step can be saved.
-  - A shadow trial (section 4) would show whether Haiku can do the work. It cannot show a saving S35's marks would see.
+  - A shadow trial (section 4) would show whether Haiku can do the work. It cannot show a saving agent-world:S35's marks would see.
 - **Cache cost of a model switch is measured and small.**
   - A spawn's first turn reads a cached prefix of about 9.7k to 10.6k tokens when a spawn of the same model and agent type ran within 5 minutes.
   - It reads about 7.4k when only a different agent type of the same model ran, and 0 otherwise. A cold first turn then writes about 15k to 17k tokens.
@@ -40,28 +40,28 @@ No transcript text is written anywhere. Spawn labels are read in memory to class
 - **Proposal (section 6, variant A):**
   - Implementer on Sonnet when the plan's **Files:** names at most 3 files and there is no saboteur scope and no Rust; Opus otherwise.
   - The first review on the implementer's model; re-reviews on Sonnet; planner and branch review on Opus, as now.
-  - On the 128 tasks of S21 to S47 it would have saved **10.7 to 19.5 dollars**: 9% to 17% of task own spend, or about 0.6 to 1.2 dollars a step. The 3-file line was chosen after seeing these data, so that figure is in-sample.
-  - That is far below the roughly 50% S35's marks can see. It has to be judged by the direct counts and reversal triggers in section 6, not by the marks.
+  - On the 128 tasks of agent-world:S21 to agent-world:S47 it would have saved **10.7 to 19.5 dollars**: 9% to 17% of task own spend, or about 0.6 to 1.2 dollars a step. The 3-file line was chosen after seeing these data, so that figure is in-sample.
+  - That is far below the roughly 50% agent-world:S35's marks can see. It has to be judged by the direct counts and reversal triggers in section 6, not by the marks.
 
 ## 1. What was measured, and how
 
-- **Population.** 154 plan tasks in 21 steps: S21 to S32 (baseline, 98 tasks), S43 to S47 (recent, 30) and S35, S36, S48 and S49 (closed since the 2026-11-27 study, 26). S13 to S19 are left out.
-  - The section 6 prices use S21 to S47 only (128 tasks), as the brief asks.
-  - S35, S36 and S49 have measures.csv in their ledgers with impl_model, review_model and fix_rounds. Those were used.
-  - S48 has no measures.csv. Its ledger has a Cost table, Attempts and every task's brief and review, so its rows come from this study's spawn table, with fix rounds counted from fix passes.
-  - S48 has no commit sizes, so its tasks are blank for size and are excluded from the hindsight size cap.
+- **Population.** 154 plan tasks in 21 steps: agent-world:S21 to agent-world:S32 (baseline, 98 tasks), agent-world:S43 to agent-world:S47 (recent, 30) and agent-world:S35, agent-world:S36, agent-world:S48 and agent-world:S49 (closed since the 2026-11-27 study, 26). agent-world:S13 to agent-world:S19 are left out.
+  - The section 6 prices use agent-world:S21 to agent-world:S47 only (128 tasks), as the brief asks.
+  - agent-world:S35, agent-world:S36 and agent-world:S49 have measures.csv in their ledgers with impl_model, review_model and fix_rounds. Those were used.
+  - agent-world:S48 has no measures.csv. Its ledger has a Cost table, Attempts and every task's brief and review, so its rows come from this study's spawn table, with fix rounds counted from fix passes.
+  - agent-world:S48 has no commit sizes, so its tasks are blank for size and are excluded from the hindsight size cap.
 - **Reuse.** The 2026-11-27 passes.csv was joined to this study's spawn walk on session and start time: **549 of 549 matched**. Step, task and kind come from that table. The four new steps use the repo's own spawn-label classifier.
 - **Spawn-time features** (what the orchestrator knows when it spawns):
   - The character count of task-N-brief.md. It is present for 154 of 154 tasks.
   - The task's **Files:** count and how many of those files sit under .claude/. These come from the plan revision in force at the task's first implement spawn, not the plan at merge. They were parsed for 154 of 154 tasks.
   - The planned kind, from those paths with the same classifier as the commit-based kind.
   - Saboteur scope. No population task had a saboteur pass, although 15 task texts mention the saboteur.
-  - No population task plans Rust: S21 onward is all pipeline tooling, text and view. The "ledger, Spark-metering or state-hash code goes to Opus" clause of the current table therefore cannot be tested here.
+  - No population task plans Rust: agent-world:S21 onward is all pipeline tooling, text and view. The "ledger, Spark-metering or state-hash code goes to Opus" clause of the current table therefore cannot be tested here.
 - **Hindsight features**, labelled wherever they are used: size_lines and files from commits.
-- **Fix rounds.** These are the 2026-11-27 study's m2_fix_rounds. Two are not fixes of the task's own work: S31 T8 was stopped by the owner, and its second try was a first try; S35 T1 fixed a red test that was already on main. They are kept in the raw count and dropped from the "own" count.
+- **Fix rounds.** These are the 2026-11-27 study's m2_fix_rounds. Two are not fixes of the task's own work: agent-world:S31 T8 was stopped by the owner, and its second try was a first try; agent-world:S35 T1 fixed a red test that was already on main. They are kept in the raw count and dropped from the "own" count.
 - **Review findings.** The repo's readReview reads only the last "## Findings" block, while re-reviews append to the same file. So each review file is split at every "## Findings" heading and readReview is run on each section.
   - Section 1 is the first review. 95 of the 154 first sections were read cleanly and 18 only partly.
-  - 41 older reviews (mostly S21 to S25) have no Findings heading. For those, a fallback counts severity-led lines before any re-review heading, and the contract lines "CRITICAL: n" win when present.
+  - 41 older reviews (mostly agent-world:S21 to agent-world:S25) have no Findings heading. For those, a fallback counts severity-led lines before any re-review heading, and the contract lines "CRITICAL: n" win when present.
   - Only 7 re-review sections carry their own Findings heading, so re-review findings are mostly derived: a re-review "found" something when another fix round followed it.
 - **Dollars.** The price table is identical in the cache-health study's cost.mjs and in .claude/tools/lib/pass-usage.mjs: Opus 4 / 5 / 0.2 / 20, Sonnet 2 / 2.5 / 0.1 / 10, Haiku 0.1 / 0.125 / 0.01 / 0.5 dollars per million input / 5m write / read / output tokens. The Haiku row was not checked again against the price page here.
   - "Own" dollars are a spawn's own turns. Advisor passes (usage.iterations) are kept apart throughout.
@@ -91,38 +91,38 @@ The first-try fault comes from the step's Attempts table (input = the plan or br
 
 | task | impl / review | fix | important+ (first review) | brief | files (.claude) | first-try fault |
 |---|---|---|---|---|---|---|
-| S25 T5 text | sonnet / sonnet | 2 | 1 | 4716 | 2 (2) | input |
-| S32 T1 tool | sonnet / sonnet | 2 | 1 | 4971 | 3 (3) | input |
-| S32 T7 tool | sonnet / sonnet | 0 | 1* | 2665 | 3 (3) | — (approved) |
-| S31 T4 view | sonnet / opus | 1 | 1 | 3266 | 2 (2) | unit (summary open: line) |
-| S31 T7 view | sonnet / sonnet | 2 | 2 | 5560 | 6 (6) | input |
-| S31 T10 text | sonnet / sonnet | 1 | 0 | 3115 | 4 (0) | input |
-| S26 T3 text | sonnet / sonnet | 2 | 2 | 2131 | 2 (2) | input |
-| S46 T1 text | sonnet / sonnet | 1 | 3 | 2048 | 3 (3) | input |
-| S32 T3 tool | opus / opus | 1 | 2 | 4959 | 4 (3) | unit |
-| S27 T1 tool | opus / opus | 1 | 3 | 5902 | 3 (3) | unit |
-| S31 T1 view | opus / sonnet | 3 | 2 | 6544 | 11 (11) | input, then unit |
-| S44 T7 view | opus / opus | 1 | 1 | 2108 | 3 (3) | unit |
-| S44 T8 text | opus / opus | 1 | 4 | 3871 | 4 (2) | unit |
-| S46 T4 text | opus / opus | 1 | 2 | 3051 | 4 (4) | unit |
+| agent-world:S25 T5 text | sonnet / sonnet | 2 | 1 | 4716 | 2 (2) | input |
+| agent-world:S32 T1 tool | sonnet / sonnet | 2 | 1 | 4971 | 3 (3) | input |
+| agent-world:S32 T7 tool | sonnet / sonnet | 0 | 1* | 2665 | 3 (3) | — (approved) |
+| agent-world:S31 T4 view | sonnet / opus | 1 | 1 | 3266 | 2 (2) | unit (summary open: line) |
+| agent-world:S31 T7 view | sonnet / sonnet | 2 | 2 | 5560 | 6 (6) | input |
+| agent-world:S31 T10 text | sonnet / sonnet | 1 | 0 | 3115 | 4 (0) | input |
+| agent-world:S26 T3 text | sonnet / sonnet | 2 | 2 | 2131 | 2 (2) | input |
+| agent-world:S46 T1 text | sonnet / sonnet | 1 | 3 | 2048 | 3 (3) | input |
+| agent-world:S32 T3 tool | opus / opus | 1 | 2 | 4959 | 4 (3) | unit |
+| agent-world:S27 T1 tool | opus / opus | 1 | 3 | 5902 | 3 (3) | unit |
+| agent-world:S31 T1 view | opus / sonnet | 3 | 2 | 6544 | 11 (11) | input, then unit |
+| agent-world:S44 T7 view | opus / opus | 1 | 1 | 2108 | 3 (3) | unit |
+| agent-world:S44 T8 text | opus / opus | 1 | 4 | 3871 | 4 (2) | unit |
+| agent-world:S46 T4 text | opus / opus | 1 | 2 | 3051 | 4 (4) | unit |
 
-\* S32 T7's "important" is the parser applying the contract rule that a wrong summary open: line is important. The reviewer wrote it untagged and approved.
+\* agent-world:S32 T7's "important" is the parser applying the contract rule that a wrong summary open: line is important. The reviewer wrote it untagged and approved.
 
-Not own fixes, left out of the rates: S31 T8 (Sonnet, owner stop) and S35 T1 (Sonnet, red test already on main).
+Not own fixes, left out of the rates: agent-world:S31 T8 (Sonnet, owner stop) and agent-world:S35 T1 (Sonnet, red test already on main).
 
 **What the Sonnet failures had in common** (from their reviews and Attempts rows):
-- Six of seven were labelled input faults (S25 T5, S32 T1, S31 T7, S31 T10, S26 T3, S46 T1). All six were reviewed by Sonnet. S31 T4, the one reviewed by Opus, was labelled unit (section 3).
-- Three concern a summary's open: line (S31 T4, T7, T10).
-- They sit in S31 (3 of 7) and S32 (2).
+- Six of seven were labelled input faults (agent-world:S25 T5, agent-world:S32 T1, agent-world:S31 T7, agent-world:S31 T10, agent-world:S26 T3, agent-world:S46 T1). All six were reviewed by Sonnet. agent-world:S31 T4, the one reviewed by Opus, was labelled unit (section 3).
+- Three concern a summary's open: line (agent-world:S31 T4, T7, T10).
+- They sit in agent-world:S31 (3 of 7) and agent-world:S32 (2).
 - Their briefs and file counts are only slightly above other Sonnet tasks (median 3266 characters and 3 files, against 2620 and 2).
 
-**The Opus failures** are labelled unit faults on multi-file tool and text work. Five of the six were reviewed by Opus; S31 T1, reviewed by Sonnet, was labelled input first. Two concern summary or open: content (S44 T7, T8).
+**The Opus failures** are labelled unit faults on multi-file tool and text work. Five of the six were reviewed by Opus; agent-world:S31 T1, reviewed by Sonnet, was labelled input first. Two concern summary or open: content (agent-world:S44 T7, T8).
 
 The case count is 13. No feature separates the cases from the rest well enough to route on it.
 
 ### 2.3 Where Opus was likely wasted, priced on observed volumes
 
-The candidates are Opus-implemented tasks with no own fix round, no important+ first-review finding, no branch-fix touch, size at most 168 lines (the 75th percentile of clean Sonnet tasks; hindsight), and a planned kind Sonnet handled clean at least 3 times. **19 of 70 qualify:** S21 T3, S23 T2, S32 T6, S27 T5, S28 T1, S28 T3, S28 T4, S28 T5, S29 T8, S29 T9, S26 T6, S43 T3, S43 T4, S44 T5, S44 T6, S47 T1, S46 T3, S35 T8 and S36 T3. Their spawn-time medians: brief 3080 characters, 3 files, 3 of them under .claude.
+The candidates are Opus-implemented tasks with no own fix round, no important+ first-review finding, no branch-fix touch, size at most 168 lines (the 75th percentile of clean Sonnet tasks; hindsight), and a planned kind Sonnet handled clean at least 3 times. **19 of 70 qualify:** agent-world:S21 T3, agent-world:S23 T2, agent-world:S32 T6, agent-world:S27 T5, agent-world:S28 T1, agent-world:S28 T3, agent-world:S28 T4, agent-world:S28 T5, agent-world:S29 T8, agent-world:S29 T9, agent-world:S26 T6, agent-world:S43 T3, agent-world:S43 T4, agent-world:S44 T5, agent-world:S44 T6, agent-world:S47 T1, agent-world:S46 T3, agent-world:S35 T8 and agent-world:S36 T3. Their spawn-time medians: brief 3080 characters, 3 files, 3 of them under .claude.
 
 Observed per-pass volumes, by brief-size tercile (cuts at 2541 and 3608 characters). All are medians; dollars are own turns only.
 
@@ -165,9 +165,9 @@ For a Sonnet implementer, the advisor is 41% of what the spawn costs.
 
 The verdict could not be read reliably: re-reviews that append without their own Findings heading overwrite it in the parse. A fix round is used instead.
 
-- **Fault labels follow the reviewer's model.** Of the 13 own fix rounds, the 7 first reviewed by Sonnet were all labelled input and the 6 first reviewed by Opus were all labelled unit (results.json q3_fault_by_reviewer). This includes S31 T4 (Sonnet implementer, Opus reviewer: unit) and S31 T1 (Opus implementer, Sonnet reviewer: input). So Sonnet reviewers blamed the plan and Opus reviewers blamed the work.
+- **Fault labels follow the reviewer's model.** Of the 13 own fix rounds, the 7 first reviewed by Sonnet were all labelled input and the 6 first reviewed by Opus were all labelled unit (results.json q3_fault_by_reviewer). This includes agent-world:S31 T4 (Sonnet implementer, Opus reviewer: unit) and agent-world:S31 T1 (Opus implementer, Sonnet reviewer: input). So Sonnet reviewers blamed the plan and Opus reviewers blamed the work.
   - Neither label was checked against the cases here.
-  - This matters for any reviewer swap, Haiku included. The fault field feeds planner amends and S35's records, so a change of reviewer model can change what is counted as "the plan was wrong".
+  - This matters for any reviewer swap, Haiku included. The fault field feeds planner amends and agent-world:S35's records, so a change of reviewer model can change what is counted as "the plan was wrong".
 
 - **The pairs.** Pairs were almost always one model end to end: 143 of 153 tasks.
   - sonnet/sonnet: important+ in 6 of 78.
@@ -176,11 +176,11 @@ The verdict could not be read reliably: re-reviews that append without their own
   - sonnet/opus: 1 of 5.
   - The cross pairs are too few to say whether a stronger reviewer finds more.
 - **Escapes.** These come from the 2026-11-27 escapes.csv, for the 17 population steps it covers. The 8 important branch-review findings:
-  - S32 T7, named: the finding concerns the `--since` of spawn-wait re-runs in SKILL.md, which Tasks 4 and 5 wrote. T7 is named only because the branch review mentions T7's resolved open: line. **No clean Sonnet-reviewer miss.**
-  - S26: four findings attributed by path to T2 to T6, reviewed by Sonnet (T2, T3) and Opus (T4 to T6). They cannot be pinned on one reviewer.
-  - S26 T5: Opus-reviewed, named.
-  - S25 T2 and T7: one finding, reviewed by Opus and Sonnet respectively.
-  - S44: one finding not attributed to any task.
+  - agent-world:S32 T7, named: the finding concerns the `--since` of spawn-wait re-runs in SKILL.md, which Tasks 4 and 5 wrote. T7 is named only because the branch review mentions T7's resolved open: line. **No clean Sonnet-reviewer miss.**
+  - agent-world:S26: four findings attributed by path to T2 to T6, reviewed by Sonnet (T2, T3) and Opus (T4 to T6). They cannot be pinned on one reviewer.
+  - agent-world:S26 T5: Opus-reviewed, named.
+  - agent-world:S25 T2 and T7: one finding, reviewed by Opus and Sonnet respectively.
+  - agent-world:S44: one finding not attributed to any task.
 - **Other escapes.**
   - Branch-review minors: 11 on Sonnet-reviewed tasks, 7 on Opus-reviewed, 11 mixed, 11 unattributed.
   - Later deferred records: 7 on Opus-reviewed tasks, 4 mixed.
@@ -196,7 +196,7 @@ The verdict could not be read reliably: re-reviews that append without their own
 | branch re-review opus | 1 | 0.67 | 0 | 10 |
 
 - **What the re-reviews found.** The population has 21 task fix rounds, so 21 re-reviews (only 12 spawns carry a re-review label; the others were labelled as reviews). Six were followed by another fix round, so 6 of 21 found something blocking.
-  - The 7 re-review sections that carry their own Findings heading hold 5 important findings in total: S31 T1 (4) and S31 T7 (1).
+  - The 7 re-review sections that carry their own Findings heading hold 5 important findings in total: agent-world:S31 T1 (4) and agent-world:S31 T7 (1).
   - The re-review is not empty work: 6 of 21 asked for more.
   - No catch-up review spawn exists in the population (no step ran in lanes).
 
@@ -264,7 +264,7 @@ The "same tokens" column is a lower bound. Haiku may take more turns, and the ad
 - **Price of one switch.** It is the cold first turn minus the same-model-other-type first turn: about 0.016 dollars for a Sonnet spawn and 0.03 for an Opus spawn.
   - Upper bound: the largest cold write (about 20k) at Opus (5 − 0.2 per million) is 0.10 dollars.
   - The median task costs 0.84 dollars with advisor (0.73 own).
-- **Per step.** 91 consecutive-spawn model switches occurred among 364 consecutive task-role spawn pairs (per step in results.json; S44 had 14, S31 12). In the population, 65 implementer and reviewer spawns were cold because only another model had run. Their excess over a same-model start was **1.41 dollars in total, 0.07 a step**.
+- **Per step.** 91 consecutive-spawn model switches occurred among 364 consecutive task-role spawn pairs (per step in results.json; agent-world:S44 had 14, agent-world:S31 12). In the population, 65 implementer and reviewer spawns were cold because only another model had run. Their excess over a same-model start was **1.41 dollars in total, 0.07 a step**.
 - **The two policies:**
   - **"One model per step"** saves at most 1.41 dollars over 21 steps. It would force every task in a mixed step onto one model, and section 2.3 shows a model choice is worth 0.4 to 0.6 dollars per task. It would cost more than it saves.
   - **"Same model for a task's implementer and reviewer"** is already practice: 143 of 153 tasks. Keeping it saves about 0.02 to 0.03 dollars per task. The risk is reviewer independence: a reviewer that shares the implementer's model may share its blind spots. These data cannot measure that, with 10 cross pairs and 1 clean escape. The cache saving is too small to be a reason either way.
@@ -283,7 +283,7 @@ Inputs are the ones known at spawn time: the plan's **Files:** for the task (cou
 | saboteur, branch review | opus | — |
 | branch re-review | sonnet | opus when the branch fix touched more than one task (not priced) |
 
-**Expected effect on S21 to S47** (128 tasks, 117.13 dollars own, 58.56 advisor). Each moved pass is replaced by the other model's observed median or mean in its brief tercile:
+**Expected effect on agent-world:S21 to agent-world:S47** (128 tasks, 117.13 dollars own, 58.56 advisor). Each moved pass is replaced by the other model's observed median or mean in its brief tercile:
 
 | variant | moved | saving (dollars, range) | per step | tasks moved to Sonnet that had a fix (or important+) under Opus |
 |---|---|---|---|---|
@@ -295,7 +295,7 @@ Inputs are the ones known at spawn time: the plan's **Files:** for the task (cou
 - Variant A prices only the first column: implementer and first review both by the 3-file rule. The three "not priced" clauses are not in its figures; no population task had saboteur scope.
 - **The 3-file line was chosen after seeing these data.** A and B differ mainly in which side of the line 3 files falls, so A's figure is in-sample and optimistic. The reversal triggers below are what guard it.
 - A saves 9% to 17% of task own spend, or 6% to 11% with advisor. C is the upper bound and moves 6 tasks that needed fixes under Opus onto Sonnet.
-- None reaches S35's roughly 50% per-task threshold, so the marks will not see any of these. The effect has to be read from direct counts.
+- None reaches agent-world:S35's roughly 50% per-task threshold, so the marks will not see any of these. The effect has to be read from direct counts.
 - **What these figures cannot price** is the risk side: extra fix rounds or escapes on moved tasks. That is the reversal triggers' job.
 
 **Reversal triggers** a later step can test, over the first 10 tasks that variant A moves to Sonnet (tasks that the old judgment would have put on Opus):
@@ -309,7 +309,7 @@ Inputs are the ones known at spawn time: the plan's **Files:** for the task (cou
 - **Selection.** Every comparison here is between tasks the orchestrator judged easy (Sonnet) and hard (Opus). Equal fix rates do not show that the models are equal. The Sonnet token volumes used to price a downgrade come from easier tasks, so the saving in 2.3 and 6 is probably too high. How much too high is unknown.
 - **Too few cases.** 13 own fix rounds and 8 important branch findings over 154 tasks. The fault labels depend on the reviewer's model (section 3), so even the kind of failure is measured through the model under study. Both "Sonnet is as good" and "Opus avoided failures we never saw" fit the data.
 - **The population is narrow.** It is all pipeline tooling, text and view: no Rust, no economy, no saboteur scope. The rule that sends ledger, Spark and state-hash work to Opus is untested here, and the proposal keeps it.
-- **Advisor dollars are half of the "Sonnet" cost and stay on Opus.** A routing change on agents touches only the own share. 58.56 of 175.69 task dollars on S21 to S47 are advisor dollars.
+- **Advisor dollars are half of the "Sonnet" cost and stay on Opus.** A routing change on agents touches only the own share. 58.56 of 175.69 task dollars on agent-world:S21 to agent-world:S47 are advisor dollars.
 - **Haiku is a guess.** The price ratio is large and the eligible spend is tiny (about 5 dollars). A trial costs money and owner attention for at most about 0.25 dollars a step.
 - **The planner is the larger cost and is out of scope.** 26 planner spawns cost 62.21 own plus 35.73 advisor dollars in the population. No routing of implementers and reviewers comes near that.
 - **Review parsing.** 41 old reviews were counted by a fallback, and re-review findings are mostly derived from fix rounds. A miscount of one or two important findings would not change any conclusion above, because none of them rests on a difference of that size.

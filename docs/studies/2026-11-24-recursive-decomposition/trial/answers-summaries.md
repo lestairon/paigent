@@ -1,8 +1,8 @@
 # Answers from summaries only (answerer A)
 
-Disclosure: study.md was opened only for the section 5 trial design; no S18 content came from it. Only summaries.md and questions.md were used for answers. Tags T1-T9 are tasks; RU is the roll-up.
+Disclosure: study.md was opened only for the section 5 trial design; no agent-world:S18 content came from it. Only summaries.md and questions.md were used for answers. Tags T1-T9 are tasks; RU is the roll-up.
 
-1. S18 lets a planner propose splitting a step into parts, validated and shown in the backlog view (RU). Pipeline only, inferred from the file lists (backlog tooling, view, agent text, skill); not stated outright.
+1. agent-world:S18 lets a planner propose splitting a step into parts, validated and shown in the backlog view (RU). Pipeline only, inferred from the file lists (backlog tooling, view, agent text, skill); not stated outright.
 
 2. Not in the summaries: child step ids, order values, the parent's closing commit, clash handling. Adjacent facts only: umbrella rules umbrella-closed-early/-commit/-open (T1); the skill covers "close the parent" (T9).
 
@@ -20,4 +20,4 @@ Disclosure: study.md was opened only for the section 5 trial design; no S18 cont
 
 9. Stated: the planner handles revisions, saving to split-v<N>.md (T8); the skill calls the planner with owner comments for a revision (T8 note, T9). Not in the summaries: why this was chosen over the spec's wording.
 
-10. Not in the summaries. (T9 only says the next work is a real end-to-end run on a step that splits; S9 is not named.)
+10. Not in the summaries. (T9 only says the next work is a real end-to-end run on a step that splits; agent-world:S9 is not named.)

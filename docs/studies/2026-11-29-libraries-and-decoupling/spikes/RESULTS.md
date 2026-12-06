@@ -33,7 +33,7 @@ Sources: `spikes/ports-min/` (whole) and `spikes/ports-real/` (`Cargo.toml`, `li
 - the `Arc<T>` blanket impls move with their traits (orphan rule: they must live with the trait);
 - `REJECTED_EXCERPT_CHARS` (`port.rs:299`, the copy included it) should stay in harness: its only user, `rejected_excerpt`, stays there, and a constant in the new pure crate would fall under "every tunable lives once" (pure-crates.md). `MAX_SAMPLES_HELD` is the only other `const` in the moved ranges (added after review, same day).
 
-**Moved lines at `ec18ddb`:** 329 (port) + 278 (view) + 48 (ledger_delta) + 39 (supervisor) = **694**, up from the study's about 660 at `9e8ac90`: S55 added 28 lines to `port.rs` and 93 to `view.rs` (`view.rs` is 575 lines now; `MAX_SAMPLES_HELD` moved from `:204` to `:213`; `view.rs` now also imports `world_core::home_view::Viewer`). Counted from the compiled copy, so brace-matched by construction.
+**Moved lines at `ec18ddb`:** 329 (port) + 278 (view) + 48 (ledger_delta) + 39 (supervisor) = **694**, up from the study's about 660 at `9e8ac90`: agent-world:S55 added 28 lines to `port.rs` and 93 to `view.rs` (`view.rs` is 575 lines now; `MAX_SAMPLES_HELD` moved from `:204` to `:213`; `view.rs` now also imports `world_core::home_view::Viewer`). Counted from the compiled copy, so brace-matched by construction.
 
 **Verdict change:** item 5's "Spike first" is done and **passes**: RPITIT `+ Send` traits over `core::future`/`std::future` build for wasm32 on 1.99.1 with no runtime crate, in the real shape. Q1 (owner, yes) and this spike clear item 5 to plan.
 

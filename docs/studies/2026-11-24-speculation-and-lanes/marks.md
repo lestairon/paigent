@@ -8,5 +8,5 @@ Marks:
 - M2 Time: simulated wall-clock saving of task-level speculation on replayed ledgers. Worth building only if >= 20% of the task loop.
 - M3 Waste: tokens spent on speculative runs that would be thrown away (predecessor needed a fix that touches files N+1 touches, or changes its interface). Worth building only if <= 10% of the step's tokens.
 - M4 Overlap: share of consecutive task pairs where task N+1 touches a file task N touched (from plans' Files lists or commits). Descriptive; high overlap means rebase conflicts.
-- M5 S9 lanes: for the S9 v1 split (8 parts, ~62 tasks), the number of serial waves with parallel lanes vs 8 serial runs, and which lanes are safe (no shared files, no two economy/saboteur parts at once). Descriptive.
+- M5 agent-world:S9 lanes: for the agent-world:S9 v1 split (8 parts, ~62 tasks), the number of serial waves with parallel lanes vs 8 serial runs, and which lanes are safe (no shared files, no two economy/saboteur parts at once). Descriptive.
 Decision rule: recommend building speculation only if M2 and M3 both pass. Parallel lanes are judged separately on M5 plus the risks found.

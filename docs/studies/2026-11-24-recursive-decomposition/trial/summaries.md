@@ -1,4 +1,4 @@
-# Trial summaries: S18 split-during-planning (summary writer, step 2)
+# Trial summaries: agent-world:S18 split-during-planning (summary writer, step 2)
 
 Note: the writer saw review verdicts and deferred-minor text in progress.md while reading commit ranges. Unsafe/open lines were then cut to what the reports and diffs state; an earlier draft's review-prompted items were removed. The exposure is disclosed for M2. File counts exclude .superpowers/sdd/ ledger files.
 
@@ -66,7 +66,7 @@ Changed files: 1 (step SKILL.md, +73/-5).
 Next task should know: The whole flow now exists end to end: validator, view, planner, skill. Next work is a real end-to-end run on a step that splits.
 
 ## Rolled-up step summary
-S18 (split during planning) added a way for a planner to propose a split of a step into parts, validated and shown in the backlog view.
+agent-world:S18 (split during planning) added a way for a planner to propose a split of a step into parts, validated and shown in the backlog view.
 Backlog rules (T1) and a pure split-rules module (T2) define parent/umbrella checks and proposal parsing; validate-plan --split (T3) runs them.
 Schema and tree (T4, T5) nest child steps and show part/outline nodes; snapshot and routes (T6) read proposals and serve part panes; CSS hooks follow (T7).
 Planner text (T8) and step skill (T9) carry the process: plan-or-split rule, proposal format, revisions, approval, closing the parent.

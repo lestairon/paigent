@@ -1,6 +1,6 @@
 # Study: hand-rolled code a library could carry, and how to decouple the project while replacing it
 
-Phase 3 synthesis of the libraries-and-decoupling study, 2026-11-29. Code at main `9e8ac90` (S62 closed). Since the Phase 1 base `1bda4b6`, the only product change is `crates/harness/tests/owner.rs`, 11 lines added and 3 removed (`git diff --stat 1bda4b6 main -- crates module`). So every Phase 1 and Phase 2 line reference to non-test code still holds.
+Phase 3 synthesis of the libraries-and-decoupling study, 2026-11-29. Code at main `9e8ac90` (agent-world:S62 closed). Since the Phase 1 base `1bda4b6`, the only product change is `crates/harness/tests/owner.rs`, 11 lines added and 3 removed (`git diff --stat 1bda4b6 main -- crates module`). So every Phase 1 and Phase 2 line reference to non-test code still holds.
 
 Sources, cited by short name:
 - **[inv]** `inventory.md` (Phase 1: LOC, inversions §1, duplicates §3, asserts §4).
@@ -8,7 +8,7 @@ Sources, cited by short name:
 - **[art]**: the owner's design-matrix artifact.
 - **[P3]**: checks made for this file against main with `git grep`/`git show` (no build), plus crates.io and GitHub API reads on 2026-11-29.
 
-**Update 2026-11-29 (after the area-a review and spikes, `spikes/RESULTS.md`):** main moved to `ec18ddb` after this file was written: S55 changed 60 files under `crates/`, so "every line reference still holds" is stale for `port.rs` (+28 lines), `view.rs` (+93), cognition `constants.rs`, lab `console/render.rs` and world-core `turn.rs`. Lines quoted below are kept as written at `9e8ac90`; where a spike re-measured one, the new figure is marked "2026-11-29" with its `ec18ddb` line.
+**Update 2026-11-29 (after the area-a review and spikes, `spikes/RESULTS.md`):** main moved to `ec18ddb` after this file was written: agent-world:S55 changed 60 files under `crates/`, so "every line reference still holds" is stale for `port.rs` (+28 lines), `view.rs` (+93), cognition `constants.rs`, lab `console/render.rs` and world-core `turn.rs`. Lines quoted below are kept as written at `9e8ac90`; where a spike re-measured one, the new figure is marked "2026-11-29" with its `ec18ddb` line.
 
 No number in this file was produced by a workspace build. A line count is lines, not statements. A move is never counted as a removal.
 
@@ -136,7 +136,7 @@ These are design-level moves. "Supported" means this study has code evidence for
   - changing the wake-gap or Rested settings;
   - turning fairness (FR5) into a constraint.
 
-  These are game-design choices. The artifact's evidence for each is a judgment, or the S14 simulation, and it names paid A/B runs as the missing measurement. A library study cannot add to that.
+  These are game-design choices. The artifact's evidence for each is a judgment, or the agent-world:S14 simulation, and it names paid A/B runs as the missing measurement. A library study cannot add to that.
 
 ## 3. Ordered plan
 

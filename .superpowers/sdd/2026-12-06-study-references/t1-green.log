@@ -1,0 +1,26 @@
+✔ constants (1.694785ms)
+✔ token shape: line, col (0-based), id, word (0.515565ms)
+✔ ranges, lists and to-ranges: every id prefixed (0.504504ms)
+✔ id pair joined by slash: both ends prefixed (0.316989ms)
+✔ pre-S24 is a reference (0.20121ms)
+✔ suffixes keep their form after the prefix (0.124877ms)
+✔ path class: file names and slugs (0.26962ms)
+✔ code: span, multi-line span and fences (0.352046ms)
+✔ link target and URL left, link text rewritten (0.256385ms)
+✔ blockquote left, and quote outranks not-item (0.208995ms)
+✔ heading rewritten (0.175121ms)
+✔ metric rule limited to the three economy directories (0.149603ms)
+✔ not-item ids stay bare (0.098527ms)
+✔ non-md files: every token not-prose (0.842353ms)
+✔ leave entries: listed, keyed by file, line and token (0.266925ms)
+✔ already prefixed is skipped (0.086895ms)
+✔ wide regex: no token inside identifiers, both ends of digits (0.085071ms)
+✔ rewrite is idempotent and only inserts the prefix (0.379728ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.526121

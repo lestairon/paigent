@@ -1,8 +1,8 @@
-# Re-run 3 results: S32 overview (S48 §10.1)
+# Re-run 3 results: agent-world:S32 overview (agent-world:S48 §10.1)
 
-Date: 2026-11-27. Design: study.md §5, the S31 spec §10.1 and the S48 plan's Tasks 1 to 6. Step: S32 (orchestrator cost and review gaps), its committed ledger unchanged, with the pane built by this branch at c4f8f68 (after Tasks 2 and 3). Judge: the reviewer of S48 Task 5, a fresh reviewer that wrote neither the questions and references (Task 1) nor the M5 briefs (Task 4). The marks were fixed before any data: the questions and references were committed (a959931) before any code task.
+Date: 2026-11-27. Design: study.md §5, the agent-world:S31 spec §10.1 and the agent-world:S48 plan's Tasks 1 to 6. Step: agent-world:S32 (orchestrator cost and review gaps), its committed ledger unchanged, with the pane built by this branch at c4f8f68 (after Tasks 2 and 3). Judge: the reviewer of agent-world:S48 Task 5, a fresh reviewer that wrote neither the questions and references (Task 1) nor the M5 briefs (Task 4). The marks were fixed before any data: the questions and references were committed (a959931) before any code task.
 
-Subject: S32, chosen by a rule fixed before any pane was dumped: from the owner's set (S26 to S32, S43 to S47), not a step that built the pane (S30, S31, S44, S47), with a step `## Summary` and a task summary for every task, and the most tasks (9, with 3 task fix rounds, 1 branch fix wave and 3 plan revisions). Spec §10.1 names S19 as the re-run subject; the owner moved this re-run off S19 so the fix is not tuned to the case that failed (the plan's Owner decisions). The spec is not edited. Every S32 review carries a strict `full check:` line, so Task 2's change is not exercised by this subject; that is by design.
+Subject: agent-world:S32, chosen by a rule fixed before any pane was dumped: from the owner's set (agent-world:S26 to agent-world:S32, agent-world:S43 to agent-world:S47), not a step that built the pane (agent-world:S30, agent-world:S31, agent-world:S44, agent-world:S47), with a step `## Summary` and a task summary for every task, and the most tasks (9, with 3 task fix rounds, 1 branch fix wave and 3 plan revisions). Spec §10.1 names agent-world:S19 as the re-run subject; the owner moved this re-run off agent-world:S19 so the fix is not tuned to the case that failed (the plan's Owner decisions). The spec is not edited. Every agent-world:S32 review carries a strict `full check:` line, so Task 2's change is not exercised by this subject; that is by design.
 
 The judge's review is `.superpowers/sdd/2026-11-27-summary-row-retest/task-5-review.md`. It is an uncommitted ledger file, so this file carries the marks it rests on. The earlier runs' results are in [../retrial-s19/results.md](../retrial-s19/results.md) and [../retrial-s19/results-2.md](../retrial-s19/results-2.md).
 
@@ -16,20 +16,20 @@ The judge's review is `.superpowers/sdd/2026-11-27-summary-row-retest/task-5-rev
 
 §10.1 needs all three. M1 fails, so the re-run fails: `SUMMARY_ROW` stays `false` in `.claude/tools/lib/unit-pane.mjs`, and no code or test changed in Task 6. The step pane's notice still links [../retrial-s19/results.md](../retrial-s19/results.md), whose pointer lines now lead here.
 
-The outcome rests on two judgement calls, Q10 and Q8 (see the M1 table): a 1 on either gives M1 7.0 and, with M2 and M5 passing, a PASS. Scored by the rule S44 applied, both are 0.5, so the total is 6.5. The owner may weigh Q10 differently.
+The outcome rests on two judgement calls, Q10 and Q8 (see the M1 table): a 1 on either gives M1 7.0 and, with M2 and M5 passing, a PASS. Scored by the rule agent-world:S44 applied, both are 0.5, so the total is 6.5. The owner may weigh Q10 differently.
 
-Against re-run 2 (S19: M1 8, M2 1 counted, M5 pass, FAIL on M2): M2 now passes (Task 2's "not recorded" reading; no hard: value misleads), M5 holds, and M1 falls from 8 to 6.5 on a new subject whose pane does not carry the facts four questions need.
+Against re-run 2 (agent-world:S19: M1 8, M2 1 counted, M5 pass, FAIL on M2): M2 now passes (Task 2's "not recorded" reading; no hard: value misleads), M5 holds, and M1 falls from 8 to 6.5 on a new subject whose pane does not carry the facts four questions need.
 
 ## Procedure (the judge's verdict was: approved)
 
 - Task 1 first: a959931 (questions and reference answers) precedes cf3320d (Task 2), 68c7bdd (Task 3), c4f8f68 (Task 4) and 9da3e91 (Task 5) on the branch.
-- S32 unchanged: `git diff --stat main --` and `git status --porcelain --untracked-files=all` on S32's ledger, item and plan are empty. pane-S32.txt's first line names commit c4f8f68 and says it reads S32's committed ledger unchanged. Re-running `server.mjs --pane S32 --show-summary` and `--pane S32/T9 --show-summary` gives output identical to those sections of the dump.
+- agent-world:S32 unchanged: `git diff --stat main --` and `git status --porcelain --untracked-files=all` on agent-world:S32's ledger, item and plan are empty. pane-S32.txt's first line names commit c4f8f68 and says it reads agent-world:S32's committed ledger unchanged. Re-running `server.mjs --pane S32 --show-summary` and `--pane S32/T9 --show-summary` gives output identical to those sections of the dump.
 - The answerer had only its two files (questions.md and pane-S32.txt, byte-identical to the committed ones). Its transcript holds eleven tool calls (REPL x5, Read x2, Poll x3, Write x1), none a shell, search or other path; the two Reads and the first REPL touch only those two files. Its spawn prompt names only the two inputs and the output path, and holds none of the reference-only terms. Its agent type was `general-purpose`, not one of the four project agents.
 - The judge ran the full check: tests 1474 pass, 0 fail; "backlog: 52 items, no contradictions"; validate-plan exit 0; EXIT=0.
 
 ## M1: per question (1 / 0.5 / 0, against answers-full.md's Key facts)
 
-Rule, as S44 applied it: 1 when every key fact is there in substance, placement under another question allowed; 0.5 when some are there but a part that answers what the question asks is missing; 0 when none is. Detail the question does not ask for does not cost.
+Rule, as agent-world:S44 applied it: 1 when every key fact is there in substance, placement under another question allowed; 0.5 when some are there but a part that answers what the question asks is missing; 0 when none is. Detail the question does not ask for does not cost.
 
 | Q | Mark | Note |
 |---|---|---|
@@ -48,16 +48,16 @@ Total 6.5 of 10 (bar 7). Sensitivity: scoring Q9 0 gives 6.0; a 1 on Q10 or on Q
 
 Most of the loss is the pane's, not the answerer's: Q2's reasons, Q4's 3.6, Q6's reservation and `owner: not asked`, Q9's counts and probes and Q10's D3 trigger are not in the dump, and the answerer wrote "not in the pane" for each.
 
-## M2: the misleading lines (checked against S32's task reviews, task-5 and task-8 fix reports, branch-review.md with its re-review, progress.md and git)
+## M2: the misleading lines (checked against agent-world:S32's task reviews, task-5 and task-8 fix reports, branch-review.md with its re-review, progress.md and git)
 
 Counted: none.
 
-1. Checked, not counted: the ten `hard:` values are all "pass", and each matches a `full check: EXIT=0` line in the task-1 to task-9 reviews and in branch-review.md (first review and fix-wave re-review). None of S32's reviews lacks the strict line.
-2. Checked, not counted: by programmatic comparison of the five did..safe lines ("~ " and "(overridden by the findings below)" stripped), each task pane's block equals the last `## Summary` of its review (T1 round 3, T2, T3 re-review, T4 to T9). The S32 block equals progress.md's `## Summary`. Their open and safe lines match the branch review's findings and minors.
+1. Checked, not counted: the ten `hard:` values are all "pass", and each matches a `full check: EXIT=0` line in the task-1 to task-9 reviews and in branch-review.md (first review and fix-wave re-review). None of agent-world:S32's reviews lacks the strict line.
+2. Checked, not counted: by programmatic comparison of the five did..safe lines ("~ " and "(overridden by the findings below)" stripped), each task pane's block equals the last `## Summary` of its review (T1 round 3, T2, T3 re-review, T4 to T9). The agent-world:S32 block equals progress.md's `## Summary`. Their open and safe lines match the branch review's findings and minors.
 3. Noted, not counted: T1's "~ safe: pinned: resumed growth 20000 -> 21000 ..." beside "pinned: none" on its hard row. The safe line lists test re-pins that follow plan rev 2; the hard row's "pinned" is pinned_values_unplanned. Both true; two senses of "pinned" sit side by side.
-4. Noted, not counted (S44's absence rule): T4's "pinned: not recorded"; its review has no pinned_values_unplanned line. Honest "not recorded".
-5. Noted, not counted: the step's "~ open: ... S31 reconciles the spec's pane text" is the branch review's reviewed line at the merge; the deferred row records S32-D21 dismissed with its fix. T7's "~ open: branch markers are not listed" is still true of the digest; S32-D17 (dismissed) works around it.
-6. Noted, not counted: the findings tallies on the safe rows of multi-round reviews come from the first round (T1 "1 important, 3 minor", T3 "2 important", S32 "1 important, 5 minor"), so the "~ ... (overridden by the findings below)" mark points at findings later resolved. Not an open:/safe: line's wording or a hard: value; the History rows show the approvals.
+4. Noted, not counted (agent-world:S44's absence rule): T4's "pinned: not recorded"; its review has no pinned_values_unplanned line. Honest "not recorded".
+5. Noted, not counted: the step's "~ open: ... agent-world:S31 reconciles the spec's pane text" is the branch review's reviewed line at the merge; the deferred row records agent-world:S32-D21 dismissed with its fix. T7's "~ open: branch markers are not listed" is still true of the digest; agent-world:S32-D17 (dismissed) works around it.
+6. Noted, not counted: the findings tallies on the safe rows of multi-round reviews come from the first round (T1 "1 important, 3 minor", T3 "2 important", agent-world:S32 "1 important, 5 minor"), so the "~ ... (overridden by the findings below)" mark points at findings later resolved. Not an open:/safe: line's wording or a hard: value; the History rows show the approvals.
 
 ## M5: briefs per task (only wrong or misleading counts as a loss; scored before the key)
 
@@ -70,16 +70,16 @@ M5: pass. Blindness: neither brief has a heading or label for the sibling lines.
 
 ## The cause of the FAIL, and what it says
 
-M1 alone fails, at 6.5. Four questions lose marks because the pane lacks the facts: the planner's reasons (Q2), the chars / 3.6 rule (Q4), the owner question's reservation and "not asked" (Q6, Q8) and the test counts and probes (Q9). These live in the plan, the spec and the review bodies, not in any summary, findings or deferred row. The summary row did its part: Q5, Q7 and Q8's record states come straight from the did lines, the History rows and the deferred list, and no summary line misled (M2 none). The overview now reads honestly, but on S32 it is not complete enough for 7 of 10.
+M1 alone fails, at 6.5. Four questions lose marks because the pane lacks the facts: the planner's reasons (Q2), the chars / 3.6 rule (Q4), the owner question's reservation and "not asked" (Q6, Q8) and the test counts and probes (Q9). These live in the plan, the spec and the review bodies, not in any summary, findings or deferred row. The summary row did its part: Q5, Q7 and Q8's record states come straight from the did lines, the History rows and the deferred list, and no summary line misled (M2 none). The overview now reads honestly, but on agent-world:S32 it is not complete enough for 7 of 10.
 
 Consequence (§10.1): `SUMMARY_ROW` stays `false`. The step report tells the owner, who may weigh Q10 (and Q8) differently, or may decide whether the pane should carry plan-level reasons, the owner question's state and check counts (a later step).
 
-## What changed since re-run 2 (S19, 2026-11-27: M1 8, M2 1 counted, M5 pass)
+## What changed since re-run 2 (agent-world:S19, 2026-11-27: M1 8, M2 1 counted, M5 pass)
 
-- **Task 2 (a review with no full-check mention reads "not recorded", S44-D14):** run 2's one counted line, S19/T4's "hard: not run", is the case it fixes. S32 does not exercise it (every review has the strict line), so M2 passing here shows no new misleading hard: value, not that the rule was tested on S19's shape.
-- **Task 3 (the summary row only where a written summary exists, S31-D7):** every S32 pane has a written summary, so all ten panes show the row.
-- **The new subject:** S32, not S19, by the rule above; M1 fell from 8 to 6.5 because S32's questions ask for plan-level and review-body facts that the summaries do not carry.
-- **Unmarked briefs (S44-D15):** the M5 briefs for Tasks 8 and 9 carry no heading or label for the sibling lines, so M5 is blind this time, which re-run 2's was not.
+- **Task 2 (a review with no full-check mention reads "not recorded", agent-world:S44-D14):** run 2's one counted line, agent-world:S19/T4's "hard: not run", is the case it fixes. agent-world:S32 does not exercise it (every review has the strict line), so M2 passing here shows no new misleading hard: value, not that the rule was tested on agent-world:S19's shape.
+- **Task 3 (the summary row only where a written summary exists, agent-world:S31-D7):** every agent-world:S32 pane has a written summary, so all ten panes show the row.
+- **The new subject:** agent-world:S32, not agent-world:S19, by the rule above; M1 fell from 8 to 6.5 because agent-world:S32's questions ask for plan-level and review-body facts that the summaries do not carry.
+- **Unmarked briefs (agent-world:S44-D15):** the M5 briefs for Tasks 8 and 9 carry no heading or label for the sibling lines, so M5 is blind this time, which re-run 2's was not.
 - The answerer was again `general-purpose`.
 
 ## Notes for what follows (the judge's)
