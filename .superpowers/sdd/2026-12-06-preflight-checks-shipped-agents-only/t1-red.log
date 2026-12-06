@@ -1,0 +1,64 @@
+✔ lock: checks only the agents it names (5.437173ms)
+✔ lock: a named agent absent on disk is missing (0.108806ms)
+✔ lock wins over manifest (0.128994ms)
+✔ manifest prefix agents/ checks every present agent (0.207462ms)
+✔ manifest exact entry checks only it, missing when absent (0.145094ms)
+✔ manifest exclude is honoured (0.291943ms)
+✔ neither lock nor manifest: every agent (0.122101ms)
+✖ cli: a project agent without frontmatter is not checked when the lock names only a valid agent (26.274213ms)
+✖ cli: a lock naming an absent agent is a missing-agent finding (22.960375ms)
+✔ cli: no lock and no manifest still checks every agent (20.473066ms)
+✔ cli: an unreadable lock falls back without throwing (19.849536ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.561198
+
+✖ failing tests:
+
+test at .claude/tools/tests/preflight-agents.test.mjs:49:1
+✖ cli: a project agent without frontmatter is not checked when the lock names only a valid agent (26.274213ms)
+  AssertionError [ERR_ASSERTION]: - ✗ .claude/agents/mine.md: bad-frontmatter — agent has no frontmatter; needs name, description, tools
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/lestairon/projects/agent-pipeline/.worktrees/F35-preflight-checks-shipped-agents-only/.claude/tools/tests/preflight-agents.test.mjs:51:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .claude/tools/tests/preflight-agents.test.mjs:54:1
+✖ cli: a lock naming an absent agent is a missing-agent finding (22.960375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/lestairon/projects/agent-pipeline/.worktrees/F35-preflight-checks-shipped-agents-only/.claude/tools/tests/preflight-agents.test.mjs:56:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
