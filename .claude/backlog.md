@@ -1,0 +1,11 @@
+# Backlog
+
+<!-- backlog:index:begin -->
+| id | kind | parent | role | status | title | plan |
+|---|---|---|---|---|---|---|
+| F1 | step |  | umbrella | planned | Migration out of agent-world (track M) |  |
+| F2 | step | F1 | step | planned | The core tests pass without agent-world data (M2) |  |
+| F3 | step | F1 | step | planned | Install command: init and sync a pinned version (M3) |  |
+| F4 | step | F1 | step | planned | Cross-repo references (M5) |  |
+| F5 | criterion |  | criterion | open | History stays where it happened (M7) |  |
+<!-- backlog:index:end -->
