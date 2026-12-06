@@ -172,17 +172,17 @@ export function historyOf(arg) {
       })
     })
     const undated = []
-    ;(Array.isArray(fixes) ? fixes : []).forEach((f, i) => {
-      if (!isObj(f) || typeof f.text !== 'string' || !(f.date === null || DATE.test(f.date ?? ''))) return
-      const src = isObj(f.source) ? f.source : {}
-      const e = {
-        date: f.date, time: f.date !== null && TIME.test(f.time ?? '') ? f.time : null, text: f.text,
-        source: { kind: 'fix', path: str(src.path) },
-        links: Array.isArray(f.links) ? f.links.filter((l) => typeof l === 'string') : [],
-      }
-      if (e.date === null) undated.push(e)
-      else entries.push({ ...e, at: i })
-    })
+      ; (Array.isArray(fixes) ? fixes : []).forEach((f, i) => {
+        if (!isObj(f) || typeof f.text !== 'string' || !(f.date === null || DATE.test(f.date ?? ''))) return
+        const src = isObj(f.source) ? f.source : {}
+        const e = {
+          date: f.date, time: f.date !== null && TIME.test(f.time ?? '') ? f.time : null, text: f.text,
+          source: { kind: 'fix', path: str(src.path) },
+          links: Array.isArray(f.links) ? f.links.filter((l) => typeof l === 'string') : [],
+        }
+        if (e.date === null) undated.push(e)
+        else entries.push({ ...e, at: i })
+      })
     item(decisions, 'decisions')
     item(evidence, 'evidence')
     const plan = str(planPath)
@@ -217,7 +217,7 @@ export function historyOf(arg) {
   }
 }
 
-export const SUMMARY_ROW = false
+export const SUMMARY_ROW = true
 
 const FIVE = ['did', 'found', 'differs', 'open', 'safe']
 const NOT_RECORDED = 'not recorded'
@@ -456,7 +456,7 @@ function emptyNow(s) {
   try {
     id = str(s?.id) ?? NOT_RECORDED
     title = str(s?.title) ?? NOT_RECORDED
-  } catch {}
+  } catch { }
   return { id, title, task: null, state: null, progress: null, waiting: null, spent: null, last: null }
 }
 const stateOf = (rung, words) => (typeof rung === 'string' ? { rung, plain: words(rung) } : null)
