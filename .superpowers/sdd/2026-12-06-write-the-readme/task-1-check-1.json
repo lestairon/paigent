@@ -1,0 +1,17 @@
+{
+  "key": "86b17ffb7ed238326df000beeea314169574a687b5b185ad78128c8833b91e79",
+  "startKey": "86b17ffb7ed238326df000beeea314169574a687b5b185ad78128c8833b91e79",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-write-the-readme.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1760,
+      "fail": 0
+    }
+  },
+  "logSha256": "6e86d99c62065a6e6a98187cb5c9fed14dcf941ff827a625ab238e5c40ec4748",
+  "log": "task-1-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

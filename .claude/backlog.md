@@ -15,7 +15,7 @@
 | F23 | step | F21 | step | closed | Split the core from the Claude Code adapter | docs/superpowers/plans/2026-12-06-core-adapter-split.md |
 | F24 | step | F21 | step | closed | Remove project-specific parts | docs/superpowers/plans/2026-12-06-remove-project-specific-parts.md |
 | F25 | step | F21 | step | closed | Toy example repo and a 5-minute quickstart | docs/superpowers/plans/2026-12-06-toy-example-quickstart.md |
-| F26 | step | F21 | step | planned | Write the README |  |
+| F26 | step | F21 | step | built | Write the README | docs/superpowers/plans/2026-12-06-write-the-readme.md |
 | F28 | step |  | step | planned | Publish and announce |  |
 | F8 | step |  | umbrella | planned | Track A: prove the pipeline's thesis |  |
 | F10 | step | F8 | step | planned | Define the baseline protocol |  |
