@@ -1,6 +1,9 @@
 // Real-ledger agreement for the ledger rebuild: S39's own ledger in the new form rebuilds to S39's own
-// Task line and row; real pre-S40 ledgers are refused and left unchanged. Reads the real files, writes
-// only into temp directories.
+// Task line and row; real pre-S40 ledgers are refused and left unchanged. Reads the real files from
+// fixtures/ledger-rebuild/aw/, which mirrors agent-world at framework-extraction-point (bytes unchanged):
+// .superpowers/sdd/<ledger>/{plan-path,progress.md,task-1-review.md} for 2026-11-27-unit-pane-and-page and
+// 2026-11-25-deferred-records, .superpowers/sdd/2026-11-28-model-routing-from-data/progress.md, and
+// docs/superpowers/plans/<each of the three>.md. Writes only into temp directories.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -16,7 +19,8 @@ const RESUME = join(TOOLS, 'step-resume.mjs')
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'ledger-rebuild', 's39')
 const S39 = '2026-11-28-model-routing-from-data'
 const sdd = (name) => '.superpowers/sdd/' + name
-const readReal = (rel) => readFileSync(join(REPO, rel), 'utf8')
+const AW = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'ledger-rebuild', 'aw')
+const readReal = (rel) => readFileSync(join(AW, rel), 'utf8')
 
 // A temp directory laid out as a repo root: the backlog, the plan at its plan-path, the ledger.
 function layout(name, files = {}) {
@@ -93,16 +97,4 @@ test('real pre-S40 ledgers are refused unchanged', () => {
   }
 })
 
-test('the real ledgers are not touched', () => {
-  const paths = [S39, ...PRE_S40].map((n) => join(REPO, sdd(n), 'progress.md'))
-  const before = paths.map((p) => readFileSync(p, 'utf8'))
-  const { root, rel } = layout(S39, fixtureFiles())
-  rebuild(root, rel)
-  for (const name of PRE_S40) {
-    const files = {}
-    for (const f of ['plan-path', 'progress.md', 'task-1-review.md']) files[f] = readReal(sdd(name) + '/' + f)
-    const l = layout(name, files)
-    rebuild(l.root, l.rel)
-  }
-  assert.deepEqual(paths.map((p) => readFileSync(p, 'utf8')), before)
-})
+// Dropped (F2): 'the real ledgers are not touched' guarded agent-world's own ledgers, which this repo does not hold.
