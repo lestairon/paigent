@@ -1,6 +1,6 @@
 # Inventory: generic capabilities the code implements by hand
 
-Phase 1 of the libraries-and-decoupling study, 2026-11-29. Code at main `1bda4b6` (S61 closed). The codebase graph was indexed at that commit (`index_status`: head_sha 1bda4b6, status ready). This file inventories what exists. It names capability categories, not crates, and it makes no recommendation. Phase 2 does the research.
+Phase 1 of the libraries-and-decoupling study, 2026-11-29. Code at main `1bda4b6` (agent-world:S61 closed). The codebase graph was indexed at that commit (`index_status`: head_sha 1bda4b6, status ready). This file inventories what exists. It names capability categories, not crates, and it makes no recommendation. Phase 2 does the research.
 
 ## 0. Method and caveats
 

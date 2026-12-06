@@ -14,7 +14,7 @@ committed.
 | Test alone, unchanged, debug | **458.3 s** | not recorded (before the addendum; the 15-min avg read 1.14 just after it) |
 | Same, instrumented: run(false) / run(true) / final asserts | 227.4 s / 226.1 s / 0.04 s (453.6 s total) | one mid-run reading: 1.30 |
 | Rest of the workspace tests, this test skipped (warm, run only) | 173.8 s | 16.72 → 5.03 (**under load**: 16.72 at start was my own build just finished) |
-| Cold full check, recommended fix (A), fresh CARGO_TARGET_DIR | **246.0 s** total: test 229.1 s (42.1 s of it compiling), clippy 10.3 s, fmt 0.7 s, wasm32 5.9 s | 9.73 → 5.20 (S54 active; below 16) |
+| Cold full check, recommended fix (A), fresh CARGO_TARGET_DIR | **246.0 s** total: test 229.1 s (42.1 s of it compiling), clippy 10.3 s, fmt 0.7 s, wasm32 5.9 s | 9.73 → 5.20 (agent-world:S54 active; below 16) |
 | Test alone with fix A, debug | **10.9 s** (repeat: 10.7 s) | 0.91 → 0.92; 1.18 → 1.59 |
 | Slowest test in the workspace after fix A | 32.2 s (`lab` shock_samples_resume::the_baseline_is_the_same_with_the_agents_running) | 4.56 → 5.57 |
 
@@ -160,7 +160,7 @@ on it.
 
 **Recommendation: A.** It brings the test from 458 s to 10.9 s with no production change and
 unchanged traces. The full check's slowest test is then 32.2 s, under the 2-minute target. A cold full
-check with A takes 246.0 s (4.1 min) in total, measured under S54 load (loadavg 5 to 10). The step
+check with A takes 246.0 s (4.1 min) in total, measured under agent-world:S54 load (loadavg 5 to 10). The step
 costs one task: the patch below, plus the stale-comment fix if wanted. B is optional and saves another
 ~5 s. `state_hash` (about 4 s per run) is production code and is not needed for the target.
 

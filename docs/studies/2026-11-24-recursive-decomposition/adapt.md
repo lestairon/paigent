@@ -74,14 +74,14 @@ All results use GPT-3.5 unless noted. Each is a single run per LLM, because of c
 ### What matches
 
 - **Planner and executor, kept apart.** `/step` has a planner on the strongest model and implementers on Sonnet or Opus by task. This matches Table 4: a stronger planner helps a weaker executor.
-- **Decomposition into a small number of parts.** ADaPT asks for 3 to 5 sub-tasks. S18 asks for parts of 5 to 10 tasks each (split spec §5).
+- **Decomposition into a small number of parts.** ADaPT asks for 3 to 5 sub-tasks. agent-world:S18 asks for parts of 5 to 10 tasks each (split spec §5).
 - **AND order ≈ `Depends on`.** A split proposal's `**Depends on:**` lines play the role of ADaPT's AND. We have no OR: no part is ever "try this, or else that".
-- **Recursion.** S18 children are steps, and a child can be split again. `/step` §7 walks up through parents when closing, so the tree has no fixed depth. ADaPT is also recursive.
+- **Recursion.** agent-world:S18 children are steps, and a child can be split again. `/step` §7 walks up through parents when closing, so the tree has no fixed depth. ADaPT is also recursive.
 
 ### What differs
 
 - **We split by prediction; ADaPT splits on failure.**
-  - S18's rule (split spec §5) splits up front, by size, responsibility, dependency and economy code.
+  - agent-world:S18's rule (split spec §5) splits up front, by size, responsibility, dependency and economy code.
   - ADaPT argues that difficulty is hard to predict (§1, the mug example). It tries first.
   - Two results cut against simply copying it:
     - Table 6 shows that with a strong executor, a fixed plan does well.
@@ -90,7 +90,7 @@ All results use GPT-3.5 unless noted. Each is a single run per LLM, because of c
   - The cost of a failed try also differs:
     - An ADaPT try is a short text-game episode.
     - Ours is an implementer plus a reviewer, together often 80k to 200k tokens (speculation study, replay.md tier A tables).
-    - At step level, the planner alone took 3,923 s of S18's 5,335 s.
+    - At step level, the planner alone took 3,923 s of agent-world:S18's 5,335 s.
   - A failed whole-step try is too costly to make the default.
 - **Our fix loop is closer to Reflexion than to ADaPT.**
   - A fix round retries the same task with feedback. ADaPT beat Reflexion by 14.1, 9 and 20 points (§5).
@@ -126,7 +126,7 @@ All results use GPT-3.5 unless noted. Each is a single run per LLM, because of c
    - A cap of one as-needed re-split per task, and two levels of step-splitting below an idea, would match the paper's range.
    - Beyond that, stop and ask the owner. This is an option, not a measured bar.
 3. **Keep the up-front split for steps.**
-   - At step level a failed try costs a planner run and an owner review. So prediction (S18 §5) stays.
+   - At step level a failed try costs a planner run and an owner review. So prediction (agent-world:S18 §5) stays.
    - ADaPT's idea fits the cheap levels: a task inside a plan, or a command inside a script. There, a failed try costs little.
    - This is a hybrid: predict where trying is costly, try first where it is cheap.
 4. **OR plans for exploration.**
@@ -155,7 +155,7 @@ The same id links both views. Most fields already exist somewhere. The proposal 
 | Rules (When / Must / Never / Unless) | Short name; why, in one line | pending design §5.2 (rules with short names); item title; spec §1 Intent |
 | Inputs: the excerpts and paths it needs | Status | plan `### Context`; item `status` |
 | Success check: tests, the full check, the reviewer verdict | Whether it is safe (verdict, findings, economy touched) | reviews in the ledger; split spec §10 "What Claude changed, as a tree" (agreed as a later step; no design yet) |
-| Parent, children, AND order (`Depends on`) | Where it sits in the tree | `parent:`, `split:`, `Depends on`; S17 backlog view |
+| Parent, children, AND order (`Depends on`) | Where it sits in the tree | `parent:`, `split:`, `Depends on`; agent-world:S17 backlog view |
 | What passed on from earlier tries | What changed (commits by area, files, lines) | ledger `progress.md`; split spec §10 tree (not built) |
 | Retired rules, kept with a reason | History: versions, changed badges, dated decisions | pending design §5.2 (append-only ids); split spec §6.4 (`changed` badge from git history); `## Decisions`, `## Evidence` |
 
@@ -168,7 +168,7 @@ The same id links both views. Most fields already exist somewhere. The proposal 
   - What we have that serves this:
     - collapsed groups with one-line summaries (pending design §6.2);
     - the flow and trace views (§6.3 and §6.4);
-    - the S17 tree.
+    - the agent-world:S17 tree.
 - **Visibility of changes and history.**
   - **ADaPT is silent here too.** It keeps no record across runs, and within a run it passes only success state.
   - Ours, in place or designed:
@@ -177,7 +177,7 @@ The same id links both views. Most fields already exist somewhere. The proposal 
     - dated `## Decisions` and `## Evidence`;
     - the "What Claude changed, as a tree" step (split spec §10, agreed as a later step, no design yet): why, then what changed, then whether it is safe, per task.
   - A recursive unit would make these the same at every level. "What changed" on a step would then be the roll-up of its parts and tasks, under the same id.
-- **Not losing task quality.** The agent's path stays the plan and brief, with full excerpts. The human's path is a view over the same files (S17 is read-only). Neither path replaces the other, and neither is summarized from the other's text.
+- **Not losing task quality.** The agent's path stays the plan and brief, with full excerpts. The human's path is a view over the same files (agent-world:S17 is read-only). Neither path replaces the other, and neither is summarized from the other's text.
 
 ## 4. Related papers, ranked for our problems
 
@@ -200,7 +200,7 @@ ADaPT cites only two of the sixteen. Two near-misses:
 8. **Language Agent Tree Search (Zhou et al. 2023).** A search over whole trajectories. ADaPT beats it on WebShop, 44 to 38 (Table 2), and calls such methods complementary and costly in repeated whole-task trials (§2). Low fit, since our tries are expensive. *Cited.*
 9. **AdaPlanner.** A planner that revises its plan from feedback. That would be an alternative to splitting at the cap: revise instead of decompose. *Name only, from memory.*
 10. **Reflect before Act.** Reflection before acting could feed a planner's readings and risk notes. *Title only.*
-11. **Least-to-Most prompting.** Solves the simplest sub-problems first, in order. This is an up-front split, close to what S18 already does. *Title only.*
+11. **Least-to-Most prompting.** Solves the simplest sub-problems first, in order. This is an up-front split, close to what agent-world:S18 already does. *Title only.*
 12. **Successive Prompting.** Asks one sub-question at a time. Similar to Least-to-Most. *Title only.*
 13. **RAP (Reasoning via Planning).** Planning with a world model and tree search. Costly, and aimed at reasoning puzzles. *Name only, from memory.*
 14. **OPEx.** An analysis of an agent's planner, executor and other parts. Could help decide which role gains most from a higher model tier. *Name only, from memory.*

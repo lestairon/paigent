@@ -1,18 +1,18 @@
-# S9 parallel lanes and task-level speculation: design study
+# agent-world:S9 parallel lanes and task-level speculation: design study
 
 2026-11-24. Status: under study. This is a design analysis and decides nothing. No repo file was changed.
 
 Sources:
-- The S9 v1 split proposal (read only, in the live S9 worktree): `.worktrees/S9-v0-e-world-substance/docs/superpowers/plans/2026-11-24-v0-e-world-substance-split.md`. Its Context section and "Pinned values each part is expected to move" are what decide which files collide.
+- The agent-world:S9 v1 split proposal (read only, in the live agent-world:S9 worktree): `.worktrees/S9-v0-e-world-substance/docs/superpowers/plans/2026-11-24-v0-e-world-substance-split.md`. Its Context section and "Pinned values each part is expected to move" are what decide which files collide.
 - The spec: `docs/superpowers/specs/2026-11-08-v0-e-world-substance-design.md`. It names few files: only `crates/cognition/src/memory` (§9 cards) and `crates/lab/src/minds`. So the file-level collisions below come from the proposal's Context, which supersedes the spec on code shape (premise check at acfdd5c). From the spec itself: §7 and §9 both put their work in the nightly dream and the memory/card code, which keeps P5 one lane. §5 and §10 are prompt text, all in P7.
 - The skill: `.claude/skills/step/SKILL.md`, sections 1.2, 2.6, 2.10, 4, 5 and 7.
 - `.claude/tools/lib/backlog-rules.mjs`, lines 136–148 (two-in-progress).
 - `crates/cognition/src/prompt/tests.rs`: `worst_persona_need` and `worst_case_required_persona_fits_dim`, which pin 3,496 against `PERSONA_DIM_CHARS` 3,500.
-- These ledgers: S18 (split-during-planning), S15 (readings-cleanup), S14 (wake-fixes), S13 (contracts-that-deliver-goods), S12 (track-a-fixes), S11 (fast-ticks-parallel-seeds) and S5 (v0-d1-economy).
+- These ledgers: agent-world:S18 (split-during-planning), agent-world:S15 (readings-cleanup), agent-world:S14 (wake-fixes), agent-world:S13 (contracts-that-deliver-goods), agent-world:S12 (track-a-fixes), agent-world:S11 (fast-ticks-parallel-seeds) and agent-world:S5 (v0-d1-economy).
 
 A note on labels. "M5" in the logic-layer study (`docs/studies/2026-11-24-logic-layer-plans/`) is the owner-read mark. In this study "the M5 baseline" means only the brief's "8 serial runs": eight child steps run one after another through `/step`.
 
-## 1. Parallel lanes for S9
+## 1. Parallel lanes for agent-world:S9
 
 ### 1.1 Dependency waves
 
@@ -107,18 +107,18 @@ Per-task rates, implementer plus review:
 
 | Basis | Seconds per task | Notes |
 |---|---|---|
-| S18 floor | ≈ 140 | node tools, 9/9 clean |
-| S15 realistic | ≈ 2,000–2,900 | Rust, full 7-command check; implementer 1,000–1,900 s, review 850–1,000 s |
-| S13 economy task | far more | saboteur 789 s plus two fix rounds |
+| agent-world:S18 floor | ≈ 140 | node tools, 9/9 clean |
+| agent-world:S15 realistic | ≈ 2,000–2,900 | Rust, full 7-command check; implementer 1,000–1,900 s, review 850–1,000 s |
+| agent-world:S13 economy task | far more | saboteur 789 s plus two fix rounds |
 
 Fixed overhead per child step:
-- the planner (S18: 3,923 s, more than all its task work);
-- the branch review (S18: 322 s);
+- the planner (agent-world:S18: 3,923 s, more than all its task work);
+- the branch review (agent-world:S18: 322 s);
 - a saboteur where flagged;
 - close-out and the merge;
 - **the owner's turn-around for the step**, which is not measured.
 
-| Schedule | Floor (S18 rates) | Realistic (S15 rates, plus about 1.5 h fixed per step) |
+| Schedule | Floor (agent-world:S18 rates) | Realistic (agent-world:S15 rates, plus about 1.5 h fixed per step) |
 |---|---|---|
 | Serial, 62 tasks, 8 steps (M5 baseline) | ≈ 2.4 h tasks + ≈ 8 h fixed ≈ **10 h** | ≈ 34–50 h tasks + 12 h ≈ **46–62 h** |
 | P3, then P4 ∥ P6: 39 tasks, 5 steps on the path | ≈ 1.5 h + 5 h ≈ **6.5 h** | ≈ 22–31 h + 7.5 h, plus about 15–25 % for concurrent cargo checks and rebase rounds ≈ **34–48 h**. The owner still sees 8 planners and 8 sets of gates; the path length is what shrinks. |
@@ -128,11 +128,11 @@ The saving on the critical path is about 25–35 % at best. It is smaller in pra
 
 ### 1.4 Tokens (estimate)
 
-- From S18: implementer plus review ≈ 930k over 9 tasks ≈ **103k per task**. Planner 229k. Branch review plus fix ≈ 166k.
+- From agent-world:S18: implementer plus review ≈ 930k over 9 tasks ≈ **103k per task**. Planner 229k. Branch review plus fix ≈ 166k.
 - Floor for 62 tasks: 62 × 103k ≈ 6.4 M, plus 8 planners ≈ 1.8 M, plus 8 branch reviews ≈ 1.3 M, plus saboteurs on P2, P3 and P6 (≈ 80k each) ≈ **9.7 M**.
 - Realistic:
-  - S15 tasks ran about 120–170k each.
-  - S13's economy task, with resumed fix rounds, passed 1 M.
+  - agent-world:S15 tasks ran about 120–170k each.
+  - agent-world:S13's economy task, with resumed fix rounds, passed 1 M.
   - With fix rounds on P2, P3 and P6, the estimate is **≈ 12–20 M**.
 - Parallel lanes do not reduce tokens. Rebase-and-recheck rounds add about 0.1–0.3 M per collided merge.
 - These figures are estimates from scaling three ledgers, not measurements.
@@ -180,7 +180,7 @@ The design below is the CPU branch-prediction analogy: predict that review N is 
 - Do not speculate on tasks inside saboteur scope (`ledger*`, Spark metering, state hash). Their review is the riskiest, and the hit rate is lowest there.
 
 **Repo precedent for speculation.**
-- S12 (`2026-11-11-track-a-fixes`) was cut from S11's **unmerged** `econ/short-day` and rebased onto the final main later. That is step-level speculation; its ledger records the cost: "a rebase onto the final main".
+- agent-world:S12 (`2026-11-11-track-a-fixes`) was cut from agent-world:S11's **unmerged** `econ/short-day` and rebased onto the final main later. That is step-level speculation; its ledger records the cost: "a rebase onto the final main".
 - The same ledger records "Tasks 2-3 dispatched to a fresh implementer in parallel" while Task 1's fix round was being re-reviewed. That is task-level speculation, in this repo, apparently in the same worktree. It is likely the origin of the "never start the next implementer before the review finishes" lesson. The separate speculative worktree above is the answer to it.
 
 **Cargo.** The speculative worktree builds in its own target directory while reviewer N runs the full check. That makes two concurrent full builds (see §1.2).
@@ -191,12 +191,12 @@ The design below is the CPU branch-prediction analogy: predict that review N is 
 
 | Step | First-pass clean |
 |---|---|
-| S18 | 9/9 |
-| S15 | 5/5 shown |
-| S14 | 2/4 shown (T3 two rounds, T4 blocked and owner-ruled) |
-| S13 T2 | 0/1 (two rounds plus saboteur fixes) |
-| S12 | 1/2 batches (T1 one round) |
-| S5 | 1/2 (T3 two rounds) |
+| agent-world:S18 | 9/9 |
+| agent-world:S15 | 5/5 shown |
+| agent-world:S14 | 2/4 shown (T3 two rounds, T4 blocked and owner-ruled) |
+| agent-world:S13 T2 | 0/1 (two rounds plus saboteur fixes) |
+| agent-world:S12 | 1/2 batches (T1 one round) |
+| agent-world:S5 | 1/2 (T3 two rounds) |
 
 - So: about 90–100 % on tooling and cleanup steps, about 50 % on economy and pin-heavy steps.
 - P2, P3 and P6 are the second kind, and they are the critical path.
@@ -232,11 +232,11 @@ The design below is the CPU branch-prediction analogy: predict that review N is 
   6. then merge `--no-ff`.
 - This is Zuul's dependent pipeline in a small form: test each change on top of the ones ahead of it in the queue.
 - It is also the GitHub merge queue or Bors invariant: main only ever receives a tree that passed the check as it will be merged.
-- **Repo precedent for lanes:** S11 (`2026-11-11-fast-ticks-parallel-seeds`) ran in parallel with S10 (economy measurements, `econ/measure`), under a recorded ruling: different crates; "rebased on main after the measurements merge and before its own"; "costs a small merge conflict if wrong".
+- **Repo precedent for lanes:** agent-world:S11 (`2026-11-11-fast-ticks-parallel-seeds`) ran in parallel with agent-world:S10 (economy measurements, `econ/measure`), under a recorded ruling: different crates; "rebased on main after the measurements merge and before its own"; "costs a small merge conflict if wrong".
 
 **Index regeneration.** Use option A from §1.2: rebase, then regenerate `.claude/backlog.md` in the catch-up commit. Option B needs the owner.
 
-**Closing the umbrella.** The last child to merge closes S9 (section 7). With lanes, "last" is whichever merges last; the rule already handles that.
+**Closing the umbrella.** The last child to merge closes agent-world:S9 (section 7). With lanes, "last" is whichever merges last; the rule already handles that.
 
 ## 3. Risks and the cheapest safe variant
 
@@ -252,7 +252,7 @@ The design below is the CPU branch-prediction analogy: predict that review N is 
 | Concurrent cargo builds starve memory or slow each other | any lane or speculation | Use separate `CARGO_TARGET_DIR`s. Measure two concurrent full checks once, with 10 GB free. If they do not fit, run lanes but serialize the full checks with a lock: the agents' thinking overlaps and only the builds wait. |
 | Building while a paid run is live | P8 | No lane runs beside P8's paid stage. Any other build uses a target directory outside the run's worktree, as CLAUDE.md requires. |
 | Owner attention becomes the bottleneck (two lanes each raising rulings and stops) | all | Each lane rules its OPEN entries itself (section 3). Only money, deletion and contradictions of decided lines stop. Present both lanes' stops together. |
-| Hit rate overstated from S18 | §2.1 | Before adopting edit-speculation, record each task's first-pass result on S9's children. Turn it on only if P(clean) ≥ about 0.8 over a part. |
+| Hit rate overstated from agent-world:S18 | §2.1 | Before adopting edit-speculation, record each task's first-pass result on agent-world:S9's children. Turn it on only if P(clean) ≥ about 0.8 over a part. |
 
 ## 4. Recommendation (under study)
 

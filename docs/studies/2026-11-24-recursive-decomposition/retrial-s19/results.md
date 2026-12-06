@@ -1,10 +1,10 @@
-# Re-run results: S19 overview (S31 §10.1)
+# Re-run results: agent-world:S19 overview (agent-world:S31 §10.1)
 
-Re-run 2 (S44, 2026-11-27): see [results-2.md](results-2.md).
+Re-run 2 (agent-world:S44, 2026-11-27): see [results-2.md](results-2.md).
 
-Re-run 3 (S48, 2026-11-27, on S32): see [../retrial-s32/results.md](../retrial-s32/results.md).
+Re-run 3 (agent-world:S48, 2026-11-27, on agent-world:S32): see [../retrial-s32/results.md](../retrial-s32/results.md).
 
-Date: 2026-11-26. Design: study.md §5 and the S31 spec §10.1. Step: S19 (batching and cache health), re-run on main's tip 4c0e032 with the S31 pane. Judge: the reviewer of S31 Task 11. The marks were fixed before any data.
+Date: 2026-11-26. Design: study.md §5 and the agent-world:S31 spec §10.1. Step: agent-world:S19 (batching and cache health), re-run on main's tip 4c0e032 with the agent-world:S31 pane. Judge: the reviewer of agent-world:S31 Task 11. The marks were fixed before any data.
 
 The judge's review is `.superpowers/sdd/2026-11-26-unit-pane-and-deferred-view/task-11-review.md`. It is an uncommitted ledger file (the ledger directory is not committed on this branch), so this file carries the marks it rests on.
 
@@ -21,7 +21,7 @@ Consequence (§10.1): `SUMMARY_ROW = false` in `.claude/tools/lib/unit-pane.mjs`
 ## Procedure (the judge's verdict was: approved)
 
 - Questions and references (questions.md, answers-full.md) were committed before any summary existed (b1e4519 before d04b71c).
-- The pane was dumped from a clone of main (4c0e032) with the ten reviewed blocks as `## Summary` in its S19 review and progress copies. The real S19 ledger and item were untouched.
+- The pane was dumped from a clone of main (4c0e032) with the ten reviewed blocks as `## Summary` in its agent-world:S19 review and progress copies. The real agent-world:S19 ledger and item were untouched.
 - The answerer read only questions.md and pane-S19.txt (transcript checked). No fact that only the reference holds appears in its answers.
 
 ## M1: per question (1 / 0.5 / 0)
@@ -41,16 +41,16 @@ Consequence (§10.1): `SUMMARY_ROW = false` in `.claude/tools/lib/unit-pane.mjs`
 
 Total 6.5 of 10, below the bar of 7. Answers wrong rather than absent: Q5 (item 2's inputs placed in Task 5), and Q9 (checks placed on Task 1 only).
 
-Main cause: the pane shows only the last `## Summary` of a task. For S19 T2..T5 that is the after-fix block, and its did: line opens "as in S19/T<n>", which refers to a block the pane no longer shows. Each task's own facts are therefore missing: T5's cold-cache reason and its plan, brief and review paths (Q5); T2..T4's "never grep via `$`", "no shell script files", "null is never a pass", "(dispatched #N)" and "one mutant per script" (Q3, Q4).
+Main cause: the pane shows only the last `## Summary` of a task. For agent-world:S19 T2..T5 that is the after-fix block, and its did: line opens "as in agent-world:S19/T<n>", which refers to a block the pane no longer shows. Each task's own facts are therefore missing: T5's cold-cache reason and its plan, brief and review paths (Q5); T2..T4's "never grep via `$`", "no shell script files", "null is never a pass", "(dispatched #N)" and "one mutant per script" (Q3, Q4).
 
 ## M2: the misleading lines
 
-The ten reviewed blocks' open:/safe: lines were checked against the S19 reviews, the branch review, the fix wave and progress.md: none misleads. The pane lines are what fail:
+The ten reviewed blocks' open:/safe: lines were checked against the agent-world:S19 reviews, the branch review, the fix wave and progress.md: none misleads. The pane lines are what fail:
 
-1. **Counted.** The S19 and S19/T5 panes carry "minor (carried): re-review input list at SKILL.md:149-150 should say 'plus item 2's inputs'". By the override rule it presents the minor as still open after the merge. The ledger contradicts it: fix-wave-1-report change 4 added the inputs (d60f571), and progress.md's branch review line lists "re-review inputs" as fixed. Source: progress.md's Task 5 line read without the later fix line, plus the item's stale S19-D1.
-2. **Counted (a safe? row error).** Every unit's safe row reads "hard: not run". Every S19 task review, the branch review and the fix-wave review ran the full check (tests exit 0, 413 pass; backlog-check and preflight exit 0). The reviews use no `full check: EXIT=` line, so "not recorded" would be the honest reading of an unparsed shape. It misled the answerer (Q9).
-3. Noted, not counted: S19, T1, T2 and T3 show "pinned: not recorded" while T4 and T5 show "pinned: none"; all reviews state pinned_values_unplanned none. This is absence wording, not a false claim.
-4. Noted, not counted: for S19, T1, T2, T4 and T5 the pane prints "~ open: ... / ~ safe: ... (overridden by the findings below)", but the only following lines are "findings not read". The mark points at nothing. The answerer flagged it (Q8).
+1. **Counted.** The agent-world:S19 and agent-world:S19/T5 panes carry "minor (carried): re-review input list at SKILL.md:149-150 should say 'plus item 2's inputs'". By the override rule it presents the minor as still open after the merge. The ledger contradicts it: fix-wave-1-report change 4 added the inputs (d60f571), and progress.md's branch review line lists "re-review inputs" as fixed. Source: progress.md's Task 5 line read without the later fix line, plus the item's stale agent-world:S19-D1.
+2. **Counted (a safe? row error).** Every unit's safe row reads "hard: not run". Every agent-world:S19 task review, the branch review and the fix-wave review ran the full check (tests exit 0, 413 pass; backlog-check and preflight exit 0). The reviews use no `full check: EXIT=` line, so "not recorded" would be the honest reading of an unparsed shape. It misled the answerer (Q9).
+3. Noted, not counted: agent-world:S19, T1, T2 and T3 show "pinned: not recorded" while T4 and T5 show "pinned: none"; all reviews state pinned_values_unplanned none. This is absence wording, not a false claim.
+4. Noted, not counted: for agent-world:S19, T1, T2, T4 and T5 the pane prints "~ open: ... / ~ safe: ... (overridden by the findings below)", but the only following lines are "findings not read". The mark points at nothing. The answerer flagged it (Q8).
 
 ## M5: briefs per task (only wrong or misleading counts as a loss)
 
@@ -63,9 +63,9 @@ Defects shared by both briefs of a task cancel: for Task 4, the EXIT= example gi
 
 ## Notes for what follows (the judge's)
 
-- **The pane shows only the last `## Summary` of a task.** After-fix blocks open with "as in S19/T<n>", so the pane drops each task's own facts. This caused most of the M1 losses.
-- **Every safe row reads "hard: not run"** for a review shape the parser does not read, though each S19 review ran the full check. This is the other pane-side cause (M2 item 2).
-- **The answerer ran as the reviewer agent type**, whose prompt carries S19's own "Working in scripts" text, part of the answer to Q3 and Q4. The answers show no use of it (they leave out the 240 s reason, null-never-a-pass and (dispatched #N)), so no contamination is seen, but a neutral agent type would close the channel in the next re-run.
-- **M5 was not blind.** A brief with siblings carries a `## Sibling summaries` heading, so which brief was which was visible before the key. The judge scored against the diffs and the plan text first, then read the key. The S18 trial lost blinding the same way.
+- **The pane shows only the last `## Summary` of a task.** After-fix blocks open with "as in agent-world:S19/T<n>", so the pane drops each task's own facts. This caused most of the M1 losses.
+- **Every safe row reads "hard: not run"** for a review shape the parser does not read, though each agent-world:S19 review ran the full check. This is the other pane-side cause (M2 item 2).
+- **The answerer ran as the reviewer agent type**, whose prompt carries agent-world:S19's own "Working in scripts" text, part of the answer to Q3 and Q4. The answers show no use of it (they leave out the 240 s reason, null-never-a-pass and (dispatched #N)), so no contamination is seen, but a neutral agent type would close the channel in the next re-run.
+- **M5 was not blind.** A brief with siblings carries a `## Sibling summaries` heading, so which brief was which was visible before the key. The judge scored against the diffs and the plan text first, then read the key. The agent-world:S18 trial lost blinding the same way.
 - **The with-siblings brief label.** m5-key.md's first line says "Brief B = original brief plus `## Sibling summaries`", but its per-task lines are right: Task 4 Brief B, Task 5 Brief A carry the siblings. The report's M5 section repeats the generic "Brief B".
 - Sibling summaries in the briefs were the pre-fix reviewed blocks of tasks 1..n-1, since the after-fix blocks did not exist when task n was briefed.

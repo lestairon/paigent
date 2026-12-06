@@ -1,4 +1,4 @@
-# Why hold-always strands an agent at SPARK_CAP 3,000 (S80 study)
+# Why hold-always strands an agent at SPARK_CAP 3,000 (agent-world:S80 study)
 
 Study, 2026-12-03, branch `step/S80-room-in-the-persona-prompt` at `32d977a`. No paid run, nothing committed.
 
@@ -25,7 +25,7 @@ Study, 2026-12-03, branch `step/S80-room-in-the-persona-prompt` at `32d977a`. No
   - `DIM_BELOW_PCT` and Bright: measured as having no effect here, and backed by reading the code.
   - `CELL_ORDER_SPARK_MAX`: reaches the sim but does not bind.
   - `MAX_MONEY_SURCHARGE_PCT` and the hint: they live in cognition.
-- **Owner's question:** hold-always stands for the agent-set Spark cover, which is not built (S13 Task 17, ruling 4 option ii). Should S5 on it bind the cap, given that it fails at 2,500 too and the cap effect runs through the simulation's own hire rule?
+- **Owner's question:** hold-always stands for the agent-set Spark cover, which is not built (agent-world:S13 Task 17, ruling 4 option ii). Should S5 on it bind the cap, given that it fails at 2,500 too and the cap effect runs through the simulation's own hire rule?
 
 ## 1. The two logs
 
@@ -44,7 +44,7 @@ From the SUMMARY lines; each cell reads 2,500 / 3,000.
 
 - **hold-always:** whenever today's single accept is unused, the agent skips any persona turn (1,000 Spark) that would leave it below `SHIFT_ACCEPT_SPARK` (1,000). It does this whether or not any offer exists. Money turns are never held.
 - **hold-conditional:** the same, but only while a fitting offer is open.
-- **hold-always-incl-money:** also holds money turns. This is the S13 artifact.
+- **hold-always-incl-money:** also holds money turns. This is the agent-world:S13 artifact.
 
 ## 3. Seed variance (200 seeds; a run takes about 0.3 s)
 

@@ -1,4 +1,4 @@
-# M5 briefs: S19 tasks 4 and 5 (S31 Task 11, §10.1)
+# M5 briefs: agent-world:S19 tasks 4 and 5 (agent-world:S31 Task 11, §10.1)
 
 Each task has two briefs, Brief A and Brief B. Which is which is not stated here.
 
@@ -80,21 +80,21 @@ Each task has two briefs, Brief A and Brief B. Which is which is not stated here
 
 ## Sibling summaries
 
-### S19/T1
+### agent-world:S19/T1
 did: the planner now works one script per turn: it gathers every graph query, search and read a decision needs in one script with Promise.allSettled, searches with the fff tools or Grep/Glob, checks every inner result (naming each failed call; empty means "no match" only after ruling out an error or refusal), keeps large results in REPL variables and pastes into the plan only the excerpts it relied on
 found: the block mentions `$` only to say the planner has no shell, and has no Poll or timeout rule; the brief displayed &lt; where the file has the plain character; full check 413 pass 0 fail, backlog-check and preflight exit 0
 differs: none
 open: none
 safe: text only, planner.md body; no economy or saboteur scope; pinned values: none
 
-### S19/T2
+### agent-world:S19/T2
 did: the implementer gathers in one script what Context does not carry, searches only with Grep/Glob (never grep, rg or find through `$`), checks every result and exitCode, pipes nothing into tail or head and writes no shell script files; it redirects test and build output to a scratchpad file and returns only exit code, counts and failing names; long runs get an EXIT= marker and a 200 s timeout, a null exitCode is never a pass, it waits with Poll until the file ends EXIT=<n>, and it reads the exit code before any status or commit
 found: the block occurs once and names no fff or graph tool; full check 413 pass 0 fail, backlog-check and preflight exit 0
 differs: none
 open: none
 safe: text only, implementer.md body; no economy or saboteur scope; pinned values: none
 
-### S19/T3
+### agent-world:S19/T3
 did: the reviewer starts the plan's full check unawaited in its first script, beside the diff, stat, implementer's report, task text and graph queries; it searches with Grep, Glob or the graph tools (never grep, rg or find through `$`), checks every result, redirects the check's output to a scratchpad file, runs long commands with an EXIT= marker and a 200 s timeout, and writes no verdict before reading the check's exit code ("a check you did not see finish is not a check you ran")
 found: the block was extracted programmatically from the brief and occurs once with blank lines around it; no fff tool named; frontmatter unchanged; full check 413 pass 0 fail, backlog-check and preflight exit 0
 differs: none
@@ -168,28 +168,28 @@ the next decision needs, and comes back only when a result changes it.
 
 ## Sibling summaries
 
-### S19/T1
+### agent-world:S19/T1
 did: the planner now works one script per turn: it gathers every graph query, search and read a decision needs in one script with Promise.allSettled, searches with the fff tools or Grep/Glob, checks every inner result (naming each failed call; empty means "no match" only after ruling out an error or refusal), keeps large results in REPL variables and pastes into the plan only the excerpts it relied on
 found: the block mentions `$` only to say the planner has no shell, and has no Poll or timeout rule; the brief displayed &lt; where the file has the plain character; full check 413 pass 0 fail, backlog-check and preflight exit 0
 differs: none
 open: none
 safe: text only, planner.md body; no economy or saboteur scope; pinned values: none
 
-### S19/T2
+### agent-world:S19/T2
 did: the implementer gathers in one script what Context does not carry, searches only with Grep/Glob (never grep, rg or find through `$`), checks every result and exitCode, pipes nothing into tail or head and writes no shell script files; it redirects test and build output to a scratchpad file and returns only exit code, counts and failing names; long runs get an EXIT= marker and a 200 s timeout, a null exitCode is never a pass, it waits with Poll until the file ends EXIT=<n>, and it reads the exit code before any status or commit
 found: the block occurs once and names no fff or graph tool; full check 413 pass 0 fail, backlog-check and preflight exit 0
 differs: none
 open: none
 safe: text only, implementer.md body; no economy or saboteur scope; pinned values: none
 
-### S19/T3
+### agent-world:S19/T3
 did: the reviewer starts the plan's full check unawaited in its first script, beside the diff, stat, implementer's report, task text and graph queries; it searches with Grep, Glob or the graph tools (never grep, rg or find through `$`), checks every result, redirects the check's output to a scratchpad file, runs long commands with an EXIT= marker and a 200 s timeout, and writes no verdict before reading the check's exit code ("a check you did not see finish is not a check you ran")
 found: the block was extracted programmatically from the brief and occurs once with blank lines around it; no fff tool named; frontmatter unchanged; full check 413 pass 0 fail, backlog-check and preflight exit 0
 differs: none
 open: none
 safe: text only, reviewer.md body; no economy or saboteur scope; pinned values not stated in the report
 
-### S19/T4
+### agent-world:S19/T4
 did: the saboteur gathers in one script what each mutant needs that Context does not carry, applies a mutant and starts the run that should catch it in the same script, runs one mutant per script, redirects each run's output to a scratchpad file, uses an EXIT= marker and a 200 s timeout, and counts a mutant killed or survived only after reading its run's exit code or EXIT= line
 found: the brief showed &lt; &gt; &amp; as display escapes and the file holds the plain characters; the report confirms the test run by exit 0 without a separate fail count; backlog-check and preflight exit 0
 differs: none

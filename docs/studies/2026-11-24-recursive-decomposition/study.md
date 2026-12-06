@@ -111,7 +111,7 @@ owner approves splits. None of the papers costs a try, and none has a human.
      Plan-and-Execute scores below single-agent ReAct, 42.85 vs 43.02
      (Table 2, 2402.10178). ADaPT's Plan-and-Execute is 43.3 vs ADaPT 71.6
      (Table 1, 2311.05772).
-   - **For us:** split steps up front, as S18 does, because a failed whole-step
+   - **For us:** split steps up front, as agent-world:S18 does, because a failed whole-step
      try is too costly and the owner approves the split. Then adapt inside the
      split: rewrite later tasks or parts when a result comes back (TDAG), and
      re-specify a task on odd feedback (THREAD). Keep "split on failure" for
@@ -247,7 +247,7 @@ own limits are the reason: a thin context can drop what a child needs
 
 Ranked by value against cost. The spec's own limits hold: changes stay
 additive (§3), and nothing edits the split rule or the proposal format until
-S9's split-pilot marks are recorded (§11). Rows marked "after S9" wait for that.
+agent-world:S9's split-pilot marks are recorded (§11). Rows marked "after agent-world:S9" wait for that.
 
 | # | Section | Revision | Value | Cost | Source |
 |---|---|---|---|---|---|
@@ -260,13 +260,13 @@ S9's split-pilot marks are recorded (§11). Rows marked "after S9" wait for that
 | 7 | outside the spec: a `/step` §4 text change; the fields live in new §15 | At the fix-round cap, the orchestrator may send the task back as re-specify or split, beside model escalation. Record the choice on the item's `## Decisions`, as §14 does for rulings, and in the ledger. Owner blocks still stop. | medium | medium | 2405.17402, 2311.05772, 2402.01817 |
 | 8 | §8.4 | Catch-up gives each lane the other lane's overviews as input to its scoped reviewer. Lanes still never talk while running (no channel; IFD only queries finished work). | low–medium | low | 2503.23053 |
 | 9 | §5.5 | An optional failure checklist in reviewer briefs for a unit kind, from past ledgers. Measured, since it hurt strong models in one table. | low | low | 2406.19228 |
-| 10 | S18 split §6.1 | Named bindings every child of a split receives; overviews of finished parts fed to the planner of the next part. **After S9.** | medium | medium | 2405.17402, 2503.23053 |
+| 10 | agent-world:S18 split §6.1 | Named bindings every child of a split receives; overviews of finished parts fed to the planner of the next part. **After agent-world:S9.** | medium | medium | 2405.17402, 2503.23053 |
 
 New section, proposed as **§15 The unit view**: idea, step, part and task
 share one set of fields (section 3 above), mapped to existing files. It adds
 no new store. Each field is read from what exists today (item, plan, ledger,
 git). New fields are only the overview and the return block. It holds the unit
-pane of row 5 (read-only, in S17's style), so it is work, not frame: one child
+pane of row 5 (read-only, in agent-world:S17's style), so it is work, not frame: one child
 step builds it, after row 3 makes overviews exist. Under §5.1 a `## 15.`
 heading is a coverage unit, so the split must cover it.
 
@@ -296,7 +296,7 @@ Setup:
 3. A second fresh agent answers the questions from overviews alone. A third
    answers from the full ledger. The owner reads the rolled-up overview and
    answers three of the questions without opening the ledger.
-4. Use a step with a split if one is closed; otherwise S19.
+4. Use a step with a split if one is closed; otherwise agent-world:S19.
 
 Marks, fixed here before it runs:
 - **M1 coverage:** the share of the ten questions answered correctly from

@@ -1,4 +1,4 @@
-# S18 split during planning: logic layer
+# agent-world:S18 split during planning: logic layer
 Untagged = spec text; (reading) = my reading of an implicit point. § = spec section.
 
 ## A. Planner and split rule
@@ -32,13 +32,13 @@ Untagged = spec text; (reading) = my reading of an implicit point. § = spec sec
 - R25 An umbrella is closed only when every child is closed; one open after all children closed is flagged (§6.2, §6.3).
 - R26 The session digest skips an umbrella that has open children (reading, from T1's title only).
 ## E. View
-- R27 Source `split-parts` reads the proposal via the S17 allowlist (from the step worktree until merged) into `<id>/P<n>` parts (`proposed`) with outline children `<id>/P<n>/<k>` (§6.4; `outline` kind: reading).
+- R27 Source `split-parts` reads the proposal via the agent-world:S17 allowlist (from the step worktree until merged) into `<id>/P<n>` parts (`proposed`) with outline children `<id>/P<n>/<k>` (§6.4; `outline` kind: reading).
 - R28 Parts look dashed and muted, `dropped` ones struck through; badges show Depends on, estimate, version on the parent, and `changed` from git history (§6.4).
 - R29 A part's pane renders its proposal section (§6.4).
 - R30 A part whose Becomes names an existing item is hidden and the item shown (§6.4).
 - R31 A step-under-step edge nests a child under its parent, never repeated at criterion level (§6.4).
 ## F. Invariants
-- R32 Items without `split:`/`parent:`, existing plans, existing tests and the S17 agreement test behave exactly as before (§2, §3, §7).
+- R32 Items without `split:`/`parent:`, existing plans, existing tests and the agent-world:S17 agreement test behave exactly as before (§2, §3, §7).
 - R33 Unapproved parts never appear in the backlog or its index (§2).
 
 ## Trace
@@ -54,6 +54,6 @@ Untagged = spec text; (reading) = my reading of an implicit point. § = spec sec
 | T8 planner text | R1–R4 R9 R10 R12 |
 | T9 /step text | R11–R21 R33 |
 
-**Orphans.** No task without a rule. §8 S9 pilot has no task (by design, after merge). R33 holds through R17 running only on approval (T9).
+**Orphans.** No task without a rule. §8 agent-world:S9 pilot has no task (by design, after merge). R33 holds through R17 running only on approval (T9).
 
 Prior art (as given): Kiro EARS acceptance criteria and requirement-to-task trace; Spec Kit read-only analyze; MIA one-line headers and checkbox criteria.

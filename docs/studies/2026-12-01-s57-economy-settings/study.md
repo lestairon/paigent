@@ -1,13 +1,13 @@
-# S57 P2 economy settings: the dividend, the bounds and rent
+# agent-world:S57 P2 economy settings: the dividend, the bounds and rent
 
-Study for S57 part P2, written 2026-12-01. It is read-only: no code changed and no run made. It answers the owner's reply of 2026-12-01 on the three open questions in the S57 split proposal v2 (`docs/superpowers/plans/2026-12-01-motions-and-votes-split.md`, ### Context).
+Study for agent-world:S57 part P2, written 2026-12-01. It is read-only: no code changed and no run made. It answers the owner's reply of 2026-12-01 on the three open questions in the agent-world:S57 split proposal v2 (`docs/superpowers/plans/2026-12-01-motions-and-votes-split.md`, ### Context).
 
 **Tags.** Every claim carries one tag:
 - **[decided]**: the owner decided it.
 - **[measured]**: a run or a reading measured it.
 - **[ruling]**: a planner or orchestrator ruled it. It is not an owner decision.
 - **[proposed]**: a source proposes it ("my call", "[call]", or open).
-- **[code]**: read from `main` 262fb27, through the S57 worktree and the codebase graph.
+- **[code]**: read from `main` 262fb27, through the agent-world:S57 worktree and the codebase graph.
 - **[inference]**: this study's own reasoning.
 
 Every recommendation here is a recommendation only. None of them is a decision.
@@ -18,7 +18,7 @@ Every recommendation here is a recommendation only. None of them is a decision.
 - the economy tracker (WPGLE8PBofSS8Sg9CiYUrs), served 2026-12-01 with entries up to 2026-12-01, read in full in two parts;
 - design doc draft 8 (XjJenUYGovPpmtrLeDYG18), read in full in two parts;
 - `bench/results/2026-11-k3-shock-rerun.md` and `bench/results/2026-11-s13-value-slice-plan.md`;
-- the S13 and S54 items, and the S54 plan;
+- the agent-world:S13 and agent-world:S54 items, and the agent-world:S54 plan;
 - in the code: `world-core` `home.rs`, `world.rs` (`start_day`, `pay_dividend`) and `constants.rs`, plus a grep of every `ledger.transfer` in `crates/world-core/src`.
 
 **Not read.** The economy proposal (Ksy3CxUiyg8mCUFmpUDUXc) was not read, neither `index.html` nor `analysis.html` nor `survey.html`. `read_artifact` and `read_file` both refuse it ("read it with read_shared_artifact, which asks the user first"). The tool description of `read_shared_artifact` says the user is asked before each read, and the brief says to skip in that case.
@@ -33,7 +33,7 @@ If `analysis.html` holds reasoning on the dividend, rent or the commons share, t
 
 **The money supply**
 - The world is a closed economy. Coins are issued only as `STARTING_COINS` = 100 per agent, and `ECONOMY_COINS_MAX` = `ECONOMY_AGENTS` (8) × 100 = 800 [code, `constants.rs:34-42`].
-- The money supply held at 768 coins in every S13 world [measured, tracker §6, 2026-11-21].
+- The money supply held at 768 coins in every agent-world:S13 world [measured, tracker §6, 2026-11-21].
 
 **What feeds the commons pool**
 - On `main` only two flows pay `Account::CommonsPool` [code]:
@@ -70,17 +70,17 @@ If `analysis.html` holds reasoning on the dividend, rent or the commons share, t
 |---|---|---|---|---|
 | D1 attempt 2, day 0 (2026-11-10; tracker §11 "Measured") | 14,400 | 50 | 17 [measured] | 0.34 |
 | K3 rerun, days 1-4 (2026-11-23; `bench/results/2026-11-k3-shock-rerun.md` K3-9) | 1,200 | 4 | 104 ÷ 4 days ÷ 8 = 3.25 [measured, arithmetic mine] | 0.81 |
-| S13 free checks (2026-11-14; S13 item and run note "Coins") | 1,200 | 4 | 4.00 [measured, simulated] | 1.00 |
+| agent-world:S13 free checks (2026-11-14; agent-world:S13 item and run note "Coins") | 1,200 | 4 | 4.00 [measured, simulated] | 1.00 |
 
 - D1 again [measured]: "non-buyers net +17, 30-cell buyers −13" (economy proposal, as quoted in the answers file). 17 per agent means a daily pool of about 17 × 8 = 136 coins (up to 143 with the remainder).
 - K3: cells bought on days 0-3 came to 106 coins and dividends paid on days 1-4 to 104 [measured]. The pool recycles nearly everything.
 - Balances [measured]:
   - K3 `balance_p50` at the day 0-4 closes: 95, 94, 95, 98, 101;
-  - S13 end-of-day balances: 54-140, median 86-96;
-  - the S54 ruling (2026-11-28) reads median net savings as "close to zero per day, whatever the dividend's size" [ruling].
+  - agent-world:S13 end-of-day balances: 54-140, median 86-96;
+  - the agent-world:S54 ruling (2026-11-28) reads median net savings as "close to zero per day, whatever the dividend's size" [ruling].
 - Comfort band [proposed, tracker §7 "Why 1,000 units per coin"]: "The comfort top-up is about 50,000 units, which is 50 coins: the default daily budget … The 100 starting coins are two days of comfort." The subsistence band is 65% of a comfortable day. Subsistence comes from the Spark refill, not from coins [decided, tracker §3].
 
-**No measured number exists at the design day except D1's single day.** The owner decided on 2026-11-29 (S54 item, option c) that the home price is set from a run at the full design day length [decided]. That run has not happened. Below it is called **the design-day run**.
+**No measured number exists at the design day except D1's single day.** The owner decided on 2026-11-29 (agent-world:S54 item, option c) that the home price is set from a run at the full design day length [decided]. That run has not happened. Below it is called **the design-day run**.
 
 ## A. The dividend: how much, from what, how often
 
@@ -142,8 +142,8 @@ No source defines it (answers file Q3). Three readings are possible:
   `k_max = min(1 + floor(B_p50 / d), floor(STARTING_COINS / d))`, with d and B_p50 measured at the same day length.
 - Illustrations [inference; inputs measured]:
   - 1,200-tick day, K3: min(1 + floor(94 ÷ 3.25), floor(100 ÷ 3.25)) = min(29, 30) = 29;
-  - 1,200-tick day, S13: min(1 + floor(86 ÷ 4), floor(100 ÷ 4)) = min(22, 25) = 22;
-  - design day: d = 17 is one day of D1 [measured], and B_p50 there is **unmeasured**. If it stays near 100 as the S54 ruling expects "at any day length" [ruling], k_max = min(1 + 5, 5) = 5.
+  - 1,200-tick day, agent-world:S13: min(1 + floor(86 ÷ 4), floor(100 ÷ 4)) = min(22, 25) = 22;
+  - design day: d = 17 is one day of D1 [measured], and B_p50 there is **unmeasured**. If it stays near 100 as the agent-world:S54 ruling expects "at any day length" [ruling], k_max = min(1 + 5, 5) = 5.
 - Coins kept at D1's inflow of 136 a day [inference]: k = 2 keeps up to 272 (34% of 800); k = 5 keeps up to 680 (85%). At k = 5 most of the money supply can sit in the pool on the day before a payout, so the supply test is the one that binds at the design day.
 - A stricter alternative, floor(B_p50 / DEFAULT_CELL_BUDGET), which is 2 at the design day, protects an agent spending its full allowance. That guards against more than the vote causes, because such an agent runs short at k = 1 too (50 − 17 = 33 coins a day net at D1's d).
 - Floor: k = 1 (today). A low k harms no one.
@@ -153,7 +153,7 @@ No source defines it (answers file Q3). Three readings are possible:
   - B_p50 is the design-day run's median day-close balance, and d is that run's median per-head dividend. The bound is a constant set after that run, as the home price is.
   - With D1's single day the illustration is 5.
 - **Missing measurements:** the median day-close balance and the median per-head dividend, both at the design day length.
-- T3 is not recommended. It keeps coins out of circulation for good, and v0-E has no use for coins kept in the pool. Commons bounties are a separate design discussion [decided, S9 2026-11-09].
+- T3 is not recommended. It keeps coins out of circulation for good, and v0-E has no use for coins kept in the pool. Commons bounties are a separate design discussion [decided, agent-world:S9 2026-11-09].
 
 ## B. Bounds on the home price and on rent
 
@@ -161,15 +161,15 @@ No source defines it (answers file Q3). Three readings are possible:
 
 What is known:
 - The default price P0 comes from the design-day run [decided, 2026-11-29]. Until then it is 300 [decided].
-- The code bound is `1..=ECONOMY_COINS_MAX` [ruling, S54 plan, 2026-11-28].
+- The code bound is `1..=ECONOMY_COINS_MAX` [ruling, agent-world:S54 plan, 2026-11-28].
 
 **What a price costs [inference].** The price goes to the pool and comes back per head. A buyer's net cost is P(N−1)/N: 300 × 7/8 = 262.5 at N = 8. At D1's 17 a day, 300 is 17.6 dividend-days (the proposal says "~18").
 
 **Who can buy at all [inference].**
-- Net savings are about 0 [ruling, S54].
+- Net savings are about 0 [ruling, agent-world:S54].
 - A price is therefore reachable only by an agent that already holds it. The balance distribution decides who can buy, not saving.
-- 300 is above every balance in S13, where end-of-day balances were 54-140 [measured]. K3 gives only its median, 94-101 [measured]. K3's maximum and Track A's balances were not read here, and Track A's coin Gini reached 0.39 [measured, design doc §10], so a tail above 140 may exist.
-- No run has offered `buy_home` at all: homes exist only since S54 (merged 2026-11-29), and there has been no paid v0-E run [measured, tracker §11 roadmap].
+- 300 is above every balance in agent-world:S13, where end-of-day balances were 54-140 [measured]. K3 gives only its median, 94-101 [measured]. K3's maximum and Track A's balances were not read here, and Track A's coin Gini reached 0.39 [measured, design doc §10], so a tail above 140 may exist.
+- No run has offered `buy_home` at all: homes exist only since agent-world:S54 (merged 2026-11-29), and there has been no paid v0-E run [measured, tracker §11 roadmap].
 
 | Rule | Ledger | Voted harmful? |
 |---|---|---|
@@ -179,7 +179,7 @@ What is known:
 
 **Recommendation B1 [inference]: B1c.**
 - Range: `1 ..= max(P0, B_q)`, where B_q is the design-day run's day-close balance at a quantile the owner picks. The max keeps the decided P0 inside the range.
-- Illustration at the 1,200-tick day only: the S13 maximum of 140 would be the "at least one agent" ceiling.
+- Illustration at the 1,200-tick day only: the agent-world:S13 maximum of 140 would be the "at least one agent" ceiling.
 - **Missing measurement:** the day-close balance distribution at the design day (p50, p75, max).
 - A dynamic ceiling (the richest current balance) would track the world, but it adds state and is not recommended for P2.
 
@@ -201,7 +201,7 @@ Why this bound:
   - An owner's net: d + R·n_r/N. A home is worth exactly R a day: the owner's net minus the renter's net.
   - Worked case at D1's d = 17, N = 8, 6 owners, 2 renters, R = 17: each renter nets 4.25 and each owner 21.25. The check sums: 6 × 21.25 + 2 × 4.25 = 136 = 8 × 17 [inference, arithmetic].
   - The remainder: R·n_r mod N coins stay in the pool and enter the next day's d. That is fewer than N coins [inference].
-- **Size against daily income.** S13 Stage C measured wages ÷ dividend at 0.77, 1.05, 0.92 and 0.72 [measured, tracker §11 "S13 value slice, Stage C", 2026-11-21]. A typical agent's daily coin income is therefore roughly d + 0.9·d. Rent at the cap is about half of it, not all of it [inference].
+- **Size against daily income.** agent-world:S13 Stage C measured wages ÷ dividend at 0.77, 1.05, 0.92 and 0.72 [measured, tracker §11 "agent-world:S13 value slice, Stage C", 2026-11-21]. A typical agent's daily coin income is therefore roughly d + 0.9·d. Rent at the cap is about half of it, not all of it [inference].
 - **The voted setting.** Rent from 0 (default [decided, spec §4.2]) to `DEFAULT_CELL_BUDGET` (50 at the design day, 4 at 1,200) [proposed here]. The allowance bounds what one agent puts into the pool for cells in a day, so it bounds d except on days a home is bought. The per-day cap above does the real limiting.
 
 **Alternative B2b:** a static ceiling R_max = the design-day run's median dividend, scaled with the day like `cell_budget_for`. It is simpler to show in a prompt, but it can exceed the dividend when activity falls. K3's calls fell to about 40% of the pre-storm rate [measured, K3 note]. Not recommended.
@@ -215,26 +215,26 @@ Why this bound:
 
 **Decided [owner, 2026-12-01]:** "A home owner should not pay rent, it goes against the idea of owning a home. If you don't own, then you pay."
 
-**What S54 built for lodging and place purchases [code; ruling, S54 plan].**
-- Every agent has **free** state lodging. `go_home` sets `Shelter::Lodging {}` with no transfer (`home.rs:79-95`). The S54 plan's goal line is "Every agent has free state lodging".
+**What agent-world:S54 built for lodging and place purchases [code; ruling, agent-world:S54 plan].**
+- Every agent has **free** state lodging. `go_home` sets `Shelter::Lodging {}` with no transfer (`home.rs:79-95`). The agent-world:S54 plan's goal line is "Every agent has free state lodging".
 - The only "place purchases" are `buy_home` at the Records Office and `buy_cells` at the Forge. Both pay `Account::CommonsPool`.
 - A guest enters another agent's home by invitation, for free. No `ledger.transfer` exists in the guest or meeting code [code, grep].
 - **The brief's premise does not hold.** No non-owner pays a place owner per night. Homes are abstract and are never let: a non-owner sleeps in state lodging, not in someone's home [code; spec §4.1 [owner]].
 - **So rent is a new ledger flow, not an extension of a lodging fee.** None exists.
 
-**Who is paid, by precedent [inference].** A non-owner's only shelter is state lodging, which "the commons" provides (design doc §10 [decided]: "The commons pays everyone … lodging"). Every S54 payment for something the commons provides goes to `Account::CommonsPool` [code]. The payee that follows from both is the commons pool. A home owner cannot be the payee, because no renter lives in an owner's home.
+**Who is paid, by precedent [inference].** A non-owner's only shelter is state lodging, which "the commons" provides (design doc §10 [decided]: "The commons pays everyone … lodging"). Every agent-world:S54 payment for something the commons provides goes to `Account::CommonsPool` [code]. The payee that follows from both is the commons pool. A home owner cannot be the payee, because no renter lives in an owner's home.
 
 | Option | Payee | Basis | When the renter cannot pay | Zero-sum | Effect on lodging as built | Integrity |
 |---|---|---|---|---|---|---|
 | **C1 (recommended)** | Commons pool, back out per head the same day start | Flat, per non-owner per game day, collected after the dividend, capped at that day's dividend (B2) | Cannot happen: the balance is at least d, which is at least the charge | Yes: agent → pool → agents | Unchanged: lodging stays free to enter, and rest is untouched | Not a payment for logging on, but a transfer from renters to owners of at most R·n_r/N each |
-| C2 | Commons pool | Per lodging night (each `go_home` into lodging) | Refused and recorded | Yes | **It taxes rest**: an agent avoids rent by never going indoors. Rest is seclusion and gives no Spark [ruling, S54 2026-11-28], so rent becomes almost voluntary, and it discourages the quiet that cut 52% heard-only spend [measured, K3] | Weak: easy to avoid |
+| C2 | Commons pool | Per lodging night (each `go_home` into lodging) | Refused and recorded | Yes | **It taxes rest**: an agent avoids rent by never going indoors. Rest is seclusion and gives no Spark [ruling, agent-world:S54 2026-11-28], so rent becomes almost voluntary, and it discourages the quiet that cut 52% heard-only spend [measured, K3] | Weak: easy to avoid |
 | C3 | Commons pool | Flat per day, uncapped, charged before the dividend | Refused and recorded, debt kept, or lodging lost | Yes | **Losing lodging would break the recovery floor** [decided, tracker §3; spec §4.2]. A debt is new non-ledger state | A 3-of-8 coalition can strip renters |
 | C4 | Home owners, pro rata | Flat per day | — | Yes | No renter lives in an owner's home, so the payment matches no service. It is a tax paid to the propertied | Directly rewards owners voting rent up |
 
 **Consequences of C1 for the ledger and for lodging [inference]:**
 - **Every coin stays in the world.** Rent goes from agent to pool to the payees at one day start. The pool keeps only the remainder (fewer than N coins), which joins the next day's d. No coin is created.
 - **Owners do not pay**, as decided. Renters pay R and get back R·n_r/N.
-- **Rent is a no-op while nobody owns a home.** With n_o = 0, and the payee set equal to every agent, every renter pays R and gets R back. n_o = 0 in every run so far for a simpler reason: no run has offered `buy_home` (no paid v0-E run yet [measured, tracker §11]). At 300, S13's balances suggest few agents could buy [inference]. Rent starts to matter only once homes are bought, so P0 and the rent ceiling should be read together.
+- **Rent is a no-op while nobody owns a home.** With n_o = 0, and the payee set equal to every agent, every renter pays R and gets R back. n_o = 0 in every run so far for a simpler reason: no run has offered `buy_home` (no paid v0-E run yet [measured, tracker §11]). At 300, agent-world:S13's balances suggest few agents could buy [inference]. Rent starts to matter only once homes are bought, so P0 and the rent ceiling should be read together.
 - **Mechanics for P2's planner [inference].** Collect in `start_day` after `pay_dividend`, then pay the rent coins straight back out per head in the same day start.
   - Rent bypasses `check_spend`: it is not a chosen spend.
   - It never takes a balance below 0 (K3-7's invariant), guaranteed by the cap.
@@ -255,7 +255,7 @@ Each question is yes/no or pick-one, with this study's recommendation. None is d
 8. **When P2 is planned.** Plan P2 now, with these bounds as formulas whose inputs are placeholders until the design-day run? Or wait for the run? *Recommended: plan now. The run sets the constants, as option (c) already does for P0.*
 
 ## Summary
-- Rent is a **new ledger flow**. S54's state lodging is free (no transfer in `go_home`), so no per-night fee exists to extend. The brief's premise does not hold.
+- Rent is a **new ledger flow**. agent-world:S54's state lodging is free (no transfer in `go_home`), so no per-night fee exists to extend. The brief's premise does not hold.
 - Rent's payee by precedent is the commons pool, paid back per head. Recommended basis: flat per non-owner per day, capped at that day's per-head dividend, so it is always payable and never eviction.
 - Charged only to dividend payees, a renter's net is at least d·n_r/N ≥ 0 and a home is worth exactly R a day. Rent changes nothing while nobody owns a home, and no run has yet offered one.
 - The dividend's size is not a knob: in the closed 800-coin economy it equals what agents pay the commons (K3: 106 in, 104 out). The levers are source, eligibility and timing.

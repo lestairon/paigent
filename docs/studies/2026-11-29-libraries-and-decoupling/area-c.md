@@ -107,7 +107,7 @@ The rule lines are the same for every candidate unless a row says otherwise:
   - DataFusion's overflow and parallel float-sum ordering were not measured. That it wraps on overflow and that its float order depends on partitioning is from memory and unverified.
 - **Precedent.** Plan `docs/superpowers/plans/2026-11-09-daily-review-report.md:145` records "A Rust crate, not the Python generator. The lab must write reports automatically mid-run without depending on uv/Python." An embedded engine meets the letter of that ruling. It does not meet the reason: the readings stay definitions the tests pin line by line. The project already uses DuckDB the way it fits:
   - ad-hoc SQL over the Parquet (`crates/lab/README.md:269–273`);
-  - the S13 C9 readings in Python (`bench/results/2026-11-s13-value-slice-plan.md:95–113`);
+  - the agent-world:S13 C9 readings in Python (`bench/results/2026-11-s13-value-slice-plan.md:95–113`);
   - fixture extraction for `report/tests/fixtures/vs-pilot`.
 - **Golden and persona:** not touched. **E:** a second arithmetic for coin figures would be a second source of truth for the ledger readings.
 - **Verdict: reject.** It would add 61 to 95 crates, or a C++ build, to save syntax, not lines. A cheap use exists that adds nothing to the build: a DuckDB cross-check script, run offline in the existing venv, that recomputes a few headline readings from the same export. It would be a second, independent reading, not a replacement. That is an idea for study, not a finding.

@@ -83,9 +83,9 @@ Ledger directories are named by plan date and slug (`.superpowers/sdd/2026-11-27
 not by id, so they carry no id.
 
 The tree today: 52 steps, 28 at depth 1, 20 at depth 2, 4 at depth 3. Three are umbrellas:
-S20 (13 children, `split:`), S33 (4 children, `split:`, itself a child of S20) and S34
+agent-world:S20 (13 children, `split:`), agent-world:S33 (4 children, `split:`, itself a child of agent-world:S20) and agent-world:S34
 (7 children, **no** `split:`; they name `parent: S34` directly). The deepest path is
-S20 › S33 › S43 (and S44, S45, S46).
+agent-world:S20 › agent-world:S33 › agent-world:S43 (and agent-world:S44, agent-world:S45, agent-world:S46).
 
 ## 2. Readers and writers of ids
 
@@ -102,7 +102,7 @@ S20 › S33 › S43 (and S44, S45, S46).
 | `lib/view-rules.mjs` | `<step>/rules`, `<step>/rules/<section>`, `<step>/rules/R<n>` | `/` path |
 | `lib/view-deferred.mjs` | `deferred/<group key>/S20-D3` | `/` path, record id last |
 | `backlog-view/static/app.js` | the tree row shows bare `node.id` (line 115); `pathTo` and `crumbLabel` (226–243) build the breadcrumb `S20 › S33 › S44 › T3`; `ID_TOKEN` (331) peels id groups off titles | `›` display |
-| `backlog-view/routes.mjs`, `lib/unit-pane.mjs` | a part alias answers with its item's pane; the pane prints "also S20/P1" | alias |
+| `backlog-view/routes.mjs`, `lib/unit-pane.mjs` | a part alias answers with its item's pane; the pane prints "also agent-world:S20/P1" | alias |
 | `lib/spawn-label.mjs` | `^S(\d+) T(\d+) (implement|review|…)`, `^S(\d+) (plan|branch review…)`; fallback `\bT(\d+)\b`, `\bS(\d+)\b` | `S44 T8 implement` |
 | `lib/task-commits.mjs` | task of a commit: `\bT(\d+)\b`, `Task (\d+)`, `task-(\d+)` | bare `T<n>` |
 | `close-measures.mjs`, `step-measures.mjs` | id from the worktree path `(S\d+)-`; `### Task (\d+)` in plans | `S<n>-` |
@@ -158,45 +158,45 @@ parent's spec, and it reads `parent:` already (`context-pack`, `validate-plan`).
 Where the layer is unclear today, with real cases:
 
 - **The digest.** `current: S50 Check the model routing against its reversal triggers`. Nothing
-  says S50 is one of S34's seven children, or that S34 is still open because of it.
-- **The index.** S20, S33 and S43 are all `| step |`. The only hint that S20 and S33 are
-  umbrellas is an empty `plan` cell, which S37, S38, S50 and S51 also have, for other reasons.
+  says agent-world:S50 is one of agent-world:S34's seven children, or that agent-world:S34 is still open because of it.
+- **The index.** agent-world:S20, agent-world:S33 and agent-world:S43 are all `| step |`. The only hint that agent-world:S20 and agent-world:S33 are
+  umbrellas is an empty `plan` cell, which agent-world:S37, agent-world:S38, agent-world:S50 and agent-world:S51 also have, for other reasons.
 - **Paths written by hand into titles.** 15 index titles carry `(S20 P1)` … `(S33 P4)`. That is
-  a person patching the missing path into the title. It is inconsistent: S32 is S20's child but
-  not a part, so its title has no hint, and none of S34's seven children have one.
+  a person patching the missing path into the title. It is inconsistent: agent-world:S32 is agent-world:S20's child but
+  not a part, so its title has no hint, and none of agent-world:S34's seven children have one.
 - **Three or four spellings of one thing.** A part is `S20 P1` (titles), `S20/P1` (the view's
   alias) and `S9-P1` (old ledgers). A task is `S44/T3` (view), `S44 T8` (labels and subjects),
   `S7-T1` (old ledgers), `Task 3` and bare `T3`.
 - **One character, several meanings.** `-` is a record (`S20-D3`), a range (`S1-S5`, `S43-S46`)
   and the old task form (`S7-T1`). `/` is a task, a part, a pair (`S13/S14`, `S37/S38`) and a
   view node path.
-- **Bare letters that collide.** `D1` is a record number and the v0-D1 milestone (S5 "v0-D1
-  economy", S6 "D1 conversation fixes and gate"). `I3` is a study row and "I3 end check" in S15's
+- **Bare letters that collide.** `D1` is a record number and the v0-D1 milestone (agent-world:S5 "v0-D1
+  economy", agent-world:S6 "D1 conversation fixes and gate"). `I3` is a study row and "I3 end check" in agent-world:S15's
   title. `T<n>` is a task, and in the
   logic-layer study "T = task review".
-- **Rules are not owned by a step.** S20, S33, S43 and S44 all name the same `spec:`
-  (`2026-11-24-pipeline-from-studies-design.md`), so `R3` under S43 and `R3` under S20 are one
+- **Rules are not owned by a step.** agent-world:S20, agent-world:S33, agent-world:S43 and agent-world:S44 all name the same `spec:`
+  (`2026-11-24-pipeline-from-studies-design.md`), so `R3` under agent-world:S43 and `R3` under agent-world:S20 are one
   rule. A step-keyed form such as `S43/R3` would give one rule several ids. Meanwhile the view's
   `S43/rules/R3` and `S20/rules/R3` are two nodes for that same rule.
 - **What already works.** Inside the page, the breadcrumb shows the path. The owner chose it on
-  2026-11-27 (S47 evidence: "owner chose a path breadcrumb"): `pathTo` walks the tree and
+  2026-11-27 (agent-world:S47 evidence: "owner chose a path breadcrumb"): `pathTo` walks the tree and
   `crumbLabel` shortens `S44/T3` to `T3` under `S44`. The tree's indentation also shows depth.
   But the tree row itself prints a bare id, with the same icon for an umbrella and a step.
 
 ## 4. The options compared
 
-**A. Path ids** (`S20.13.1` for S43). Spec §5.1 already rules this out as an id: "**id**, stable,
+**A. Path ids** (`S20.13.1` for agent-world:S43). Spec §5.1 already rules this out as an id: "**id**, stable,
 never reused". The record grammar, `close-measures` and the order and section dots all break (§2
-facts 1–2). It also renames items when their place changes. S32 was added under S20 without
-being a part. S33's four parts became S43–S46 when S33 split. Under A, each of those moves renames
+facts 1–2). It also renames items when their place changes. agent-world:S32 was added under agent-world:S20 without
+being a part. agent-world:S33's four parts became agent-world:S43–agent-world:S46 when agent-world:S33 split. Under A, each of those moves renames
 an item, and every reference already written to it goes stale. Migration: 56 item files,
 branches and worktrees, every writer, and a permanent old-to-new map for 9,000+ history mentions.
 As a public format it is the WBS-style numbering that renumbers on every restructure. Not
 recommended.
 
 **B. A letter per layer** (U umbrella, S step, T task). A layer is a role that changes, not a
-property fixed when the item is made. S33 was planned as a step and became an umbrella when it
-split. S34 became one when children named it. Either way the id changes at the moment the unit is
+property fixed when the item is made. agent-world:S33 was planned as a step and became an umbrella when it
+split. agent-world:S34 became one when children named it. Either way the id changes at the moment the unit is
 most referenced. `T` already means "task within a plan". Every `^S(\d+)` reader
 (`spawn-label`, `close-measures`, `ID_TOKEN` in app.js) would need a new alternative. A
 variant that fixes the letter at creation is what exists today (`S` steps, `K` criteria), and it
@@ -269,10 +269,10 @@ the path are what tools display, not what anyone writes.
 | index (`renderIndex`) | `| S43 | step | closed | Cost readers and measures (S33 P1) | … |` | `kind` stays the stored field (backlog-rules.mjs:58 accepts only `step` or `criterion`), and two derived columns are added: `| S43 | step | S33 | step | closed | …` and `| S33 | step | S20 | umbrella | closed | …` (id, kind, parent, role, status). Showing the role under `kind` would invite someone to write `kind: umbrella`, which fails the check. |
 | digest (`renderSummary`) | `current: S50 Check the model routing …` | `current: S34 › S50 Check the model routing …` (the parent only, or the full path at depth ≤ 3) |
 | tree row (app.js:115) | `S43` and the step icon | `S43`, plus a muted role tag on umbrellas (`umbrella · 4`); depth stays as indentation |
-| breadcrumb | `S20 › S33 › S43` | unchanged (built in S47) |
-| unit pane head | the id, the title, "also S33/P1" | unchanged; the path line is the breadcrumb above it |
+| breadcrumb | `S20 › S33 › S43` | unchanged (built in agent-world:S47) |
+| unit pane head | the id, the title, "also agent-world:S33/P1" | unchanged; the path line is the breadcrumb above it |
 | brief and plan header | `**Backlog item:** S43` | `**Backlog item:** S43 (S20 › S33 › S43)`, once. This is safe: `plan-rules` (`backlogId`, "first word after the label"), `validate-plan.mjs:62` (`(\S+)`) and `split-rules.mjs:47` all read only the first word. |
-| titles | `(S20 P1)` written by hand; S49's `splitIds` and `ID_TOKEN` (app.js:328–356) peel it off into a muted tag | no longer needed for new children. The parent column and the pane's "also S20/P1" show it. Old titles stay as they are (they are history). |
+| titles | `(S20 P1)` written by hand; agent-world:S49's `splitIds` and `ID_TOKEN` (app.js:328–356) peel it off into a muted tag | no longer needed for new children. The parent column and the pane's "also agent-world:S20/P1" show it. Old titles stay as they are (they are history). |
 
 **Migration path:**
 
@@ -309,8 +309,8 @@ file, a branch or a record.
 4. **Should the index show the full path or the parent only?** Recommendation: the parent only.
    The table is read across a row; the breadcrumb gives the full path where it matters.
 5. **Stop writing `(S20 P1)` into new child titles?** Recommendation: yes, once the index has a
-   parent column. Note that this changes the pane: S49 shows that group as a muted tag beside the
-   title, and new children would no longer have one. The alias "also S20/P1" in the pane keeps the
+   parent column. Note that this changes the pane: agent-world:S49 shows that group as a muted tag beside the
+   title, and new children would no longer have one. The alias "also agent-world:S20/P1" in the pane keeps the
    part number visible.
 6. **Rule citations across specs: `R3 (pipeline-from-studies)`, or should the view stop making
    `<step>/rules/R3` nodes under each child of a shared spec?** Recommendation: the citation form
