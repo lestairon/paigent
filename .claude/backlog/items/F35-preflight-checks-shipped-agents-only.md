@@ -2,15 +2,17 @@
 id: F35
 title: "Preflight checks only the framework's own agents"
 kind: step
-status: built
+status: closed
 order: 46
 spec: docs/research-plan.md
 plan: docs/superpowers/plans/2026-12-06-preflight-checks-shipped-agents-only.md
 branch: step/F35-preflight-checks-shipped-agents-only
+commit: 9f742f1
 ---
 ## Evidence
 - 2026-12-06 — found by an install trial of this framework on a clone of MIA (a project with its own agents): `.claude/tools/preflight.mjs` lists every `.md` in `.claude/agents` (line 47), so a project's own agents fail the configuration gate (7 of MIA's own agents did). Same file as F25-D1 (preflight requires guarded-scope.md), which the plan must take or leave. Matters for F27, where a stranger installs this into a project that already has agents
 - 2026-12-06 — 2026-12-06 — built on step/F35-preflight-checks-shipped-agents-only, 74e4b6b..50b893a; measures: 7 agents, actions/turn reviewer 2.15, implementer 3.15, planner 2.7, 0 re-writes, attempts 2, orchestrator 3 wait-only of 28 turns; [progress.md](.superpowers/sdd/2026-12-06-preflight-checks-shipped-agents-only/progress.md)
+- 2026-12-06 — merged to main as 9f742f1 (no push); status closed
 
 ## Decisions
 - 2026-12-06 — owner — asked for this fix after a study comparing MIA's pipeline with this one (an install trial on a clone of MIA); the study's other ideas were not taken
