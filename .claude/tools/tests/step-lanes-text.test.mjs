@@ -1,12 +1,10 @@
 // Pins the /step text for lanes (spec §8.4 to §8.9; plan
 // docs/superpowers/plans/2026-11-26-lanes.md, S26). Presence and placement of
-// wording, plus one run of the prescribed lock form through the cargo gate;
-// the behaviour of /step is checked by the first runs (spec §10.1).
+// wording; the behaviour of /step is checked by the first runs (spec §10.1).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { cargoDecision } from '../lib/cargo-gate.mjs'
 import { checkConfig } from '../lib/preflight-rules.mjs'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -46,7 +44,7 @@ const worktreeItem = flat(section(skill, '1. Create the worktree', '2. In the wo
 test('a lane has its own worktree, cut from a main that holds its dependencies, and its own target directory', () => {
   assert.ok(lanes, 'the Lanes paragraph')
   assert.ok(lanes.includes('holds all its dependencies') || lanes.includes('every part it depends on'), 'dependencies on main')
-  for (const w of ['one worktree per', 'target directory', 'CARGO_TARGET_DIR']) {
+  for (const w of ['one worktree per', 'target directory', 'build output directory']) {
     assert.ok(lanes.includes(w), w)
   }
 })
@@ -68,16 +66,6 @@ test('the measurement samples machine memory while both runs are live and fits a
     assert.ok(lanes.includes(w), w)
   }
   for (const w of ['/usr/bin/time', 'GNU', 'peak']) assert.ok(!lanes.includes(w), `not ${w}`)
-})
-
-test('the prescribed full-check lock leaves cargo in sight of the paid-run gate', () => {
-  const form = '(flock 9 && <full check>) 9><repo root>/.worktrees/.full-check.lock'
-  assert.ok(lanes.includes(`\`${form}\``), 'the lock form')
-  assert.ok(lanes.includes('never as a `flock <lock> <command>` prefix'), 'no prefix form')
-  assert.ok(!lanes.includes('flock <repo root>'), 'the prefix form is gone')
-  const command = form.replace('<full check>', 'node --version && cargo test').replace('<repo root>', '/repo')
-  const marker = { kind: 'live', worktree: '/repo/.worktrees/run', pid: 4242 }
-  assert.equal(cargoDecision({ command, cwd: marker.worktree, home: '/home/u', marker }).decision, 'deny')
 })
 
 test('section 2.1 cuts a lane worktree only when what its part depends on is on main', () => {
@@ -117,33 +105,33 @@ const planner = read('../../agents/planner.md')
 const sectionTwo = flat(section(skill, '## 2. Plan', '## 3. Owner decisions'))
 const plannerLanes = flat(section(planner, '**Lanes.**', '**Run safety.**'))
 
-test('lane rules: one economy or saboteur scope lane, a paid run alone, named cap rises', () => {
+test('lane rules: guarded scope is defined from guarded-scope.md, one guarded lane at a time', () => {
   for (const w of [
-    'economy or saboteur scope',
+    '**Guarded scope**',
+    '.claude/rules/guarded-scope.md',
+    'nothing is guarded',
     'at most one lane',
-    'paid run',
-    'runs alone',
-    'no lane builds',
-    'cap rise',
-    '.claude/rules/prompts.md',
+    'saboteur',
   ]) {
     assert.ok(lanes.includes(w), w)
   }
+  for (const w of ['paid run', 'cap rise', 'prompts.md', 'CARGO_TARGET_DIR', 'Rust']) assert.ok(!lanes.includes(w), `not ${w}`)
   for (const w of ['/usr/bin/time', 'peak']) assert.ok(!lanes.includes(w), `not ${w}`)
 })
 
-test('section 2 stops a second economy or saboteur scope lane for the owner before any task', () => {
+test('section 2 stops a second guarded scope lane for the owner before any task', () => {
   assert.ok(sectionTwo, 'section 2')
-  const sentence = sectionTwo.split('. ').find((s) => s.includes('economy or saboteur scope') && s.includes('sibling lane is in flight'))
+  const sentence = sectionTwo.split('. ').find((s) => s.includes('guarded scope') && s.includes('sibling lane is in flight'))
   assert.ok(sentence, 'one sentence names the sibling lane in flight and the scope')
   assert.ok(sentence.includes('stop'), 'the same sentence stops')
 })
 
-test('the planner names a lane cap rise as an Owner decisions ruling', () => {
+test('the planner names a shared guarded scope in Owner decisions', () => {
   assert.ok(plannerLanes, 'the planner Lanes paragraph, before Run safety')
-  for (const w of ['parallel:', 'cap rise', '## Owner decisions', 'persona', 'context cap']) {
+  for (const w of ['parallel:', 'guarded scope', '.claude/rules/guarded-scope.md', '## Owner decisions']) {
     assert.ok(plannerLanes.includes(w), w)
   }
+  for (const w of ['cap rise', 'prompts.md', 'persona']) assert.ok(!plannerLanes.includes(w), `not ${w}`)
 })
 
 const reviewer = read('../../agents/reviewer.md')
@@ -190,7 +178,6 @@ test('the catch-up names its conflicts, pins, stops, record and commit', () => {
     'generated',
     'plan revision',
     'Pinned values',
-    'cap',
     '## History',
     'catch-up-<k>-report.md',
     'committed on the lane branch before',
@@ -199,7 +186,7 @@ test('the catch-up names its conflicts, pins, stops, record and commit', () => {
   ]) {
     assert.ok(catchUp.includes(w), w)
   }
-  inOrder(catchUp, ['economy', 'stop'])
+  inOrder(catchUp, ['guarded-scope path', 'stop'])
   inOrder(catchUp, ['## Measures', 'not re-run'])
 })
 
@@ -209,7 +196,7 @@ test('the reviewer has a Catch-up review paragraph after Branch review', () => {
   assert.ok(a >= 0 && b > a, 'Catch-up review comes after Branch review')
   const para = flat(section(reviewer, '**Catch-up review.**', '\n\n'))
   assert.ok(para, 'the Catch-up review paragraph')
-  for (const w of ['catch-up', 'other lane', 'pinned', 'economy or saboteur scope', 'catch-up-<k>-review.md']) {
+  for (const w of ['catch-up', 'other lane', 'pinned', 'guarded scope', 'catch-up-<k>-review.md']) {
     assert.ok(para.includes(w), w)
   }
 })
@@ -249,7 +236,7 @@ test('two in flight: owner stops together, the first eligible pair, and the lane
   ]) {
     assert.ok(lanes.includes(w), w)
   }
-  inOrder(lanes, ['economy', 'first'])
+  inOrder(lanes, ['guarded scope', 'first eligible pair'])
 })
 
 test('nothing in the Lanes paragraph waits for S9 to name a pair', () => {
@@ -290,7 +277,6 @@ test('a sibling lane is in flight by its worktree, and its item and plan are rea
   for (const w of [
     'A sibling lane is **in flight** when `git worktree list` shows a worktree on `step/<sibling id>-*` and the sibling\'s item at the repo root is not `closed`',
     'read in that worktree',
-    'no sibling lane is in flight while it runs',
   ]) {
     assert.ok(lanesPara.includes(w), w)
   }
@@ -320,7 +306,7 @@ test('measure and catch-up spawns follow Spawn and wait with their own markers a
 
 test('the catch-up reviewer model, the sibling summary source, and the merge without a commit', () => {
   for (const w of [
-    '`sonnet` unless the catch-up diff touches economy or saboteur scope, then `opus`',
+    '`sonnet` unless the catch-up diff touches guarded scope, then `opus`',
     'at the repo root once it has merged, else in its worktree',
     'the last `## Summary` of its latest `task-<N>-review.md` there, else "none yet"',
     'git merge --no-ff --no-commit main',
@@ -339,8 +325,8 @@ test('appended backlog lines are joined at catch-up, and only the first lane add
 })
 
 test('the merge order breaks a tie by the lower order, and main commits name their paths', () => {
-  assert.ok(approval.includes('then the economy lane first (spec §8.7), then the lower `order`'), '2.10')
-  assert.ok(sectionSeven.includes('then the economy lane first, then the lower `order`'), 'section 7')
+  assert.ok(flat(approval).includes('dependency order, then the guarded-scope lane first, then the lower `order`'), '2.10')
+  assert.ok(sectionSeven.includes('dependency order, then the guarded-scope lane first, then the lower `order`'), 'section 7')
   assert.ok(lanesPara.includes('names each path it records'), 'commits on main')
 })
 

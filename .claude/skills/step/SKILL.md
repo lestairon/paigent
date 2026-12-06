@@ -178,7 +178,7 @@ only what you print. Side questions about measures go to another session.
    back to the planner once; still failing, stop and report. Exit 2: stop.
    On exit 0, when the item has `parent:` and `parallel:` and a sibling lane is in flight
    (as the **Lanes.** paragraph defines it), read that sibling's plan `**Files:**` in its worktree;
-   if both plans touch economy or saboteur scope (as the **Lanes.** paragraph defines it),
+   if both plans touch guarded scope (as the **Lanes.** paragraph defines it),
    stop for the owner before any task. Run this check once more after 2.6's commit,
    before the first task: a sibling with no plan yet runs it itself later, and when
    both lanes see each other's plan, both stop.
@@ -228,8 +228,8 @@ only what you print. Side questions about measures go to another session.
      `parallel: "<C1> ∥ <C2>; share <files both parts' outlines or covers touch, or none>; merge order <first>, then <second>"`
      on both children's items, in this same approval commit, so it is on `main`
      before either lane starts. The reason names the pair, the files they share
-     and the merge order: dependency order, then the economy lane first (spec
-     §8.7), then the lower `order`. `backlog-rules.mjs` exempts umbrellas only, so each child carries its
+     and the merge order: dependency order, then the guarded-scope lane first,
+     then the lower `order`. `backlog-rules.mjs` exempts umbrellas only, so each child carries its
      own line. The proposal format does not change (spec §11);
    - fill each part's `**Becomes:**` with its new id (dropped parts keep
      `dropped — <reason>`), without changing the version;
@@ -246,16 +246,16 @@ only what you print. Side questions about measures go to another session.
 
 **Lanes.** A **lane** is a child step admitted to run beside one sibling by an
 owner-named pair: both items carry the `parallel:` line of 2.10. Each lane runs
-in its own `/step` session at the repo root. A sibling lane is **in flight** when `git worktree list` shows a worktree on `step/<sibling id>-*` and the sibling's item at the repo root is not `closed`. Its item and plan are read in that worktree, never on `main`: 2.6 writes `in-progress` and `plan:` only on the sibling's own branch, so `main` and this lane's worktree still show it `planned`. Read its item `.claude/backlog/items/<sibling id>-<slug>.md` there (`<slug>` from its branch) and the plan that item's `plan:` names; with no `plan:` there yet, it has no plan to check. 2.5's scope check, the paid-run rule below and the planner's cap rise (2.3) use this. Every commit a lane session makes on `main` (the one-off, the `builds:` line, section 7's close, section 8's owner answer) names each path it records (`git commit <paths>`), so it never takes in the other lane's staged edit. The one-off, for an umbrella
+in its own `/step` session at the repo root. A sibling lane is **in flight** when `git worktree list` shows a worktree on `step/<sibling id>-*` and the sibling's item at the repo root is not `closed`. Its item and plan are read in that worktree, never on `main`: 2.6 writes `in-progress` and `plan:` only on the sibling's own branch, so `main` and this lane's worktree still show it `planned`. Read its item `.claude/backlog/items/<sibling id>-<slug>.md` there (`<slug>` from its branch) and the plan that item's `plan:` names; with no `plan:` there yet, it has no plan to check. 2.5's scope check and the planner's **Lanes.** paragraph (2.3) use this. Every commit a lane session makes on `main` (the one-off, the `builds:` line, section 7's close, section 8's owner answer) names each path it records (`git commit <paths>`), so it never takes in the other lane's staged edit. The one-off, for an umbrella
 approved before lanes existed (its children have no `parallel:`): make one commit
 on `main`, only after the owner's yes that names the pair, that adds the same
 `parallel:` line to both children before the second lane starts. After the edit,
 run `backlog-check.mjs --root <repo root>` (write mode, exit 0); the two items
 and `.claude/backlog.md` go in that commit. There is one worktree per lane, cut
-from a `main` that holds all its dependencies (2.1), and one cargo target
-directory per worktree: the default `<worktree>/target`. Never give two lanes
-one shared `CARGO_TARGET_DIR`. Two concurrent full checks are measured before
-the first pair that builds Rust: before the second lane of that pair starts its
+from a `main` that holds all its dependencies (2.1), and one build output
+directory per worktree: the default inside it. Never give two lanes
+one shared build output directory. Two concurrent full checks are measured before
+the first lane pair: before the second lane of that pair starts its
 tasks, spawn `implementer` (`sonnet`, marker `impl-measure-<try>.done`, as **Spawn and wait.** says) to run the plan's full check twice at once.
 While both runs are live, the `implementer` samples `/proc/meminfo` every two
 seconds and keeps the lowest `MemAvailable`. The measurement never runs in the
@@ -287,26 +287,19 @@ check. Only under `builds: serialized`, every agent that runs a full check in
 either lane runs it as
 `(flock 9 && <full check>) 9><repo root>/.worktrees/.full-check.lock`, and its
 spawn prompt says so. Write it that way, never as a `flock <lock> <command>`
-prefix: the paid-run cargo gate must still see the cargo command, and the lock
+prefix: hooks must still see each command, and the lock
 covers the whole chain. Only the full checks wait on the lock. The measurement is
 done once per machine: a later pair reads the `builds:` line on its umbrella or on
-an earlier umbrella and does not measure again. Never measure while a paid run is
-live: the measurement waits. Of a pair, at most one lane at a time touches
-economy or saboteur scope: its plan's `**Files:**` names a path section 5 sends
-to the saboteur (`crates/world-core/src/ledger*`, Spark metering, the state hash)
-or economy code (the ledger, Spark, prices, economy constants); 2.5 checks it.
-The part that holds a paid run runs alone (no sibling lane is in flight while it
-runs), and no lane builds while a paid run is live: the cargo gate denies cargo in
-the run's worktree, and a lane in another worktree waits too. Each lane's plan
-names any persona or context cap rise it needs (`.claude/rules/prompts.md`: a cap
-may rise only when the plan names it). A named cap rise is normal (spec §8.6,
-owner); an overrun no plan named, found at catch-up, stops the step. Stops that
+an earlier umbrella and does not measure again. **Guarded scope** is the paths a
+project lists in `.claude/rules/guarded-scope.md` `paths:`; when that file is
+absent nothing is guarded. Of a pair, at most one lane at a time touches
+guarded scope: its plan's `**Files:**` names a guarded path; 2.5 checks it, and
+section 5 item 2 sends a range that changes one to the saboteur. Stops that
 need the owner are presented together: a lane that stops for the owner reads the
 sibling lane's `progress.md` (in the sibling's worktree until the sibling merges,
 at the repo root after) and names any `owner stop` line in its `## History`
 with no later line, in the same report, so the owner answers both lanes at once. The pilot is the
-first eligible pair: S9's P1 Places ∥ P2 Homes and lodging when its approved split
-has that pair, with P2 (economy) merged first; otherwise the first approved pair
+first eligible pair: the first approved pair
 that meets the lane rules above. Nothing waits for a pair. The lane that merges
 second is the lane whose sibling is already `closed` on `main` when it reaches
 section 7; it can differ from the lane that started second (the one that measured
@@ -338,8 +331,8 @@ project's `implementer` and `reviewer`, with that skill's prompt templates as
 the prompt. Its scripts `sdd-workspace`, `task-brief` and `review-package` are in
 `ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts | sort -V | tail -1`.
 Run them with `-C <worktree>`. For a lane, two steps of **Lanes.** come before
-and during these tasks: when this lane is the second of the first pair that builds
-Rust and no `builds:` line exists yet, the build measurement runs before its first
+and during these tasks: when this lane is the second of the first lane pair
+and no `builds:` line exists yet, the build measurement runs before its first
 task; and before every spawn that runs a full check, read the `builds:` line from
 the repo root's copy of the umbrella item, and under `builds: serialized` give the
 spawn prompt the lock form.
@@ -403,7 +396,7 @@ whatever the reviewer wrote, and you record the fault it gives. A failing hard
 check always blocks: the full check, `pinned_values_unplanned` not empty, the
 saboteur's `checkout_untouched: false`, a failing `backlog-check` or
 `validate-plan`. The gate covers every review: task review, scoped re-review,
-branch review and fix-wave re-review. Each returns `full_check`, always as `EXIT=<n>` or `not run` with nothing after it. A branch review and a fix-wave re-review run the plan's full check itself, and so does a task review or a scoped re-review of a plan whose full check has no cargo command or whose check record `check-record.mjs verify` does not accept; only a task review or a scoped re-review of a plan whose full check calls cargo may return the record's `EXIT=0` after `check-record.mjs verify` accepts it, and its review file says so. For this project's `reviewer` this overrides the
+branch review and fix-wave re-review. Each returns `full_check`, always as `EXIT=<n>` or `not run` with nothing after it. A branch review and a fix-wave re-review run the plan's full check itself, and so does a task review or a scoped re-review whose check record `check-record.mjs verify` does not accept; only a task review or a scoped re-review may return the record's `EXIT=0` after `check-record.mjs verify` accepts it, and its review file says so. For this project's `reviewer` this overrides the
 re-review template's "Do not re-run the suite" whenever the reviewer runs the check (it re-runs the suite). When
 the gate overturns an approval, the task's Attempts row (Task 5) records the
 review's `fault` if it gave one, else `unit`, with `why` saying `approved over
@@ -455,7 +448,7 @@ inherits yours. The agent file's `model:` is only a default.
 | Spawn | Model | Moves up when |
 |---|---|---|
 | `planner` | `opus` | — |
-| `implementer` for a task | `sonnet` when the task's `**Files:**` names at most 3 distinct paths (Create, Modify and Test together; a path named twice counts once; read from the plan revision in force when the task's first implementer spawns), none under `crates/` or ending `.rs`, none in section 5 item 2's saboteur scope, none ending `.mjs` outside `.claude/tools/tests/`, and none under `.claude/tools/backlog-view/` or ending `.css`; otherwise `opus` | the third fix round |
+| `implementer` for a task | `sonnet` when the task's `**Files:**` names at most 3 distinct paths (Create, Modify and Test together; a path named twice counts once; read from the plan revision in force when the task's first implementer spawns), none in guarded scope (**Lanes.**), none ending `.mjs` outside `.claude/tools/tests/`, and none under `.claude/tools/backlog-view/` or ending `.css`; otherwise `opus` | the third fix round |
 | first review of a task | the task's implementer model | `opus` when the plan names a pinned value the task changes (golden hash, schema version, bindings, prompt caps) |
 | fix round of a task | the task's implementer model | the third fix round |
 | re-review of a fix diff | `sonnet` | — |
@@ -523,8 +516,7 @@ Skip for a one-task plan.
    says and to return its full contract: `verdict`, `full_check`, `critical`,
    `important`, `minor`, `pinned_values_unplanned`, `fault`, `summary`.
    Findings go through the fix loop of section 4.
-2. If the range changes `crates/world-core/src/ledger*`, Spark metering or the
-   state hash, spawn `saboteur` with the plan path, range and digest. A
+2. If the range changes a guarded-scope path (**Lanes.**), spawn `saboteur` with the plan path, range and digest. A
    surviving mutant is a finding: a test is added for it, through the fix loop.
    `checkout_untouched: false` stops the step.
 3. `pinned_values_unplanned` not empty is a blocker.
@@ -572,7 +564,7 @@ highest `D<n>` and are never reused. The fields are:
   for a ledger line;
 - `touches:` the backticked paths and this spec's `§` sections the finding
   concerns, at least one (`unknown` is for back-fill records only). Paths are
-  repo-relative (`.claude/tools/lib/deferred-match.mjs`, never
+  repo-relative (`.claude/core/lib/deferred-match.mjs`, never
   `deferred-match.mjs`): a bare file name parses but never meets a plan's
   `**Files:**`. Write `§` sections only when the item has `spec:`: they are read
   as that spec's sections, and `backlog-check` rejects them on an item without
@@ -601,7 +593,7 @@ A new record looks like this, its field lines indented two spaces:
 ## Deferred
 - <id>-D<n> — <what the finding says, one line>
   - from: `.superpowers/sdd/<plan>/branch-review.md`
-  - touches: `.claude/tools/lib/deferred-rules.mjs`, §5.12
+  - touches: `.claude/core/lib/deferred-rules.mjs`, §5.12
   - state: <YYYY-MM-DD> — open
 ~~~
 
@@ -634,7 +626,7 @@ with the regenerated files and the index in it (the catch-up commit), with the
 message `Merge main <short sha> into step/<id>-<slug> (catch-up <k>)`; (4) run the full check (under `builds: serialized`, in the lock form
 of **Lanes.**) and write `catch-up-<k>-report.md` in the ledger, ending with a `## Summary` block.
 Then (5) spawn `reviewer` (marker `rev-catchup-<k>-<try>.done`) on the catch-up diff (the merge commit against the
-lane's previous tip), `sonnet` unless the catch-up diff touches economy or saboteur scope, then `opus`,
+lane's previous tip), `sonnet` unless the catch-up diff touches guarded scope, then `opus`,
 given the other lane's summary (the `## Summary` of its ledger `progress.md`,
 at the repo root once it has merged, else in its worktree; else the last `## Summary` of its latest `task-<N>-review.md` there, else "none yet") and the expected new pin values, as `reviewer.md`'s
 **Catch-up review.** says; its findings go through the fix loop of section 4;
@@ -645,10 +637,8 @@ A lane writes no `## Evidence` line on the umbrella item on its branch: the
 `main` at the repo root, so `main`'s umbrella edits never meet a lane edit
 there and the abort rule does not fire on them. A pinned value moved only by
 the catch-up: the planner amends the plan's Pinned values as a plan revision,
-with a History line naming the merge; an economy value (golden hash, economy
-constants, persona or prompt caps) moved by it stops the step for the owner
-before merging (§14). A persona or context cap over its pin that no plan named
-is a stop (§8.6). Each catch-up is one line in `## History`:
+with a History line naming the merge; a pinned value under a guarded-scope path
+moved by it stops the step for the owner before merging (§14). Each catch-up is one line in `## History`:
 `- <date> <HH:MM> branch catch-up: merged main <short sha> into the lane; <pins moved or none> (catch-up-<k>-report.md)`.
 Because catch-up runs after the close-out commit (section 6), its ledger files
 (`catch-up-<k>-report.md`, `catch-up-<k>-review.md`, the History line) and any
@@ -656,7 +646,7 @@ pin plan revision are committed on the lane branch before the merge command belo
 with the message `<id> catch-up <k>: merged main <short sha>`; a pin moved by
 the catch-up updates the step summary's `safe:` line in place in that commit;
 `## Measures` is not re-run (the 10.1 lanes marks count catch-ups from
-History). Merge order: dependency order, then the economy lane first, then the lower `order`, as a
+History). Merge order: dependency order, then the guarded-scope lane first, then the lower `order`, as a
 tie-break when both are ready together, not a wait (§14).
 
 **Base check.** For a lane, after the catch-up and before the merge command

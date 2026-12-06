@@ -17,7 +17,7 @@
 //   null severity is unrated), taken from the findings argument when it is a list, else from the
 //   review; findings is null when there is no review, or when the review has read: false and
 //   yields none; a read: false review that yields some keeps the counts and the result gains
-//   unread: true. worldFiles is the number of changed paths under crates/ (null when changed is
+//   unread: true. worldFiles is the number of changed paths under the worldPrefixes argument, [] by default (null when changed is
 //   null); pinned is the review's pinned or 'not recorded'.
 //
 // History (historyOf): ledger "## History" lines (kind history), item Decisions (decision) and
@@ -124,11 +124,12 @@ const NOT_RUN = () => ({ hard: 'not run', findings: null, worldFiles: null, pinn
 
 export function safeOf(arg) {
   try {
-    const { review = null, findings = null, changed = null } = isObj(arg) ? arg : {}
+    const { review = null, findings = null, changed = null, worldPrefixes = [] } = isObj(arg) ? arg : {}
+    const prefixes = Array.isArray(worldPrefixes) ? worldPrefixes.filter((p) => typeof p === 'string') : []
     const rev = isObj(review) ? review : null
     const out = NOT_RUN()
     if (isObj(changed) && Array.isArray(changed.files)) {
-      out.worldFiles = changed.files.filter((f) => isObj(f) && typeof f.path === 'string' && f.path.startsWith('crates/')).length
+      out.worldFiles = changed.files.filter((f) => isObj(f) && typeof f.path === 'string' && prefixes.some((p) => f.path.startsWith(p))).length
     }
     if (rev === null) return out
     out.hard = ['pass', 'fail', 'not run', 'not recorded'].includes(rev.fullCheck) ? rev.fullCheck : 'not run'

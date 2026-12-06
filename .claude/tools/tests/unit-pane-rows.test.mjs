@@ -54,7 +54,7 @@ function newStep() {
       findings: [{ file: 'branch-review.md', review }], carried: carriedMinors(progress), questions: item.questions,
     },
     ladder: ladderOf({ kind: 'step', rung: 'merged', children: [{ kind: 'task', state: 'live', rung: 'merged' }, { kind: 'task', state: 'live', rung: 'review clean' }] }),
-    safe: safeOf({ review, changed: changedOf([{ sha: 'c', date: '2026-11-26', subject: 's', files: [{ path: 'crates/x.rs', added: 1, deleted: 1 }] }]) }),
+    safe: safeOf({ review, changed: changedOf([{ sha: 'c', date: '2026-11-26', subject: 's', files: [{ path: 'crates/x.rs', added: 1, deleted: 1 }] }]), worldPrefixes: ['crates/'] }),
     changed: changedOf([{ sha: 'cccccccc', date: '2026-11-26', subject: 's', files: [{ path: 'crates/x.rs', added: 1, deleted: 1 }] }]),
     history: historyOf({
       ledgerHistory: readHistory(progress), attempts: readAttempts(progress), decisions: item.decisions, evidence: item.evidence,

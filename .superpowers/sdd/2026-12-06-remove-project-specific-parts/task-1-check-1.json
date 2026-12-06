@@ -1,0 +1,17 @@
+{
+  "key": "28a03313a6c139feeece9a47e43f0bf2e013c95c00024db26dce66bdcc42814f",
+  "startKey": "28a03313a6c139feeece9a47e43f0bf2e013c95c00024db26dce66bdcc42814f",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-remove-project-specific-parts.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1756,
+      "fail": 0
+    }
+  },
+  "logSha256": "188cc0c5cd382dace2822b8985a086a3003b16ce286a6133e2718cd3e4d0e8fb",
+  "log": "task-1-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

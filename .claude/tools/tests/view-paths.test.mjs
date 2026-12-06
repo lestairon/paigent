@@ -28,7 +28,7 @@ test('refusal reasons', () => {
     'bench/x/.envrc': 'env file',
     '.git/config': 'git metadata',
     'docs/.git/x': 'git metadata',
-    'crates/lab/target/x.md': 'build output',
+    'bench/lab/target/x.md': 'build output',
     '.claude/settings.json': 'not under an allowed directory',
     '.claude/backlog.md': 'not under an allowed directory',
     '.worktrees/S1/docs/a.md': 'not under an allowed directory',
@@ -37,13 +37,13 @@ test('refusal reasons', () => {
     'docs/.ENV': 'env file',
     'bench/.Env.local': 'env file',
     'docs/.Git/config': 'git metadata',
-    'crates/lab/TARGET/x.md': 'build output',
+    'bench/lab/TARGET/x.md': 'build output',
   }
   for (const [rel, reason] of Object.entries(cases)) assert.equal(refusal(rel), reason, rel)
 })
 
 test('every allowed top is servable by name', () => {
-  assert.equal(ALLOWED_TOP.length, 7)
+  assert.equal(ALLOWED_TOP.length, 6)
   for (const top of ALLOWED_TOP) assert.equal(refusal(top + 'x.md'), null, top)
 })
 

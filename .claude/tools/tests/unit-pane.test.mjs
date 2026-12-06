@@ -79,7 +79,7 @@ test('safe: the new fixture review reads pass, one minor and one important', () 
     { path: 'crates/world/src/lib.rs', added: 1, deleted: 0 },
     { path: '.claude/tools/lib/x.mjs', added: 2, deleted: 1 },
   ] }])
-  const s = safeOf({ review, changed })
+  const s = safeOf({ review, changed, worldPrefixes: ['crates/'] })
   assert.equal(s.hard, 'pass')
   assert.deepEqual(s.findings, { critical: 0, important: 1, minor: 1, unrated: 0 })
   assert.equal(s.worldFiles, 1)

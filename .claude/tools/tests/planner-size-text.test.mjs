@@ -58,7 +58,6 @@ test('Task size holds the merge rule, batching, the Apart form and no count', ()
     'reject one side and approve the other',
     'same test file',
     'same kind',
-    'no Rust',
     'one kind of change',
     'one implementer and one review',
     'a reason to look, not a reason to merge',

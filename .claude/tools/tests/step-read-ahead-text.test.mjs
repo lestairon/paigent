@@ -47,7 +47,7 @@ const notePara = flat(section(impl, '**Note for the next task.**', '**Marker.**'
 
 test('implementer.md tells implementer N to write the note for task N+1', () => {
   assert.ok(notePara, '**Note for the next task.** paragraph')
-  for (const w of ['task-<N+1>-prep.md', 'as of', '15', '**Interfaces:**', '**Files:**', 'saboteur', 'ledger*', 'after your commit', 'before your marker', 'no advice']) {
+  for (const w of ['task-<N+1>-prep.md', 'as of', '15', '**Interfaces:**', '**Files:**', 'guarded-scope path', '.claude/rules/guarded-scope.md', 'after your commit', 'before your marker', 'no advice']) {
     assert.ok(notePara.includes(w), w)
   }
 })
