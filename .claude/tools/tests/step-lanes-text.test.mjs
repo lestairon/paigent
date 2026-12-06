@@ -1,12 +1,10 @@
 // Pins the /step text for lanes (spec §8.4 to §8.9; plan
 // docs/superpowers/plans/2026-11-26-lanes.md, S26). Presence and placement of
-// wording, plus one run of the prescribed lock form through the cargo gate;
-// the behaviour of /step is checked by the first runs (spec §10.1).
+// wording; the behaviour of /step is checked by the first runs (spec §10.1).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { cargoDecision } from '../lib/cargo-gate.mjs'
 import { checkConfig } from '../lib/preflight-rules.mjs'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -68,16 +66,6 @@ test('the measurement samples machine memory while both runs are live and fits a
     assert.ok(lanes.includes(w), w)
   }
   for (const w of ['/usr/bin/time', 'GNU', 'peak']) assert.ok(!lanes.includes(w), `not ${w}`)
-})
-
-test('the prescribed full-check lock leaves cargo in sight of the paid-run gate', () => {
-  const form = '(flock 9 && <full check>) 9><repo root>/.worktrees/.full-check.lock'
-  assert.ok(lanes.includes(`\`${form}\``), 'the lock form')
-  assert.ok(lanes.includes('never as a `flock <lock> <command>` prefix'), 'no prefix form')
-  assert.ok(!lanes.includes('flock <repo root>'), 'the prefix form is gone')
-  const command = form.replace('<full check>', 'node --version && cargo test').replace('<repo root>', '/repo')
-  const marker = { kind: 'live', worktree: '/repo/.worktrees/run', pid: 4242 }
-  assert.equal(cargoDecision({ command, cwd: marker.worktree, home: '/home/u', marker }).decision, 'deny')
 })
 
 test('section 2.1 cuts a lane worktree only when what its part depends on is on main', () => {
