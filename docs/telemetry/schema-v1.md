@@ -42,6 +42,8 @@ One row per model call: who asked, why, from which budget, with which prompt tem
 | `spark_level` | uint64 | The agent's real Spark level when the world turn was admitted, before the money surcharge scales it. 0 for owner_chat, narration and dream calls, and in an export from before the column existed. |
 | `tier_cap_chars` | uint64 | The world turn's context cap before affordability: the tier cap, the prompt ceiling and the event-only cap applied. 0 for owner_chat, narration and dream calls, and in an export from before the column existed. |
 | `context_limit` | uint64 | The context the think budget chose for the world turn, before a retry hint is taken from it; the same on every attempt of a turn. Under tier_cap_chars when Spark, not the cap, limited the call. 0 for owner_chat, narration and dream calls, and in an export from before the column existed. |
+| `rejected_reply` | utf8 | The whole text of a dream reply refused as unparseable or too long (`purpose` = dream, `outcome` = invalid). Model text: HTML-escaped wherever shown, never fed to any prompt. Never kept for a moderated reply. Empty otherwise, and in an export from before the column existed. |
+| `home_chars` | uint64 | Characters of the home section in a world-turn prompt (part of `context_chars`). 0 for other purposes, for a world turn with no home section, and in an export from before the column existed. |
 
 ## tick_v1
 
@@ -155,4 +157,18 @@ Turns skipped because the agent's Spark could not buy the required sections of t
 | `budget_at_need_max` | uint64 | The context, in chars, the agent's Spark bought on the skip with the largest need. |
 | `first_tick` | uint64 | Tick of the day's first skip. |
 | `last_tick` | uint64 | Tick of the day's last skip. |
+
+## agent_need_v1
+
+One row per agent per hourly world sample: the need meters, Spark and conditions, so need coverage (spec §7 item 3) can be read. A sample is the world at the last tick of a game hour.
+
+| column | type | meaning |
+| --- | --- | --- |
+| `tick` | uint64 | Tick of the sample: the last tick of a game hour. |
+| `day` | uint64 | Game day of `tick`. |
+| `agent` | uint32 | Agent id. |
+| `integrity` | uint32 | The agent's Integrity meter, 0 to 100. |
+| `resonance` | uint32 | The agent's Resonance meter, 0 to 100. |
+| `spark` | uint64 | The agent's Spark level. |
+| `conditions` | utf8 | The agent's conditions (dim, bright, fraying, whole, unheard, heard), comma-joined in status-line order. Empty when it has none. |
 
