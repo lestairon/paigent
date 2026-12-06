@@ -2,7 +2,6 @@ docs/studies/2026-11-24-logic-layer-plans/study.md:34 S18 code
 docs/studies/2026-11-24-logic-layer-plans/study.md:68 S17 code
 docs/studies/2026-11-24-logic-layer-plans/study.md:74 S17 code
 docs/studies/2026-11-24-logic-layer-plans/study.md:90 S9 code
-docs/studies/2026-11-24-logic-layer-plans/study.md:181 S18 quote
 docs/studies/2026-11-24-recursive-decomposition/retrial-s19/answers-full.md:3 S19 code
 docs/studies/2026-11-24-recursive-decomposition/retrial-s19/m5-briefs.md:22 S19 code
 docs/studies/2026-11-24-recursive-decomposition/retrial-s19/m5-briefs.md:40 S19 code
@@ -4491,23 +4490,24 @@ class listed: 3
 class metric: 45
 class not-prose: 4117
 class path: 7
-class prefixed: 2362
-class quote: 32
+class prefixed: 2363
+class quote: 31
 total: 6849 tokens
 binary skipped: 0
 checked: 74 ids against agent-world
 
 --- reading the classes (added after the scan output; the figures above are the scan's) ---
-scan: node scripts/study-refs.mjs --scan, run from the worktree root at HEAD d975af222fc149296f142506b7f826a1810b0c2c
-No line above ends in "reference": no bare agent-world item reference is left in docs/studies. The scan lists every non-prefixed token, so what is deliberately bare is these classes, 4487 tokens in all:
-- not-prose 4117: tokens in non-markdown files (.csv, .json, .txt, .log, .mjs, .sh, .html, .patch): recorded measurements, captured output, code and patches, left whole by design.
-- code 282: inside a fenced block or an inline code span in a markdown file (commands such as /step S26, quoted paths).
-- metric 45: economy metric names S1, S3, S5 in three studies (2026-12-03-economy-levers, 2026-12-03-spark-cap-stranding, 2026-12-04-spark-allowance-test), not items.
-- quote 32: blockquote lines (the owner's verbatim prompts).
+scan: node scripts/study-refs.mjs --scan, run from the worktree root on the tree of the F34 task 4 fix-round commit (parent 9d64e452328a5d1e4bbc2ceba47f24b61642bebf, with docs/studies/2026-11-24-logic-layer-plans/study.md:181 prefixed)
+What the scan shows: it classifies no token as a bare agent-world item reference (no line above ends in "reference"). It does not show that no bare citation exists anywhere in docs/studies: the classes below are left bare on purpose, by the plan's rulings, and prose ids can sit inside them. The deliberately bare classes, 4486 tokens in all:
+- not-prose 4117: tokens in non-markdown files (.csv, .json, .txt, .log, .mjs, .sh, .html, .patch): recorded data, captured output, scripts and patches, not rewritten (rule: only .md files are changed).
+- code 282: inside a fenced block or an inline code span in a markdown file (rule: code is left whole). Known deliberate cases: the bare S13 in a fenced draft item text at docs/studies/2026-12-03-economy-levers/notes.md:268 ("so the S13 repro asserts on its own build again", an agent-world item cited in prose inside a fence); quoted layer.md text classed code (logic-layer-plans/study.md:34,68,74,90); commands such as /step S26; and the borderline S9/P2 in an inline code span at docs/studies/2026-11-24-recursive-decomposition/trial/m5.md:60 (an id used as an argument, in code).
+- metric 45: economy metric names S1, S3, S5 in three studies (2026-12-03-economy-levers, 2026-12-03-spark-cap-stranding, 2026-12-04-spark-allowance-test), not items (rule: those names in those directories only).
+- quote 31: blockquote lines, which are the owner's verbatim prompts (rule: an owner's prompt is quoted as written). The quote class held 32 tokens at HEAD 9d64e45: one was study-authored, logic-layer-plans/study.md:181 (a question the study author drafted for the owner, with a bare S18), and is now prefixed (agent-world:S18); the ruling's count of 31 is exact after that edit.
 - path 7: file or branch names (pane-S19.txt, pane-S19-2.txt, pane-S32.txt, step/S50-routing-reversal-check).
 - listed 3: entries of scripts/study-refs-leave.json (returns-and-orchestrator.md:94 S1 session label; session-ideas/study.md:575 S1 and S10 example ids).
-- link 1: a markdown link target (layer-labels/study.md:4, its link text is prefixed).
-Counts: 4117 + 282 + 45 + 32 + 7 + 3 + 1 = 4487 non-prefixed, plus 2362 prefixed = 6849 = total.
+- link 1: a markdown link target (layer-labels/study.md:4; its link text is prefixed).
+Counts: 4117 + 282 + 45 + 31 + 7 + 3 + 1 = 4486 non-prefixed, plus 2363 prefixed = 6849 = total.
 "checked: 74 ids against agent-world": every distinct prefixed id was looked up in the agent-world sibling's items; none unknown (exit 0).
+Rewrite check over b08c551..fix-round tree, docs/studies (60 .md files): stripping "agent-world:" from both sides leaves 0 differences; insertions 2363 (2362 up to 9d64e45, 1 in this fix round).
 date: 2026-12-06
 exit: 0

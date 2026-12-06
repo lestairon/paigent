@@ -178,7 +178,7 @@ Sensitivity: if test-only findings mapped to the rule whose behaviour goes untes
 All three gaps are already in the spec text (§6.2 "sets the parent `closed`", §6.4 above). The blind layer restated the spec faithfully, so it inherited them. A layer that only restates cannot expose spec gaps. Its quantifiers would have to be made explicit on purpose.
 
 **M5 Owner read: open.** This mark is the owner's. The question to put to them, with both files open:
-> Reading `layer.md` (`/tmp/claude-1000/-home-lestairon-projects-agent-world/e86b3b11-8b93-49d0-9b04-b949c3e85871/scratchpad/logic-layer-study/layer.md`) next to the S18 plan header up to `### Context` (`docs/superpowers/plans/2026-11-24-split-during-planning.md`), can you follow this?
+> Reading `layer.md` (`/tmp/claude-1000/-home-lestairon-projects-agent-world/e86b3b11-8b93-49d0-9b04-b949c3e85871/scratchpad/logic-layer-study/layer.md`) next to the agent-world:S18 plan header up to `### Context` (`docs/superpowers/plans/2026-11-24-split-during-planning.md`), can you follow this?
 
 ## Placement: rule ids in the spec or in the plan
 
