@@ -4,6 +4,11 @@
 // an object in the repo, or null when main cannot be resolved. With
 // facts.requireGit, a null answer is itself a finding (main-unresolved);
 // without it the rule is skipped, which is what --summary wants.
+// facts.sibling(repo) → the sibling repo's parsed items, null when it is not
+// checked out, or 'self' when repo names this repo; absent, every repo:id
+// reference is xref-unchecked.
+
+import { refsIn, splitRef } from './backlog-xref.mjs'
 
 const STATUSES = {
   step: ['planned', 'in-progress', 'built', 'closed'],
@@ -32,6 +37,7 @@ function normalise(link) {
 export function checkItems(items, facts) {
   const findings = []
   const add = (id, rule, message) => findings.push({ id, rule, message })
+  const warn = (id, rule, message) => findings.push({ id, rule, message, level: 'warning' })
   const isFile = facts.isFile ?? facts.exists
   const unchecked = []
 
@@ -87,6 +93,37 @@ export function checkItems(items, facts) {
 
     for (const k of it.meta.tests ?? []) {
       if (byId.get(k)?.meta.kind !== 'criterion') add(id, 'unknown-criterion', `tests names ${k}, which is not a criterion item`)
+    }
+
+    const checkLocal = (d) => {
+      if (d === id) add(id, 'self-dependency', `${id} depends on itself`)
+      else if (!byId.has(d)) add(id, 'unknown-dependency', `depends names ${d}, which is not an item`)
+    }
+    // A repo:id reference: 'local' when it names this repo, else checked against the sibling.
+    const checkRef = ({ repo, id: rid }) => {
+      const sib = facts.sibling ? facts.sibling(repo) : null
+      if (sib === 'self') return 'local'
+      if (sib === null || sib === undefined) {
+        warn(id, 'xref-unchecked', `${repo}:${rid} not checked: ${repo} is not checked out beside this repo`)
+      } else if (!sib.some((s) => s.meta?.id === rid)) {
+        add(id, 'xref-unknown', `${repo}:${rid} is not an item in ${repo}`)
+      }
+      return 'done'
+    }
+    for (const d of it.meta.depends ?? []) {
+      if (!d.includes(':')) {
+        checkLocal(d)
+        continue
+      }
+      const ref = splitRef(d)
+      if (ref === null) add(id, 'unknown-dependency', `depends names ${d}, which is not an item`)
+      else if (checkRef(ref) === 'local') checkLocal(ref.id)
+    }
+    const evidenceRefs = refsIn(it.evidence.map((e) => e.text).join('\n'))
+    for (const ref of evidenceRefs) {
+      if (checkRef(ref) === 'local' && !byId.has(ref.id)) {
+        add(id, 'xref-unknown', `${ref.repo}:${ref.id} is not an item in ${ref.repo}`)
+      }
     }
   }
 

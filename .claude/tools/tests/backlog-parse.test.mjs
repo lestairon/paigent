@@ -94,3 +94,14 @@ test('tests must be an inline list', () => {
 test('a scalar key may not be a list', () => {
   assert.match(parseItem(`${HEAD}commit: [a, b]\n---\n`, 'x.md').errors[0], /commit must be a single value/)
 })
+
+test('depends parses as an inline list', () => {
+  const it = parseItem(SAMPLE.replace('tests: [K3]', 'tests: [K3]\ndepends: [F2, agent-world:S90]'), 'x.md')
+  assert.deepEqual(it.errors, [])
+  assert.deepEqual(it.meta.depends, ['F2', 'agent-world:S90'])
+})
+
+test('depends as a scalar is the list error', () => {
+  const it = parseItem(SAMPLE.replace('tests: [K3]', 'tests: [K3]\ndepends: F2'), 'x.md')
+  assert.ok(it.errors.includes('depends must be an inline list, e.g. [F2, agent-world:S90]'))
+})

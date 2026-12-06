@@ -4,6 +4,12 @@ The development pipeline extracted from agent-world on 2026-12-06 (tag
 framework-extraction-point there). Local only for now: no remote.
 
 - Backlog: `.claude/backlog/`, ids prefixed F. Check: `node .claude/tools/backlog-check.mjs --check`.
+- Cross-repo references: an item lists dependencies in frontmatter as
+  `depends: [F2, agent-world:S90]`, and its evidence may cite `repo:ID`. A bare
+  id must name an item here (`unknown-dependency`, `self-dependency`). A sibling
+  repo resolves at `../<repo>` beside the main checkout: when it is absent the
+  check warns `xref-unchecked`; when it is present without the id the check
+  fails with `xref-unknown`.
 - Tests: `node --test '.claude/tools/tests/*.test.mjs'`.
 - Pinned self: hooks run from this main checkout, and steps change files in
   worktrees, so a change in progress never runs the pipeline it changes. Until
