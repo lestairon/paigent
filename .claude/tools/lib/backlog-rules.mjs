@@ -88,6 +88,13 @@ export function checkItems(items, facts) {
     for (const k of it.meta.tests ?? []) {
       if (byId.get(k)?.meta.kind !== 'criterion') add(id, 'unknown-criterion', `tests names ${k}, which is not a criterion item`)
     }
+
+    // Entries with a colon are repo:id references, checked elsewhere.
+    for (const d of it.meta.depends ?? []) {
+      if (d.includes(':')) continue
+      if (d === id) add(id, 'self-dependency', `${id} depends on itself`)
+      else if (!byId.has(d)) add(id, 'unknown-dependency', `depends names ${d}, which is not an item`)
+    }
   }
 
   // A step that other steps name as parent is an umbrella: it closes with its

@@ -144,3 +144,21 @@ test('missing-path: an anchor or a leading ./ does not make an existing file loo
   const it = item({ id: 'S1' }, { evidence: [{ date: '2026-11-10', text: 'x', links: ['./docs/a.md#part'] }] })
   assert.deepEqual(checkItems([it], { exists: (p) => p === 'docs/a.md', onMain: () => null }), [])
 })
+
+test('unknown-dependency: a local depends id that names no item', () => {
+  const f = checkItems([item({ id: 'S1', depends: ['S9'] })], facts())
+  assert.deepEqual(rules(f), ['unknown-dependency'])
+  assert.match(f[0].message, /S9/)
+})
+
+test('a depends id naming an existing item is no finding', () => {
+  assert.deepEqual(checkItems([item({ id: 'S1', depends: ['S2'] }), item({ id: 'S2', order: 2 })], facts()), [])
+})
+
+test('self-dependency: an item depending on itself', () => {
+  assert.deepEqual(rules(checkItems([item({ id: 'S1', depends: ['S1'] })], facts())), ['self-dependency'])
+})
+
+test('a repo:id depends entry gives no local finding', () => {
+  assert.deepEqual(checkItems([item({ id: 'S1', depends: ['agent-world:S90'] })], facts()), [])
+})

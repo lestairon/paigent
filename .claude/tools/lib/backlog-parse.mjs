@@ -44,6 +44,8 @@ function parseFrontmatter(lines, errors) {
   for (const [key, value] of Object.entries(meta)) {
     if (key === 'tests') {
       if (!Array.isArray(value)) errors.push('tests must be an inline list, e.g. [K1, K2]')
+    } else if (key === 'depends') {
+      if (!Array.isArray(value)) errors.push('depends must be an inline list, e.g. [F2, agent-world:S90]')
     } else if (Array.isArray(value)) {
       errors.push(`${key} must be a single value, not a list`)
     }
