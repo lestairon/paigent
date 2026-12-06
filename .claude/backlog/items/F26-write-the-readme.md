@@ -2,11 +2,13 @@
 id: F26
 title: "Write the README"
 kind: step
-status: planned
+status: in-progress
 parent: F21
 order: 11
 spec: docs/research-plan.md
 depends: [F25]
+plan: docs/superpowers/plans/2026-12-06-write-the-readme.md
+branch: step/F26-write-the-readme
 ---
 ## Evidence
 - 2026-12-06 — from B4 in [docs/research-plan.md](docs/research-plan.md); imported by F7
