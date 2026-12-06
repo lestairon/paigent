@@ -27,7 +27,7 @@ function main(argv) {
   if (!o) { process.stderr.write(USAGE + '\n'); return 2; }
   const lockPath = join(o.target, LOCK);
   const hasLock = existsSync(lockPath);
-  let oldLock = null, source, ref;
+  let oldLock = null, oldFiles = [], source, ref;
   if (o.mode === 'init') {
     if (hasLock) { process.stderr.write('install: ' + LOCK + ' exists; use sync\n'); return 1; }
     source = resolve(o.source || join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
@@ -37,12 +37,17 @@ function main(argv) {
     oldLock = JSON.parse(readFileSync(lockPath, 'utf8'));
     source = oldLock.source;
     ref = o.ref || oldLock.commit;
+    oldFiles = frameworkFiles(source, oldLock.commit);
   }
   const commit = resolveCommit(source, ref);
   const files = frameworkFiles(source, commit);
   const contents = {};
   for (const p of files) contents[p] = readAt(source, commit, p);
-  const plan = planInstall({ mode: o.mode, target: o.target, files, contents, oldLock, force: o.force });
+  const plan = planInstall({ mode: o.mode, target: o.target, files, contents, oldLock, oldFiles, force: o.force });
+  if (plan.symlinks.length) {
+    process.stderr.write('install: symlinks in target; nothing written:\n' + plan.symlinks.map(p => '  ' + p + '\n').join(''));
+    return 1;
+  }
   if (plan.conflicts.length) {
     process.stderr.write('install: conflicts (differ from ' + commit + '); nothing written' + (o.mode === 'init' ? ', --force overwrites' : '') + ':\n'
       + plan.conflicts.map(p => '  ' + p + '\n').join(''));

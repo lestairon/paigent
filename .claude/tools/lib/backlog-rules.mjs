@@ -110,6 +110,11 @@ export function checkItems(items, facts) {
       }
       return 'done'
     }
+    // A repo:id naming this repo: the same finding from depends and evidence.
+    const checkSelfRef = ({ repo, id: rid }, inDepends) => {
+      if (inDepends && rid === id) add(id, 'self-dependency', `${id} depends on itself`)
+      else if (!byId.has(rid)) add(id, 'xref-unknown', `${repo}:${rid} is not an item in ${repo} (this repo)`)
+    }
     for (const d of it.meta.depends ?? []) {
       if (!d.includes(':')) {
         checkLocal(d)
@@ -117,13 +122,11 @@ export function checkItems(items, facts) {
       }
       const ref = splitRef(d)
       if (ref === null) add(id, 'unknown-dependency', `depends names ${d}, which is not an item`)
-      else if (checkRef(ref) === 'local') checkLocal(ref.id)
+      else if (checkRef(ref) === 'local') checkSelfRef(ref, true)
     }
     const evidenceRefs = refsIn(it.evidence.map((e) => e.text).join('\n'))
     for (const ref of evidenceRefs) {
-      if (checkRef(ref) === 'local' && !byId.has(ref.id)) {
-        add(id, 'xref-unknown', `${ref.repo}:${ref.id} is not an item in ${ref.repo}`)
-      }
+      if (checkRef(ref) === 'local') checkSelfRef(ref, false)
     }
   }
 

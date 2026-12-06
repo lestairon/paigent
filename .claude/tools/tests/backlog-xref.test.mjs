@@ -40,10 +40,13 @@ for (const where of ['depends', 'evidence']) {
   })
 }
 
-test("a 'self' reference is checked as a local id", () => {
+test("a 'self' reference gives one finding in depends and evidence", () => {
   const sib = (r) => (r === 'agent-pipeline' ? 'self' : null)
-  assert.deepEqual(rules(checkItems([item('F1', { depends: ['agent-pipeline:F9'] })], facts(sib))), ['unknown-dependency:error'])
-  assert.deepEqual(rules(checkItems([item('F1', { evidence: 'agent-pipeline:F9' })], facts(sib))), ['xref-unknown:error'])
+  const msg = 'agent-pipeline:F99 is not an item in agent-pipeline (this repo)'
+  assert.deepEqual(checkItems([item('F1', { depends: ['agent-pipeline:F99'] })], facts(sib)), [{ id: 'F1', rule: 'xref-unknown', message: msg }])
+  assert.deepEqual(checkItems([item('F1', { evidence: 'tracks agent-pipeline:F99' })], facts(sib)), [{ id: 'F1', rule: 'xref-unknown', message: msg }])
+  assert.deepEqual(rules(checkItems([item('F1', { depends: ['agent-pipeline:F1'] })], facts(sib))), ['self-dependency:error'])
+  assert.deepEqual(rules(checkItems([item('F1', { depends: ['F99'] })], facts(sib))), ['unknown-dependency:error'])
   assert.deepEqual(checkItems([item('F1', { depends: ['agent-pipeline:F2'] }), item('F2')], facts(sib)), [])
 })
 

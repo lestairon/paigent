@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { resolveCommit, frameworkFiles, readAt, planInstall, isProtected, safePath } from '../lib/install.mjs';
+import { resolveCommit, frameworkFiles, readAt, planInstall, isProtected, safePath, symlinkIn } from '../lib/install.mjs';
 
 const GIT = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0'];
 const git = (cwd, ...a) => execFileSync('git', [...GIT, ...a], { cwd, encoding: 'utf8' }).trim();
@@ -64,7 +64,7 @@ test('sync overwrites locked files, conflicts on unlisted ones, deletes removed 
   put(t, '.claude/rules/a.md', 'project a');
   put(t, '.claude/tools/gone.mjs', 'g');
   const oldLock = { files: ['.claude/tools/x.mjs', '.claude/tools/gone.mjs'] };
-  const p = planInstall({ mode: 'sync', target: t, files, contents, oldLock, force: false });
+  const p = planInstall({ mode: 'sync', target: t, files, contents, oldLock, oldFiles: oldLock.files, force: false });
   assert.deepEqual(p.conflicts, ['.claude/rules/a.md']);
   assert.ok(p.writes.includes('.claude/tools/x.mjs'));
   assert.deepEqual(p.deletes, ['.claude/tools/gone.mjs']);
@@ -83,4 +83,44 @@ test('never plans protected or unsafe paths, even from the old lock', () => {
   }
   for (const b of bad) assert.ok(isProtected(b) || !safePath(b), b);
   assert.ok(safePath('.claude/tools/x.mjs') && !isProtected('.claude/tools/x.mjs'));
+});
+
+test('sync ignores lock entries the old commit did not ship (F3-D1)', () => {
+  const t = mkdtempSync(join(tmpdir(), 'install-lib-tgt-'));
+  put(t, '.claude/hooks/my-hook.sh', 'mine');
+  put(t, '.claude/tools/gone.mjs', 'g');
+  put(t, '.claude/tools/x.mjs', 'project x');
+  const oldLock = { files: ['.claude/hooks/my-hook.sh', '.claude/tools/gone.mjs', '.claude/tools/x.mjs'] };
+  const oldFiles = ['.claude/tools/gone.mjs'];
+  const p = planInstall({ mode: 'sync', target: t, files, contents, oldLock, oldFiles, force: false });
+  assert.ok(!p.deletes.includes('.claude/hooks/my-hook.sh'));
+  assert.deepEqual(p.deletes, ['.claude/tools/gone.mjs']);
+  assert.ok(p.conflicts.includes('.claude/tools/x.mjs'));
+  assert.ok(!p.writes.includes('.claude/tools/x.mjs'));
+  const q = planInstall({ mode: 'sync', target: t, files, contents, oldLock, force: false });
+  assert.deepEqual(q.deletes, []);
+});
+
+test('symlinkIn finds the first symlinked component under .claude (F3-D2)', () => {
+  const out = mkdtempSync(join(tmpdir(), 'install-lib-out-'));
+  put(out, 'f.mjs', 'o');
+  const t = mkdtempSync(join(tmpdir(), 'install-lib-sym-'));
+  put(t, '.claude/rules/a.md', 'a');
+  assert.equal(symlinkIn(t, '.claude/rules/a.md'), null);
+  assert.equal(symlinkIn(t, '.claude/tools/x.mjs'), null);
+  assert.equal(symlinkIn(t, '.claude/rules/missing/deep.md'), null);
+  symlinkSync(join(out, 'f.mjs'), join(t, '.claude/rules/f.md'));
+  assert.equal(symlinkIn(t, '.claude/rules/f.md'), '.claude/rules/f.md');
+  symlinkSync(out, join(t, '.claude/tools'));
+  assert.equal(symlinkIn(t, '.claude/tools/x.mjs'), '.claude/tools');
+  const t2 = mkdtempSync(join(tmpdir(), 'install-lib-sym2-'));
+  symlinkSync(out, join(t2, '.claude'));
+  assert.equal(symlinkIn(t2, '.claude/tools/x.mjs'), '.claude');
+  const real = mkdtempSync(join(tmpdir(), 'install-lib-real-'));
+  put(real, '.claude/rules/a.md', 'a');
+  const link = join(mkdtempSync(join(tmpdir(), 'install-lib-root-')), 'root');
+  symlinkSync(real, link);
+  assert.equal(symlinkIn(link, '.claude/rules/a.md'), null);
+  const plan = planInstall({ mode: 'init', target: t, files: ['.claude/tools/x.mjs'], contents: { '.claude/tools/x.mjs': Buffer.from('x') } });
+  assert.deepEqual(plan.symlinks, ['.claude/tools']);
 });

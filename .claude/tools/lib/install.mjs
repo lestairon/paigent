@@ -1,6 +1,6 @@
 // Framework install planning: git reads of a pinned source and a pure action plan.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import { join, isAbsolute } from 'node:path';
 
 const git = (source, args, enc = 'utf8') => execFileSync('git', ['-c', 'maintenance.auto=false', '-c', 'gc.auto=0', ...args],
@@ -44,8 +44,22 @@ function sameFile(abs, buf) {
   try { return statSync(abs).isFile() && readFileSync(abs).equals(buf); } catch { return false; }
 }
 
-export function planInstall({ mode, target, files, contents, oldLock, force }) {
-  const locked = new Set((oldLock && Array.isArray(oldLock.files) ? oldLock.files : []).filter(allowed));
+// The first symlinked component of p (repo-relative), from .claude down; the target root itself is not checked (F3-D2).
+export function symlinkIn(target, p) {
+  const parts = p.split('/');
+  for (let i = 0; i < parts.length; i++) {
+    const rel = parts.slice(0, i + 1).join('/');
+    let st;
+    try { st = lstatSync(join(target, rel)); } catch (e) { if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return null; throw e; }
+    if (st.isSymbolicLink()) return rel;
+  }
+  return null;
+}
+
+export function planInstall({ mode, target, files, contents, oldLock, oldFiles, force }) {
+  // A lock entry counts as owned only when the old commit really shipped it (F3-D1).
+  const shipped = new Set(Array.isArray(oldFiles) ? oldFiles : []);
+  const locked = new Set((oldLock && Array.isArray(oldLock.files) ? oldLock.files : []).filter(p => shipped.has(p) && allowed(p)));
   const next = files.filter(allowed);
   const nextSet = new Set(next);
   const writes = [], conflicts = [], deletes = [];
@@ -59,5 +73,6 @@ export function planInstall({ mode, target, files, contents, oldLock, force }) {
     else writes.push(p);
   }
   for (const p of locked) if (!nextSet.has(p) && existsSync(join(target, p))) deletes.push(p);
-  return { writes, deletes: deletes.sort(), conflicts };
+  const symlinks = [...new Set([...writes, ...deletes, LOCK].map(p => symlinkIn(target, p)).filter(Boolean))].sort();
+  return { writes, deletes: deletes.sort(), conflicts, symlinks };
 }

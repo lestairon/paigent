@@ -1,0 +1,17 @@
+{
+  "key": "fcdca2e0b40b382516ae52df55549349f576b8fc46c34dbe5e44290079b210f6",
+  "startKey": "fcdca2e0b40b382516ae52df55549349f576b8fc46c34dbe5e44290079b210f6",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-deferred-findings.md && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1879,
+      "fail": 0
+    }
+  },
+  "logSha256": "6832ebac3d6a54b67ff1ce0f34c15786a7db634279516e40188a272b6964d091",
+  "log": "task-1-check-1.log",
+  "scope": "worktree-minus-sdd"
+}
