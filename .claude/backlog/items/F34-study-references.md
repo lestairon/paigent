@@ -2,16 +2,18 @@
 id: F34
 title: "Studies cite agent-world items as agent-world:S<n> (M7)"
 kind: step
-status: built
+status: closed
 order: 45
 spec: docs/research-plan.md
 tests: [F5]
 plan: docs/superpowers/plans/2026-12-06-study-references.md
 branch: step/F34-study-references
+commit: de08be1
 ---
 ## Evidence
 - 2026-12-06 — owner asked for the studies' bare S references to be rewritten so F5 can be met; sized 2026-12-06: docs/studies has 6568 bare S references in 102 of 129 text files, 84 distinct ids, 81 of them items in agent-world and S95, S96, S99 not
 - 2026-12-06 — 2026-12-06 — built: 4 tasks, branch step/F34-study-references (1d5bd9a..f38d819); docs/studies now cites agent-world items as agent-world:S<n> (2363 insertions in 60 .md files, 0 differences with the prefix stripped); scan evidence `.superpowers/sdd/2026-12-06-study-references/study-refs-scan.txt` (exit 0, no token classed reference, 74 ids checked against agent-world); F5 not marked met, the owner decides; measures: 19 agents, actions/turn planner 8.56, reviewer 12.38, implementer 12.54, 0 re-writes, attempts 7, orchestrator 3 wait-only of 54 turns; [progress.md](.superpowers/sdd/2026-12-06-study-references/progress.md)
+- 2026-12-06 — merged to main as de08be1 (no push); status closed
 
 ## Decisions
 - 2026-12-06 — ruling — a token is a path only when its word has a file extension after it or a "/" before it, and link text is a reference (targets stay bare); the plan's "-<lowercase>" slug rule is dropped; why: the slug rule hid four real citations (S18-style, S15-sized, S25-sized, [S52] link text); the review of Task 3 found them; cost if wrong: a file name with a "-word" suffix and no extension or slash would now be prefixed; the scan lists every path token, so one is caught by reading its 7 entries
