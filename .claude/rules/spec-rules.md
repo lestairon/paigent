@@ -27,19 +27,19 @@ A spec's rules are the clauses its work must hold. The owner approves them with 
 
 ## 1. Lanes
 
-At most one lane at a time touches economy or saboteur scope. A lane never merges a tree that was not checked on top of the current main.
+At most one lane at a time touches guarded scope. A lane never merges a tree that was not checked on top of the current main.
 
 ### 1.1 Merging
 
 Two lanes once ran at once with no limit. That was dropped.
 
 #### Rules
-Group: one economy lane at a time, and main gets only checked trees.
+Group: one guarded lane at a time, and main gets only checked trees.
 
-- **R1 One economy lane** · stage: run · [owner]
+- **R1 One guarded lane** · stage: run · [owner]
   - When: two child steps of one umbrella are in flight (§1)
-  - Never: both touch economy or saboteur scope (owner 2026-11-24)
-  - Says: "At most one lane at a time touches economy or saboteur scope."
+  - Never: both touch guarded scope (owner 2026-11-24)
+  - Says: "At most one lane at a time touches guarded scope."
 - **R2 Checked before merge** · stage: merge · [call]
   - When: a lane merges and main has moved since the lane was cut (§1)
   - Must: pass the full check on the lane merged with the current main (§1; study: lane-merge)
