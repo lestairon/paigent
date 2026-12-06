@@ -25,9 +25,7 @@ framework-extraction-point there). Local only for now: no remote.
   and removes files by that lock. It never touches the backlog, `settings.json`
   or anything outside `.claude/`: wiring the hooks in `settings.json` is the
   project's to do (init prints the hook lines).
-- Preflight reports two missing paths, rules/prompts.md and
-  rules/pure-crates.md. Both are agent-world rules (prompt caps, pure
-  Rust crates) that cannot touch an F step: name them and go on. Track B removes
-  the clauses that cite them.
-- Agent-world-specific parts (paid-run and cargo gates) came over with the
-  history and are removed in track B, not here.
+- Generic: the shipped set (manifest `.claude/framework.json`) names no
+  project-specific term (`shipped-generic.test.mjs`). Guarded scope, the paths
+  that get the saboteur and the one-lane-at-a-time rule, comes from an optional
+  `.claude/rules/guarded-scope.md`; none when absent.
