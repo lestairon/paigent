@@ -1,7 +1,7 @@
 # Study: labels that show each layer
 
 Date: 2026-11-28. Status: **under study**. This is an idea being studied, not a decision.
-Backlog item: [S52](../../../.claude/backlog/items/S52-layer-labels.md).
+Backlog item: [agent-world:S52](../../../.claude/backlog/items/S52-layer-labels.md).
 
 ## Question
 

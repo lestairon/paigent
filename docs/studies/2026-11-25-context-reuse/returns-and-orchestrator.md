@@ -159,7 +159,7 @@ Unit-testable: the spawn-and-wait helper, return parsers, brief builder, ledger 
 3. **Resume and print hygiene:** a resume digest script; no whole memory files, templates, diffs or reports printed; side questions in another session. About 1.5M to 2.5M (est.).
 4. **Ledger bookkeeping and brief-building scripts:** fewer orchestrator turns and tokens (0.3M to 0.6M, est.), and less judgement on the orchestrator. Unit-testable.
 5. **Returns by outcome (iii), only after 1 to 4:** about 0.25M; keep the Summary block. Do not adopt status-only (ii). The saboteur keeps a full return or gains a file.
-6. **Sonnet orchestrator, guarded:** rulings and fix briefs go to a fresh Opus spawn or the advisor before they are sent; the brief builder writes the rest. Saves about half the orchestrator's price (~$2.8 per S25-sized step at list prices). Reverse on any unreviewed wrong ruling.
+6. **Sonnet orchestrator, guarded:** rulings and fix briefs go to a fresh Opus spawn or the advisor before they are sent; the brief builder writes the rest. Saves about half the orchestrator's price (~$2.8 per agent-world:S25-sized step at list prices). Reverse on any unreviewed wrong ruling.
 7. **Advisor at small context:** before the planner spawn and before rulings. With (6), a ruling spawn given paths replaces the late-context advisor calls.
 
 ## Open questions for the owner

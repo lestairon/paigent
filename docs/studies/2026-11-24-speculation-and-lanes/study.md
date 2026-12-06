@@ -178,7 +178,7 @@ The estimated saving on the critical path is 25–35% at best, and smaller in pr
 ### Tokens (estimates, not measurements)
 
 - Floor, scaled from agent-world:S18 (about 103k per task, 229k per planner, 166k per branch review), plus saboteurs on P2, P3 and P6: **≈ 9.7 M**.
-- Realistic, with S15-sized tasks and fix rounds on the economy parts: **≈ 12–20 M**.
+- Realistic, with agent-world:S15-sized tasks and fix rounds on the economy parts: **≈ 12–20 M**.
 - Lanes do not reduce tokens. Each collided merge adds about 0.1–0.3 M for its rebase and recheck.
 
 ## Mechanics needed if built

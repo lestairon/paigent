@@ -146,6 +146,6 @@ Pooled: serial 30634 s; optimistic 23006 s (24.9%); conservative 23764 s (22.4%)
 
 ## Reading
 
-- Speculation pays only when review is a large share of the per-task time and first-pass is high. S18-style tool steps fit (100% clean, 27.6% of the loop), but their loop is small next to the planner, which is 74% of agent-world:S18's wall-clock.
+- Speculation pays only when review is a large share of the per-task time and first-pass is high. agent-world:S18-style tool steps fit (100% clean, 27.6% of the loop), but their loop is small next to the planner, which is 74% of agent-world:S18's wall-clock.
 - Rust steps show larger absolute savings (readings-cleanup ≈ 79 min of 252), but that rests on reviews that are mostly cargo time, which a cold second worktree and contention would erode.
 - Low consecutive-file overlap (12%) means the optimistic bound rarely restarts. The gap between the bounds is therefore whether *interface* breaks (not file overlap) invalidate N+1. Backlog-view's 3 conservative restarts in 6 tasks are the cost case.

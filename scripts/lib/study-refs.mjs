@@ -95,11 +95,12 @@ function wordAt(l, col, id) {
 function isPath(l, col, id) {
   const { raw, at } = wordAt(l, col, id)
   const lead = raw.length - raw.replace(/^[\s"'`*_()[\]{},;:.!?<>|]+/, '').length
-  const word = raw.replace(TRIM, '')
+  // Link text is a reference: only the text before '](' counts as the word.
+  const cut = raw.indexOf('](', at)
+  const word = (cut >= 0 ? raw.slice(0, cut) : raw).replace(TRIM, '')
   const pre = word.slice(0, Math.max(0, at - lead))
   const post = word.slice(at - lead + id.length)
   if (/\.[A-Za-z]/.test(post)) return true
-  if (/^-[a-z]/.test(post)) return true
   if (pre.includes('/') && !ID_JOIN.test(pre)) return true
   return false
 }

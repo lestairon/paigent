@@ -147,3 +147,17 @@ test('code spans do not pair across list items or headings', () => {
   assert.deepEqual(cls('- a `x\n- S25 between\n- b `y'), ['S25:reference'])
   assert.deepEqual(cls('# h `x\nS25 between `y'), ['S25:reference'])
 })
+
+test('fix round: a -word suffix is a reference, file names and paths stay path', () => {
+  assert.equal(out('S18-style tool steps'), 'agent-world:S18-style tool steps')
+  assert.equal(out('on S15-sized tasks'), 'on agent-world:S15-sized tasks')
+  assert.equal(out('a S25-sized step'), 'a agent-world:S25-sized step')
+  assert.deepEqual(cls('see S43-slug.md here'), ['S43:path'])
+  assert.deepEqual(cls('at pane-S32.txt now'), ['S32:path'])
+  assert.deepEqual(cls('on step/S50-routing-reversal-check today'), ['S50:path'])
+})
+
+test('fix round: link text is a reference, the link target stays bare', () => {
+  assert.equal(out('Backlog item: [S52](../../../.claude/backlog/items/S52-layer-labels.md).'),
+    'Backlog item: [agent-world:S52](../../../.claude/backlog/items/S52-layer-labels.md).')
+})
