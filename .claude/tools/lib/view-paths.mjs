@@ -10,7 +10,7 @@
 import { realpathSync, statSync } from 'node:fs'
 import { join, posix, relative, sep } from 'node:path'
 
-export const ALLOWED_TOP = ['.claude/backlog/', 'docs/', 'bench/', '.superpowers/', 'crates/', 'prompts/', 'scripts/']
+export const ALLOWED_TOP = ['.claude/backlog/', 'docs/', 'bench/', '.superpowers/', 'prompts/', 'scripts/']
 export const MAX_BYTES = 1048576
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i

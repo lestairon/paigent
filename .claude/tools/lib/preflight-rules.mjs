@@ -19,7 +19,7 @@ const scansPaths = (p) => p === 'CLAUDE.md' || p === '.claude/links.md' || isSki
 
 const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, '$2')
 
-// Splits on commas that are not inside braces, so `crates/{a,b}/**` stays whole.
+// Splits on commas that are not inside braces, so `src/{a,b}/**` stays whole.
 function splitTopLevel(s) {
   const parts = []
   let depth = 0

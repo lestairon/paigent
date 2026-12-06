@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The full-check record (S65). Runs no cargo and not the check itself: the
+// The full-check record (S65). Runs not the check itself: the
 // check runs through the shell as
 //   echo TREE=$(node .claude/tools/check-record.mjs key) && ( PS4="+trace> "; set -x; <plan's full check> )
 // in the braced EXIT= form, and this tool reads its finished log.
