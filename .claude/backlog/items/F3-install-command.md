@@ -2,15 +2,20 @@
 id: F3
 title: "Install command: init and sync a pinned version (M3)"
 kind: step
-status: planned
+status: in-progress
 parent: F1
 order: 2
 spec: docs/research-plan.md
+plan: docs/superpowers/plans/2026-12-06-install-command.md
+branch: step/F3-install-command
 ---
 ## Evidence
 - 2026-12-06 — from track M of the research plan (agent-world: docs/research-plan.md)
 
 ## Decisions
+- 2026-12-06 — ruling — the pin is a git ref of the framework repo resolved to a full commit id and written in the target lock; source is a local path; why: no remote and no package registry exist yet; cost if wrong: a later package format replaces the source field; lock shape stays
+- 2026-12-06 — ruling — .claude/settings.json is not installed (project data); init prints the hook lines the framework needs; why: the item says the project's own hooks stay untouched; cost if wrong: a later step merges settings
+- 2026-12-06 — ruling — init refuses with exit 1 on a target file at a framework path that differs from the pin, unless --force; sync overwrites files in the old lock and refuses an unlisted file at a new framework path; why: never overwrite project files silently; cost if wrong: a later step relaxes the conflict rule
 
 ## Scope
 Done when: an `init` and a `sync` command install a pinned framework version into a repo's .claude/, and leave the project's data (backlog, plans, ledgers) and the project's own hooks and rules untouched. Depends on F2.
