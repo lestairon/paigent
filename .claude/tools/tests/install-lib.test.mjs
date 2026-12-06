@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { resolveCommit, frameworkFiles, readAt, planInstall, isProtected, safePath } from '../lib/install.mjs';
+
+const GIT = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0'];
+const git = (cwd, ...a) => execFileSync('git', [...GIT, ...a], { cwd, encoding: 'utf8' }).trim();
+const put = (root, p, s) => { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), s); };
+
+function sourceRepo() {
+  const d = mkdtempSync(join(tmpdir(), 'install-lib-src-'));
+  git(d, 'init', '-q');
+  put(d, '.claude/framework.json', JSON.stringify({ include: ['tools/', 'rules/a.md'], exclude: ['tools/tests/'] }));
+  put(d, '.claude/tools/x.mjs', 'x1');
+  put(d, '.claude/tools/lib/y.mjs', 'y1');
+  put(d, '.claude/tools/tests/t.test.mjs', 't');
+  put(d, '.claude/rules/a.md', 'a');
+  put(d, '.claude/rules/b.md', 'b');
+  git(d, 'add', '-A'); git(d, 'commit', '-qm', 'v1'); git(d, 'tag', 'v1');
+  return d;
+}
+
+test('resolveCommit gives the full sha of a tag', () => {
+  const s = sourceRepo();
+  const sha = resolveCommit(s, 'v1');
+  assert.match(sha, /^[0-9a-f]{40}$/);
+  assert.equal(sha, git(s, 'rev-parse', 'HEAD'));
+});
+
+test('frameworkFiles expands dirs, excludes tests, reads the commit not the tree', () => {
+  const s = sourceRepo();
+  const c = resolveCommit(s, 'v1');
+  put(s, '.claude/tools/untracked.mjs', 'u');
+  assert.deepEqual(frameworkFiles(s, c), ['.claude/rules/a.md', '.claude/tools/lib/y.mjs', '.claude/tools/x.mjs']);
+  assert.equal(readAt(s, c, '.claude/tools/x.mjs').toString(), 'x1');
+});
+
+const files = ['.claude/tools/x.mjs', '.claude/rules/a.md'];
+const contents = { '.claude/tools/x.mjs': Buffer.from('x1'), '.claude/rules/a.md': Buffer.from('a') };
+
+test('planInstall on an empty target writes all', () => {
+  const t = mkdtempSync(join(tmpdir(), 'install-lib-tgt-'));
+  const p = planInstall({ mode: 'init', target: t, files, contents, oldLock: null, force: false });
+  assert.deepEqual(p.writes.sort(), [...files].sort());
+  assert.deepEqual(p.deletes, []); assert.deepEqual(p.conflicts, []);
+});
+
+test('init with a differing existing file conflicts unless force', () => {
+  const t = mkdtempSync(join(tmpdir(), 'install-lib-tgt-'));
+  put(t, '.claude/tools/x.mjs', 'mine');
+  const p = planInstall({ mode: 'init', target: t, files, contents, oldLock: null, force: false });
+  assert.deepEqual(p.conflicts, ['.claude/tools/x.mjs']);
+  const f = planInstall({ mode: 'init', target: t, files, contents, oldLock: null, force: true });
+  assert.deepEqual(f.conflicts, []);
+  assert.ok(f.writes.includes('.claude/tools/x.mjs'));
+});
+
+test('sync overwrites locked files, conflicts on unlisted ones, deletes removed ones', () => {
+  const t = mkdtempSync(join(tmpdir(), 'install-lib-tgt-'));
+  put(t, '.claude/tools/x.mjs', 'old');
+  put(t, '.claude/rules/a.md', 'project a');
+  put(t, '.claude/tools/gone.mjs', 'g');
+  const oldLock = { files: ['.claude/tools/x.mjs', '.claude/tools/gone.mjs'] };
+  const p = planInstall({ mode: 'sync', target: t, files, contents, oldLock, force: false });
+  assert.deepEqual(p.conflicts, ['.claude/rules/a.md']);
+  assert.ok(p.writes.includes('.claude/tools/x.mjs'));
+  assert.deepEqual(p.deletes, ['.claude/tools/gone.mjs']);
+});
+
+test('never plans protected or unsafe paths, even from the old lock', () => {
+  const t = mkdtempSync(join(tmpdir(), 'install-lib-tgt-'));
+  const bad = ['.claude/backlog/items/X1.md', '.claude/backlog.md', '.claude/settings.json', '.claude/settings.local.json',
+    '.claude/framework.json', '.claude/framework.lock.json', 'docs/p.md', '.superpowers/sdd/x.md', '.claude/../docs/p.md', '/etc/passwd', '.claude/tools/../../x'];
+  for (const b of bad) put(t, b.startsWith('/') || b.includes('..') ? 'dummy' : b, 'keep');
+  const c = { ...contents }; for (const b of bad) c[b] = Buffer.from('z');
+  const p = planInstall({ mode: 'sync', target: t, files: [...files, ...bad], contents: c, oldLock: { files: bad }, force: true });
+  for (const b of bad) {
+    assert.ok(!p.writes.includes(b), 'write ' + b);
+    assert.ok(!p.deletes.includes(b), 'delete ' + b);
+  }
+  for (const b of bad) assert.ok(isProtected(b) || !safePath(b), b);
+  assert.ok(safePath('.claude/tools/x.mjs') && !isProtected('.claude/tools/x.mjs'));
+});

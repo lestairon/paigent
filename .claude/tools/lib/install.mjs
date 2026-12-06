@@ -1,0 +1,63 @@
+// Framework install planning: git reads of a pinned source and a pure action plan.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join, isAbsolute } from 'node:path';
+
+const git = (source, args, enc = 'utf8') => execFileSync('git', ['-c', 'maintenance.auto=false', '-c', 'gc.auto=0', ...args],
+  { cwd: source, encoding: enc, maxBuffer: 256 * 1024 * 1024 });
+
+export const LOCK = '.claude/framework.lock.json';
+const PROTECTED = ['.claude/backlog/', '.claude/backlog.md', '.claude/settings.json', '.claude/settings.local.json',
+  '.claude/framework.json', LOCK];
+
+export function safePath(p) {
+  if (typeof p !== 'string' || p === '' || isAbsolute(p) || p.includes('\\') || p.includes('\0')) return false;
+  return p.split('/').every(s => s !== '' && s !== '.' && s !== '..');
+}
+
+export function isProtected(p) {
+  if (!p.startsWith('.claude/')) return true;
+  return PROTECTED.some(x => x.endsWith('/') ? p.startsWith(x) : p === x);
+}
+
+const allowed = p => safePath(p) && !isProtected(p);
+
+export function resolveCommit(source, ref) {
+  return git(source, ['rev-parse', '--verify', ref + '^{commit}']).trim();
+}
+
+export function readAt(source, commit, path) {
+  if (!safePath(path)) throw new Error('unsafe path: ' + path);
+  return git(source, ['show', commit + ':' + path], 'buffer');
+}
+
+export function frameworkFiles(source, commit) {
+  const m = JSON.parse(readAt(source, commit, '.claude/framework.json').toString('utf8'));
+  const inc = (m.include || []).map(e => '.claude/' + e);
+  const exc = (m.exclude || []).map(e => '.claude/' + e);
+  const hit = (p, e) => e.endsWith('/') ? p.startsWith(e) : p === e;
+  const all = git(source, ['ls-tree', '-r', '--name-only', '-z', commit, '--', '.claude/']).split('\0').filter(Boolean);
+  return all.filter(p => inc.some(e => hit(p, e)) && !exc.some(e => hit(p, e)) && allowed(p)).sort();
+}
+
+function sameFile(abs, buf) {
+  try { return statSync(abs).isFile() && readFileSync(abs).equals(buf); } catch { return false; }
+}
+
+export function planInstall({ mode, target, files, contents, oldLock, force }) {
+  const locked = new Set((oldLock && Array.isArray(oldLock.files) ? oldLock.files : []).filter(allowed));
+  const next = files.filter(allowed);
+  const nextSet = new Set(next);
+  const writes = [], conflicts = [], deletes = [];
+  for (const p of next) {
+    const abs = join(target, p);
+    const buf = contents[p];
+    if (!Buffer.isBuffer(buf)) throw new Error('no contents for ' + p);
+    if (sameFile(abs, buf)) continue;
+    const owned = mode === 'sync' && locked.has(p);
+    if (existsSync(abs) && !owned && !force) conflicts.push(p);
+    else writes.push(p);
+  }
+  for (const p of locked) if (!nextSet.has(p) && existsSync(join(target, p))) deletes.push(p);
+  return { writes, deletes: deletes.sort(), conflicts };
+}
