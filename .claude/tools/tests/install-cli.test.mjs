@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -99,4 +99,28 @@ test('sync keeps a project file hand-appended to the lock (F3-D1)', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(join(t, '.claude/hooks/my-hook.sh'))); same(t, h);
   assert.ok(!existsSync(join(t, '.claude/tools/b.mjs')));
+});
+
+test('init, init --force and sync refuse a symlinked .claude/tools and write nothing (F3-D2)', () => {
+  const s = source(); const [t, h] = target();
+  const out = mkdtempSync(join(tmpdir(), 'inst-out-'));
+  put(out, 'keep.txt', 'outside\n');
+  symlinkSync(out, join(t, '.claude/tools'));
+  for (const extra of [[], ['--force']]) {
+    const r = run('init', t, '--source', s, '--ref', 'v1', ...extra);
+    assert.equal(r.status, 1); assert.match(r.stderr, /symlinks in target/); assert.match(r.stderr, /\.claude\/tools\n/);
+    assert.deepEqual(readdirSync(out), ['keep.txt']); assert.equal(rd(out, 'keep.txt'), 'outside\n');
+    assert.ok(!existsSync(join(t, '.claude/framework.lock.json'))); assert.ok(!existsSync(join(t, '.claude/hooks/guard.sh')));
+    same(t, h);
+  }
+  const [t2, h2] = target();
+  assert.equal(run('init', t2, '--source', s, '--ref', 'v1').status, 0);
+  const l = rd(t2, '.claude/framework.lock.json');
+  renameSync(join(t2, '.claude/tools'), join(out, 'moved'));
+  symlinkSync(out, join(t2, '.claude/tools'));
+  const r = run('sync', t2, '--ref', 'v2');
+  assert.equal(r.status, 1); assert.match(r.stderr, /\.claude\/tools\n/);
+  assert.deepEqual(readdirSync(out).sort(), ['keep.txt', 'moved']);
+  assert.equal(rd(out, 'moved/a.mjs'), 'a1\n'); assert.equal(rd(out, 'moved/b.mjs'), 'b1\n'); assert.ok(!existsSync(join(out, 'c.mjs')));
+  assert.equal(rd(t2, '.claude/framework.lock.json'), l); same(t2, h2);
 });

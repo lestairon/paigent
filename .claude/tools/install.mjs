@@ -44,6 +44,10 @@ function main(argv) {
   const contents = {};
   for (const p of files) contents[p] = readAt(source, commit, p);
   const plan = planInstall({ mode: o.mode, target: o.target, files, contents, oldLock, oldFiles, force: o.force });
+  if (plan.symlinks.length) {
+    process.stderr.write('install: symlinks in target; nothing written:\n' + plan.symlinks.map(p => '  ' + p + '\n').join(''));
+    return 1;
+  }
   if (plan.conflicts.length) {
     process.stderr.write('install: conflicts (differ from ' + commit + '); nothing written' + (o.mode === 'init' ? ', --force overwrites' : '') + ':\n'
       + plan.conflicts.map(p => '  ' + p + '\n').join(''));
