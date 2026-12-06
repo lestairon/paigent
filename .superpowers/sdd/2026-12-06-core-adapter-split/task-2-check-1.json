@@ -1,0 +1,17 @@
+{
+  "key": "036138c7d5b0e8b6c851ce91c9d7647666751f85ae785731f54ac276c1e19f13",
+  "startKey": "036138c7d5b0e8b6c851ce91c9d7647666751f85ae785731f54ac276c1e19f13",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-core-adapter-split.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1911,
+      "fail": 0
+    }
+  },
+  "logSha256": "90ef1d4df16c67136dacf5296a77a18cb150bdf9e0c0ca41a6382659bca5afff",
+  "log": "task-2-check-1.log",
+  "scope": "worktree-minus-sdd"
+}
