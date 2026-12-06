@@ -2,15 +2,17 @@
 id: F7
 title: "Import tracks A, B and D into this repo's backlog"
 kind: step
-status: built
+status: closed
 order: 40
 spec: docs/research-plan.md
 plan: docs/superpowers/plans/2026-12-06-import-tracks-abd.md
 branch: step/F7-import-tracks-abd
+commit: 2fca312
 ---
 ## Evidence
 - 2026-12-06 — owner asked for tracks A, B and D of the research plan to be imported as a /step; tracks C and E belong to the research repo and are not imported
 - 2026-12-06 — built on step/F7-import-tracks-abd, 97e46e4..2163f11; measures: 7 agents, actions/turn reviewer 6.56, implementer 6.92, planner 2.62, 0 re-writes, attempts 2, orchestrator 0 wait-only of 15 turns; [progress.md](.superpowers/sdd/2026-12-06-import-tracks-abd/progress.md)
+- 2026-12-06 — merged to main as 2fca312 (no push); status closed
 
 ## Decisions
 - 2026-12-06 — owner — M2=F2, M3=F3, M5=F4 and M7=F5 map to the existing items; M1 (agent-world:S91) and M4 (agent-world:S92) get no item here; only M6 is new from the M rows; tracks C and E are not imported
