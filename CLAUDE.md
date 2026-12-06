@@ -9,7 +9,8 @@ framework-extraction-point there). Local only for now: no remote.
   id must name an item here (`unknown-dependency`, `self-dependency`). A sibling
   repo resolves at `../<repo>` beside the main checkout: when it is absent the
   check warns `xref-unchecked`; when it is present without the id the check
-  fails with `xref-unknown`.
+  fails with `xref-unknown`. A `repo:id` naming this repo must name an item
+  here (`xref-unknown`).
 - Tests: `node --test '.claude/tools/tests/*.test.mjs'`.
 - Pinned self: hooks run from this main checkout, and steps change files in
   worktrees, so a change in progress never runs the pipeline it changes. Until
