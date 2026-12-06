@@ -1,0 +1,9 @@
+step,row,task,change,commit_map,commits,lines_added,lines_deleted,size_lines,files,task_kind,passes,labelled_passes,implement_passes,review_passes,fix_passes,re_review_passes,saboteur_passes,other_passes,tok_input,tok_cache_write,tok_cache_read,tok_output,tok_total,usd,tok_unpriced,advisor_passes,advisor_tok_input,advisor_tok_cache_write,advisor_tok_cache_read,advisor_tok_output,advisor_tok,advisor_usd,wall_s,rewrites,rewrite_tok,impl_model,review_model,fix_rounds,attempts_fix,first_pass_clean,branch_critical,branch_important,branch_minor,saboteur_survived,reports_lost,wall_h,text_in_force,version
+,task,1,,none,0,0,0,0,0,none,2,2,1,1,0,0,0,0,20,64297,242735,6261,313313,0.4953,0,0,0,0,0,0,0,0,64,0,0,opus,opus,0,0,1,0,0,0,,0,,40ec9cf,2.1.337
+,task,2,,none,0,0,0,0,0,none,2,2,1,1,0,0,0,0,22,54462,297937,7089,359510,0.4738,0,0,0,0,0,0,0,0,86,0,0,opus,opus,0,0,1,0,0,0,,0,,40ec9cf,2.1.337
+,planner,,,,,,,,,,2,2,0,0,0,0,0,0,52114,109475,621534,19394,802517,1.268,0,1,52082,0,0,4795,56877,0.3042,200,0,0,,,,,,,,,,,,40ec9cf,2.1.337
+,branch-review,,,,,,,,,,1,1,0,0,0,0,0,0,10,32331,147003,3600,182944,0.2631,0,0,0,0,0,0,0,0,49,0,0,,,,,,0,0,0,,,,40ec9cf,2.1.337
+,branch-fix,,,,,,,,,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,40ec9cf,2.1.337
+,orchestrator,,,,,,,,,,1,,,,,,,,42,85917,1480751,12031,1578741,0.6121,0,0,0,0,0,0,0,0,848,1,56542,,,,,,,,,,,,40ec9cf,2.1.337
+,unassigned,,,,,,,,,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,40ec9cf,2.1.337
+,step,,,,,,,,,,8,7,2,2,0,0,0,0,52208,346482,2789960,48375,3237025,3.1123,0,1,52082,0,0,4795,56877,0.3042,1247,1,56542,opus,opus,0,0,2,0,0,0,,0,0.23,40ec9cf,2.1.337

@@ -31,3 +31,4 @@ Done when: tracks A, B and D of docs/research-plan.md are items in this backlog 
   - from: `.superpowers/sdd/2026-12-06-import-tracks-abd/branch-review.md`
   - touches: `docs/research-plan-keys.md`
   - state: 2026-12-06 — open
+  - left by: 2026-12-06 — F22 — it fixes agent-pipeline's docs/research-plan-keys.md intro; this step writes only in the research repo
