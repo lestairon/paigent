@@ -18,3 +18,14 @@ found: each line runs in a fresh shell, so the test carries variable and cd line
 differs: none; the test also overrides TOY besides PIPELINE, and the doc names no minimum Node version because the repo pins none
 open: live /step run (plan step 4) is left to the orchestrator; doc claims about Claude Code's hook approval prompt and the indexing request are unchecked until then
 safe: none
+
+## Branch fix wave 2
+
+Commit 0a58af6. docs/quickstart.md section 2 step 1 now reads "Claude Code first asks whether you trust the folder; answer yes (the project's hooks run only once you do)." in place of the sentence that told the reader to approve hooks and tool permissions. No other line of the doc mentions approving hooks or permissions (searched for approve and permission: none left). Full check: task-2-check-2.log ends EXIT=0 (1387 tests, 0 fail), record task-2-check-2.json.
+
+## Summary
+did: docs/quickstart.md (prerequisites, one sh block of setup commands with PIPELINE and TOY, the in-session /step T1 part, the result to see) and a smoke test that runs that block's lines, plus a CLAUDE.md pointer line; fix wave 2 made the doc name the trust-folder question as the only prompt Claude Code asks at open (answer yes; the hooks run once you do) and dropped the claim of a hooks/permissions approval
+found: each line runs in a fresh shell, so the test carries variable and cd lines as a preamble; the doc needed TOY as a second variable to give the test a target dir; the approval sentence appeared once in the doc
+differs: none; the test also overrides TOY besides PIPELINE, and the doc names no minimum Node version because the repo pins none
+open: none
+safe: none
