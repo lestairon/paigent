@@ -2,17 +2,19 @@
 id: F42
 title: "Harness adapter contract"
 kind: step
-status: built
+status: closed
 parent: F37
 order: 85
 spec: docs/studies/2026-12-07-harness-portability/study.md
 depends: [F15, F39]
 plan: docs/superpowers/plans/2026-12-07-harness-adapter-contract.md
 branch: step/F42-harness-adapter-contract
+commit: 9784cc3
 ---
 ## Evidence
 - 2026-12-07 — proposed by the harness-portability study; [study.md](docs/studies/2026-12-07-harness-portability/study.md)
 - 2026-12-07 — 2026-12-07 — built, range 1053699..3c8bb88; measures: 8 agents, actions/turn reviewer 3.23, implementer 3.24, planner 4.19, 0 re-writes, attempts 3, orchestrator 7 wait-only of 27 turns; [progress.md](.superpowers/sdd/2026-12-07-harness-adapter-contract/progress.md)
+- 2026-12-07 — merged to main as 9784cc3 (no push); status closed
 
 ## Decisions
 - 2026-12-07 — owner — owner: "Just run F42" — run F42 although F15 (a dependency) is not closed and rows above it in the queue are open; the step plans against main as it is
