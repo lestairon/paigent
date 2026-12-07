@@ -1,0 +1,17 @@
+{
+  "key": "f3ee7f1519f90b7ba1398931f21f4efd2c5dfbb240853d76d7ba61e0ae55767c",
+  "startKey": "f3ee7f1519f90b7ba1398931f21f4efd2c5dfbb240853d76d7ba61e0ae55767c",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-07-harness-adapter-contract.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1876,
+      "fail": 0
+    }
+  },
+  "logSha256": "1ebc0c011f24f7583883c522a37bb70d68d78069a11c679c15236a2021b55fb7",
+  "log": "task-2-check-1.log",
+  "scope": "worktree-minus-sdd"
+}
