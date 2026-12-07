@@ -47,10 +47,11 @@ test('section 7 re-indexes only with the graph present', () => {
 test('planner and reviewer Graph first fall back to text search', () => {
   for (const p of ['.claude/agents/planner.md', '.claude/agents/reviewer.md']) {
     const g = graphFirst(p)
-    for (const w of ['optional but recommended', 'graph: absent', 'index_status', 'fails', 'tools.Grep', 'tools.Glob', 'text search', 'Do not index']) assert.ok(g.includes(w), p + ': ' + w)
+    for (const w of ['optional but recommended', 'graph: absent', 'index_status', 'fails', 'Grep', 'Glob', 'text search', 'Do not index']) assert.ok(g.includes(w), p + ': ' + w)
     assert.ok(!g.startsWith('**Graph first.** Query the codebase-memory graph before reading a file;'), p + ': old wording')
   }
-  assert.ok(graphFirst('.claude/agents/planner.md').includes('tools.mcp__fff__grep'), 'planner fff')
+  assert.ok(graphFirst('.claude/agents/planner.md').includes('`multi_grep`'), 'planner fff')
+  for (const p of ['.claude/agents/planner.md', '.claude/agents/reviewer.md']) assert.ok(!graphFirst(p).includes('tools.'), p + ': REPL tool names')
 })
 
 test('the planner checks the premise against the code, not only the graph', () => {

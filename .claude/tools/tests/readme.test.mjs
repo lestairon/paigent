@@ -11,7 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const README = join(ROOT, 'README.md');
 const LICENSE = join(ROOT, 'LICENSE');
 const DENY = /\bcargo\b|wasm32|\bRust\b|pure-crates|prompts\.md|\bSpark\b|world-core|economy|paid[- ]run|crates\//;
-const HEADINGS = ['Thesis', 'Principles', 'What is specific to Claude Code', 'Known limits', 'Licence'];
+const HEADINGS = ['Thesis', 'Principles', 'Harnesses', 'Known limits', 'Licence'];
 
 const read = () => readFileSync(README, 'utf8');
 

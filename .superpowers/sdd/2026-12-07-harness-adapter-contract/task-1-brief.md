@@ -1,0 +1,22 @@
+### Task 1: Prompt fragment and harness-syntax library
+
+**Files:**
+- Create: `.claude/tools/lib/harness-fragment.mjs`
+- Test: `.claude/tools/tests/harness-fragment.test.mjs`
+
+**Interfaces:**
+- Consumes: nothing.
+- Produces: `fragmentMarkers(harness) -> { begin, end }` (exact lines `<!-- harness:<name> begin -->` and `<!-- harness:<name> end -->`); `splitPrompt(text) -> { lines: [{ n, text, where }], fragments: [{ harness, from, to, text }], errors: [string] }` with `where` one of `'frontmatter' | 'shared' | 'fragment'`; `sharedLines(text) -> [{ n, text }]`; `HARNESS_SYNTAX` (array of `{ name, re }`); `harnessSyntaxHits(lines) -> [{ n, name, text }]`.
+
+- [ ] **Step 1: Write the failing test.** Create `.claude/tools/tests/harness-fragment.test.mjs` with `node:test` cases:
+  - `fragmentMarkers('claude-code')` deep-equals `{ begin: '<!-- harness:claude-code begin -->', end: '<!-- harness:claude-code end -->' }`.
+  - `splitPrompt` on `'---\nname: x\n---\n\nshared one\n\n<!-- harness:claude-code begin -->\n\nfrag text\n\n<!-- harness:claude-code end -->\n\nshared two\n'`: lines 1-3 are `frontmatter`, lines 7-11 are `fragment` (marker lines included), the rest `shared`; `fragments` is one entry `{ harness: 'claude-code', from: 7, to: 11 }` whose `text` is the lines strictly between the markers joined by `\n` (`'\nfrag text\n'`); `errors` is `[]`; `n` is 1-based.
+  - Text that does not start with a `---` line has no `frontmatter` lines; a frontmatter with no closing `---` is an error `'frontmatter is not closed'`.
+  - Errors, one case each, message starting with `'line <n>: '`: an end with no open begin (`'line 3: end without begin'`); a begin inside an open fragment (`'line <n>: begin inside fragment'`); an end whose name differs from its begin (`'line <n>: end names <b>, begin named <a>'`); and a begin never closed (`'line <n>: fragment is not closed'`, n = the begin line). A marker line matches only when the whole line (after `trimEnd`) is the marker; a marker inside a sentence is shared text.
+  - `sharedLines(text)` returns only the `shared` lines as `{ n, text }`.
+  - `harnessSyntaxHits`, each positive sample hits with the named pattern: `tools-call` for ``tools.Grep``, ``tools.<name>(input)`` and ``tools['mcp__x']``; `shell-tag` for ``through `$` itself``; `template-value` for ``a `${}` value``; `Poll` for `wait with Poll`; `REPL` for `the REPL tool`; `preview` for `return preview(out)`; `allSettled` for `Promise.allSettled`; `dispatched` for `(dispatched #N)`; `nothrow` for `.nothrow()`; `timeout` for `.timeout(200000)`; `mcp-name` for `mcp__fff__grep`. Negative samples give `[]`: ``run `echo TREE=$(node .claude/tools/check-record.mjs key)` ``, ``bash "$CLAUDE_PROJECT_DIR/.claude/hooks/x.sh"``, ``the scripts in `.claude/tools/` ``, `You have no graph tools. The planner`, `text search (Grep and Glob)`, `index_status reports`, `a REPLY`, `polls the marker`. A line with two different patterns gives two hits, a line with one pattern twice (`tools.Grep and tools.Glob`) gives one; each hit carries the line's `n` and `text`.
+- [ ] **Step 2: Run it and see it fail.** `node --test .claude/tools/tests/harness-fragment.test.mjs` fails on the missing module.
+- [ ] **Step 3: Write the lib.** `.claude/tools/lib/harness-fragment.mjs`, pure, no IO, a header comment saying what a fragment is (the per-harness block of a role prompt, contract item C8). Marker regex `/^<!-- harness:([a-z0-9][a-z0-9-]*) (begin|end) -->$/`. Frontmatter: line 1 is exactly `---` and the frontmatter runs through the next line that is exactly `---`. `HARNESS_SYNTAX`, in this order: `tools-call /(?<![\w./-])tools(?:\.[A-Za-z_<]|\[)/`, `shell-tag /\$`/`, `template-value /\$\{\}/`, `Poll /\bPoll\b/`, `REPL /\bREPL\b/`, `preview /\bpreview\(/`, `allSettled /\bPromise\.allSettled\b/`, `dispatched /\(dispatched #/`, `nothrow /\.nothrow\(\)/`, `timeout /\.timeout\(/`, `mcp-name /\bmcp__/`. `harnessSyntaxHits` returns hits in line order, then pattern order, at most one hit per pattern per line. No type casts.
+- [ ] **Step 4: Run the test and the full check.** `node --test .claude/tools/tests/harness-fragment.test.mjs` passes; then the full check from Global Constraints exits 0 (`shipped-generic.test.mjs` scans the new lib).
+- [ ] **Step 5: Commit.** `git add .claude/tools/lib/harness-fragment.mjs .claude/tools/tests/harness-fragment.test.mjs && git commit -m "feat(F42): harness-fragment lib splits a role prompt and finds harness tool syntax"`
+
