@@ -30,7 +30,9 @@ The existing `docs/superpowers/` and `.superpowers/sdd/` paths stay as they are 
   - from: `.superpowers/sdd/2026-12-07-own-the-per-task-scripts/branch-review.md`
   - touches: `.claude/tools/sdd/workspace.ts`, `.claude/tools/sdd/task-brief.ts`, `.claude/tools/sdd/review-package.ts`
   - state: 2026-12-07 — open
+  - left by: 2026-12-07 — F40 — a history finding about red runs in F39; nothing to build
 - F39-D2 — preflight.mjs exits 1 on main: false missing-path on optional guarded-scope.md, install-only framework.lock.json and a brace pattern in CLAUDE.md
   - from: `.superpowers/sdd/2026-12-07-own-the-per-task-scripts/task-1-report.md`
   - touches: `.claude/tools/preflight.mjs`
   - state: 2026-12-07 — open
+  - left by: 2026-12-07 — F40 — preflight's false findings on main are a separate defect; Task 5 adds none
