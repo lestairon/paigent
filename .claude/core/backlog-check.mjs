@@ -22,6 +22,7 @@ import { deferredFindings } from './lib/deferred-rules.mjs'
 import { renderIndex, renderSummary, reportLines } from './lib/backlog-render.mjs'
 import { KNOWN_DUPLICATE_KEYS, indexFinding, spliceIndex } from './lib/backlog-index.mjs'
 import { gitFacts, isFile } from './lib/backlog-facts.mjs'
+import { DEFAULT_PATHS, artifactPaths } from './lib/artifact-paths.mjs'
 
 const USAGE = 'usage: backlog-check.mjs [--check | --summary] [--root <dir>]\n'
 
@@ -63,12 +64,19 @@ function liveRun(root) {
 // stays git-free). Under <main checkout>/.worktrees (the root itself when it is
 // not a worktree), every directory named <id>-* in name order: its item file
 // <id>.md or <id>-*.md whose id is the step's, that item's plan: stem, then
-// .superpowers/sdd/<stem>/progress.md. The first directory that yields a line
+// <ledger>/<stem>/progress.md, the ledger being that directory's .claude/paths.json
+// ledger (the default on a config error). The first directory that yields a line
 // wins. → (id) => string | null; any failure reads as null.
 function historyLookup(root) {
   const worktrees = join(mainCheckoutOf(root) ?? root, '.worktrees')
   const fromDir = (dir, id) => {
     const itemsDir = join(dir, '.claude', 'backlog', 'items')
+    let ledger = DEFAULT_PATHS.ledger
+    try {
+      ledger = artifactPaths(dir).ledger
+    } catch {
+      // a config error reads as the default ledger
+    }
     const files = readdirSync(itemsDir)
       .filter((f) => f === `${id}.md` || (f.startsWith(`${id}-`) && f.endsWith('.md')))
       .sort()
@@ -77,7 +85,7 @@ function historyLookup(root) {
         const { meta } = parseItem(readFileSync(join(itemsDir, f), 'utf8'), f)
         if (meta?.id !== id || typeof meta.plan !== 'string') continue
         const stem = basename(meta.plan).replace(/\.md$/, '')
-        const line = lastHistory(readFileSync(join(dir, '.superpowers', 'sdd', stem, 'progress.md'), 'utf8'))
+        const line = lastHistory(readFileSync(join(dir, ledger, stem, 'progress.md'), 'utf8'))
         if (line !== null) return line
       } catch {
         // this item file gives nothing; try the next

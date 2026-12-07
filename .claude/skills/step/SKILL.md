@@ -128,7 +128,7 @@ only what you print. Side questions about measures go to another session.
    `closed` and this item gives no `parallel:` reason (the item's ancestors,
    found by following `parent:`, do not count: they are the umbrellas it belongs
    to); if a plan already claims it (an item `plan:` field, or a file in
-   `docs/superpowers/plans/` whose `**Backlog item:**` names this id first; a
+   the plans directory (.claude/paths.json key `plans`; default docs/superpowers/plans) whose `**Backlog item:**` names this id first; a
    split proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
    unless item 3 applies. A second lane is admitted by its `parallel:` line, as
@@ -164,13 +164,14 @@ only what you print. Side questions about measures go to another session.
    and the part (`P<n>`) the child came from; for a lane whose sibling lane is in
    flight (**Lanes.**), also the sibling's worktree path. For a child step, first run
    `node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs --item <id> --root <worktree>`:
-   exit 0 writes `.superpowers/sdd/context-packs/<id>.md` and prints its path;
+   exit 0 writes the pack in the ledger directory (.claude/paths.json key `ledger`;
+   default .superpowers/sdd/context-packs/<id>.md) and prints its path;
    pass that path to the planner with the proposal path and the part. On exit 1,
    spawn the planner without a pack and say why in one line (the printed
    reason); on exit 2, stop and report.
 4. If `premise` is `stale: <why>`, the planner wrote a plan with no tasks (or
    none at all). Stop, report why, the worktree left behind and its uncommitted
-   files (the plan, if any, and `.superpowers/sdd/context-packs/<id>.md`,
+   files (the plan, if any, and the context pack, default .superpowers/sdd/context-packs/<id>.md,
    if 2.3 wrote it), and set nothing.
    If `premise` is `split: <proposal path>`, the planner wrote a split proposal
    and no plan: skip 5 and 6 and go to 7.
@@ -185,21 +186,21 @@ only what you print. Side questions about measures go to another session.
 6. Set the item `in-progress` with `plan:` and `branch: step/<id>-<slug>`, run
    `backlog-check.mjs --root <worktree>` (write mode), and commit the plan, the
    item, `.claude/backlog.md`, the ledger, if created, and
-   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it. Set them with
+   the context pack, default .superpowers/sdd/context-packs/<id>.md, if 2.3 wrote it. Set them with
    `backlog-write` `item`, its commit naming the plan, the ledger and the pack.
 7. **Split proposal.** Run `validate-plan.mjs --split <proposal> --root <worktree>`.
    Exit 1: send the findings back to the planner once; still failing, stop and
    report. Exit 2: stop. Set the item's `split: <proposal path>` (status stays
    `planned`; no `plan:`), run `backlog-check.mjs --root <worktree>` (write mode),
    and commit the proposal, the item, `.claude/backlog.md` and
-   `.superpowers/sdd/context-packs/<id>.md`, if 2.3 wrote it. Set it with `backlog-write`
+   the context pack, default .superpowers/sdd/context-packs/<id>.md, if 2.3 wrote it. Set it with `backlog-write`
    `item`, its commit naming the proposal and the pack. Then stop and
    present to the owner: the version; per part its title, covers, depends on,
    estimate and rule check; the worktree path; and that the backlog view shows
    the parts under the step. The worktree stays. The owner answers with
    comments (2.8), "plan it whole" (2.9) or an approval of a version (2.10).
 8. **Revision.** Spawn `planner` with the proposal path, the item path and the
-   owner's comments (always a fresh spawn, so no other tool is needed). It saves version N as `.superpowers/sdd/<base>/split-v<N>.md`
+   owner's comments (always a fresh spawn, so no other tool is needed). It saves version N as `<base>/split-v<N>.md` in the ledger directory
    (`<base>`: the proposal's file name without `-split.md`) and rewrites the
    proposal as version N+1. Read the saved copy to confirm it exists, validate
    as in 2.7, commit the proposal and the copy together, and present the new
@@ -594,7 +595,7 @@ A new record looks like this, its field lines indented two spaces:
 ~~~text
 ## Deferred
 - <id>-D<n> — <what the finding says, one line>
-  - from: `.superpowers/sdd/<plan>/branch-review.md`
+  - from: `<ledger>/<plan>/branch-review.md`
   - touches: `.claude/core/lib/deferred-rules.mjs`, §5.12
   - state: <YYYY-MM-DD> — open
 ~~~

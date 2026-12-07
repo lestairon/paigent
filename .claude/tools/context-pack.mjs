@@ -6,13 +6,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { loadItems } from '../core/lib/backlog-load.mjs'
+import { artifactPaths } from '../core/lib/artifact-paths.mjs'
 import { buildContextPack } from './lib/context-pack.mjs'
 
 export const USAGE = [
   'usage: context-pack.mjs --item <id> [--root <path>] [--out <path>]',
   '  --item  the child step whose planner gets the pack (its item has parent:)',
   '  --root  checkout path the backlog, spec, proposal and plans are read from; default the current directory',
-  '  --out   where the pack is written; default <root>/.superpowers/sdd/context-packs/<id>.md',
+  '  --out   where the pack is written; default <root>/<ledger>/context-packs/<id>.md (ledger from .claude/paths.json)',
 ].join('\n')
 
 const FLAGS = new Set(['--item', '--root', '--out'])
@@ -45,6 +46,12 @@ export function main(argv, env = {}) {
   if (p.error) return { code: 2, err: p.error + '\n' + USAGE }
   const id = p.opts.item
   const root = p.opts.root ?? env.cwd ?? '.'
+  let ledgerRoot
+  try {
+    ledgerRoot = artifactPaths(root).ledger
+  } catch (e) {
+    return { code: 2, err: str(e && e.message) + '\n' + USAGE }
+  }
   const items = loadItems(root)
   const item = items.find((it) => it.meta.id === id)
   if (!item) return { code: 2, err: 'unknown item id ' + id + '\n' + USAGE }
@@ -65,7 +72,7 @@ export function main(argv, env = {}) {
     .sort((a, b) => orderOf(a) - orderOf(b))
     .map((it) => {
       const plan = str(it.meta.plan)
-      const ledger = plan === '' ? null : join(root, '.superpowers', 'sdd', basename(plan).replace(/\.md$/, ''), 'progress.md')
+      const ledger = plan === '' ? null : join(root, ledgerRoot, basename(plan).replace(/\.md$/, ''), 'progress.md')
       return {
         id: str(it.meta.id),
         title: str(it.meta.title),
@@ -88,7 +95,7 @@ export function main(argv, env = {}) {
   })
   if (!r.ok) return { code: 1, out: 'context-pack: none: ' + r.reason }
 
-  const out = p.opts.out ?? join(root, '.superpowers', 'sdd', 'context-packs', id + '.md')
+  const out = p.opts.out ?? join(root, ledgerRoot, 'context-packs', id + '.md')
   try {
     mkdirSync(dirname(out), { recursive: true })
     writeFileSync(out, r.text)

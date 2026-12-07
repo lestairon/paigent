@@ -1,0 +1,14 @@
+step,row,task,change,commit_map,commits,lines_added,lines_deleted,size_lines,files,task_kind,passes,labelled_passes,implement_passes,review_passes,fix_passes,re_review_passes,saboteur_passes,other_passes,tok_input,tok_cache_write,tok_cache_read,tok_output,tok_total,usd,tok_unpriced,advisor_passes,advisor_tok_input,advisor_tok_cache_write,advisor_tok_cache_read,advisor_tok_output,advisor_tok,advisor_usd,wall_s,rewrites,rewrite_tok,impl_model,review_model,fix_rounds,attempts_fix,first_pass_clean,branch_critical,branch_important,branch_minor,saboteur_survived,reports_lost,wall_h,text_in_force,version
+,task,1,,none,0,0,0,0,0,none,2,2,1,1,0,0,0,0,18,61095,203452,6720,271285,0.4806,0,0,0,0,0,0,0,0,68,0,0,opus,opus,0,0,1,0,0,0,,0,,980f632,2.1.337
+,task,2,,none,0,0,0,0,0,none,2,2,1,1,0,0,0,0,30,68144,508718,7940,584832,0.6014,0,0,0,0,0,0,0,0,91,0,0,opus,opus,0,0,1,0,0,0,,0,,980f632,2.1.337
+,task,3,,none,0,0,0,0,0,none,2,2,1,1,0,0,0,0,48,137151,1545959,21057,1704215,1.4163,0,0,0,0,0,0,0,0,217,0,0,opus,opus,0,0,1,0,0,2,,0,,980f632,2.1.337
+,task,4,,none,0,0,0,0,0,none,2,2,1,1,0,0,0,0,24,73146,338987,8502,420659,0.6037,0,0,0,0,0,0,0,0,93,0,0,opus,opus,0,0,1,0,0,1,,0,,980f632,2.1.337
+,task,5,,none,0,0,0,0,0,none,2,2,1,1,0,0,0,0,24,62961,385101,7191,455277,0.5357,0,0,0,0,0,0,0,0,76,0,0,opus,opus,0,0,1,0,0,0,,0,,980f632,2.1.337
+,task,6,,none,0,0,0,0,0,none,4,4,1,1,1,1,0,0,62,151168,996651,19930,1167811,1.1525,0,0,0,0,0,0,0,0,223,0,0,opus,opus,1,1,0,0,0,0,,0,,980f632,2.1.337
+,task,7,,none,0,0,0,0,0,none,3,3,2,1,0,0,0,0,34,82476,488468,9734,580712,0.7049,0,0,0,0,0,0,0,0,108,0,0,opus,opus,1,0,1,0,0,0,,0,,980f632,2.1.337
+,planner,,,,,,,,,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,980f632,2.1.337
+,branch-review,,,,,,,,,,1,1,0,0,0,0,0,0,10,24887,128085,3942,156924,0.2289,0,0,0,0,0,0,0,0,51,0,0,,,,,,0,0,4,,,,980f632,2.1.337
+,branch-fix,,,,,,,,,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,980f632,2.1.337
+,orchestrator,,,,,,,,,,1,,,,,,,,90,163588,4271991,17888,4453557,1.2606,0,0,0,0,0,0,0,0,36833,1,99634,,,,,,,,,,,,980f632,2.1.337
+,unassigned,,,,,,,,,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,980f632,2.1.337
+,step,,,,,,,,,,19,18,8,7,1,1,0,0,340,824616,8867412,102904,9795272,6.9846,0,0,0,0,0,0,0,0,37760,1,99634,opus,opus,2,1,6,0,0,4,,0,10.22,980f632,2.1.337

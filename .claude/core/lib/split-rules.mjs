@@ -5,6 +5,7 @@
 // structure (outsideFences from plan-rules.mjs).
 
 import { outsideFences } from './plan-rules.mjs'
+import { DEFAULT_PATHS } from './artifact-paths.mjs'
 
 const PART_LABELS = ['Covers', 'Depends on', 'Tasks (estimate)', 'Responsibility', 'Rule check', 'Becomes', 'Task outline']
 const PART_FIELD = /^\*\*(Covers|Depends on|Tasks \(estimate\)|Responsibility|Rule check|Becomes|Task outline):\*\*\s*(.*)$/
@@ -342,13 +343,13 @@ export function changedParts(currentText, previousText) {
   return changed
 }
 
-// → '.superpowers/sdd/<base>/split-v<version - 1>.md' for a '<base>-split.md'
-// proposal at version ≥ 2, else null.
-export function previousCopyPath(proposalPath, version) {
+// → '<ledger>/<base>/split-v<version - 1>.md' for a '<base>-split.md'
+// proposal at version ≥ 2, else null. ledger defaults to DEFAULT_PATHS.ledger.
+export function previousCopyPath(proposalPath, version, ledger = DEFAULT_PATHS.ledger) {
   if (!Number.isInteger(version) || version < 2) return null
   const name = String(proposalPath ?? '').split('/').pop()
   if (!name.endsWith('-split.md')) return null
   const base = name.slice(0, -'-split.md'.length)
   if (base === '') return null
-  return '.superpowers/sdd/' + base + '/split-v' + (version - 1) + '.md'
+  return ledger + '/' + base + '/split-v' + (version - 1) + '.md'
 }

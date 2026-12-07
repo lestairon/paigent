@@ -19,6 +19,9 @@
 // one, that names exactly one tracked file (or is a directory some tracked
 // file is under). §N.M sections count only for an item with a spec:.
 //
+// Ledger paths are named under the ledger root planBackfill is given
+// (default .superpowers/sdd, the configured one from the CLI).
+//
 // Placing: a ledger belongs to the one readable item whose plan: stem is the
 // ledger's directory. Only a closed step other than S9, with no record from a
 // close-out, gets records, numbered after its highest id in ledger line order.
@@ -140,13 +143,13 @@ function recordLines(id, { line, text }, { path, files, spec, date }) {
 // id, lines }], placed: [{ id, ledger, line }], unplaced and unselected:
 // [{ ledger, line, text, reason }] }, where a placed id is the new record's
 // and ledger is the ledger file's path.
-export function planBackfill({ items, loaded, ledgers, files, date } = {}) {
+export function planBackfill({ items, loaded, ledgers, files, date, ledger = '.superpowers/sdd' } = {}) {
   const writes = []
   const placed = []
   const unplaced = []
   const unselected = []
   for (const { dir, text } of list(ledgers)) {
-    const path = `.superpowers/sdd/${dir}/progress.md`
+    const path = `${ledger}/${dir}/progress.md`
     const candidates = candidateLines(text)
     unselected.push(...candidates.unselected.map((u) => ({ ledger: path, ...u })))
     const item = claimant(list(items), dir)

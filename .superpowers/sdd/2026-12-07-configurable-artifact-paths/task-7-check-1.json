@@ -1,0 +1,17 @@
+{
+  "key": "8ddbfdd862c945c3ab2bf67b42166b22a74156a6db7c8b3d3b7ff897801fca85",
+  "startKey": "8ddbfdd862c945c3ab2bf67b42166b22a74156a6db7c8b3d3b7ff897801fca85",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-07-configurable-artifact-paths.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1846,
+      "fail": 0
+    }
+  },
+  "logSha256": "f95d272d9b1565960e4763ad3bacccb686ff515fbbe1628344d303b7d1f72a59",
+  "log": "task-7-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

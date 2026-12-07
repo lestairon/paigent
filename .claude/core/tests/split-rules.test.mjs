@@ -325,6 +325,7 @@ test('previousCopyPath names the saved copy of the previous version', () => {
     previousCopyPath('docs/superpowers/plans/2026-11-25-world-substance-split.md', 3),
     '.superpowers/sdd/2026-11-25-world-substance/split-v2.md',
   )
+  assert.equal(previousCopyPath('x/p-split.md', 3, 'led'), 'led/p/split-v2.md')
   assert.equal(previousCopyPath('docs/superpowers/plans/2026-11-25-world-substance-split.md', 1), null)
   assert.equal(previousCopyPath('docs/superpowers/plans/2026-11-25-world-substance.md', 2), null)
   assert.equal(previousCopyPath('docs/superpowers/plans/2026-11-25-world-substance-split.md', null), null)

@@ -8,10 +8,12 @@
 #       - matcher: "Write|Edit"
 #         hooks:
 #           - type: command
-#             command: bash "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.sh" .superpowers/sdd
+#             command: bash "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.sh" @ledger
 #
-# Usage: guard-write-scope.sh <allowed-dir> [<allowed-dir> ...]
-# Each directory is repo-relative. A write is allowed when its path, resolved
+# Usage: guard-write-scope.sh <allowed-dir|@plans|@specs|@ledger> [...]
+# Each directory is repo-relative. A token @plans, @specs or @ledger resolves
+# through $ROOT/.claude/core/lib/artifact-paths.mjs (.claude/paths.json); when
+# the config or the reader fails, the token takes its default. A write is allowed when its path, resolved
 # against the project directory ($CLAUDE_PROJECT_DIR, else two levels above
 # this script), is inside one of them, or inside the same directory of a task
 # worktree one level under <project>/.worktrees/. `..` segments are resolved
@@ -35,7 +37,19 @@ node -e '
   const [root, ...allowed] = process.argv.slice(1)
   let raw = ""
   process.stdin.on("data", (d) => (raw += d))
-  process.stdin.on("end", () => {
+  process.stdin.on("end", async () => {
+    const DEFAULTS = { plans: "docs/superpowers/plans", specs: "docs/superpowers/specs", ledger: ".superpowers/sdd" }
+    let paths = DEFAULTS
+    if (allowed.some((a) => a.startsWith("@"))) {
+      try {
+        const lib = require("node:url").pathToFileURL(resolve(root, ".claude/core/lib/artifact-paths.mjs")).href
+        paths = (await import(lib)).artifactPaths(root)
+      } catch {
+        paths = DEFAULTS
+      }
+    }
+    // An unknown token resolves to nothing: it allows no directory.
+    const dirs = allowed.map((a) => (a.startsWith("@") ? (Object.hasOwn(DEFAULTS, a.slice(1)) ? paths[a.slice(1)] : null) : a)).filter((d) => d !== null)
     let file = ""
     try {
       const v = JSON.parse(raw)?.tool_input?.file_path
@@ -55,7 +69,7 @@ node -e '
     const wtName = within(resolve(root, ".worktrees")) ? wtRel.split(sep)[0] : ""
     const inside = (dir) =>
       within(resolve(root, dir)) || (wtName !== "" && within(resolve(root, ".worktrees", wtName, dir)))
-    if (allowed.some(inside)) return
+    if (dirs.some(inside)) return
     const shown = relative(resolve(root), abs)
     const where = shown.startsWith("..") ? abs : shown
     const reason =

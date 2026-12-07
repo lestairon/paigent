@@ -3,11 +3,11 @@
 // The CLI (.claude/tools/check-record.mjs) gathers the facts from git and the
 // ledger and hands them to these functions.
 import { createHash } from 'node:crypto'
+import { DEFAULT_PATHS } from '../../core/lib/artifact-paths.mjs'
 
 export const SCOPE_NAME = 'worktree-minus-sdd'
 export const MECHANISMS = ['key', 'clean-at-review', 'start-end-key', 'cmd', 'log-file', 'marker', 'log-hash', 'log-binds-key']
 
-const SDD = '.superpowers/sdd'
 const KEY_RE = /^[0-9a-f]{64}$/
 const TRACE = '+trace> '
 
@@ -15,16 +15,17 @@ export const sha256 = (s) => createHash('sha256').update(String(s)).digest('hex'
 const str = (s) => (typeof s === 'string' ? s : '')
 const lines = (text) => str(text).replace(/\r/g, '').split('\n')
 
-// The scope (Q3 a): every path but those under .superpowers/sdd/.
-export function inScope(path) {
+// The scope (Q3 a): every path but those under the ledger directory
+// (DEFAULT_PATHS.ledger unless the caller passes the configured one).
+export function inScope(path, ledger = DEFAULT_PATHS.ledger) {
   const p = str(path)
-  return p !== '' && p !== SDD && !p.startsWith(SDD + '/')
+  return p !== '' && p !== ledger && !p.startsWith(ledger + '/')
 }
 
 // sha256 over the sorted lines "<mode> <blob sha> <path>" of every path in scope.
-export function keyOf(entries) {
+export function keyOf(entries, ledger = DEFAULT_PATHS.ledger) {
   const list = (Array.isArray(entries) ? entries : [])
-    .filter((e) => e && typeof e === 'object' && inScope(e.path))
+    .filter((e) => e && typeof e === 'object' && inScope(e.path, ledger))
     .map((e) => ({ mode: str(e.mode), sha: str(e.sha), path: str(e.path) }))
     .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
   return sha256(list.map((e) => e.mode + ' ' + e.sha + ' ' + e.path + '\n').join(''))
@@ -130,7 +131,7 @@ export function verifyRecord(record, facts) {
   const plan = splitPlanLine(f.planLine)
   const holds = {
     key: key !== null && key === f.tipKey,
-    'clean-at-review': Array.isArray(f.dirty) && !f.dirty.some(inScope),
+    'clean-at-review': Array.isArray(f.dirty) && !f.dirty.some((p) => inScope(p, typeof f.ledger === 'string' ? f.ledger : DEFAULT_PATHS.ledger)),
     'start-end-key': key !== null && r.startKey === key,
     cmd: plan.length > 0 && traced.length === plan.length && traced.every((c, i) => c === plan[i]),
     'log-file': log !== null,
