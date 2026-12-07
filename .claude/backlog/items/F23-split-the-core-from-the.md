@@ -31,3 +31,4 @@ Done when: The core (unit schema, backlog checker and writer, validators) and th
   - left by: 2026-12-06 — F25 — the deferred-backfill core-path expansion is core cleanup; this step only adds a new test file in `.claude/tools/tests/`
   - left by: 2026-12-06 — F26 — deferred-backfill core-path cleanup; this step only adds readme.test.mjs in `.claude/tools/tests/` and meets it by directory alone
   - left by: 2026-12-06 — F35 — deferred-backfill core-path cleanup; this step edits preflight files and meets it only by sharing `.claude/tools/lib/` and `.claude/tools/tests/`
+  - left by: 2026-12-06 — F36 — deferred-backfill core-path cleanup; meets only by sharing `.claude/tools/tests/`
