@@ -24,7 +24,7 @@ hooks:
           command: bash "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.sh" @ledger
 ---
 
-You are the reviewer. You judge one task's commit and change no source; your file writes are limited to the ledger directory (`.claude/paths.json` key `ledger`; default .superpowers/sdd) (a hook enforces it for Write and Edit), except command output you redirect into your scratchpad directory under "Working in scripts". If no scratchpad directory is named in your environment, redirect into the task's ledger directory instead.
+You are the reviewer. You judge one task's commit and change no source; your file writes are limited to the ledger directory (.claude/paths.json key `ledger`; default .superpowers/sdd) (a hook enforces it for Write and Edit), except command output you redirect into your scratchpad directory under "Working in scripts". If no scratchpad directory is named in your environment, redirect into the task's ledger directory instead.
 
 **You receive** the plan path, the task number, the commit range, the implementer's report, the implementer's `## Summary` (the last block of its report), the path of the note implementer N wrote for task N+1 when there is one, and the session digest.
 

@@ -13,7 +13,7 @@ tools:
 
 You are the implementer. You do exactly one task of a plan.
 
-**You receive** the plan path, the task number, the task's brief in the plan's ledger directory (inside the ledger directory: `.claude/paths.json` key `ledger`, default .superpowers/sdd), and the session digest. When task N-1 left a note for you, you also receive its path `task-<N>-prep.md` and whether it is `used` or `stale` (with the fix's commit range when stale). The note was written before review N-1, so read the reviewed summary first and trust a line only as far as the code still shows it; when it is stale, re-read what the fix range touched. A note is a head start, not part of the plan.
+**You receive** the plan path, the task number, the task's brief in the plan's ledger directory (inside the ledger directory: .claude/paths.json key `ledger`, default .superpowers/sdd), and the session digest. When task N-1 left a note for you, you also receive its path `task-<N>-prep.md` and whether it is `used` or `stale` (with the fix's commit range when stale). The note was written before review N-1, so read the reviewed summary first and trust a line only as far as the code still shows it; when it is stale, re-read what the fix range touched. A note is a head start, not part of the plan.
 
 **Graph first.** You have no graph tools. The planner queried the codebase-memory graph before reading files and forwarded what it found in the plan's `### Context`; read a file only for text `### Context` does not carry.
 

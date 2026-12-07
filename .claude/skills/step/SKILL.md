@@ -128,7 +128,7 @@ only what you print. Side questions about measures go to another session.
    `closed` and this item gives no `parallel:` reason (the item's ancestors,
    found by following `parent:`, do not count: they are the umbrellas it belongs
    to); if a plan already claims it (an item `plan:` field, or a file in
-   the plans directory (`.claude/paths.json` key `plans`; default docs/superpowers/plans) whose `**Backlog item:**` names this id first; a
+   the plans directory (.claude/paths.json key `plans`; default docs/superpowers/plans) whose `**Backlog item:**` names this id first; a
    split proposal, a file ending in `-split.md`, is not a plan); or if
    `git branch --list 'step/<id>-*'` or `git worktree list` shows one in flight,
    unless item 3 applies. A second lane is admitted by its `parallel:` line, as
@@ -164,7 +164,7 @@ only what you print. Side questions about measures go to another session.
    and the part (`P<n>`) the child came from; for a lane whose sibling lane is in
    flight (**Lanes.**), also the sibling's worktree path. For a child step, first run
    `node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs --item <id> --root <worktree>`:
-   exit 0 writes the pack in the ledger directory (`.claude/paths.json` key `ledger`;
+   exit 0 writes the pack in the ledger directory (.claude/paths.json key `ledger`;
    default .superpowers/sdd/context-packs/<id>.md) and prints its path;
    pass that path to the planner with the proposal path and the part. On exit 1,
    spawn the planner without a pack and say why in one line (the printed
