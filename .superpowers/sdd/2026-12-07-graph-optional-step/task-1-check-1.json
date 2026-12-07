@@ -1,0 +1,17 @@
+{
+  "key": "707b0c0114485e434b5a52c02c7d53c13686950145782159dcf3d59a5869f118",
+  "startKey": "707b0c0114485e434b5a52c02c7d53c13686950145782159dcf3d59a5869f118",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-07-graph-optional-step.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1853,
+      "fail": 0
+    }
+  },
+  "logSha256": "0ed57b7585e49dac31d7b74d2fcb169d1541188586290ba1e2060e887b2e1545",
+  "log": "task-1-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

@@ -2,7 +2,7 @@
 id: F41
 title: "Graph-optional /step"
 kind: step
-status: in-progress
+status: built
 parent: F37
 order: 84
 spec: docs/studies/2026-12-07-harness-portability/study.md
@@ -11,6 +11,7 @@ branch: step/F41-graph-optional-step
 ---
 ## Evidence
 - 2026-12-07 — proposed by the harness-portability study; [study.md](docs/studies/2026-12-07-harness-portability/study.md)
+- 2026-12-07 — 2026-12-07 — commits b1cb162..64a99cc; measures: 6 agents, actions/turn implementer 3.31, reviewer 2.46, 0 re-writes, attempts 2, orchestrator 3 wait-only of 18 turns; owner overrode premise 1.2 to run it; [progress.md](.superpowers/sdd/2026-12-07-graph-optional-step/progress.md)
 
 ## Decisions
 - 2026-12-07 — owner — owner: "let's leave it as optional, but encouraging it" — codebase-memory optional, recommended (study question 6)

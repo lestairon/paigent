@@ -36,3 +36,4 @@ Done when: tracks A, B and D of docs/research-plan.md are items in this backlog 
   - left by: 2026-12-06 — F25 — the intro of docs/research-plan-keys.md omitting A1 is a research-doc fix; this step only adds `docs/quickstart.md` beside it
   - left by: 2026-12-06 — F36 — research-plan-keys.md intro; meets only by sharing `docs/`
   - left by: 2026-12-07 — F40 — research-plan-keys.md intro; meets only by sharing `docs/`
+  - left by: 2026-12-07 — F41 — research-plan-keys.md intro; meets only by sharing `docs/`

@@ -45,3 +45,4 @@ Done when: No Rust or economy-ledger rules remain in the core. A secrets scan of
   - left by: 2026-12-06 — F35 — an unused import in shipped-generic.test.mjs, which this step does not edit; it meets only by sharing `.claude/tools/tests/`
   - left by: 2026-12-06 — F36 — shipped-generic.test.mjs is not edited here; meets only by sharing `.claude/tools/tests/`
   - left by: 2026-12-07 — F40 — shipped-generic.test.mjs is not edited; meets only by sharing `.claude/tools/tests/`
+  - left by: 2026-12-07 — F41 — shipped-generic.test.mjs is not edited; meets only by sharing `.claude/tools/tests/`
