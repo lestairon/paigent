@@ -37,3 +37,11 @@ test('named script and template paths exist', () => {
   assert.ok(paths.size >= 4);
   for (const p of paths) assert.ok(existsSync(join(root, p)), p);
 });
+
+test('README and quickstart do not need the plugin', () => {
+  for (const f of ['README.md', 'docs/quickstart.md']) {
+    const t = readFileSync(join(root, f), 'utf8');
+    assert.ok(!t.includes('superpowers plugin'), f + ' superpowers plugin');
+    assert.ok(!t.includes('plugins/cache'), f + ' plugins/cache');
+  }
+});

@@ -7,12 +7,9 @@ takes as long as that takes. Nothing here needs a remote or a package install.
 
 ## Prerequisites
 
-- **Node.js**, a current release (built on v24). The tools and the toy's tests use built-ins only; no `npm install`.
+- **Node.js** 22.18 or later (built on v24). The tools and the toy's tests use built-ins only; no `npm install`. Node runs the `.ts` scripts of `/step` directly, which needs a release with type stripping on by default.
 - **git**, with `user.name` and `user.email` set, because the setup makes commits.
 - **Claude Code**, signed in.
-- **The superpowers plugin** installed in Claude Code. `/step` runs its
-  subagent-driven-development scripts, which it looks for under
-  `~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts`.
 - **The codebase-memory MCP server** configured in Claude Code (its tools are named
   `mcp__codebase-memory-mcp__*`). `/step` stops when the project it works in is not indexed.
 - **A checkout of this repository** (agent-pipeline). Below it is `PIPELINE`.
