@@ -34,3 +34,4 @@ Done when: The core (unit schema, backlog checker and writer, validators) and th
   - left by: 2026-12-06 — F35 — deferred-backfill core-path cleanup; this step edits preflight files and meets it only by sharing `.claude/tools/lib/` and `.claude/tools/tests/`
   - left by: 2026-12-06 — F36 — deferred-backfill core-path cleanup; meets only by sharing `.claude/tools/tests/`
   - left by: 2026-12-07 — F40 — deferred-backfill's lib path expansion is separate; this step changes only its ledger root
+  - left by: 2026-12-07 — F41 — deferred-backfill path expansion, unrelated; meets only by sharing `.claude/tools/tests/`

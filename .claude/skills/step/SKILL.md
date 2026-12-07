@@ -16,7 +16,12 @@ Empty output above means clean. Any `- ✗` error printed there stops the comman
 it, say why, and go on. "Probably unrelated" is not that. Then call
 `mcp__codebase-memory-mcp__index_status` for this repo's project (its absolute path with
 slashes as dashes, e.g. `home-lestairon-projects-agent-pipeline`)
-yourself; if the project is not indexed, stop.
+yourself. The codebase-memory graph is optional but recommended. It is
+**present** when that call reports the project indexed, and **absent** when it
+reports it not indexed or the call fails (the server is not configured). When it
+is absent, do not stop: tell the owner in one line `graph: absent — no codebase-memory index of this project; the planner and reviewer use text search. Indexing is recommended: ask to index this repository (index_repository).`,
+then go on. Never index the project yourself. While it is absent, every `planner` and `reviewer` spawn
+in this step is also told `graph: absent`, and 2.6 records the state in the ledger.
 
 You orchestrate; you do not write code or re-read what an agent already read.
 Pass paths and one-line summaries between agents, never one agent's full output.
@@ -188,6 +193,10 @@ only what you print. Side questions about measures go to another session.
    item, `.claude/backlog.md`, the ledger, if created, and
    the context pack, default .superpowers/sdd/context-packs/<id>.md, if 2.3 wrote it. Set them with
    `backlog-write` `item`, its commit naming the plan, the ledger and the pack.
+   When you create the ledger (here, if no earlier step did; `<dir>` is what
+   `workspace <plan>` prints), run `ledger <dir> init` and the graph row in one
+   `batch`: `ledger <dir> preflight --scope step --what "codebase-memory index" --finding "graph: absent"`,
+   or `--finding "graph: indexed"` when section 0 found the graph present.
 7. **Split proposal.** Run `validate-plan.mjs --split <proposal> --root <worktree>`.
    Exit 1: send the findings back to the planner once; still failing, stop and
    report. Exit 2: stop. Set the item's `split: <proposal path>` (status stays
@@ -677,8 +686,9 @@ root>` (exit 0), and commit the item, every parent item file you closed
 (name each one explicitly) and `.claude/backlog.md` on `main`. Close with `backlog-write` `close` and its commit,
 in the merge script; it walks up. Keep the branch: it is
 the record of the merged work, and the item's `branch:` names it. Remove the worktree only if it is clean, with
-`git worktree remove <path>`, never `--force`. If `index_status` still shows
-the old commit a minute after the merge, re-index.
+`git worktree remove <path>`, never `--force`. With the graph present (section 0), if
+`index_status` still shows the old commit a minute after the merge, re-index; with
+`graph: absent` there is nothing to re-index.
 
 `backlog-check` reports a parent left open after its last child closed
 (`umbrella-open`) and a parent closed while a child is open (`umbrella-closed-early`).
