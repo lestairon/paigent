@@ -4,8 +4,13 @@
 //   files         [{ path, text }]: repo-relative path with forward slashes
 //   exists(path)  true when the repo-relative path exists
 //   isExecutable  optional; used for hook scripts run directly (not via bash)
+//   paths         optional { plans, specs, ledger } (artifactPaths); a path or
+//                 rule glob under a default root configured elsewhere is
+//                 satisfied when the configured root exists
 // Rules: missing-path, unknown-agent, bad-frontmatter, rule-without-paths,
 // hook-not-found.
+
+import { DEFAULT_PATHS } from '../../core/lib/artifact-paths.mjs'
 
 // Agent types Claude Code provides itself; no .claude/agents file is needed.
 const MODEL_NAMES = new Set(['fable', 'opus', 'sonnet', 'haiku'])
@@ -90,7 +95,21 @@ function candidatePaths(text) {
   return out
 }
 
-function missingPaths(file, exists) {
+// With configured artifact paths ({ plans, specs, ledger }), a path under a
+// default root that is configured elsewhere maps onto the configured root
+// when that one exists; → the mapped path, or null when nothing maps.
+function relocate(p, exists, paths) {
+  if (!paths) return null
+  for (const key of Object.keys(DEFAULT_PATHS)) {
+    const def = DEFAULT_PATHS[key]
+    const conf = paths[key]
+    if (typeof conf !== 'string' || conf === def || !exists(conf)) continue
+    if (p === def || p.startsWith(def + '/')) return conf + p.slice(def.length)
+  }
+  return null
+}
+
+function missingPaths(file, exists, paths) {
   const findings = []
   const seen = new Set()
   for (const p of candidatePaths(file.text)) {
@@ -98,6 +117,7 @@ function missingPaths(file, exists) {
     seen.add(p)
     const first = p.split('/')[0]
     if (first === '' || !exists(first)) continue
+    if (relocate(p, exists, paths) !== null) continue
     if (!exists(p)) findings.push({ file: file.path, rule: 'missing-path', message: `\`${p}\` does not exist` })
   }
   return findings
@@ -142,7 +162,7 @@ function literalPrefix(glob) {
   return lit.join('/')
 }
 
-function ruleFindings(file, exists) {
+function ruleFindings(file, exists, paths) {
   const bad = (message) => ({ file: file.path, rule: 'rule-without-paths', message })
   const fm = parseFrontmatter(file.text)
   const globs = fm?.lists.get('paths') ?? []
@@ -150,6 +170,7 @@ function ruleFindings(file, exists) {
   const findings = []
   for (const g of globs) {
     const prefix = literalPrefix(g)
+    if (prefix !== '' && relocate(prefix, exists, paths) !== null) continue
     if (prefix !== '' && !exists(prefix)) findings.push(bad(`glob \`${g}\` points into \`${prefix}\`, which does not exist`))
   }
   return findings
@@ -192,13 +213,13 @@ function hookFindings(file, exists, isExecutable) {
   return findings
 }
 
-export function checkConfig({ files, exists, isExecutable }) {
+export function checkConfig({ files, exists, isExecutable, paths }) {
   const findings = []
   for (const file of files) {
-    if (scansPaths(file.path)) findings.push(...missingPaths(file, exists))
+    if (scansPaths(file.path)) findings.push(...missingPaths(file, exists, paths))
     if (isSkill(file.path)) findings.push(...unknownAgents(file, exists))
     if (isSkill(file.path) || isAgent(file.path)) findings.push(...frontmatterFindings(file))
-    if (isRule(file.path)) findings.push(...ruleFindings(file, exists))
+    if (isRule(file.path)) findings.push(...ruleFindings(file, exists, paths))
     if (file.path === SETTINGS) findings.push(...hookFindings(file, exists, isExecutable))
   }
   return findings

@@ -266,3 +266,16 @@ test('a command is checked word by word but templates, home paths and URLs are s
 test('CLI: a usage error exits 2', () => {
   assert.equal(run(tmpdir(), '--bogus').code, 2)
 })
+
+test('configured artifact paths: default-root text and specs glob give no finding when the configured dirs exist', () => {
+  const paths = { plans: 'w/plans', specs: 'w/specs', ledger: 'w/led' }
+  const have = new Set(['docs', 'w', 'w/plans', 'w/specs', 'w/led', '.claude', '.superpowers'])
+  const ex = (p) => have.has(p)
+  const files = [agent('See `docs/superpowers/plans/` and `.superpowers/sdd/x.md`.\noutput-contract: r\n'), rule('paths: ["docs/superpowers/specs/**"]\n')]
+  assert.deepEqual(checkConfig({ files, exists: ex, isExecutable, paths }), [])
+  // paths omitted: the existing findings are unchanged
+  assert.deepEqual(rules(checkConfig({ files, exists: ex, isExecutable })), ['missing-path', 'missing-path', 'rule-without-paths'])
+  // configured dir absent: still a finding
+  const ex2 = (p) => p !== 'w/plans' && ex(p)
+  assert.deepEqual(rules(checkConfig({ files: [files[0]], exists: ex2, isExecutable, paths })), ['missing-path'])
+})

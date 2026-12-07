@@ -21,6 +21,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkConfig } from './lib/preflight-rules.mjs'
 import { shippedAgents } from './lib/preflight-agents.mjs'
+import { DEFAULT_PATHS, artifactPaths } from '../core/lib/artifact-paths.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const USAGE = 'usage: preflight.mjs [--quiet] [--exit-zero] [--root <dir>]\n'
@@ -103,6 +104,15 @@ function backlogLines(root) {
   return lines
 }
 
+// A broken .claude/paths.json is not preflight's to report here: defaults.
+function configuredPaths(root) {
+  try {
+    return artifactPaths(root)
+  } catch {
+    return DEFAULT_PATHS
+  }
+}
+
 function main() {
   const opts = parseArgs(process.argv.slice(2))
   if (!opts) {
@@ -114,6 +124,7 @@ function main() {
     files: loadFiles(opts.root, agents.check),
     exists: (p) => existsSync(join(opts.root, p)),
     isExecutable: (p) => executable(join(opts.root, p)),
+    paths: configuredPaths(opts.root),
   })
   const lines = [...findings.map((f) => `- ✗ ${f.file}: ${f.rule} — ${f.message}`), ...agents.missing.map((p) => `- ✗ ${p}: missing-agent — shipped agent \`${p}\` does not exist`), ...backlogLines(opts.root)]
   if (lines.length > 0) process.stdout.write(`${lines.join('\n')}\n`)
