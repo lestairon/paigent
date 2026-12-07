@@ -6,7 +6,13 @@ import { fileURLToPath } from 'node:url';
 import { LOCK, frameworkFiles, planInstall, readAt, resolveCommit } from './lib/install.mjs';
 
 const USAGE = 'usage: install.mjs init <target> [--source <dir>] [--ref <ref>] [--force]\n       install.mjs sync <target> [--ref <ref>]';
-const HOOKS = ['session-digest.sh', 'read-log.sh', 'guard-write-scope.sh'];
+const HOOK_LINES = [
+  "settings.json is not touched; wire these hooks in .claude/settings.json:",
+  "  SessionStart (matcher \"startup|resume|clear\"): \"command\": \"bash \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/session-digest.sh\\\"\"",
+  "  PostToolUse (matcher \"Read\"): \"command\": \"bash \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/read-log.sh\\\"\"",
+  "guard-write-scope.sh is not a settings.json hook: it is wired per agent, in the agent's frontmatter, with the directories that agent may write, e.g.",
+  "    command: bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.sh\" docs/superpowers/plans .superpowers/sdd",
+].join('\n') + '\n';
 
 function parse(argv) {
   const [mode, target, ...rest] = argv;
@@ -63,8 +69,7 @@ function main(argv) {
   writeFileSync(lockPath, JSON.stringify({ source, ref, commit, files }, null, 2) + '\n');
   process.stdout.write(o.mode + ': ' + commit + ' (' + ref + '): ' + plan.writes.length + ' written, ' + plan.deletes.length + ' deleted\n');
   if (o.mode === 'init') {
-    process.stdout.write('settings.json is not touched; wire the framework hooks in .claude/settings.json:\n'
-      + HOOKS.map(h => '  "command": "bash .claude/hooks/' + h + '"\n').join(''));
+    process.stdout.write(HOOK_LINES);
   }
   return 0;
 }

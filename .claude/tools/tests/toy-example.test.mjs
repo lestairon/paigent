@@ -60,7 +60,8 @@ test('the quickstart sh block runs: the toy installs, passes the backlog check, 
   const after = readFileSync(join(t, '.claude', 'settings.json'));
   assert.deepEqual(after, before, 'settings.json changed by init');
   const s = after.toString();
-  for (const h of ['session-digest.sh', 'read-log.sh', 'guard-write-scope.sh']) assert.match(s, new RegExp(h.replace('.', '\\.')));
+  for (const h of ['session-digest.sh', 'read-log.sh']) assert.match(s, new RegExp(h.replace('.', '\\.')));
+  assert.doesNotMatch(s, /guard-write-scope/, 'the guard is wired per agent, not in settings.json');
   for (const f of ['.claude/framework.lock.json', '.claude/tools/preflight.mjs', '.claude/skills/step/SKILL.md']) {
     const r = spawnSync('test', ['-f', join(t, f)]);
     assert.equal(r.status, 0, `${f} missing after install`);
