@@ -6,11 +6,12 @@ status: closed
 order: 50
 spec: docs/research-plan.md
 tests: [F27]
-commit: 0e3a114
+commit: 7ca0aad
 ---
 ## Evidence
 - 2026-12-06 — from track B in [docs/research-plan.md](docs/research-plan.md); imported by F7
 - 2026-12-06 — closed with its last child; children F22, F23, F24, F25, F26
+- 2026-12-07 — commit remapped 0e3a114 → 7ca0aad: 0e3a114 is not in this repository (history rewritten after it was recorded); 7ca0aad is the merge with the same subject
 
 ## Decisions
 

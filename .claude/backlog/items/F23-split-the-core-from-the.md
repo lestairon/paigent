@@ -9,12 +9,13 @@ spec: docs/research-plan.md
 depends: [agent-world:S92]
 plan: docs/superpowers/plans/2026-12-06-core-adapter-split.md
 branch: step/F23-core-adapter-split
-commit: 16567dd
+commit: 93540ff
 ---
 ## Evidence
 - 2026-12-06 — from B1 in [docs/research-plan.md](docs/research-plan.md); imported by F7
 - 2026-12-06 — commits 7d33e8e..c3808e4 (5d62119 plan, 47644de T1, c3808e4 T2); measures: 6 agents, actions/turn reviewer 3.93, implementer 13.74, planner 6.82, 0 re-writes, attempts 2, orchestrator 0 wait-only of 1 turns; [progress.md](.superpowers/sdd/2026-12-06-core-adapter-split/progress.md)
 - 2026-12-06 — merged to main as 16567dd (no push); status closed
+- 2026-12-07 — commit remapped 16567dd → 93540ff: 16567dd is not in this repository (history rewritten after it was recorded); 93540ff is the merge with the same subject
 
 ## Decisions
 - 2026-12-06 — owner — proceed with F23 although its dependency agent-world:S92 is still planned; the dependency becomes a note in the plan, not a gate
