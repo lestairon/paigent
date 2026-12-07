@@ -45,7 +45,7 @@ What the adapter contains:
 - **The `/step` skill** (`.claude/skills/step/`) takes one backlog item from premise to a merge on `main`: it runs a configuration gate first, then the planner, implementer, reviewer and saboteur, and records rulings and evidence on the item.
 - **Hooks** in `.claude/hooks/`: `session-digest.sh` prints the backlog digest when a session starts, `read-log.sh` logs which files and code snippets agents read (paths and counts, never content), and `guard-write-scope.sh` limits an agent's writes to named directories.
 - **Settings wiring is yours.** The installer copies files under `.claude/` and prints the hook lines, but it never edits `settings.json`; you add the hooks there yourself. [`examples/toy/`](examples/toy/) has a `.claude/settings.json` that does.
-- **Prerequisites for `/step`**: Claude Code, signed in; the superpowers plugin (`/step` runs its subagent-driven-development scripts); and the codebase-memory MCP server (`/step` stops when the project is not indexed). Node.js and git are needed for the tools.
+- **Prerequisites for `/step`**: Claude Code, signed in; and the codebase-memory MCP server (`/step` stops when the project is not indexed). Node.js 22.18 or later (type stripping on by default, so Node runs the `.ts` scripts of `/step` directly) and git are needed for the tools.
 
 Install into a project, from a checkout of this repository:
 
@@ -60,9 +60,9 @@ node .claude/tools/install.mjs sync <target> [--ref <ref>]
 
 - **Local only.** There is no remote repository and no release process yet.
 - **`main` is the pinned release.** Pinning (principle 5) is real for a step's own worktree, but there is no versioned, pinned install yet; until there is, the `main` branch of this checkout is the release that the hooks run.
-- **The `/step` half of the quickstart is not machine-checked.** A test runs the quickstart's setup commands. Running `/step` itself needs a live Claude Code session with the plugin and the MCP server, so `node --test` does not cover it.
+- **The `/step` half of the quickstart is not machine-checked.** A test runs the quickstart's setup commands. Running `/step` itself needs a live Claude Code session with the MCP server, so `node --test` does not cover it.
 - **Guarded scope is called optional but the installed gate asks for it.** The project instructions say the guarded-scope rules file is optional, yet the configuration gate that `/step` runs first refuses a project without `.claude/rules/guarded-scope.md` (with a non-empty list of paths) and the `docs/superpowers/plans`, `docs/superpowers/specs` and `.claude/tools/tests` directories. This is a known gap, recorded and not fixed.
-- **Tied to Claude Code and two add-ons.** The adapter assumes Claude Code, the superpowers plugin and the codebase-memory MCP server.
+- **Tied to Claude Code and one add-on.** The adapter assumes Claude Code and the codebase-memory MCP server.
 - **No measured benefit is claimed.** This README argues a design; it does not show that the design beats the alternatives.
 
 ## Licence

@@ -1,0 +1,17 @@
+TREE=f8ae7618f2830f181f8ea8fdd19e60ec698ee9398451f2e3f7d641b764448e54
++trace> node .claude/tools/backlog-check.mjs --check
+- ! F23: deferred-stale — F23-D1 is open and was left by F24, F25, F26, F35, F36; take it or dismiss it
+- ! F24: deferred-stale — F24-D2 is open and was left by F25, F26, F35, F36; take it or dismiss it
+- ! F34: deferred-stale — F34-D2 is open and was left by F23, F24, F25, F26, F35, F36; take it or dismiss it
+- ! F7: deferred-stale — F7-D1 is open and was left by F22, F25, F36; take it or dismiss it
+backlog: 43 items, no contradictions
++trace> node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-07-own-the-per-task-scripts.md
++trace> node .claude/tools/preflight.mjs --quiet
+- ✗ CLAUDE.md: missing-path — `.claude/tools/{backlog-check,backlog-write,validate-plan}.mjs` does not exist
+- ✗ CLAUDE.md: missing-path — `.claude/framework.lock.json` does not exist
+- ✗ CLAUDE.md: missing-path — `.claude/rules/guarded-scope.md` does not exist
+- ✗ .claude/skills/step/SKILL.md: missing-path — `.claude/rules/guarded-scope.md` does not exist
+- ✗ .claude/agents/implementer.md: missing-path — `.claude/rules/guarded-scope.md` does not exist
+- ✗ .claude/agents/planner.md: missing-path — `.claude/rules/guarded-scope.md` does not exist
+- ✗ .claude/agents/reviewer.md: missing-path — `.claude/rules/guarded-scope.md` does not exist
+EXIT=1

@@ -1,0 +1,17 @@
+{
+  "key": "c228b2c8c79c8e9ff1a1ceba85154be7036358005ab83c12f1fe7a1dc3d306e8",
+  "startKey": "c228b2c8c79c8e9ff1a1ceba85154be7036358005ab83c12f1fe7a1dc3d306e8",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-07-own-the-per-task-scripts.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1794,
+      "fail": 0
+    }
+  },
+  "logSha256": "48f6a0b4b983eef903f96233c432c7fc7393a3844030cb98095f0dfd2ae1a765",
+  "log": "task-3-check-1.log",
+  "scope": "worktree-minus-sdd"
+}
