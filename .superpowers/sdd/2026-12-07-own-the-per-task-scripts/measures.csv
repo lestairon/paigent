@@ -1,0 +1,13 @@
+step,row,task,change,commit_map,commits,lines_added,lines_deleted,size_lines,files,task_kind,passes,labelled_passes,implement_passes,review_passes,fix_passes,re_review_passes,saboteur_passes,other_passes,tok_input,tok_cache_write,tok_cache_read,tok_output,tok_total,usd,tok_unpriced,advisor_passes,advisor_tok_input,advisor_tok_cache_write,advisor_tok_cache_read,advisor_tok_output,advisor_tok,advisor_usd,wall_s,rewrites,rewrite_tok,impl_model,review_model,fix_rounds,attempts_fix,first_pass_clean,branch_critical,branch_important,branch_minor,saboteur_survived,reports_lost,wall_h,text_in_force,version
+,task,1,,none,0,0,0,0,0,none,2,0,1,1,0,0,0,0,30,76071,463609,11504,551214,0.3516,0,0,0,0,0,0,0,0,95,0,0,sonnet,sonnet,0,0,1,0,0,0,,0,,070f6b4,2.1.337
+,task,2,,none,0,0,0,0,0,none,2,0,1,1,0,0,0,0,30,55080,435298,8418,498826,0.2655,0,0,0,0,0,0,0,0,84,0,0,sonnet,sonnet,0,0,1,0,0,0,,0,,070f6b4,2.1.337
+,task,3,,none,0,0,0,0,0,none,2,0,1,1,0,0,0,0,26,53010,348624,9205,410865,0.2595,0,0,0,0,0,0,0,0,82,0,0,sonnet,sonnet,0,0,1,0,0,0,,0,,070f6b4,2.1.337
+,task,4,,none,0,0,0,0,0,none,2,0,1,1,0,0,0,0,22,63020,310230,6891,380163,0.2575,0,0,0,0,0,0,0,0,79,0,0,sonnet,sonnet,0,0,1,0,0,0,,0,,070f6b4,2.1.337
+,task,5,,none,0,0,0,0,0,none,2,0,1,1,0,0,0,0,26,52472,342338,8355,403191,0.249,0,0,0,0,0,0,0,0,81,0,0,sonnet,sonnet,0,0,1,0,0,0,,0,,070f6b4,2.1.337
+,task,6,,none,0,0,0,0,0,none,2,0,1,1,0,0,0,0,26,43732,323807,5291,372856,0.1947,0,0,0,0,0,0,0,0,67,0,0,sonnet,sonnet,0,0,1,0,0,0,,0,,070f6b4,2.1.337
+,planner,,,,,,,,,,1,0,0,0,0,0,0,0,6,14204,62953,1149,78312,0.1066,0,0,0,0,0,0,0,0,15,0,0,,,,,,,,,,,,070f6b4,2.1.337
+,branch-review,,,,,,,,,,1,0,0,0,0,0,0,0,8,44429,100470,3650,148557,0.3153,0,0,0,0,0,0,0,0,45,0,0,,,,,,0,0,1,,,,070f6b4,2.1.337
+,branch-fix,,,,,,,,,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,070f6b4,2.1.337
+,orchestrator,,,,,,,,,,1,,,,,,,,82,49130,3886791,16631,3952634,0.7517,0,0,0,0,0,0,0,0,796,0,0,,,,,,,,,,,,070f6b4,2.1.337
+,unassigned,,,,,,,,,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,070f6b4,2.1.337
+,step,,,,,,,,,,15,0,6,6,0,0,0,0,256,451148,6274120,71094,6796618,2.7514,0,0,0,0,0,0,0,0,1344,0,0,sonnet,sonnet,0,0,6,0,0,1,,0,0.21,070f6b4,2.1.337

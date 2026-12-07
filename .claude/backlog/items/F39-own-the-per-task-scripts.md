@@ -2,7 +2,7 @@
 id: F39
 title: "Own the per-task scripts"
 kind: step
-status: in-progress
+status: built
 parent: F37
 order: 82
 spec: docs/studies/2026-12-07-harness-portability/study.md
@@ -11,6 +11,7 @@ branch: step/F39-own-the-per-task-scripts
 ---
 ## Evidence
 - 2026-12-07 — proposed by the harness-portability study; [study.md](docs/studies/2026-12-07-harness-portability/study.md)
+- 2026-12-07 — 2026-12-07 — commits 2bbe172..dcc4a9e; measures: 14 agents, actions/turn planner 2, implementer 2.79, reviewer 2.67, 0 re-writes, attempts 6, orchestrator 12 wait-only of 42 turns; [progress.md](.superpowers/sdd/2026-12-07-own-the-per-task-scripts/progress.md)
 
 ## Decisions
 - 2026-12-07 — owner — owner: "Yes, with TS, I will slowly port the app to TS" — reimplement the scripts rather than vendor them, in TypeScript (study question 2)
@@ -21,3 +22,13 @@ branch: step/F39-own-the-per-task-scripts
 Done when: /step runs an item to merge with the superpowers plugin absent. The workspace, task-brief and review-package scripts are reimplemented in TypeScript that Node runs directly (type stripping, no npm, no build step), with tests; the workspace writes `plan-path` and never overwrites a project's `.gitignore`; the prompt templates are the project's own; allowed-tools has no plugin-cache entries; the planner's "REQUIRED SUB-SKILL" line is gone; README and quickstart no longer list the plugin.
 
 The existing `docs/superpowers/` and `.superpowers/sdd/` paths stay as they are (F40).
+
+## Deferred
+- F39-D1 — Step 2 red runs were skipped in T1, T2, T3 and T5 (tests written with the code)
+  - from: `.superpowers/sdd/2026-12-07-own-the-per-task-scripts/branch-review.md`
+  - touches: `.claude/tools/sdd/workspace.ts`, `.claude/tools/sdd/task-brief.ts`, `.claude/tools/sdd/review-package.ts`
+  - state: 2026-12-07 — open
+- F39-D2 — preflight.mjs exits 1 on main: false missing-path on optional guarded-scope.md, install-only framework.lock.json and a brace pattern in CLAUDE.md
+  - from: `.superpowers/sdd/2026-12-07-own-the-per-task-scripts/task-1-report.md`
+  - touches: `.claude/tools/preflight.mjs`
+  - state: 2026-12-07 — open
