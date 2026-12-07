@@ -9,12 +9,13 @@ spec: docs/research-plan.md
 depends: [F3, F4]
 plan: docs/superpowers/plans/2026-12-06-bootstrap-research-repo.md
 branch: step/F22-bootstrap-the-research-repo-m6
-commit: eeb6a57
+commit: 3e69a20
 ---
 ## Evidence
 - 2026-12-06 — from M6 in [docs/research-plan.md](docs/research-plan.md); imported by F7
 - 2026-12-06 — 2026-12-06 — built: research repo (local, no remote) c223103..98d4454 on its default branch, tracks C and E imported as R1 to R30; measures: 7 agents, actions/turn reviewer 7.71, planner 2.53, implementer 11.08, 0 re-writes, attempts 2, orchestrator 4 wait-only of 20 turns; [progress.md](.superpowers/sdd/2026-12-06-bootstrap-research-repo/progress.md)
 - 2026-12-06 — merged to main as eeb6a57 (no push); status closed
+- 2026-12-07 — commit remapped eeb6a57 → 3e69a20: eeb6a57 is not in this repository (history rewritten after it was recorded); 3e69a20 is the merge with the same subject
 
 ## Decisions
 - 2026-12-06 — ruling — scope outside the checkout: created a new local git repo at /home/lestairon/projects/research and committed there, no --force, no remote, no push; why: spends no money and deletes nothing (new directory); the implementer was told to stop if the path existed; cost if wrong: one local directory to remove
