@@ -38,7 +38,8 @@ const HOOK_BLOCK = [
   "  SessionStart (matcher \"startup|resume|clear\"): \"command\": \"bash \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/session-digest.sh\\\"\"",
   "  PostToolUse (matcher \"Read\"): \"command\": \"bash \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/read-log.sh\\\"\"",
   "guard-write-scope.sh is not a settings.json hook: it is wired per agent, in the agent's frontmatter, with the directories that agent may write, e.g.",
-  "    command: bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.sh\" docs/superpowers/plans .superpowers/sdd",
+  "    command: bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.sh\" @plans @ledger",
+  "  The tokens @plans, @specs and @ledger read .claude/paths.json (defaults docs/superpowers/plans, docs/superpowers/specs, .superpowers/sdd); a literal directory also works.",
 ];
 const same = (t, h) => { for (const p of SEED) assert.equal(hash(t, p), h[p], p); };
 const lock = t => JSON.parse(readFileSync(join(t, '.claude/framework.lock.json'), 'utf8'));
@@ -49,6 +50,7 @@ test('init v1, sync v2, sync no-op; project files untouched', () => {
   let r = run('init', t, '--source', s, '--ref', 'v1');
   assert.equal(r.status, 0, r.stderr); same(t, h);
   for (const line of HOOK_BLOCK) assert.ok(r.stdout.includes(line + '\n'), line);
+  assert.ok(r.stdout.includes('@plans @ledger')); assert.ok(r.stdout.includes('.claude/paths.json'));
   for (const line of r.stdout.split('\n')) {
     assert.doesNotMatch(line, /"command":.*guard-write-scope/);
     assert.ok(!line.includes('bash .claude/hooks/'), line);

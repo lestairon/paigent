@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -100,4 +102,46 @@ test('unparseable input is allowed rather than failing the session', () => {
   })
   assert.equal(r.status, 0)
   assert.equal(r.stdout.trim(), '')
+})
+
+// Tokens: a temp project carrying the core reader, with an optional .claude/paths.json.
+const LIB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'core', 'lib', 'artifact-paths.mjs')
+function project(config) {
+  const root = mkdtempSync(join(tmpdir(), 'guard-tok-'))
+  mkdirSync(join(root, '.claude', 'core', 'lib'), { recursive: true })
+  copyFileSync(LIB, join(root, '.claude', 'core', 'lib', 'artifact-paths.mjs'))
+  if (config !== undefined) writeFileSync(join(root, '.claude', 'paths.json'), config)
+  return root
+}
+const tokenRows = [
+  // [config text (undefined = none), path, args, expected]
+  [undefined, '.superpowers/sdd/x.md', ['@ledger'], null],
+  [undefined, 'src/a', ['@ledger'], 'deny'],
+  [undefined, 'docs/superpowers/plans/x.md', ['@plans'], null],
+  [undefined, 'docs/superpowers/specs/x.md', ['@specs'], null],
+  [undefined, 'docs/superpowers/plans/x.md', ['@ledger'], 'deny'],
+  ['{ "ledger": "led" }', 'led/x.md', ['@ledger'], null],
+  ['{ "ledger": "led" }', '.worktrees/F1-x/led/x.md', ['@ledger'], null],
+  ['{ "ledger": "led" }', '.superpowers/sdd/x.md', ['@ledger'], 'deny'],
+  ['{ "ledger": "led" }', 'docs/superpowers/plans/x.md', ['@plans', '@ledger'], null],
+  ['not json', '.superpowers/sdd/x.md', ['@ledger'], null],
+  ['not json', 'led/x.md', ['@ledger'], 'deny'],
+  ['{ "ledger": "../out" }', '.superpowers/sdd/x.md', ['@ledger'], null],
+  ['{ "ledger": "../out" }', '../out/x.md', ['@ledger'], 'deny'],
+  ['{ "ledger": "/abs" }', '/abs/x.md', ['@ledger'], 'deny'],
+  ['{ "ledger": "/abs" }', '.superpowers/sdd/x.md', ['@ledger'], null],
+  ['{ "ledger": "led" }', '.superpowers/sdd/x.md', ['.superpowers/sdd'], null],
+  [undefined, 'x/y.md', ['@nope'], 'deny'],
+]
+for (const [config, path, args, expected] of tokenRows) {
+  test(`tokens: config ${config ?? '(none)'}, ${path} with [${args.join(', ')}] is ${expected ?? 'allowed'}`, () => {
+    const r = run('Edit', path, args, project(config))
+    assert.equal(r.decision, expected)
+    assert.equal(r.status, 0)
+  })
+}
+
+test('tokens without the reader under the project fall back to defaults', () => {
+  assert.equal(run('Edit', '.superpowers/sdd/x.md', ['@ledger']).decision, null)
+  assert.equal(run('Edit', 'src/a', ['@ledger']).decision, 'deny')
 })
