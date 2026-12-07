@@ -2,17 +2,19 @@
 id: F40
 title: "Configurable artifact paths, today's names as default"
 kind: step
-status: built
+status: closed
 parent: F37
 order: 83
 spec: docs/studies/2026-12-07-harness-portability/study.md
 depends: [F39]
 plan: docs/superpowers/plans/2026-12-07-configurable-artifact-paths.md
 branch: step/F40-configurable-artifact-paths
+commit: c7a581a
 ---
 ## Evidence
 - 2026-12-07 — proposed by the harness-portability study; [study.md](docs/studies/2026-12-07-harness-portability/study.md)
 - 2026-12-07 — measures: 18 agents, actions/turn implementer 4.35, reviewer 2.2, 0 re-writes, attempts 8, orchestrator 14 wait-only of 43 turns; commits 90703cf..d2b8c8c on step/F40-configurable-artifact-paths; owner overrode premise 1.2 to run it; [progress.md](.superpowers/sdd/2026-12-07-configurable-artifact-paths/progress.md)
+- 2026-12-07 — merged to main as c7a581a (no push); status closed
 
 ## Decisions
 - 2026-12-07 — owner — owner: "Yes" — keep docs/superpowers/ and .superpowers/sdd/ as the default (study question 3)

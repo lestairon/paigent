@@ -37,7 +37,7 @@
 | F32 | step | F29 | step | planned | Outside review |  |
 | F37 | step |  | umbrella | planned | Track E: harness portability |  |
 | F39 | step | F37 | step | closed | Own the per-task scripts | docs/superpowers/plans/2026-12-07-own-the-per-task-scripts.md |
-| F40 | step | F37 | step | built | Configurable artifact paths, today's names as default | docs/superpowers/plans/2026-12-07-configurable-artifact-paths.md |
+| F40 | step | F37 | step | closed | Configurable artifact paths, today's names as default | docs/superpowers/plans/2026-12-07-configurable-artifact-paths.md |
 | F41 | step | F37 | step | planned | Graph-optional /step |  |
 | F42 | step | F37 | step | planned | Harness adapter contract |  |
 | F43 | step | F37 | step | planned | OpenCode adapter |  |
