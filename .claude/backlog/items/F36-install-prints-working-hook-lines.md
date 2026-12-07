@@ -13,6 +13,7 @@ branch: step/F36-install-prints-working-hook-lines
 
 ## Decisions
 - 2026-12-06 — owner — asked for this fix after a study comparing MIA's pipeline with this one (an install trial on a clone of MIA); the study's other ideas were not taken
+- 2026-12-06 — ruling — T2 plan amended after review: toy-example.test.mjs required-hook list re-pinned (three names to session-digest.sh, read-log.sh) and a negative guard assertion added; why: the plan's own ruling removes the toy settings' no-op PreToolUse guard, so the test could not stay unchanged; the reviewer judged the re-pin necessary and sound; cost if wrong: restore one JSON block and the test's old list
 
 ## Scope
 Done when: `init` prints the session-digest and read-log lines in the `$CLAUDE_PROJECT_DIR` form the shipped settings use, and does not print guard-write-scope.sh as a settings.json line: it says the guard is wired per agent with its allowed directories, and shows that form; a test asserts the printed text; CLAUDE.md's install paragraph and docs/quickstart.md match what is printed.
