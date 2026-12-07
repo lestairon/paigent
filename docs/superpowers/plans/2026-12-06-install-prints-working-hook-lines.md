@@ -19,18 +19,18 @@ For agentic workers: REQUIRED SUB-SKILL: Use superpowers:subagent-driven-develop
   ```
   The JSON lines carry escaped inner quotes (`\"`) so they paste into settings.json as they are, matching this repo's `.claude/settings.json`. The read-log matcher is `Read` only: this repo's extra `mcp__codebase-memory-mcp__get_code_snippet` names an MCP server a project may not have, and the shipped set stays generic. Cost if wrong: one string in install.mjs and its test.
 
-- 2026-12-06 — ruling (planner) — `examples/toy/.claude/settings.json` wires guard-write-scope.sh as a PreToolUse settings hook with no directories (a no-op, the same fault this item names), so the quickstart could not say the toy matches what init prints. Task 2 removes that PreToolUse entry, leaving SessionStart and PostToolUse. Cost if wrong: restore one JSON block.
+- 2026-12-06 — ruling (planner) — `examples/toy/.claude/settings.json` wires guard-write-scope.sh as a PreToolUse settings hook with no directories (a no-op, the same fault this item names), so the quickstart could not say the toy matches what init prints. Task 2 removes that PreToolUse entry, leaving SessionStart and PostToolUse. That breaks `.claude/tools/tests/toy-example.test.mjs`, which required guard-write-scope.sh in the toy settings, so Task 2 re-pins it (commit ec54890, plan rev 1): the required-hook list goes from session-digest.sh, read-log.sh, guard-write-scope.sh to session-digest.sh and read-log.sh, plus `assert.doesNotMatch(..., /guard-write-scope/)` on the toy settings.json. Cost if wrong: restore one JSON block and the test's old list.
 
 ## Global Constraints
 - Full check before each commit, from the worktree root, must exit 0: `node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-install-prints-working-hook-lines.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'`.
 - No type casts, no new dependencies. Only `init` prints hook text; `sync` output unchanged.
-- No change to `lib/install.mjs`, `.claude/framework.json`, `.claude/settings.json` or the agents. In `examples/toy/` only the PreToolUse guard entry of `.claude/settings.json` is removed (Task 2).
+- No change to `lib/install.mjs`, `.claude/framework.json`, `.claude/settings.json` or the agents. In `examples/toy/` only the PreToolUse guard entry of `.claude/settings.json` is removed (Task 2), and `.claude/tools/tests/toy-example.test.mjs` is re-pinned to match (Task 2).
 - The shipped set stays generic (`shipped-generic.test.mjs`): the printed text names no project-specific term.
 
 ## Review Focus
 - The printed JSON command strings equal the `command` values in `.claude/settings.json` (escaped quotes, `$CLAUDE_PROJECT_DIR` literal, not expanded).
 - guard-write-scope.sh appears only in the per-agent paragraph, never as a `"command":` settings line (the test asserts this negative).
-- CLAUDE.md and quickstart wording matches the printed text (two settings hooks, guard per agent) and the quickstart test still passes.
+- CLAUDE.md and quickstart wording matches the printed text (two settings hooks, guard per agent) and the quickstart test still passes with its re-pinned hook list (session-digest.sh, read-log.sh; no guard-write-scope).
 
 ## Deferred records
 - F23-D1 — left — deferred-backfill core-path cleanup; meets only by sharing `.claude/tools/tests/`
@@ -95,7 +95,8 @@ docs/quickstart.md lines 44-45: "`install.mjs` also prints the hook lines it did
 
 **Files:**
 - Modify: `CLAUDE.md`, `docs/quickstart.md`, `examples/toy/.claude/settings.json`
-- Test: `.claude/tools/tests/toy-example.test.mjs` (run, unchanged)
+- Modify: `.claude/tools/tests/toy-example.test.mjs` (re-pin, Step 2c)
+- Test: `.claude/tools/tests/toy-example.test.mjs`
 
 **Interfaces:**
 - Consumes: the printed block from Task 1.
@@ -104,5 +105,6 @@ docs/quickstart.md lines 44-45: "`install.mjs` also prints the hook lines it did
 - [ ] **Step 1: CLAUDE.md** install paragraph: replace "(init prints the hook lines)" with "(init prints the session-digest and read-log lines for `settings.json`, and says guard-write-scope.sh is wired per agent in its frontmatter with the directories it may write)".
 - [ ] **Step 2: docs/quickstart.md** lines 44-45: replace with "`install.mjs` also prints the two `settings.json` hook lines it did not wire (session-digest and read-log, in the `$CLAUDE_PROJECT_DIR` form) and notes that guard-write-scope.sh is wired per agent; the toy's `.claude/settings.json` already wires both, and install leaves that file as it is." 
 - [ ] **Step 2b: Toy settings.** Remove the `PreToolUse` block (guard-write-scope.sh with no directories) from `examples/toy/.claude/settings.json`; keep valid JSON.
+- [ ] **Step 2c: Re-pin toy-example.test.mjs.** Reduce its required-hook list from session-digest.sh, read-log.sh, guard-write-scope.sh to session-digest.sh and read-log.sh, and add `assert.doesNotMatch` with `/guard-write-scope/` on the toy `settings.json` text.
 - [ ] **Step 3: Run the full check**; it passes (toy-example.test.mjs runs the quickstart block).
 - [ ] **Step 4: Commit** `docs: install paragraph, quickstart and toy settings match init's hook output (F36)`
