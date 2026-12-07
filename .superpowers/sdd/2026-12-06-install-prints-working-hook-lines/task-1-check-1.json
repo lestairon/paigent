@@ -1,0 +1,17 @@
+{
+  "key": "337934ff16bfbd8b21ef48916dc566361df53b27bf1af0a02225dabaad56b173",
+  "startKey": "337934ff16bfbd8b21ef48916dc566361df53b27bf1af0a02225dabaad56b173",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-06-install-prints-working-hook-lines.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1773,
+      "fail": 0
+    }
+  },
+  "logSha256": "cbca3f27c513b9c1940862d39f60454a6d0736c73e549d7ae4bffe05c7df18c9",
+  "log": "task-1-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

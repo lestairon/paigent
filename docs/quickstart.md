@@ -41,8 +41,10 @@ node --test 'tests/*.test.mjs'
 What these do: copy the toy out of the framework repo, make it a git repository, install the
 framework files into its `.claude/` (hooks, agents, skills, tools), then check the backlog,
 the configuration gate that `/step` runs first, and the toy's own tests. Each command should
-print no error and exit 0. `install.mjs` also prints the hook lines it did not wire; the
-toy's `.claude/settings.json` already wires all three, and install leaves that file as it is.
+print no error and exit 0. `install.mjs` also prints the two `settings.json` hook lines it did not
+wire (session-digest and read-log, in the `$CLAUDE_PROJECT_DIR` form) and notes that
+guard-write-scope.sh is wired per agent; the toy's `.claude/settings.json` already wires both,
+and install leaves that file as it is.
 
 Copy the toy as it is. It carries a `.claude/rules/guarded-scope.md` and the empty
 `docs/superpowers/plans/`, `docs/superpowers/specs/` and `.claude/tools/tests/` directories
