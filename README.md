@@ -32,19 +32,24 @@ instead of quoting it.
 
 The quickstart's commands live there and are not repeated here.
 
-## What is specific to Claude Code
+## Harnesses
 
-The pipeline has two layers.
+The pipeline has three layers.
 
 - **The core** is the backlog checker and writer, the plan validator and their libraries, in `.claude/core/`. They are Node scripts that use built-ins only (no `npm install`) and are run from a shell, for example `node .claude/tools/backlog-check.mjs --check`. Nothing in them needs a particular coding agent, so this layer is the portable part.
-- **The adapter** is what ties the core to Claude Code: hooks, agents, the `/step` skill and the scripts in `.claude/tools/`. Another agent would need its own version of these.
+- **The contract**, [docs/harness-contract.md](docs/harness-contract.md), states what any harness must provide to run the pipeline (C1–C8: spawn, write scope, tool scope, session digest, read log, code search, shell, prompt dialect).
+- **The adapter** ties the core to one harness: hooks, agents, the `/step` skill and the scripts in `.claude/tools/`. Each harness needs its own.
 
-What the adapter contains:
+Supported harnesses: Claude Code. An OpenCode adapter is planned.
+
+The Claude Code adapter contains:
 
 - **Agents** in `.claude/agents/`: `planner`, `implementer`, `reviewer` and `saboteur`. Each is a Claude Code subagent definition with its own tools and model. The planner and the reviewer are limited to writing under named directories by a hook in their own definition.
 - **The `/step` skill** (`.claude/skills/step/`) takes one backlog item from premise to a merge on `main`: it runs a configuration gate first, then the planner, implementer, reviewer and saboteur, and records rulings and evidence on the item.
 - **Hooks** in `.claude/hooks/`: `session-digest.sh` prints the backlog digest when a session starts, `read-log.sh` logs which files and code snippets agents read (paths and counts, never content), and `guard-write-scope.sh` limits an agent's writes to named directories.
 - **Settings wiring is yours.** The installer copies files under `.claude/` and prints the hook lines, but it never edits `settings.json`; you add the hooks there yourself. [`examples/toy/`](examples/toy/) has a `.claude/settings.json` that does.
+- **Prompt fragments.** Each agent's "Working in scripts" block assumes Claude Code's REPL tool scripting model (one JavaScript script per turn: `tools.<name>`, `$`, `Poll`), which no agent declares in `tools:`; it sits between `harness:claude-code` marker lines, and the rest of each prompt is harness-neutral.
+- **Measures read Claude Code transcripts.** `close-measures.mjs` and `step-measures.mjs` read session transcripts under `~/.claude/projects/` for tokens, durations and spawn counts; the read measures come from the `read-log.sh` hook. On another harness they are not recorded.
 - **Prerequisites for `/step`**: Claude Code, signed in. Node.js 22.18 or later (type stripping on by default, so Node runs the `.ts` scripts of `/step` directly) and git are needed for the tools. The codebase-memory MCP server is recommended, not required: with no index of the project, `/step` warns, recommends indexing and goes on, and the planner and reviewer use text search instead.
 
 Install into a project, from a checkout of this repository:
