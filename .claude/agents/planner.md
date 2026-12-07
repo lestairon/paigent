@@ -47,7 +47,7 @@ State, per part, which clauses apply. A child step that still holds more than on
 **Task size.** A task is the smallest unit that carries its own test cycle and is worth its own review: draw a boundary only where a reviewer could reject one side and approve the other. Keep neighbouring work in one task when it names the same test file, is of the same kind (tool code, agent or skill text, records), or when its test can only run once both parts exist. Sharing a file is a reason to look, not a reason to merge. Give one kind of change (one wording pass, one set of record edits) one task, so it goes to one implementer and one review. Split a task when it holds two kinds of risk a reviewer would judge apart, such as a format and the code that writes it. When two neighbouring tasks name the same test file, the second gives the reason they are apart on its own line, `**Apart:** <reason>`; validate-plan's `apart-reason` asks for it. Never size a plan to a count: tasks per step is a measure, never a goal.
 
 **Plan format.** The plan is `docs/superpowers/plans/<date>-<slug>.md`, in the shape the existing plans in that directory use:
-- the title `# <Name> Implementation Plan`, then the line "For agentic workers: REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans";
+- the title `# <Name> Implementation Plan`;
 - header lines `**Goal:**`, `**Architecture:**`, `**Tech Stack:**`, `**Spec:**` and
   `**Backlog item:** <id>`, where the id names an existing item. When the item
   has `parent:`, the id is followed once by its path from the root in

@@ -2,7 +2,7 @@
 name: step
 description: Take one backlog step from premise to a merge on main through planner, implementer, reviewer and saboteur agents, recording rulings and evidence on the item.
 argument-hint: [backlog id or what to build]
-allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-write.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/close-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts), Bash(~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts/*)
+allowed-tools: Read, Edit, Write, Agent, Skill, mcp__codebase-memory-mcp__index_status, Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/preflight.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/validate-plan.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-check.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/backlog-write.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/close-measures.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/spawn-wait.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/step-resume.mjs *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/context-pack.mjs *), Bash(stat -c %Y *), Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git add *), Bash(git commit *), Bash(git rev-parse *), Bash(git branch --list *), Bash(git worktree add *), Bash(git worktree list*), Bash(git worktree remove .worktrees/*), Bash(git merge --no-ff step/*), Bash(git merge --abort), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/sdd/workspace.ts *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/sdd/task-brief.ts *), Bash(node ${CLAUDE_PROJECT_DIR}/.claude/tools/sdd/review-package.ts *)
 ---
 
 Run `/step` for: $ARGUMENTS
@@ -324,12 +324,13 @@ contradicts a spec's "decided" line, or departs from an `[owner]` rule (a
 
 ## 4. Tasks
 
-Load `superpowers:subagent-driven-development` and follow its substance for the
-per-task mechanics (ledger, briefs, review packages, fix loop), with these
-overrides: this skill's sequencing and caps win; the agents spawned are the
-project's `implementer` and `reviewer`, with that skill's prompt templates as
-the prompt. Its scripts `sdd-workspace`, `task-brief` and `review-package` are in
-`ls -d ~/.claude/plugins/cache/*/superpowers/*/skills/subagent-driven-development/scripts | sort -V | tail -1`.
+The per-task mechanics (ledger, briefs, review packages, fix loop) are this
+skill's own: its sequencing and caps apply; the agents spawned are the project's
+`implementer` and `reviewer`, with the prompt templates in
+`.claude/skills/step/templates/` (`implementer.md`, `task-review.md`,
+`re-review.md`) as the prompt. The scripts are the project's own, in
+`.claude/tools/sdd/`: `workspace`, `task-brief` and `review-package` below mean
+`node ${CLAUDE_PROJECT_DIR}/.claude/tools/sdd/<name>.ts`.
 Run them with `-C <worktree>`. For a lane, two steps of **Lanes.** come before
 and during these tasks: when this lane is the second of the first lane pair
 and no `builds:` line exists yet, the build measurement runs before its first
@@ -396,8 +397,9 @@ whatever the reviewer wrote, and you record the fault it gives. A failing hard
 check always blocks: the full check, `pinned_values_unplanned` not empty, the
 saboteur's `checkout_untouched: false`, a failing `backlog-check` or
 `validate-plan`. The gate covers every review: task review, scoped re-review,
-branch review and fix-wave re-review. Each returns `full_check`, always as `EXIT=<n>` or `not run` with nothing after it. A branch review and a fix-wave re-review run the plan's full check itself, and so does a task review or a scoped re-review whose check record `check-record.mjs verify` does not accept; only a task review or a scoped re-review may return the record's `EXIT=0` after `check-record.mjs verify` accepts it, and its review file says so. For this project's `reviewer` this overrides the
-re-review template's "Do not re-run the suite" whenever the reviewer runs the check (it re-runs the suite). When
+branch review and fix-wave re-review. Each returns `full_check`, always as `EXIT=<n>` or `not run` with nothing after it. A branch review and a fix-wave re-review run the plan's full check itself, and so does a task review or a scoped re-review whose check record `check-record.mjs verify` does not accept; only a task review or a scoped re-review may return the record's `EXIT=0` after `check-record.mjs verify` accepts it, and its review file says so. The project's re-review template
+(`.claude/skills/step/templates/re-review.md`) has the reviewer run the check
+whenever the gate requires it. When
 the gate overturns an approval, the task's Attempts row (Task 5) records the
 review's `fault` if it gave one, else `unit`, with `why` saying `approved over
 EXIT=<n>` (the rebuild writes it from the pass's lines). Soft findings keep today's weight (`critical` or `important` opens a
