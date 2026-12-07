@@ -26,6 +26,7 @@ framework-extraction-point there). Local only for now: no remote.
   or anything outside `.claude/`: wiring the hooks in `settings.json` is the
   project's to do (init prints the session-digest and read-log lines for `settings.json`, and says guard-write-scope.sh is wired per agent in its frontmatter with the directories it may write).
 - Try it: `examples/toy/` is a sample project and `docs/quickstart.md` takes it from a copy to one item merged with `/step`; `.claude/tools/tests/toy-example.test.mjs` runs the quickstart's shell block.
+- Artifact paths: an optional project file `.claude/paths.json` (`{ "plans", "specs", "ledger" }`, each optional) sets the plans, specs and ledger directories, defaults docs/superpowers/plans, docs/superpowers/specs, .superpowers/sdd; it is not in the manifest, and agent frontmatter names them as `@plans`, `@specs`, `@ledger`.
 - Generic: the shipped set (manifest `.claude/framework.json`) names no
   project-specific term (`shipped-generic.test.mjs`). Guarded scope, the paths
   that get the saboteur and the one-lane-at-a-time rule, comes from an optional
