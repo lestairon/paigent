@@ -2,10 +2,12 @@
 id: F41
 title: "Graph-optional /step"
 kind: step
-status: planned
+status: in-progress
 parent: F37
 order: 84
 spec: docs/studies/2026-12-07-harness-portability/study.md
+plan: docs/superpowers/plans/2026-12-07-graph-optional-step.md
+branch: step/F41-graph-optional-step
 ---
 ## Evidence
 - 2026-12-07 — proposed by the harness-portability study; [study.md](docs/studies/2026-12-07-harness-portability/study.md)
