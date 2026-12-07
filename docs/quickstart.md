@@ -10,8 +10,8 @@ takes as long as that takes. Nothing here needs a remote or a package install.
 - **Node.js** 22.18 or later (built on v24). The tools and the toy's tests use built-ins only; no `npm install`. Node runs the `.ts` scripts of `/step` directly, which needs a release with type stripping on by default.
 - **git**, with `user.name` and `user.email` set, because the setup makes commits.
 - **Claude Code**, signed in.
-- **The codebase-memory MCP server** configured in Claude Code (its tools are named
-  `mcp__codebase-memory-mcp__*`). `/step` stops when the project it works in is not indexed.
+- **The codebase-memory MCP server** (recommended, not required) configured in Claude Code (its
+  tools are named `mcp__codebase-memory-mcp__*`). Without an index of the project, `/step` warns and goes on with text search.
 - **A checkout of this repository** (agent-pipeline). Below it is `PIPELINE`.
 
 ## 1. Set up the toy
@@ -52,9 +52,10 @@ before anything else) refuses a project without them. Deleting any of them makes
 
 1. Open Claude Code **at the toy's root** (`cd "$TOY" && claude`), not in a worktree and not in a
    subdirectory. Claude Code first asks whether you trust the folder; answer yes (the project's hooks run only once you do).
-2. Index the toy with the codebase-memory MCP: ask Claude to index this repository (the
-   `index_repository` tool). `/step` calls `index_status` for the project, named by its absolute
-   path with slashes turned into dashes, and stops if it is not indexed.
+2. Recommended: index the toy with the codebase-memory MCP: ask Claude to index this repository
+   (the `index_repository` tool). `/step` calls `index_status` for the project, named by its
+   absolute path with slashes turned into dashes; with no index it warns, recommends indexing and
+   goes on, and its planner and reviewer use text search.
 3. Run:
 
    ```text
@@ -86,5 +87,5 @@ The item `.claude/backlog/items/T1-slugify-trims-dashes.md` now reads `status: c
 ## If something stops
 
 - `preflight.mjs` prints a `✗` line: it names the missing file or setting; fix that, rerun it.
-- `/step` says the project is not indexed: do step 2 of section 2 again, from the toy's root.
+- `/step` says `graph: absent`: it goes on with text search. To use the graph (recommended), do step 2 of section 2 again, from the toy's root, and run `/step` again.
 - `/step` says the session is inside a worktree: reopen Claude Code at the toy's root.

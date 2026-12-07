@@ -66,3 +66,22 @@ test('implementer and saboteur no longer say the planner always queried the grap
     for (const w of ['You have no graph tools', 'text search', '### Context']) assert.ok(g.includes(w), p + ': ' + w)
   }
 })
+
+test('README lists codebase-memory as recommended, not required', () => {
+  const readme = read('README.md')
+  const t = flat(readme)
+  assert.ok(!t.includes('stops when the project is not indexed'), 'old prerequisite')
+  assert.ok(!t.includes('Tied to Claude Code and one add-on'), 'old limit')
+  const pre = readme.split('\n').find((l) => l.startsWith('- **Prerequisites for `/step`**'))
+  assert.ok(pre, 'prerequisites line')
+  for (const w of ['codebase-memory', 'recommended, not required', 'text search']) assert.ok(pre.includes(w), w)
+  assert.ok(t.includes('**Tied to Claude Code.**'), 'new limit')
+})
+
+test('quickstart makes indexing recommended and says /step goes on without it', () => {
+  const t = flat(read('docs/quickstart.md'))
+  assert.ok(!t.includes('stops when the project it works in is not indexed'), 'old prerequisite')
+  assert.ok(!t.includes('and stops if it is not indexed'), 'old step 2')
+  assert.ok(!t.includes('`/step` says the project is not indexed:'), 'old troubleshooting line')
+  for (const w of ['recommended, not required', 'Recommended: index the toy', 'goes on', '`/step` says `graph: absent`:']) assert.ok(t.includes(w), w)
+})
