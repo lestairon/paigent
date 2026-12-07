@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,4 +66,58 @@ test('the quickstart sh block runs: the toy installs, passes the backlog check, 
     const r = spawnSync('test', ['-f', join(t, f)]);
     assert.equal(r.status, 0, `${f} missing after install`);
   }
+});
+
+
+// The same quickstart with .claude/paths.json setting other artifact directories:
+// the toy's docs/superpowers/* moves to work/*, then the checks run against that.
+test('the toy passes the quickstart checks with non-default artifact paths', () => {
+  const work = mkdtempSync(join(tmpdir(), 'toy-paths-'));
+  const t = join(work, 'toy');
+  const cmds = quickstartCommands(readFileSync(DOC, 'utf8'));
+  const overrides = { PIPELINE: REPO, TOY: t };
+  const firstCheck = cmds.findIndex((c) => /backlog-check\.mjs/.test(c));
+  assert.ok(firstCheck > 0, 'the block must run the backlog check');
+  const state = [];
+  const runLine = (raw) => {
+    const a = raw.match(/^([A-Z_]+)=/);
+    const line = a && a[1] in overrides ? `${a[1]}=${q(overrides[a[1]])}` : raw;
+    const r = spawnSync('bash', ['-c', [...state, line].join('\n')], {
+      cwd: work, encoding: 'utf8', env: childEnv(work),
+    });
+    assert.equal(r.status, 0, `${raw}\n${r.stdout}\n${r.stderr}`);
+    if (a || /^cd(\s|$)/.test(raw)) state.push(line);
+    return r;
+  };
+  for (const raw of cmds.slice(0, firstCheck)) runLine(raw);
+  writeFileSync(join(t, '.claude', 'paths.json'),
+    JSON.stringify({ plans: 'work/plans', specs: 'work/specs', ledger: 'work/ledgers' }) + '\n');
+  for (const k of ['plans', 'specs']) {
+    mkdirSync(join(t, 'work', k), { recursive: true });
+    renameSync(join(t, 'docs', 'superpowers', k, '.gitkeep'), join(t, 'work', k, '.gitkeep'));
+  }
+  mkdirSync(join(t, 'work', 'ledgers'), { recursive: true });
+  rmSync(join(t, 'docs', 'superpowers'), { recursive: true });
+  assert.ok(!existsSync(join(t, 'docs', 'superpowers')));
+  for (const raw of cmds.slice(firstCheck)) runLine(raw);
+
+  writeFileSync(join(t, 'work', 'plans', 'demo.md'), '# Demo plan\n');
+  const ws = spawnSync('node', ['.claude/tools/sdd/workspace.ts', 'work/plans/demo.md'], {
+    cwd: t, encoding: 'utf8', env: childEnv(work),
+  });
+  assert.equal(ws.status, 0, ws.stdout + ws.stderr);
+  const real = realpathSync(t);
+  assert.equal(ws.stdout.trim(), join(real, 'work', 'ledgers', 'demo'));
+
+  const hook = (path) => {
+    const r = spawnSync('bash', [join(t, '.claude', 'hooks', 'guard-write-scope.sh'), '@ledger'], {
+      input: JSON.stringify({ tool_name: 'Write', tool_input: { file_path: path } }),
+      encoding: 'utf8', env: { ...childEnv(work), CLAUDE_PROJECT_DIR: t },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    const out = r.stdout.trim();
+    return out === '' ? null : JSON.parse(out).hookSpecificOutput?.permissionDecision ?? null;
+  };
+  assert.equal(hook('work/ledgers/x.md'), null, '@ledger must allow the configured ledger');
+  assert.equal(hook('.superpowers/sdd/x.md'), 'deny', '@ledger must not allow the default once configured');
 });
