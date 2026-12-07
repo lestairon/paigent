@@ -13,6 +13,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { artifactPaths } from '../core/lib/artifact-paths.mjs'
 import { buildRecord, inScope, keyOf, parseCheckLog, verifyRecord } from './lib/check-record.mjs'
 
 const ENV = { ...process.env }
@@ -56,14 +57,17 @@ const lsTree = (out) => nul(out).map((l) => {
 })
 
 // The key of a commit's tree.
+const ledgerOf = (root) => artifactPaths(root).ledger
+
 function commitKey(root, tip) {
-  return keyOf(lsTree(git(root, ['ls-tree', '-r', '-z', tip])))
+  return keyOf(lsTree(git(root, ['ls-tree', '-r', '-z', tip])), ledgerOf(root))
 }
 
 // The key of the working tree: tracked paths that still exist plus untracked
 // ones (ignored paths out), hashed as a commit of them would store them.
 function workTreeKey(root) {
-  const names = [...new Set(nul(git(root, ['ls-files', '-z', '-c', '-o', '--exclude-standard'])))].filter(inScope)
+  const ledger = ledgerOf(root)
+  const names = [...new Set(nul(git(root, ['ls-files', '-z', '-c', '-o', '--exclude-standard'])))].filter((p) => inScope(p, ledger))
   const gitlinks = new Map()
   for (const l of nul(git(root, ['ls-files', '-s', '-z']))) {
     const m = /^160000 ([0-9a-f]+) \d+\t(.*)$/s.exec(l)
@@ -82,7 +86,7 @@ function workTreeKey(root) {
     const ids = git(root, ['hash-object', '--stdin-paths'], regular.map((r) => r.p).join('\n') + '\n').trim().split('\n')
     regular.forEach((r, i) => entries.push({ mode: r.mode, sha: ids[i], path: r.p }))
   }
-  return keyOf(entries)
+  return keyOf(entries, ledger)
 }
 
 // Paths git status shows as changed, staged or untracked (renames give both names).
@@ -142,7 +146,7 @@ function cmdVerify(opts) {
     try { record = JSON.parse(readFileSync(join(ledger, f), 'utf8')) } catch {}
     const name = record && typeof record.log === 'string' && /^[^/\\]+$/.test(record.log) && record.log !== '..' ? record.log : null
     const log = name === null ? null : readOrNull(join(ledger, name))
-    const v = verifyRecord(record, { tipKey, dirty, planLine, log })
+    const v = verifyRecord(record, { tipKey, dirty, planLine, log, ledger: ledgerOf(root) })
     failed[f] = v.failed
     if (v.reuse && accepted === null) accepted = { f, record, log }
   }

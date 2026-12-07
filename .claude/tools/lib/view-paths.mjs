@@ -11,6 +11,16 @@ import { realpathSync, statSync } from 'node:fs'
 import { join, posix, relative, sep } from 'node:path'
 
 export const ALLOWED_TOP = ['.claude/backlog/', 'docs/', 'bench/', '.superpowers/', 'prompts/', 'scripts/']
+// ALLOWED_TOP plus the top segment of each configured root (plans, specs, ledger).
+export function allowedTop(paths) {
+  const out = [...ALLOWED_TOP]
+  for (const p of Object.values(paths && typeof paths === 'object' ? paths : {})) {
+    if (typeof p !== 'string' || p === '') continue
+    const top = p.split('/')[0] + '/'
+    if (!out.includes(top)) out.push(top)
+  }
+  return out
+}
 export const MAX_BYTES = 1048576
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i
@@ -32,13 +42,13 @@ export function normaliseRel(rel) {
   return parts.length ? parts.join('/') : null
 }
 
-export function refusal(rel) {
+export function refusal(rel, top = ALLOWED_TOP) {
   if (typeof rel !== 'string') return 'bad path'
   const segs = rel.toLowerCase().split('/')
   if (segs.some((s) => s.startsWith('.env'))) return 'env file'
   if (segs.includes('.git')) return 'git metadata'
   if (segs.includes('target')) return 'build output'
-  if (!ALLOWED_TOP.some((top) => rel.startsWith(top))) return 'not under an allowed directory'
+  if (!top.some((t) => rel.startsWith(t))) return 'not under an allowed directory'
   return null
 }
 
@@ -50,12 +60,12 @@ export function linkCandidates(href, from) {
   return out
 }
 
-export function resolveServable(roots, rootKey, rel, fsx = { realpathSync, statSync }) {
+export function resolveServable(roots, rootKey, rel, fsx = { realpathSync, statSync }, top = ALLOWED_TOP) {
   if (!Object.hasOwn(roots, rootKey)) return { ok: false, status: 404, reason: 'unknown root' }
   const root = roots[rootKey]
   const n = normaliseRel(rel)
   if (n === null) return { ok: false, status: 403, reason: 'bad path' }
-  const named = refusal(n)
+  const named = refusal(n, top)
   if (named) return { ok: false, status: 403, reason: named }
 
   let realRoot
@@ -70,7 +80,7 @@ export function resolveServable(roots, rootKey, rel, fsx = { realpathSync, statS
   if (real !== realRoot && !real.startsWith(realRoot + sep)) {
     return { ok: false, status: 403, reason: 'outside the root' }
   }
-  const landed = refusal(relative(realRoot, real).split(sep).join('/'))
+  const landed = refusal(relative(realRoot, real).split(sep).join('/'), top)
   if (landed) return { ok: false, status: 403, reason: landed }
 
   let st

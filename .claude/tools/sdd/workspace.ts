@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve, sep } from 'node:path'
+import { artifactPaths } from '../../core/lib/artifact-paths.mjs'
 import { SddError, parseDirFlag, repoRoot, runMain } from './repo.ts'
 
 // The ledger directory for a plan, created with its plan-path marker; returns its absolute path.
@@ -13,7 +14,13 @@ export function workspaceFor(cwd: string, plan: string): string {
     throw new SddError(`cannot derive a workspace name from: ${plan}`, 2)
   }
   const root = realpathSync(repoRoot(cwd, false))
-  const base = join(root, '.superpowers', 'sdd')
+  let ledger: string
+  try {
+    ledger = artifactPaths(root).ledger
+  } catch (e) {
+    throw new SddError(e instanceof Error ? e.message : String(e), 2)
+  }
+  const base = join(root, ledger)
   const planDir = realpathSync(dirname(planFile))
   const planAbs = join(planDir, basename(planFile))
   const planId = planAbs.startsWith(root + sep) ? planAbs.slice(root.length + 1) : planAbs

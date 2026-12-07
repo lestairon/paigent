@@ -27,6 +27,10 @@ import { parseTranscript, rewrites, REWRITE_CAUSES } from './lib/transcript-meas
 import { passUsage, finalText, shortModel } from './lib/pass-usage.mjs'
 import { classifySpawn } from './lib/spawn-label.mjs'
 import { mapCommits } from './lib/task-commits.mjs'
+import { DEFAULT_PATHS, artifactPaths } from '../core/lib/artifact-paths.mjs'
+
+// The configured roots; a config error leaves the measures on the defaults.
+const artifactPathsOr = (root) => { try { return artifactPaths(root) } catch { return DEFAULT_PATHS } }
 import { attemptsByTask, reportsLost, branchFindings, survivedOf } from './lib/step-quality.mjs'
 import { buildRows, toCsv, parseCsv, shrunk } from './lib/measures-rows.mjs'
 
@@ -237,7 +241,7 @@ export function main(argv, env = {}) {
   const taskNums = planRel ? taskNumsOf(readText(join(root, planRel))) : []
   const progress = readText(join(o.ledger, 'progress.md'))
   const commits = commitsOf(root, o.base)
-  const commitMap = mapCommits({ taskNums, commits, progress })
+  const commitMap = mapCommits({ taskNums, commits, progress, paths: artifactPathsOr(root) })
   const branchText = readText(join(o.ledger, 'branch-review.md'))
   const textInForce = git(root, ['log', '-1', '--format=%h', o.base, '--', '.claude/agents', '.claude/skills/step']).trim()
   const startMs = least([commits[0]?.ts, ...passes.map((x) => x.usage.first)])

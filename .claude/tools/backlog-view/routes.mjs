@@ -20,7 +20,8 @@ import { backtickPaths } from '../../core/lib/backlog-parse.mjs'
 import { planTasks } from '../../core/lib/plan-rules.mjs'
 import { parseProposal } from '../../core/lib/split-rules.mjs'
 import { bodyOf, renderFile, renderMarkdown } from '../lib/view-markdown.mjs'
-import { linkCandidates, normaliseRel, resolveServable } from '../lib/view-paths.mjs'
+import { allowedTop, linkCandidates, normaliseRel, resolveServable as resolveAny } from '../lib/view-paths.mjs'
+import { DEFAULT_PATHS } from '../../core/lib/artifact-paths.mjs'
 import { statusDisplay } from '../lib/view-schema.mjs'
 import { readLedger } from '../../core/lib/view-ledger.mjs'
 import { rollUp, stepRung, taskRung, TASK_RUNGS } from '../lib/unit-ladder.mjs'
@@ -56,10 +57,15 @@ function send(res, status, type, body) {
   res.writeHead(status, { ...HEADERS, 'Content-Type': type })
   res.end(body)
 }
+// A root's ledger directory and servable tops, from the snapshot's paths (defaults when absent).
+const ledgerOf = (snap, rootKey) => snap.paths?.[rootKey]?.ledger ?? DEFAULT_PATHS.ledger
+const topsOf = (paths, rootKey) => allowedTop(paths?.[rootKey] ?? DEFAULT_PATHS)
+const resolveIn = (snap, rootKey, rel) => resolveAny(snap.roots, rootKey, rel, undefined, topsOf(snap.paths, rootKey))
+
 const sendJson = (res, status, obj) => send(res, status, 'application/json; charset=utf-8', JSON.stringify(obj))
 
-function readOrFail(roots, rootKey, rel) {
-  const r = resolveServable(roots, rootKey, rel)
+function readOrFail(snap, rootKey, rel) {
+  const r = resolveIn(snap, rootKey, rel)
   if (!r.ok) throw new HttpError(r.status, r.reason)
   return readFileSync(r.real, 'utf8')
 }
@@ -91,7 +97,7 @@ function nowSteps(snap) {
         const meta = info?.item?.meta ?? {}
         const planText = info && typeof meta.plan === 'string' && meta.plan !== '' ? softRead(snap, info.root, meta.plan) : null
         const dir = (snap.ledgerDirs?.get(id) ?? [])[0]
-        const progress = info && typeof dir === 'string' ? softRead(snap, info.root, `.superpowers/sdd/${dir}/progress.md`) : null
+        const progress = info && typeof dir === 'string' ? softRead(snap, info.root, `${ledgerOf(snap, info.root)}/${dir}/progress.md`) : null
         out.push({
           id,
           title: meta.title ?? node.title,
@@ -114,7 +120,7 @@ function nowBody(state) {
 }
 
 const ledgerPaths = (snap, stepId) =>
-  (snap.ledgerDirs.get(stepId) ?? []).map((d) => `.superpowers/sdd/${d}/progress.md`)
+  (snap.ledgerDirs.get(stepId) ?? []).map((d) => `${ledgerOf(snap, snap.nodes.get(stepId)?.root ?? 'main')}/${d}/progress.md`)
 
 function linksOf(snap, rootKey, entries) {
   const seen = new Set()
@@ -123,7 +129,7 @@ function linksOf(snap, rootKey, entries) {
     for (const p of paths) {
       if (typeof p !== 'string' || seen.has(p)) continue
       seen.add(p)
-      out.push({ label: LABELS[type], root: rootKey, path: p, servable: resolveServable(snap.roots, rootKey, p).ok })
+      out.push({ label: LABELS[type], root: rootKey, path: p, servable: resolveIn(snap, rootKey, p).ok })
     }
   }
   return out
@@ -132,7 +138,7 @@ function linksOf(snap, rootKey, entries) {
 function itemPane(snap, schema, info) {
   const { item, root } = info
   const meta = item.meta ?? {}
-  const text = readOrFail(snap.roots, root, item.file)
+  const text = readOrFail(snap, root, item.file)
   const body = bodyOf(text)
   const sources = {
     spec: () => [meta.spec],
@@ -159,7 +165,7 @@ function itemPane(snap, schema, info) {
 }
 
 function taskPane(snap, info) {
-  const text = readOrFail(snap.roots, info.root, info.plan)
+  const text = readOrFail(snap, info.root, info.plan)
   const task = planTasks(text).find((t) => t.n === info.n)
   if (!task) throw new HttpError(404, 'task not in plan')
   const section = text.split(/\r?\n/).slice(task.line - 1, task.end - 1).join('\n')
@@ -181,7 +187,7 @@ function taskPane(snap, info) {
 // A proposed part (or one of its outline tasks): the part's section of the
 // split proposal.
 function partPane(snap, info) {
-  const text = readOrFail(snap.roots, info.root, info.proposal)
+  const text = readOrFail(snap, info.root, info.proposal)
   const part = parseProposal(text).parts.find((p) => p.n === info.n)
   if (!part) throw new HttpError(404, 'part not in proposal')
   const section = text.split(/\r?\n/).slice(part.line - 1, part.end - 1).join('\n')
@@ -330,14 +336,14 @@ function paneBody(snap, schema, info) {
 
 function softRead(snap, rootKey, rel) {
   try {
-    const r = resolveServable(snap.roots, rootKey, rel)
+    const r = resolveIn(snap, rootKey, rel)
     return r.ok ? readFileSync(r.real, 'utf8') : null
   } catch {
     return null
   }
 }
 
-const servable = (snap, rootKey, rel) => typeof rel === 'string' && rel !== '' && resolveServable(snap.roots, rootKey, rel).ok
+const servable = (snap, rootKey, rel) => typeof rel === 'string' && rel !== '' && resolveIn(snap, rootKey, rel).ok
 
 const RULE_KINDS = { rules: 'rules', 'rule-group': 'group', rule: 'rule' }
 
@@ -352,7 +358,7 @@ function ruleSources(snap, stepId) {
   const reviews = []
   for (const name of names) {
     if (typeof name !== 'string' || !name.endsWith('review.md')) continue
-    const text = softRead(snap, rootKey, `.superpowers/sdd/${dirName}/${name}`)
+    const text = softRead(snap, rootKey, `${ledgerOf(snap, rootKey)}/${dirName}/${name}`)
     // An unreadable review is given as empty text: ruleFindings lists it as not read.
     reviews.push({ file: name, text: text ?? '' })
   }
@@ -416,7 +422,7 @@ function stepContext(snap, stepId, memo) {
   const meta = info.item.meta ?? {}
   const rootKey = info.root
   const dirName = (snap.ledgerDirs.get(stepId) ?? [])[0] ?? null
-  const ledgerDir = dirName === null ? null : `.superpowers/sdd/${dirName}`
+  const ledgerDir = dirName === null ? null : `${ledgerOf(snap, rootKey)}/${dirName}`
   const names = dirName === null ? [] : snap.ledgerFiles?.get(stepId) ?? []
   const cache = new Map()
   const files = {
@@ -469,7 +475,7 @@ function childSummaries(snap, id) {
   return childSteps(snap, id).map((c) => {
     const info = snap.nodes.get(c.id)
     const dir = (snap.ledgerDirs.get(c.id) ?? [])[0]
-    const text = info && dir !== undefined ? softRead(snap, info.root, `.superpowers/sdd/${dir}/progress.md`) : null
+    const text = info && dir !== undefined ? softRead(snap, info.root, `${ledgerOf(snap, info.root)}/${dir}/progress.md`) : null
     return { id: c.id, summary: text === null ? null : readSummary(text) }
   })
 }
@@ -662,7 +668,7 @@ function fileBody(state, rootKey, path, from) {
   if (candidates.length === 0) throw new HttpError(403, 'bad path')
   let first = null
   for (const c of candidates) {
-    const r = resolveServable(snap.roots, rootKey, c)
+    const r = resolveIn(snap, rootKey, c)
     if (r.ok) return { root: rootKey, path: c, html: renderFile(c, readFileSync(r.real, 'utf8')) }
     first ??= r
   }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // deferred-backfill: turns the carried and deferred lines of the existing
-// ledgers (.superpowers/sdd/*/progress.md) into records under ## Deferred on
+// ledgers (<ledger>/*/progress.md, ledger from .claude/paths.json) into records under ## Deferred on
 // the items that claim them. The rules are lib/deferred-backfill.mjs's.
 //
 // A one-off for ledgers written before S25; later steps get their records from
@@ -21,6 +21,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadItems, loadRecords } from '../core/lib/backlog-load.mjs'
+import { artifactPaths } from '../core/lib/artifact-paths.mjs'
 import { insertRecords, planBackfill } from './lib/deferred-backfill.mjs'
 
 const USAGE = 'usage: deferred-backfill.mjs [--write] [--report <file>] [--date YYYY-MM-DD] [--root <dir>]\n'
@@ -51,8 +52,8 @@ function parseArgs(argv) {
 }
 
 // The ledgers on disk, tracked or not, in directory name order.
-function readLedgers(root) {
-  const sdd = join(root, '.superpowers', 'sdd')
+function readLedgers(root, ledger) {
+  const sdd = join(root, ledger)
   if (!existsSync(sdd)) return []
   return readdirSync(sdd)
     .sort()
@@ -87,10 +88,18 @@ function main() {
     process.stderr.write(`deferred-backfill: git ls-files failed in ${opts.root}: ${why}\n`)
     return 2
   }
+  let ledger
+  try {
+    ledger = artifactPaths(opts.root).ledger
+  } catch (e) {
+    process.stderr.write(`deferred-backfill: ${e.message}\n`)
+    return 2
+  }
   const result = planBackfill({
     items: loadItems(opts.root),
     loaded: loadRecords(opts.root),
-    ledgers: readLedgers(opts.root),
+    ledgers: readLedgers(opts.root, ledger),
+    ledger,
     files: git.stdout.split('\0').filter(Boolean),
     date: opts.date,
   })
