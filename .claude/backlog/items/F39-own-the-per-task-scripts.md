@@ -2,16 +2,18 @@
 id: F39
 title: "Own the per-task scripts"
 kind: step
-status: built
+status: closed
 parent: F37
 order: 82
 spec: docs/studies/2026-12-07-harness-portability/study.md
 plan: docs/superpowers/plans/2026-12-07-own-the-per-task-scripts.md
 branch: step/F39-own-the-per-task-scripts
+commit: 8e066c6
 ---
 ## Evidence
 - 2026-12-07 — proposed by the harness-portability study; [study.md](docs/studies/2026-12-07-harness-portability/study.md)
 - 2026-12-07 — 2026-12-07 — commits 2bbe172..dcc4a9e; measures: 14 agents, actions/turn planner 2, implementer 2.79, reviewer 2.67, 0 re-writes, attempts 6, orchestrator 12 wait-only of 42 turns; [progress.md](.superpowers/sdd/2026-12-07-own-the-per-task-scripts/progress.md)
+- 2026-12-07 — merged to main as 8e066c6 (no push); status closed
 
 ## Decisions
 - 2026-12-07 — owner — owner: "Yes, with TS, I will slowly port the app to TS" — reimplement the scripts rather than vendor them, in TypeScript (study question 2)

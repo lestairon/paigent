@@ -36,7 +36,7 @@
 | F31 | step | F29 | step | planned | Draft the report |  |
 | F32 | step | F29 | step | planned | Outside review |  |
 | F37 | step |  | umbrella | planned | Track E: harness portability |  |
-| F39 | step | F37 | step | built | Own the per-task scripts | docs/superpowers/plans/2026-12-07-own-the-per-task-scripts.md |
+| F39 | step | F37 | step | closed | Own the per-task scripts | docs/superpowers/plans/2026-12-07-own-the-per-task-scripts.md |
 | F40 | step | F37 | step | planned | Configurable artifact paths, today's names as default |  |
 | F41 | step | F37 | step | planned | Graph-optional /step |  |
 | F42 | step | F37 | step | planned | Harness adapter contract |  |
