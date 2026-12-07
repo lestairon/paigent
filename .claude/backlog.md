@@ -35,8 +35,15 @@
 | F30 | step | F29 | step | planned | Pick a venue |  |
 | F31 | step | F29 | step | planned | Draft the report |  |
 | F32 | step | F29 | step | planned | Outside review |  |
+| F37 | step |  | umbrella | planned | Track E: harness portability |  |
+| F39 | step | F37 | step | planned | Own the per-task scripts |  |
+| F40 | step | F37 | step | planned | Configurable artifact paths, today's names as default |  |
+| F41 | step | F37 | step | planned | Graph-optional /step |  |
+| F42 | step | F37 | step | planned | Harness adapter contract |  |
+| F43 | step | F37 | step | planned | OpenCode adapter |  |
 | F5 | criterion |  | criterion | met | History stays where it happened (M7) |  |
 | F27 | criterion |  | criterion | open | A stranger can run the quickstart |  |
 | F9 | criterion |  | criterion | open | The pipeline beats a plain baseline on cost and quality |  |
 | F33 | criterion |  | criterion | open | The report is public |  |
+| F38 | criterion |  | criterion | open | A stranger can run the quickstart on a second harness |  |
 <!-- backlog:index:end -->
