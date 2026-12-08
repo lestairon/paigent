@@ -76,7 +76,8 @@ test('README lists codebase-memory as recommended, not required', () => {
   const pre = readme.split('\n').find((l) => l.startsWith('- **Prerequisites for `/step`**'))
   assert.ok(pre, 'prerequisites line')
   for (const w of ['codebase-memory', 'recommended, not required', 'text search']) assert.ok(pre.includes(w), w)
-  assert.ok(t.includes('**Tied to Claude Code.**'), 'new limit')
+  assert.ok(!t.includes('Tied to Claude Code'), 'contradicting limit')
+  assert.ok(t.includes('**OpenCode live run pending.**'), 'OpenCode limit')
 })
 
 test('quickstart makes indexing recommended and says /step goes on without it', () => {

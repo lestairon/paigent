@@ -48,3 +48,4 @@ Done when: No Rust or economy-ledger rules remain in the core. A secrets scan of
   - left by: 2026-12-07 — F40 — shipped-generic.test.mjs is not edited; meets only by sharing `.claude/tools/tests/`
   - left by: 2026-12-07 — F41 — shipped-generic.test.mjs is not edited; meets only by sharing `.claude/tools/tests/`
   - left by: 2026-12-07 — F43 — shipped-generic.test.mjs is not edited; meets only by sharing `.claude/tools/tests/`
+  - left by: 2026-12-08 — F44 — shipped-generic.test.mjs is not edited; meets only by sharing `.claude/tools/tests/`

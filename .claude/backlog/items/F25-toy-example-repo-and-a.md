@@ -36,6 +36,7 @@ Done when: A small sample project where one item goes from planned to merged usi
   - left by: 2026-12-07 — F40 — the guarded-scope requirement and `.claude/tools/tests` dir stay; this step only makes the plans/specs requirement follow the config
   - left by: 2026-12-07 — F41 — preflight's guarded-scope requirement is a separate defect; CLAUDE.md is not edited
   - left by: 2026-12-07 — F43 — preflight's guarded-scope requirement is preflight-rules work; CLAUDE.md is edited only in its install paragraph
+  - left by: 2026-12-08 — F44 — the preflight guarded-scope requirement moves to the new item F45 (Task 1), which does the fix; this step removes it from the README only
 - F25-D2 — the plan text for task 1 still names `node --test tests/`, which fails on Node 24
   - from: `.superpowers/sdd/2026-12-06-toy-example-quickstart/task-1-review.md`
   - touches: `docs/superpowers/plans/2026-12-06-toy-example-quickstart.md`

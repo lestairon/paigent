@@ -31,3 +31,4 @@ Done when: an installed preflight checks only the agents the framework ships (na
   - left by: 2026-12-07 — F40 — preflight-installed.test.mjs temp cleanup, unrelated
   - left by: 2026-12-07 — F41 — preflight-installed.test.mjs temp cleanup, unrelated
   - left by: 2026-12-07 — F43 — preflight-installed.test.mjs temp cleanup, not edited; meets only by sharing `.claude/tools/tests/`
+  - left by: 2026-12-08 — F44 — preflight-installed.test.mjs temp cleanup, not edited; meets only by sharing `.claude/tools/tests/`
