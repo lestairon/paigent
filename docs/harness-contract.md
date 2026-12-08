@@ -1,6 +1,6 @@
 # Harness contract
 
-The pipeline has three layers. The core (`.claude/core/`) is Node scripts that use built-ins only and is harness-neutral. This contract states what any harness must provide to run the rest. An adapter, one per harness, meets the contract with agent files, hook or plugin wiring and an orchestrator entry. Claude Code is the only adapter today; OpenCode is the next (F43).
+The pipeline has three layers. The core (`.claude/core/`) is Node scripts that use built-ins only and is harness-neutral. This contract states what any harness must provide to run the rest. An adapter, one per harness, meets the contract with agent files, hook or plugin wiring and an orchestrator entry. Two adapters exist. Claude Code's is the shipped files. OpenCode's is generated into a project by `node .claude/tools/install.mjs init|sync <target> --harness opencode` under `.opencode/agents/`, `.opencode/commands/` and `.opencode/plugins/`; its live run is logged in `docs/opencode-trial.md`, and every OpenCode line below is unverified until that run.
 
 ## What a harness must provide
 
@@ -11,6 +11,7 @@ The pipeline has three layers. The core (`.claude/core/`) is Node scripts that u
 - **Required:** yes.
 - **Claude Code:** the Agent tool, called with the agent file's name.
 - **Claude Code:** the frontmatter `model:` is the default, and the orchestrator sets the model per spawn.
+- **OpenCode:** the model is set in the agent file only, so `install.mjs … --harness opencode` generates one agent per role and tier, `.opencode/agents/<role>-<tier>.md` (`planner-opus` to `saboteur-sonnet`), and the `/step` command spawns through the subagent tool with that agent name. Whether the subagent call returns before the agent ends is unverified, so the command treats it as blocking and runs `spawn-wait.mjs` once after it returns.
 
 ### C2. Write scope
 
@@ -18,6 +19,7 @@ The pipeline has three layers. The core (`.claude/core/`) is Node scripts that u
 - **Needs:** the directories come from `.claude/paths.json`, named in agent files as `@plans`, `@specs` and `@ledger`.
 - **Required:** yes.
 - **Claude Code:** `guard-write-scope.sh` is a PreToolUse hook (matcher `Write|Edit`) in the agent's own frontmatter, with the tokens as its arguments.
+- **OpenCode:** no hook: each generated agent's `permissions` list denies `edit` on `*` first, then allows `<dir>/**` and `.worktrees/*/<dir>/**` for each of its directories, resolved from the target's `.claude/paths.json` at install. Whether OpenCode matches the resource against a project-relative or an absolute path is unverified.
 
 ### C3. Tool scope
 
@@ -28,12 +30,14 @@ The pipeline has three layers. The core (`.claude/core/`) is Node scripts that u
 - **Needs:** the saboteur reads and runs a shell.
 - **Required:** yes.
 - **Claude Code:** the frontmatter `tools:` list.
+- **OpenCode:** the generated agent's `permissions` list: the planner denies `bash`, the saboteur denies every `edit`, and every generated agent denies `subagent`.
 
 ### C4. Session digest
 
 - **Needs:** the backlog digest (`node .claude/tools/backlog-check.mjs --summary`, then `preflight.mjs --quiet`) reaches the orchestrator at session start.
 - **Required:** optional.
 - **Claude Code:** `session-digest.sh` is a SessionStart hook (matcher `startup|resume|clear`) in `settings.json`.
+- **OpenCode:** no session-start event is known, so the plugin `.opencode/plugins/pipeline.js` appends the output of `session-digest.sh` once per session to the first tool result, after a `--- backlog digest ---` line; the `/step` command's `!` block runs `backlog-check.mjs --summary` itself as the fallback.
 - **Without it:** the orchestrator runs the digest as its first command.
 
 ### C5. Read log
@@ -41,6 +45,7 @@ The pipeline has three layers. The core (`.claude/core/`) is Node scripts that u
 - **Needs:** after each file or snippet read, one line of numbers and paths is appended to `.claude/.cache/reads.jsonl`.
 - **Required:** optional.
 - **Claude Code:** `read-log.sh` is a PostToolUse hook. The shipped script's matcher is `Read|mcp__codebase-memory-mcp__get_code_snippet`; `install.mjs` prints `Read`.
+- **OpenCode:** the plugin's `tool.execute.after` hook builds the `read-log.mjs` row for `read` and `codebase-memory-mcp_get_code_snippet` (arguments captured in `tool.execute.before`) and appends it to the main checkout's `.claude/.cache/reads.jsonl`.
 - **Without it:** read measures are not recorded.
 
 ### C6. Code search
@@ -50,12 +55,14 @@ The pipeline has three layers. The core (`.claude/core/`) is Node scripts that u
 - **Required:** yes for text search; the graph is optional.
 - **Claude Code:** MCP tools named `mcp__<server>__<tool>` in frontmatter, plus Grep and Glob.
 - **Claude Code:** tool names are spelled by the harness, so they belong to the adapter.
+- **OpenCode:** MCP tools are named `<server>_<tool>`, so the graph tools are `codebase-memory-mcp_*` (for example `codebase-memory-mcp_search_graph`); the project configures the server in `opencode.json`.
 
 ### C7. Shell
 
 - **Needs:** run `node` on the tools and `git` in the project root.
 - **Required:** yes.
 - **Claude Code:** the Bash tool, with the project root in `CLAUDE_PROJECT_DIR`.
+- **OpenCode:** no project-dir variable is stated; the `/step` command's first `!` block runs `git rev-parse --show-toplevel`, and the tools run from that root.
 - **No project-dir variable:** an adapter with no project-dir variable starts the tools from the project root, and the tools that need the root find it themselves.
 - **No project-dir variable:** `check-record.mjs`, `run-marker.mjs` and the per-task scripts (`.claude/tools/sdd/repo.ts`) use `git rev-parse --show-toplevel`.
 - **No project-dir variable:** `guard-write-scope.sh` falls back to two directories above its own path.
@@ -67,6 +74,7 @@ The pipeline has three layers. The core (`.claude/core/`) is Node scripts that u
 - **Needs:** how a role acts on its tools: batching, failing loudly, keeping big output out, waiting on long commands.
 - **Required:** yes.
 - **Claude Code:** the REPL tool scripting model (one JavaScript script per turn: `tools.<name>`, `$`, `Poll`), written in each agent's fragment.
+- **OpenCode:** the `harness:opencode` fragment in `.claude/adapters/opencode/fragments/<role>.md`: plain tool calls, the parallel calls of one decision in one message, no scripts; the generator swaps it in for the claude-code block.
 
 ## Prompt fragments
 
@@ -106,7 +114,7 @@ The pipeline has three layers. The core (`.claude/core/`) is Node scripts that u
 - `close-measures.mjs` and `step-measures.mjs` read Claude Code session transcripts for tokens, durations and spawn counts.
 - The transcripts are `~/.claude/projects/<checkout>/<session>.jsonl` and `<session>/subagents/*.jsonl` with their `.meta.json`.
 - The orchestrator and transcript measures count REPL and Poll calls.
-- On another harness they find no transcript and exit 1: not recorded.
+- On another harness the transcript directory is usually absent, and they exit 2; when it exists but holds no transcript in the window, they exit 1. Either way the measures are not recorded.
 - Read measures need C5.
 
 ## Conformance checklist

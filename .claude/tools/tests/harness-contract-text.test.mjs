@@ -72,3 +72,30 @@ test('README has a Harnesses section that links the contract and names the trans
   }
   assert.ok(s.some((l) => l.startsWith('- **Prerequisites for')), 'Prerequisites bullet missing')
 })
+
+// F43: the contract, README, quickstart and trial log name the OpenCode adapter.
+test('the docs name the OpenCode adapter and the trial log', () => {
+  const lines = read('docs/harness-contract.md').split('\n')
+  for (const c of C) {
+    const s = section(lines, '### ' + c, /^#{2,3} /)
+    assert.ok(s.some((l) => l.startsWith('- **OpenCode:**')), c + ': OpenCode')
+  }
+  const t = lines.join('\n')
+  for (const w of ['install.mjs', '--harness opencode', '.opencode/agents/', 'docs/opencode-trial.md']) {
+    assert.ok(t.includes(w), 'contract lacks: ' + w)
+  }
+  assert.ok(!t.includes('and exit 1: not recorded'), 'contract still says the measures exit 1 on another harness')
+  const readme = read('README.md').split('\n')
+  const tryIt = section(readme, '## Try it', /^## /).join('\n')
+  assert.ok(tryIt.includes('OpenCode'), 'Try it lacks OpenCode')
+  assert.ok(tryIt.includes('--harness opencode') || /\]\(docs\/quickstart\.md#[^)]*opencode[^)]*\)/.test(tryIt), 'Try it lacks --harness opencode or a link to the quickstart OpenCode section')
+  const harnesses = section(readme, '## Harnesses', /^## /).join('\n')
+  assert.ok(harnesses.includes('Supported harnesses: Claude Code, OpenCode'), 'Harnesses lacks the support line')
+  assert.ok(read('docs/quickstart.md').split('\n').some((l) => /^#{1,6} .*OpenCode/.test(l)), 'quickstart has no OpenCode heading')
+  assert.ok(existsSync(ROOT + 'docs/opencode-trial.md'), 'docs/opencode-trial.md is missing')
+  const trial = read('docs/opencode-trial.md').split('\n')
+  for (let i = 1; i <= 8; i++) {
+    assert.ok(trial.some((l) => l.startsWith('| C' + i + ' ')), 'trial log lacks the C' + i + ' row')
+  }
+  assert.ok(trial.includes('## Friction'), 'trial log lacks ## Friction')
+})
