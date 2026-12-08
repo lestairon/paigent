@@ -2,17 +2,19 @@
 id: F43
 title: "OpenCode adapter"
 kind: step
-status: built
+status: closed
 parent: F37
 order: 86
 spec: docs/studies/2026-12-07-harness-portability/study.md
 depends: [F40, F41, F42]
 plan: docs/superpowers/plans/2026-12-07-opencode-adapter.md
 branch: step/F43-opencode-adapter
+commit: 3b667d6
 ---
 ## Evidence
 - 2026-12-07 — proposed by the harness-portability study; [study.md](docs/studies/2026-12-07-harness-portability/study.md)
 - 2026-12-07 — 2026-12-08 — commits d93a6f8..25f94fe; measures: 15 agents, actions/turn planner 3.74, reviewer 2.56, implementer 3.26, 0 re-writes, attempts 6, orchestrator 12 wait-only of 45 turns; [progress.md](.superpowers/sdd/2026-12-07-opencode-adapter/progress.md)
+- 2026-12-07 — merged to main as 3b667d6 (no push); status closed
 
 ## Decisions
 - 2026-12-07 — owner — 2026-12-07 — owner — "Just run F43": queue-order stop (F28, F8, F29 still planned) overridden

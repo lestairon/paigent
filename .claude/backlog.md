@@ -35,12 +35,12 @@
 | F30 | step | F29 | step | planned | Pick a venue |  |
 | F31 | step | F29 | step | planned | Draft the report |  |
 | F32 | step | F29 | step | planned | Outside review |  |
-| F37 | step |  | umbrella | planned | Track E: harness portability |  |
+| F37 | step |  | umbrella | closed | Track E: harness portability |  |
 | F39 | step | F37 | step | closed | Own the per-task scripts | docs/superpowers/plans/2026-12-07-own-the-per-task-scripts.md |
 | F40 | step | F37 | step | closed | Configurable artifact paths, today's names as default | docs/superpowers/plans/2026-12-07-configurable-artifact-paths.md |
 | F41 | step | F37 | step | closed | Graph-optional /step | docs/superpowers/plans/2026-12-07-graph-optional-step.md |
 | F42 | step | F37 | step | closed | Harness adapter contract | docs/superpowers/plans/2026-12-07-harness-adapter-contract.md |
-| F43 | step | F37 | step | built | OpenCode adapter | docs/superpowers/plans/2026-12-07-opencode-adapter.md |
+| F43 | step | F37 | step | closed | OpenCode adapter | docs/superpowers/plans/2026-12-07-opencode-adapter.md |
 | F5 | criterion |  | criterion | met | History stays where it happened (M7) |  |
 | F27 | criterion |  | criterion | open | A stranger can run the quickstart |  |
 | F9 | criterion |  | criterion | open | The pipeline beats a plain baseline on cost and quality |  |
