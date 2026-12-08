@@ -28,6 +28,7 @@ Done when: one project file sets the plans, specs and ledger directories, defaul
   - from: `.superpowers/sdd/2026-12-07-configurable-artifact-paths/branch-review.md`
   - touches: `.claude/tools/close-measures.mjs`, `.claude/tools/backlog-view/snapshot.mjs`
   - state: 2026-12-07 — open
+  - left by: 2026-12-07 — F43 — close-measures/snapshot duplication, unrelated; meets only by sharing `.claude/tools/`
 - F40-D2 — backlog-view snapshot build() has a local resolveServable that shadows the imported function (imported as resolveAny)
   - from: `.superpowers/sdd/2026-12-07-configurable-artifact-paths/branch-review.md`
   - touches: `.claude/tools/backlog-view/snapshot.mjs`

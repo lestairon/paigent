@@ -1,0 +1,17 @@
+{
+  "key": "eaac3e0e3b507d2c1c12497a73840a0143ed31d24b70b8b985247b7ece18ac56",
+  "startKey": "eaac3e0e3b507d2c1c12497a73840a0143ed31d24b70b8b985247b7ece18ac56",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-07-opencode-adapter.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1924,
+      "fail": 0
+    }
+  },
+  "logSha256": "0b39d072f6d4a548e263d59bffe0811de24ae9ec8261a127997d362cf45336ec",
+  "log": "task-5-check-1.log",
+  "scope": "worktree-minus-sdd"
+}

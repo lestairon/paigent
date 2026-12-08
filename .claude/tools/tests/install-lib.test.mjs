@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { resolveCommit, frameworkFiles, readAt, planInstall, isProtected, safePath, symlinkIn } from '../lib/install.mjs';
+import { resolveCommit, frameworkFiles, readAt, planInstall, isProtected, safePath, symlinkIn, isGenerated } from '../lib/install.mjs';
 
 const GIT = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0'];
 const git = (cwd, ...a) => execFileSync('git', [...GIT, ...a], { cwd, encoding: 'utf8' }).trim();
@@ -123,4 +123,34 @@ test('symlinkIn finds the first symlinked component under .claude (F3-D2)', () =
   assert.equal(symlinkIn(link, '.claude/rules/a.md'), null);
   const plan = planInstall({ mode: 'init', target: t, files: ['.claude/tools/x.mjs'], contents: { '.claude/tools/x.mjs': Buffer.from('x') } });
   assert.deepEqual(plan.symlinks, ['.claude/tools']);
+});
+
+test('isGenerated admits only safe paths under the .opencode agents, commands and plugins directories', () => {
+  assert.equal(isGenerated('.opencode/agents/x.md'), true);
+  assert.equal(isGenerated('.opencode/commands/step.md'), true);
+  assert.equal(isGenerated('.opencode/plugins/pipeline.js'), true);
+  assert.equal(isGenerated('.opencode/opencode.json'), false);
+  assert.equal(isGenerated('.opencode/agents/../x'), false);
+  assert.equal(isGenerated('docs/x'), false);
+});
+
+test('planInstall writes and deletes generated .opencode files, still never the protected or unsafe ones', () => {
+  const t = mkdtempSync(join(tmpdir(), 'install-lib-tgt-'));
+  const gen = '.opencode/agents/x.md';
+  const p = planInstall({ mode: 'init', target: t, files: [...files, gen], contents: { ...contents, [gen]: Buffer.from('g') }, oldLock: null, force: false });
+  assert.ok(p.writes.includes(gen));
+  put(t, '.opencode/agents/gone.md', 'g');
+  const oldLock = { files: ['.opencode/agents/gone.md'] };
+  const q = planInstall({ mode: 'sync', target: t, files, contents, oldLock, oldFiles: oldLock.files, force: false });
+  assert.deepEqual(q.deletes, ['.opencode/agents/gone.md']);
+  const bad = ['.claude/backlog/items/X1.md', '.claude/backlog.md', '.claude/settings.json', '.claude/settings.local.json',
+    '.claude/framework.json', '.claude/framework.lock.json', 'docs/p.md', '.superpowers/sdd/x.md', '.claude/../docs/p.md', '/etc/passwd', '.claude/tools/../../x',
+    '.opencode/opencode.json', '.opencode/agents/../x'];
+  const c = { ...contents, [gen]: Buffer.from('g') }; for (const b of bad) c[b] = Buffer.from('z');
+  const r = planInstall({ mode: 'sync', target: t, files: [...files, gen, ...bad], contents: c, oldLock: { files: bad }, oldFiles: bad, force: true });
+  for (const b of bad) {
+    assert.ok(!r.writes.includes(b), 'write ' + b);
+    assert.ok(!r.deletes.includes(b), 'delete ' + b);
+  }
+  assert.ok(r.writes.includes(gen));
 });

@@ -18,12 +18,12 @@ framework-extraction-point there). Local only for now: no remote.
 - Pinned self: hooks run from this main checkout, and steps change files in
   worktrees, so a change in progress never runs the pipeline it changes. Until
   F3 gives a real pinned install, `main` is the pinned release.
-- Install: `node .claude/tools/install.mjs init <target> [--source <dir>] [--ref <ref>] [--force]`
+- Install: `node .claude/tools/install.mjs init <target> [--source <dir>] [--ref <ref>] [--force] [--harness opencode] [--model <tier>=<provider/model>]`
   copies the framework files (manifest `.claude/framework.json`) from a git ref
   into a project and writes `.claude/framework.lock.json` (source, ref, commit,
-  files). `node .claude/tools/install.mjs sync <target> [--ref <ref>]` updates
+  files, and harness and model overrides when set). `node .claude/tools/install.mjs sync <target> [--ref <ref>] [--harness opencode] [--model <tier>=<provider/model>]` updates
   and removes files by that lock. It never touches the backlog, `settings.json`
-  or anything outside `.claude/`: wiring the hooks in `settings.json` is the
+  or anything outside `.claude/`, except the generated OpenCode files: with --harness opencode, or a lock that records it, it also writes the .opencode agents, commands and plugins directories (one agent per role and tier, the step command, the plugin), lists those files in the lock and regenerates or removes them on sync. Wiring the hooks in `settings.json` is the
   project's to do (init prints the session-digest and read-log lines for `settings.json`, and says guard-write-scope.sh is wired per agent in its frontmatter with the directories it may write).
 - Try it: `examples/toy/` is a sample project and `docs/quickstart.md` takes it from a copy to one item merged with `/step`; `.claude/tools/tests/toy-example.test.mjs` runs the quickstart's shell block.
 - Artifact paths: an optional project file .claude/paths.json (`{ "plans", "specs", "ledger" }`, each optional) sets the plans, specs and ledger directories, defaults docs/superpowers/plans, docs/superpowers/specs, .superpowers/sdd; it is not in the manifest, and agent frontmatter names them as `@plans`, `@specs`, `@ledger`.

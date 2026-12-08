@@ -42,3 +42,4 @@ Done when: every reference to an agent-world item in docs/studies is written age
   - left by: 2026-12-06 — F36 — study-refs.test.mjs is not edited here; meets only by sharing `.claude/tools/tests/`
   - left by: 2026-12-07 — F40 — study-refs.test.mjs is not edited; meets only by sharing `.claude/tools/tests/`
   - left by: 2026-12-07 — F41 — study-refs.test.mjs is not edited; meets only by sharing `.claude/tools/tests/`
+  - left by: 2026-12-07 — F43 — a dead variable in study-refs.test.mjs, not edited; meets only by sharing `.claude/tools/tests/`

@@ -74,12 +74,12 @@ const one = (text) => harnessSyntaxHits([{ n: 1, text }])
 
 test('each positive sample hits its pattern', () => {
   const pos = [
-    ['tools-call', '`tools.Grep`'], ['tools-call', '`tools.<name>(input)`'], ['tools-call', "`tools['mcp__x']`"],
+    ['tools-call', '`tools.Grep`'], ['tools-call', '`tools.<name>(input)`'], ['tools-call', "`tools['x']`"],
     ['shell-tag', 'through `$` itself'], ['template-value', 'a `${}` value'], ['Poll', 'wait with Poll'],
     ['REPL', 'the REPL tool'], ['preview', 'return preview(out)'], ['allSettled', 'Promise.allSettled'],
     ['dispatched', '(dispatched #N)'], ['nothrow', '.nothrow()'], ['timeout', '.timeout(200000)'], ['mcp-name', 'mcp__fff__grep'],
   ]
-  for (const [name, text] of pos) assert.ok(one(text).some((h) => h.name === name), name + ': ' + text)
+  for (const [name, text] of pos) assert.deepEqual(one(text).map((h) => h.name), [name], name + ': ' + text)
 })
 
 test('negative samples give no hits', () => {

@@ -1,0 +1,11 @@
+as of 324ff15
+- USAGE — .claude/tools/install.mjs:10 — init <target> [--source <dir>] [--ref <ref>] [--force] [--harness opencode] [--model <tier>=<provider/model>]...; sync <target> [--ref <ref>] [--harness opencode] [--model ...]...; tiers: opus, sonnet
+- HARNESSES — .claude/tools/install.mjs:13 — ['opencode']; any other --harness value exits 2
+- init line — .claude/tools/install.mjs:14,104 — 'opencode: <n> files generated under .opencode/ (agents per role and tier, commands/step.md, plugins/pipeline.js); configure MCP servers in opencode.json yourself', printed by init only, after HOOK_LINES
+- --model — .claude/tools/install.mjs:34 — repeatable, <tier>=<provider/model>, tier must be opus or sonnet, else exit 2
+- lock — .claude/tools/install.mjs:97 — { source, ref, commit, files, harness?, models? }; files lists the generated .opencode paths after the .claude ones; models holds overrides only
+- harness, models — .claude/tools/install.mjs:60 — harness and models from the flags, else the lock; init without --harness then sync --harness opencode adds the adapter
+- GENERATED — .claude/tools/lib/install.mjs:25 — ['.opencode/agents/', '.opencode/commands/', '.opencode/plugins/'], the only writes outside .claude/
+- generatedFiles — .claude/tools/lib/install.mjs:53 — (source, commit, harness, { paths, models }) returns { files, contents, errors }
+- paths — .claude/tools/install.mjs:64 — the target's .claude/paths.json via artifactPaths, read only when a harness is set (flag or lock)
+- generator error — .claude/tools/install.mjs:73 — exit 1, nothing written, stderr 'install: opencode adapter cannot be generated from <commit>; nothing written:' then '  <path>: missing' lines
