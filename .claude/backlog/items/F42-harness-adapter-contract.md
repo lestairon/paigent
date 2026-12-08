@@ -26,8 +26,8 @@ Done when: `docs/harness-contract.md` lists what a harness must provide (spawn w
 - F42-D1 — docs/harness-contract.md:109 says the measures exit 1 when no transcript is found; they exit 2 when the transcript directory is absent (the usual case on another harness). Fix when F43 edits the doc.
   - from: `.superpowers/sdd/2026-12-07-harness-adapter-contract/branch-review.md`
   - touches: `docs/harness-contract.md`
-  - state: 2026-12-07 — open
+  - state: 2026-12-07 — taken by F43
 - F42-D2 — harness-fragment.test.mjs positive-sample test only checks the named pattern is among the hits, so a sample that also matched another pattern would pass.
   - from: `.superpowers/sdd/2026-12-07-harness-adapter-contract/branch-review.md`
   - touches: `.claude/tools/tests/harness-fragment.test.mjs`
-  - state: 2026-12-07 — open
+  - state: 2026-12-07 — taken by F43

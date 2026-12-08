@@ -37,3 +37,4 @@ The existing `docs/superpowers/` and `.superpowers/sdd/` paths stay as they are 
   - state: 2026-12-07 — open
   - left by: 2026-12-07 — F40 — preflight's false findings on main are a separate defect; Task 5 adds none
   - left by: 2026-12-07 — F41 — preflight's false findings on main are a separate defect
+  - left by: 2026-12-07 — F43 — preflight's false findings on main are a separate defect; this step edits install.mjs beside it and adds none
