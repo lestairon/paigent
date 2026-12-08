@@ -1,0 +1,17 @@
+---
+id: F44
+title: "Rewrite the README as one composed document"
+kind: step
+status: planned
+order: 87
+spec: docs/research-plan.md
+depends: [F43]
+---
+## Evidence
+- 2026-12-08 — owner feedback after F43: the README reads as a patched file (OpenCode appended to Try it, Harnesses and Known limits; "Tied to Claude Code" contradicts "Supported harnesses: Claude Code, OpenCode"), and internal development state does not belong on a reader's first page
+
+## Decisions
+
+## Scope
+Done when: README.md reads as one composed document written for a user, with Claude Code and OpenCode described in the same shape under one install block; the limits it lists are only those that affect a user (needs Claude Code or OpenCode, Node 22.18 or later, MCP server optional, no measured benefit claimed, OpenCode live run pending); internal development state (local only, main as pinned release, the guarded-scope gate gap, paths.json auto-load detail) leaves the README, the gate gap as its own backlog item and the rest in docs/ or dropped; readme.test.mjs and harness-contract-text.test.mjs still pass, edited only where a pinned string moved with its text.
+Not in scope: changing what the pipeline or installer does; the F38 live quickstart run.
