@@ -2,7 +2,7 @@
 id: F44
 title: "Rewrite the README as one composed document"
 kind: step
-status: in-progress
+status: built
 order: 87
 spec: docs/research-plan.md
 depends: [F43]
@@ -11,6 +11,7 @@ branch: step/F44-rewrite-the-readme
 ---
 ## Evidence
 - 2026-12-08 — owner feedback after F43: the README reads as a patched file (OpenCode appended to Try it, Harnesses and Known limits; "Tied to Claude Code" contradicts "Supported harnesses: Claude Code, OpenCode"), and internal development state does not belong on a reader's first page
+- 2026-12-08 — 2026-12-08 — commits 0073df7..203977d; measures: 8 agents, actions/turn reviewer 3.09, implementer 2.43, planner 4.33, 0 re-writes, attempts 3, orchestrator 10 wait-only of 34 turns; [progress.md](.superpowers/sdd/2026-12-08-rewrite-the-readme/progress.md)
 
 ## Decisions
 - 2026-12-08 — owner — 2026-12-08 — owner — "Just do F44": runs ahead of the queue (F28, F8 children, F29 children still open); plan one step, no split

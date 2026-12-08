@@ -41,7 +41,7 @@
 | F41 | step | F37 | step | closed | Graph-optional /step | docs/superpowers/plans/2026-12-07-graph-optional-step.md |
 | F42 | step | F37 | step | closed | Harness adapter contract | docs/superpowers/plans/2026-12-07-harness-adapter-contract.md |
 | F43 | step | F37 | step | closed | OpenCode adapter | docs/superpowers/plans/2026-12-07-opencode-adapter.md |
-| F44 | step |  | step | in-progress | Rewrite the README as one composed document | docs/superpowers/plans/2026-12-08-rewrite-the-readme.md |
+| F44 | step |  | step | built | Rewrite the README as one composed document | docs/superpowers/plans/2026-12-08-rewrite-the-readme.md |
 | F45 | step |  | step | planned | Configuration gate requires the optional guarded scope |  |
 | F5 | criterion |  | criterion | met | History stays where it happened (M7) |  |
 | F27 | criterion |  | criterion | open | A stranger can run the quickstart |  |

@@ -1,0 +1,17 @@
+{
+  "key": "b72ed0c6f1d06cc912f7013d07862cb9cc3012962fb71ef1c288ae47c2267ea8",
+  "startKey": "b72ed0c6f1d06cc912f7013d07862cb9cc3012962fb71ef1c288ae47c2267ea8",
+  "command": "node .claude/tools/backlog-check.mjs --check && node .claude/tools/validate-plan.mjs docs/superpowers/plans/2026-12-08-rewrite-the-readme.md && node --test '.claude/core/tests/*.test.mjs' && node --test '.claude/tools/tests/*.test.mjs'",
+  "exitLine": "EXIT=0",
+  "counts": {
+    "nextest": null,
+    "doc": null,
+    "node": {
+      "pass": 1925,
+      "fail": 0
+    }
+  },
+  "logSha256": "60002d12f7de0814714c8a1df58bd63ef2d6f598c9fbed3b7bb92ca502f7f01e",
+  "log": "task-1-check-1.log",
+  "scope": "worktree-minus-sdd"
+}
