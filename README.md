@@ -61,6 +61,8 @@ The OpenCode adapter is generated from the same files by `install.mjs --harness 
 - **Measures**: not recorded; the measure scripts read Claude Code transcripts only.
 - **MCP servers**: configured in `opencode.json`; install does not write it.
 
+Both adapters need:
+
 - **Prerequisites for `/step`**: Claude Code, signed in, or OpenCode with a signed-in model provider; Node.js 22.18 or later and git for the tools; the codebase-memory MCP server is recommended, not required: with no index of the project, `/step` warns, recommends indexing and goes on, and the planner and reviewer use text search instead.
 
 Install into a project, from a checkout of this repository:
