@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import { join, isAbsolute } from 'node:path';
+import { openCodeFiles } from './opencode-adapter.mjs';
 
 const git = (source, args, enc = 'utf8') => execFileSync('git', ['-c', 'maintenance.auto=false', '-c', 'gc.auto=0', ...args],
   { cwd: source, encoding: enc, maxBuffer: 256 * 1024 * 1024 });
@@ -20,7 +21,14 @@ export function isProtected(p) {
   return PROTECTED.some(x => x.endsWith('/') ? p.startsWith(x) : p === x);
 }
 
-const allowed = p => safePath(p) && !isProtected(p);
+// Generated harness files: the only paths outside .claude/ an install may write or delete.
+export const GENERATED = ['.opencode/agents/', '.opencode/commands/', '.opencode/plugins/'];
+
+export function isGenerated(p) {
+  return safePath(p) && GENERATED.some(x => p.startsWith(x));
+}
+
+const allowed = p => safePath(p) && (isGenerated(p) || !isProtected(p));
 
 export function resolveCommit(source, ref) {
   return git(source, ['rev-parse', '--verify', ref + '^{commit}']).trim();
@@ -38,6 +46,19 @@ export function frameworkFiles(source, commit) {
   const hit = (p, e) => e.endsWith('/') ? p.startsWith(e) : p === e;
   const all = git(source, ['ls-tree', '-r', '--name-only', '-z', commit, '--', '.claude/']).split('\0').filter(Boolean);
   return all.filter(p => inc.some(e => hit(p, e)) && !exc.some(e => hit(p, e)) && allowed(p)).sort();
+}
+
+// The files a harness adapter generates from the source commit: { files, contents, errors }.
+// No harness: nothing. 'opencode': openCodeFiles over the commit's files (a git error reads as missing).
+export function generatedFiles(source, commit, harness, { paths, models } = {}) {
+  if (!harness) return { files: [], contents: {}, errors: [] };
+  if (harness !== 'opencode') return { files: [], contents: {}, errors: ['unknown harness: ' + harness] };
+  const read = p => { try { return readAt(source, commit, p).toString('utf8'); } catch { return null; } };
+  const out = openCodeFiles({ read, paths, models });
+  const files = Object.keys(out.files).filter(allowed).sort();
+  const contents = {};
+  for (const p of files) contents[p] = Buffer.from(out.files[p], 'utf8');
+  return { files, contents, errors: out.errors };
 }
 
 function sameFile(abs, buf) {
